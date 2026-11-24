@@ -1,0 +1,5 @@
+GET        /trading-name-yes-no             controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(remove: Boolean = false)
+POST       /trading-name-yes-no             controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(remove: Boolean = false)
+
+GET        /remove-trading-name             controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(remove: Boolean = true)
+POST       /remove-trading-name             controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(remove: Boolean = true)
