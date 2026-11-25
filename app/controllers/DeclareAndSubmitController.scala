@@ -32,7 +32,7 @@ import views.html.DeclarationView
 import javax.inject.Inject
 import scala.concurrent.Future
 
-class DeclarationController @Inject() (
+class DeclareAndSubmitController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
   navigator: Navigator,

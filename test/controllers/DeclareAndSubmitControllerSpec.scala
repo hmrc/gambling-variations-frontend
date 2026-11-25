@@ -24,7 +24,7 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import views.html.DeclarationView
 
-class DeclarationControllerSpec extends SpecBase {
+class DeclareAndSubmitControllerSpec extends SpecBase {
 
   "Declaration Controller" - {
 
@@ -43,7 +43,7 @@ class DeclarationControllerSpec extends SpecBase {
       val form = formProvider()
 
       running(application) {
-        val request = FakeRequest(GET, routes.DeclarationController.onPageLoad().url)
+        val request = FakeRequest(GET, routes.DeclareAndSubmitController.onPageLoad().url)
 
         val result = route(application, request).value
 
@@ -68,7 +68,7 @@ class DeclarationControllerSpec extends SpecBase {
       val form = formProvider()
 
       running(application) {
-        val request = FakeRequest(GET, routes.DeclarationController.onPageLoad().url)
+        val request = FakeRequest(GET, routes.DeclareAndSubmitController.onPageLoad().url)
 
         val result = route(application, request).value
 
@@ -83,7 +83,7 @@ class DeclarationControllerSpec extends SpecBase {
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.DeclarationController.onPageLoad().url)
+        val request = FakeRequest(GET, routes.DeclareAndSubmitController.onPageLoad().url)
 
         val result = route(application, request).value
 
