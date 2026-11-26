@@ -38,6 +38,7 @@ class Module extends AbstractModule {
     bind(classOf[ControllingBodyDetailsDataRequiredAction]).to(classOf[ControllingBodyDetailsDataRequiredActionImpl]).asEagerSingleton()
     bind(classOf[GamblingReturnPeriodsDataRequiredAction]).to(classOf[GamblingReturnPeriodsDataRequiredActionImpl]).asEagerSingleton()
     bind(classOf[GroupMembersDataRequiredAction]).to(classOf[GroupMembersDataRequiredActionImpl]).asEagerSingleton()
+    bind(classOf[GroupMemberDetailsDataRequiredAction]).to(classOf[GroupMemberDetailsDataRequiredActionImpl]).asEagerSingleton()
     // For session based storage instead of cred based, change to SessionIdentifierAction
     bind(classOf[AuthorisedAction]).to(classOf[DefaultAuthorisedAction]).asEagerSingleton()
 

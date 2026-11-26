@@ -20,6 +20,7 @@ import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import models.BusinessType.Unincorporatedbody
 import models.controllingbody.ControllingBodyDetails
+import models.groupmemberdetails.MemberDetailsFixtures
 import models.groupmembers.{GroupMember, GroupMembers}
 import models.licencespremises.{LicencesAndPremises, PremisesDetails, PremisesDetailsResponse}
 import models.*
@@ -909,6 +910,57 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
 
       recoverToSucceededIf[UpstreamErrorResponse] {
         connector.getGroupMembers(mgdRegNumber)
+      }
+    }
+  }
+
+  "GamblingConnector.getMemberDetails" should {
+
+    val businessPartnerNumber = MemberDetailsFixtures.businessPartnerNumber
+
+    "return MemberDetails when backend returns 200" in {
+
+      wireMockServer.stubFor(
+        get(urlEqualTo(s"/gambling/member-details/mgd/$mgdRegNumber/$businessPartnerNumber"))
+          .willReturn(okJson(MemberDetailsFixtures.payload.toString))
+      )
+
+      connector.getMemberDetails(mgdRegNumber, businessPartnerNumber).futureValue mustBe MemberDetailsFixtures.memberDetails
+    }
+
+    "throw RuntimeException when backend returns invalid member details" in {
+
+      wireMockServer.stubFor(
+        get(urlEqualTo(s"/gambling/member-details/mgd/$mgdRegNumber/$businessPartnerNumber"))
+          .willReturn(okJson("""{ "mgdRegNumber": "XWM00000001020", "tradeClass": 10 }"""))
+      )
+
+      recoverToSucceededIf[RuntimeException] {
+        connector.getMemberDetails(mgdRegNumber, businessPartnerNumber)
+      }
+    }
+
+    "return UpstreamErrorResponse when backend returns 404" in {
+
+      wireMockServer.stubFor(
+        get(urlEqualTo(s"/gambling/member-details/mgd/$mgdRegNumber/$businessPartnerNumber"))
+          .willReturn(aResponse().withStatus(404))
+      )
+
+      recoverToSucceededIf[UpstreamErrorResponse] {
+        connector.getMemberDetails(mgdRegNumber, businessPartnerNumber)
+      }
+    }
+
+    "return UpstreamErrorResponse when backend returns 500" in {
+
+      wireMockServer.stubFor(
+        get(urlEqualTo(s"/gambling/member-details/mgd/$mgdRegNumber/$businessPartnerNumber"))
+          .willReturn(serverError())
+      )
+
+      recoverToSucceededIf[UpstreamErrorResponse] {
+        connector.getMemberDetails(mgdRegNumber, businessPartnerNumber)
       }
     }
   }
