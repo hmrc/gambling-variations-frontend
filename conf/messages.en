@@ -1824,3 +1824,7 @@ registrationCancellationLocked.heading = This registration has already been canc
 registrationCancellationLocked.caption = Cancel registration
 registrationCancellationLocked.p1 = You cannot submit a new cancellation request.
 registrationCancellationLocked.link = Return to your manage your Machine Games Duty
+
+groupMembersBusinessUKIncorporated.title = Is the group member’s business incorporated in the UK?
+groupMembersBusinessUKIncorporated.heading = Is the group member’s business incorporated in the UK?
+groupMembersBusinessUKIncorporated.error.required = Select yes if the group member’s business is incorporated in the UK

@@ -361,6 +361,9 @@ POST       /change-registration-details/controlling-body-details/national-insura
 GET        /change-registration-details/controlling-body-details/business-country-incorporated        controllers.controllingbody.ControllingBodyCountryOfIncorporationController.onPageLoad(mode: Mode = NormalMode)
 POST       /change-registration-details/controlling-body-details/business-country-incorporated        controllers.controllingbody.ControllingBodyCountryOfIncorporationController.onSubmit(mode: Mode = NormalMode)
 
+GET        /change-registration-details/group-member-details/business-incorporated-uk           controllers.groupmembers.GroupMembersBusinessUKIncorporatedController.onPageLoad(mode: Mode = NormalMode)
+POST       /change-registration-details/group-member-details/business-incorporated-uk           controllers.groupmembers.GroupMembersBusinessUKIncorporatedController.onSubmit(mode: Mode = NormalMode)
+
 # CANCELLATION
 
 GET        /change-registration-details/controlling-body-details/check                            controllers.controllingbody.CheckControllingBodyDetailsController.onPageLoad()
