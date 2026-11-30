@@ -64,7 +64,7 @@ class LanguageSwitchControllerSpec extends SpecBase with MockitoSugar {
           mockControllerComponents
         )
 
-      controller.fallbackURL mustEqual routes.IndexController.onPageLoad().url
+      controller.fallbackURL mustEqual routes.PageNotFoundController.onPageLoad().url
     }
   }
 }
