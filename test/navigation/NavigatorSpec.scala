@@ -60,6 +60,10 @@ class NavigatorSpec extends SpecBase {
           routes.PageNotFoundController.onPageLoad()
       }
 
+      "should route DeclarationPage to the confirmation page (not available yet)" in {
+        navigator.nextPage(DeclarationPage, NormalMode, emptyAnswers) mustBe Call("GET", "#")
+      }
+
       "should route TradingNamePage to CheckBusinessName" in {
         navigator.nextPage(TradingNamePage, NormalMode, emptyAnswers) mustBe
           controllers.businessname.routes.CheckBusinessNameController.onPageLoad()
@@ -314,6 +318,11 @@ class NavigatorSpec extends SpecBase {
             navigator.nextPage(page, CheckMode, answers) mustBe routes.ChangeRegistrationDetailsController.onPageLoad()
           }
         }
+
+      "should route DeclarationPage to the change registration details summary in CheckMode" in {
+        navigator.nextPage(DeclarationPage, CheckMode, emptyAnswers) mustBe
+          routes.ChangeRegistrationDetailsController.onPageLoad()
+      }
 
       "should preserve check mode navigation for a controlling body business name" in {
         navigator.nextPage(ControllingBodyBusinessNamePage, CheckMode, emptyAnswers) mustBe

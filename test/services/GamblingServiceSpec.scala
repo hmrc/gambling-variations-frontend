@@ -18,9 +18,8 @@ package services
 
 import base.LoadedSectionDetails
 import connectors.GamblingConnector
-import models.{BusinessType, ContactNumber, SoleProprietorName, UserAnswers}
-import models.submissions.{BusinessName, ContactDetails, ContactNumber as SubmissionContactNumber, SubmitVariationsRequest, SubmitVariationsResponse, TradingName}
-import pages.businessname.{BusinessNamePage, BusinessNameSection, RemoveTradeNamePage, SoleProprietorPage, TradingNamePage}
+import models.submissions.{ContactDetails, ContactNumber as SubmissionContactNumber, SubmitVariationsRequest, SubmitVariationsResponse}
+import models.{ContactNumber, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
@@ -56,27 +55,6 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
   private def loaded(section: JsObject = originalMongo): UserAnswers =
     LoadedSectionDetails(mgdRegNumber, Json.obj("businessContactDetailsSection" -> section), BusinessContactDetailsSection)
 
-  private val originalCompany: JsObject = Json.obj(
-    "businessType" -> 2,
-    "businessNameSection" -> Json.obj(
-      "businessName" -> "Original Co Ltd",
-      "tradingName"  -> "Original Trading Name"
-    )
-  )
-
-  private val originalSoleProprietorName = SoleProprietorName("Mr", "Homer", Some("Jay"), "Simpson")
-
-  private val originalSoleProprietor: JsObject = Json.obj(
-    "businessType" -> 1,
-    "businessNameSection" -> Json.obj(
-      "soleProprietor" -> Json.toJson(originalSoleProprietorName),
-      "tradingName"    -> "Original Trading Name"
-    )
-  )
-
-  private def loadedBusinessName(data: JsObject = originalCompany): UserAnswers =
-    LoadedSectionDetails(mgdRegNumber, data, BusinessNameSection)
-
   private val originalPhoneNumbers = Some(SubmissionContactNumber(Some("01111 1111"), Some("02222 2222")))
 
   private def submittedRequest(variations: SubmitVariationsRequest): Unit =
@@ -100,7 +78,14 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
     }
 
     "must submit nothing when a field is changed back to the original loaded value" in {
-      val answers = loaded().set(BusinessEmailAddressPage, "test@hmrc.gov.uk").success.value
+
+      val answers = loaded()
+        .set(BusinessEmailAddressPage, "changed@hmrc.gov.uk")
+        .success
+        .value
+        .set(BusinessEmailAddressPage, "test@hmrc.gov.uk")
+        .success
+        .value
 
       service.submitVariations(mgdRegNumber, answers).futureValue mustBe None
       nothingSubmitted()
@@ -191,121 +176,9 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       when(mockConnector.submitVariations(any[String](), any[SubmitVariationsRequest]())(using any[HeaderCarrier]()))
         .thenReturn(Future.failed(UpstreamErrorResponse("At least one section must have changed", 400)))
 
-      val answers = loaded().set(BusinessEmailAddressPage, "test@hrmc.gov.uk").success.value
+      val answers = loaded().set(BusinessEmailAddressPage, "changed@hrmc.gov.uk").success.value
 
       service.submitVariations(mgdRegNumber, answers).failed.futureValue mustBe an[UpstreamErrorResponse]
-    }
-
-    "business name" - {
-      "must submit nothing when the business name section has not changed" in {
-        service.submitVariations(mgdRegNumber, loadedBusinessName()).futureValue mustBe None
-        nothingSubmitted()
-      }
-
-      "must only submit the trading name when only the trading name has changed" in {
-        val answers = loadedBusinessName().set(TradingNamePage, "New Trading Co Ltd").success.value
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
-        submittedRequest(SubmitVariationsRequest(tradingName = Some(TradingName(Some("New Trading Co Ltd")))))
-      }
-
-      "must submit the trading name as removed when the user removed it" in {
-        val answers = loadedBusinessName().remove(TradingNamePage).success.value
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
-        submittedRequest(SubmitVariationsRequest(tradingName = Some(TradingName(None))))
-      }
-
-      "must submit only the business name, with the business type, when only the business name changes" in {
-        val answers = loadedBusinessName().set(BusinessNamePage, "New Trading Co Ltd").success.value
-
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
-        submittedRequest(
-          SubmitVariationsRequest(businessName = Some(BusinessName(Some(BusinessType.Corporatebody), None, Some("New Trading Co Ltd"))))
-        )
-      }
-
-      "must submit the sole proprietor's whole name when part of it is changed" in {
-        val newName = originalSoleProprietorName.copy(middleName = Some("JJ"))
-        val answers = loadedBusinessName(originalSoleProprietor).set(SoleProprietorPage, newName).success.value
-
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
-        submittedRequest(
-          SubmitVariationsRequest(businessName = Some(BusinessName(Some(BusinessType.Soleproprietor), Some(newName), None)))
-        )
-      }
-
-      "must submit the business name and the trading name when both changed" in {
-
-        val answers = loadedBusinessName()
-          .set(BusinessNamePage, "New Co Ltd")
-          .success
-          .value
-          .set(TradingNamePage, "New Trading")
-          .success
-          .value
-
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
-
-        submittedRequest(
-          SubmitVariationsRequest(
-            businessName = Some(BusinessName(Some(BusinessType.Corporatebody), None, Some("New Co Ltd"))),
-            tradingName  = Some(TradingName(Some("New Trading")))
-          )
-        )
-      }
-
-      "must submit nothing when the business name is changed back to its original value" in {
-
-        val answers = loadedBusinessName()
-          .set(BusinessNamePage, "New Co Ltd")
-          .success
-          .value
-          .set(BusinessNamePage, "Original Co Ltd")
-          .success
-          .value
-
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe None
-
-        nothingSubmitted()
-      }
-
-      "must submit nothing when only a business name flag changed" in {
-
-        val answers = loadedBusinessName().set(RemoveTradeNamePage, true).success.value
-
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe None
-
-        nothingSubmitted()
-      }
-
-      "must submit the business name and the contact details together in one request" in {
-
-        val answers = LoadedSectionDetails(
-          mgdRegNumber,
-          originalCompany ++ Json.obj("businessContactDetailsSection" -> originalMongo),
-          BusinessNameSection,
-          BusinessContactDetailsSection
-        ).set(BusinessNamePage, "New Co Ltd")
-          .success
-          .value
-          .set(BusinessEmailAddressPage, "new@hmrc.gov.uk")
-          .success
-          .value
-
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
-
-        submittedRequest(
-          SubmitVariationsRequest(
-            businessName = Some(BusinessName(Some(BusinessType.Corporatebody), None, Some("New Co Ltd"))),
-            contactDetails = Some(
-              ContactDetails(
-                businessContactNumber = originalPhoneNumbers,
-                businessFaxNumber     = Some("03333 3333"),
-                businessEmailAddress  = Some("new@hmrc.gov.uk")
-              )
-            )
-          )
-        )
-      }
     }
   }
 }

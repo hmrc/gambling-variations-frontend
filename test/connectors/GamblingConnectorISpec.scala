@@ -18,12 +18,13 @@ package connectors
 
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock.*
+import models.*
 import models.BusinessType.Unincorporatedbody
 import models.controllingbody.ControllingBodyDetails
 import models.groupmemberdetails.MemberDetailsFixtures
 import models.groupmembers.{GroupMember, GroupMembers}
 import models.licencespremises.{LicencesAndPremises, PremisesDetails, PremisesDetailsResponse}
-import models.*
+import models.submissions.{ContactDetails as SubmissionContactDetails, ContactNumber as SubmissionContactNumber, SubmitVariationsRequest, SubmitVariationsResponse}
 import org.mockito.Mockito
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.concurrent.ScalaFutures.convertScalaFuture
@@ -32,7 +33,7 @@ import org.scalatest.wordspec.AsyncWordSpec
 import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
 import repositories.SessionRepository
-import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
+import uk.gov.hmrc.http.{HeaderCarrier, JsValidationException, UpstreamErrorResponse}
 
 import java.time.LocalDate
 import scala.concurrent.ExecutionContext
@@ -771,7 +772,41 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
         connector.getControllingBodyDetails(mgdRegNumber)
       }
     }
+  }
 
+  "GamblingConnector.submitVariations" should {
+
+    "POST the contact details under businessContactDetailsSection and read the acknowledgement" in {
+      wireMockServer.stubFor(
+        post(urlEqualTo(s"/gambling/submit-variation/mgd/$mgdRegNumber"))
+          .withHeader("Content-Type", containing("application/json"))
+          .withRequestBody(equalToJson(submitVariationsRequestJson))
+          .willReturn(okJson(submitVariationsResponseJson))
+      )
+
+      connector.submitVariations(mgdRegNumber, submitVariationsRequest).map(_ mustBe submitVariationsResponse)
+    }
+
+    Seq(400, 500).foreach { status =>
+      s"fail with UpstreamErrorResponse when the backend returns $status" in {
+        wireMockServer.stubFor(
+          post(urlEqualTo(s"/gambling/submit-variation/mgd/$mgdRegNumber"))
+            .willReturn(aResponse().withStatus(status).withBody("At least one section must have changed"))
+        )
+
+        recoverToExceptionIf[UpstreamErrorResponse](connector.submitVariations(mgdRegNumber, submitVariationsRequest))
+          .map(_.statusCode mustBe status)
+      }
+    }
+
+    "fail with JsValidationException when the backend's response has no acknowledgement reference, i.e. schema issue" in {
+      wireMockServer.stubFor(
+        post(urlEqualTo(s"/gambling/submit-variation/mgd/$mgdRegNumber"))
+          .willReturn(okJson("""{"submissionTimestamp": "2026-11-26T16:01:15Z"}"""))
+      )
+
+      recoverToSucceededIf[JsValidationException](connector.submitVariations(mgdRegNumber, submitVariationsRequest))
+    }
   }
 
   "GamblingConnector.getGroupMembers" should {
@@ -985,6 +1020,39 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
 object GamblingConnectorISpec {
 
   private val mgdRegNumber = "XWM00000001762"
+
+  val submitVariationsRequest: SubmitVariationsRequest = SubmitVariationsRequest(
+    contactDetails = Some(
+      SubmissionContactDetails(
+        businessContactNumber = Some(SubmissionContactNumber(phoneNumber = Some("1111 1111 1111"), mobilePhoneNumber = Some("2222 2222 2222"))),
+        businessFaxNumber     = None,
+        businessEmailAddress  = Some("wild-horses@rollingstones.co.uk")
+      )
+    )
+  )
+
+  // The body backend reads
+  val submitVariationsRequestJson: String =
+    """{
+      |   "businessContactDetailsSection": {
+      |     "businessContactNumber": {
+      |       "phoneNumber": "1111 1111 1111",
+      |       "mobilePhoneNumber": "2222 2222 2222"
+      |     },
+      |     "businessEmailAddress": "wild-horses@rollingstones.co.uk"
+      |   }
+      |}
+      |""".stripMargin
+
+  val submitVariationsResponse: SubmitVariationsResponse =
+    SubmitVariationsResponse(acknowledgementReference = "nullnullSiebenHomerSimpson", submissionTimestamp = "2026-11-26T16:01:16Z")
+
+  val submitVariationsResponseJson: String =
+    """{
+      |"acknowledgementReference": "nullnullSiebenHomerSimpson",
+      |"submissionTimestamp": "2026-11-26T16:01:16Z"
+      |}
+      |""".stripMargin
 
   val businessContactDetails: BusinessContactDetails = BusinessContactDetails(
     mgdRegNumber      = "ABC12345678901",
