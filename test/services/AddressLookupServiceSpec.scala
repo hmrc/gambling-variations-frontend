@@ -62,7 +62,7 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
 
         config.version mustBe 2
         config.options.continueUrl mustBe
-          "http://localhost:9000/manage-gambling-tax/address-lookup/callback"
+          "http://localhost:9000/manage-gambling-tax/change-registration-details/address-lookup/callback"
         config.options.homeNavHref mustBe "http://gambling-variations/home"
         config.options.accessibilityFooterUrl mustBe
           "http://localhost:12346/accessibility-statement/gambling-variations-frontend"

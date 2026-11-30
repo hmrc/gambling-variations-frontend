@@ -279,7 +279,7 @@ class Navigator @Inject() () {
         else
           controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
     case _ =>
-      _ => routes.ChangeRegistrationDetailsController.onPageLoad()
+      _ => routes.PageNotFoundController.onPageLoad()
   }
 
   private val checkRouteMap: PartialFunction[Page, UserAnswers => Call] = {
