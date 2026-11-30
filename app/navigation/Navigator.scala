@@ -262,22 +262,13 @@ class Navigator @Inject() () {
 
     // Cancellation
     case CancelRegistrationDatePage =>
-      ua =>
-        ua.get(GroupMemberPage) match {
-          case Some(true)  => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
-          case Some(false) => controllers.cancellation.routes.ReasonForCancellationController.onPageLoad()
-          case _           => routes.SystemErrorController.onPageLoad()
-        }
+      userAnswers => navigateCancelRegistrationDatePage(userAnswers)
     case ReasonForCancellationPage =>
       userAnswers => navigateReasonForCancellationPage(userAnswers)
     case ChangeGroupRegistrationNumberPage =>
       _ => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
     case RegistrationCancellationDeclarationPage =>
-      userAnswers =>
-        if (userAnswers.get(GroupMemberPage).contains(true))
-          controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoadGroup()
-        else
-          controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
+      userAnswers => navigateRegistrationCancellationDeclarationPage(userAnswers)
     case _ =>
       _ => routes.IndexController.onPageLoad()
   }
@@ -675,18 +666,22 @@ private def navigateReasonForCancellationPage(
       routes.SystemErrorController.onPageLoad()
   }
 
-private def navigateCheckReasonForCancellationPage(
+private def navigateCancelRegistrationDatePage(
   userAnswers: UserAnswers
 ): Call =
-  userAnswers.get(ReasonForCancellationPage) match {
-    case Some(ReasonForCancellation.BusinessIsPartOfTheGroup) =>
-      controllers.cancellation.routes.ChangeGroupRegistrationNumberController.onPageLoad()
+  userAnswers.get(GroupMemberPage) match {
+    case Some(true)  => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup()
+    case Some(false) => controllers.cancellation.routes.ReasonForCancellationController.onPageLoad()
+    case _           => routes.SystemErrorController.onPageLoad()
+  }
 
-    case Some(_) =>
-      controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
-
-    case None =>
-      routes.SystemErrorController.onPageLoad()
+private def navigateRegistrationCancellationDeclarationPage(
+  userAnswers: UserAnswers
+): Call =
+  userAnswers.get(GroupMemberPage) match {
+    case Some(true)  => controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoadGroup()
+    case Some(false) => controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
+    case _           => routes.SystemErrorController.onPageLoad()
   }
 
 private def navigateControllingBodyAddTradingNameYesNoPage(answers: UserAnswers): Call =

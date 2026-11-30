@@ -361,7 +361,7 @@ class NavigatorSpec extends SpecBase {
 
             navigator.nextPage(CancelRegistrationDatePage, NormalMode, answers) mustBe
               controllers.cancellation.routes.CheckRegistrationCancellationDetailsController
-                .onPageLoad()
+                .onPageLoadGroup()
           }
 
           "should route ReasonForCancellationPage to group registration number when the business is part of a group" in {
@@ -413,7 +413,7 @@ class NavigatorSpec extends SpecBase {
             val answers = emptyAnswers.set(GroupMemberPage, true).success.value
 
             navigator.nextPage(CancelRegistrationDatePage, NormalMode, answers) mustBe
-              controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
+              controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup()
           }
 
           "should route RegistrationCancellationDeclarationPage to non-group confirmation when not a group member" in {
