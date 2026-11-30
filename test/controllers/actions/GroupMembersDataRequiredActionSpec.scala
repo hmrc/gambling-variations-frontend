@@ -206,7 +206,7 @@ object GroupMembersDataRequiredActionSpec {
     businessName          = Some("Current Member Ltd"),
     crn                   = Some("12345678"),
     foreignCorporateRef   = Some("FCR123"),
-    isRepMemberOfGroup    = Some("1"),
+    isRepMemberOfGroup    = Some(true),
     dateOfJoining         = Some(LocalDate.of(2025, 5, 31)),
     dateOfLeaving         = None,
     emailAddr             = Some("test@example.com"),
@@ -219,7 +219,7 @@ object GroupMembersDataRequiredActionSpec {
     businessName          = Some("Former Member Ltd"),
     crn                   = None,
     foreignCorporateRef   = None,
-    isRepMemberOfGroup    = Some("0"),
+    isRepMemberOfGroup    = Some(false),
     dateOfJoining         = Some(LocalDate.of(2013, 2, 1)),
     dateOfLeaving         = Some(LocalDate.of(2023, 3, 1)),
     emailAddr             = None,
@@ -236,13 +236,13 @@ object GroupMembersDataRequiredActionSpec {
         "businessName"        -> "Current Member Ltd",
         "crn"                 -> "12345678",
         "foreignCorporateRef" -> "FCR123",
-        "isRepMemberOfGroup"  -> "1",
+        "isRepMemberOfGroup"  -> true,
         "dateOfJoining"       -> "2025-05-31",
         "emailAddr"           -> "test@example.com"
       ),
       "0200001772" -> Json.obj(
         "businessName"       -> "Former Member Ltd",
-        "isRepMemberOfGroup" -> "0",
+        "isRepMemberOfGroup" -> false,
         "dateOfJoining"      -> "2013-02-01",
         "dateOfLeaving"      -> "2023-03-01"
       )
