@@ -36,7 +36,7 @@ case object PremisesAddressListViewModel {
           value = ValueViewModel(address).withCssClass("govuk-!-width-one-half"),
           actions = Seq(
             ActionItem(
-              href               = controllers.licencespremises.routes.LicencesPremisesAddressLookupController.initialise(index).url,
+              href               = controllers.licencespremises.routes.LicencesPremisesAddressLookupController.initialise(Some(index)).url,
               content            = "site.change",
               visuallyHiddenText = Some(Seq(addr.address1, addr.postcode).flatten.mkString(", "))
             ),

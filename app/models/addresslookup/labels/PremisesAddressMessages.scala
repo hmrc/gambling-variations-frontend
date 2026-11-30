@@ -20,7 +20,6 @@ import models.addresslookup.LookupPageLabels
 import play.api.i18n.Messages
 
 object PremisesAddressMessages {
-
   def lookupPageLabels(implicit messages: Messages): LookupPageLabels = LookupPageLabels(
     title                      = Some("premisesAddressesLookupAddress.title"),
     heading                    = Some("premisesAddressesLookupAddress.heading"),
@@ -30,5 +29,5 @@ object PremisesAddressMessages {
     noResultsFoundMessage      = Some("premisesAddressesLookupAddress.noResults"),
     resultLimitExceededMessage = Some("premisesAddressesLookupAddress.tooManyResults"),
     manualAddressLinkText      = Some("premisesAddressesLookupAddress.manualAddress")
-  )
+  ).messages
 }

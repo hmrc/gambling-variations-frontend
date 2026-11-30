@@ -18,8 +18,7 @@ package controllers.licencespremises
 
 import config.FrontendAppConfig
 import controllers.actions.*
-import controllers.routes
-import models.Address
+import models.{Address, UserAnswers}
 import models.addresslookup.SectionConfig
 import models.addresslookup.labels.AddressLookupSectionLabels
 import models.licencespremises.PremisesDetails
@@ -48,7 +47,7 @@ class LicencesPremisesAddressLookupController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  def initialise(premisesAddressIndex: Int): Action[AnyContent] = {
+  def initialise(premisesAddressIndex: Option[Int]): Action[AnyContent] = {
     (authorise andThen getData andThen requireData).async { implicit request =>
       // we save the url to use within the flatmap, so we can gracefully save the premises address list index then yield a redirect
       val addressLookupUrl: Future[String] = addressLookupService
@@ -62,51 +61,48 @@ class LicencesPremisesAddressLookupController @Inject() (
         )
       // for Premises Address List we need to know the index of the address we're changing, so we save to User Answers
       // and then retrieve in the callback function
-      for {
-        answersWithIndex <- Future.fromTry(request.userAnswers.set(PremisesAddressIndexPage, premisesAddressIndex))
-        _                <- sessionRepository.set(answersWithIndex)
-        redirect         <- addressLookupUrl.map(Redirect(_))
-      } yield redirect
+      if (premisesAddressIndex.isDefined && premisesAddressIndex.get >= 0) {
+        for {
+          // we use .get here since we have already established the index exists above
+          answersWithIndex <- Future.fromTry(request.userAnswers.set(PremisesAddressIndexPage, premisesAddressIndex.get))
+          _                <- sessionRepository.set(answersWithIndex)
+          redirect         <- addressLookupUrl.map(Redirect(_))
+        } yield redirect
+      } else {
+        addressLookupUrl.map(Redirect(_))
+      }
     }
   }
 
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      /** we check for the index in User Answers and send to error without, since we would have no record of which to change without it.
-        */
-      request.userAnswers
-        .get(PremisesAddressIndexPage)
-        .fold(
-          Future.successful(Redirect(routes.SystemErrorController.onPageLoad()))
-        )(index =>
-          val premisesAddressList: Seq[PremisesDetails] = request.userAnswers.get(PremisesAddressListPage).getOrElse(Seq.empty)
-          for {
-            address <- addressLookupService.retrieveAddress(id)
-            // Map the address from ADLK to a PremisesDetails object
-            // :TODO Decide whether PremisesDetails needs to exist as opposed to having Address only
-            premisesAddress <- Future.successful(
-                                 PremisesDetails(request.userAnswers.id,
-                                                 Some(address.address1),
-                                                 address.address2,
-                                                 address.address3,
-                                                 address.address4,
-                                                 address.postcode,
-                                                 Some(LocalDate.now())
-                                                )
-                               )
-            // update the address list with the individual address
-            // :TODO Find out if .updated() morphs original data
-            newAddressList <- Future.successful(premisesAddressList.updated(index, premisesAddress))
-            userAnswersWithAddress <- Future.fromTry(
-                                        request.userAnswers
-                                          .set(PremisesAddressListPage, newAddressList)
-                                          .flatMap(_.set(IsleMOrChannelFlagPage, isIomOrCiAddress(address)))
-                                          .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
-                                          .flatMap(_.set(LicencesPremisesDetailsChangesPage, newAddressList != premisesAddressList))
-                                      )
-            _ <- sessionRepository.set(userAnswersWithAddress)
-          } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad())
-        )
+      val ua = request.userAnswers
+      val premisesAddressList: Seq[PremisesDetails] = ua.get(PremisesAddressListPage).getOrElse(Seq.empty)
+      for {
+        address <- addressLookupService.retrieveAddress(id)
+        // Map the address from ADLK to a PremisesDetails object
+        // :TODO Decide whether PremisesDetails needs to exist as opposed to having Address only
+        premisesAddress <- Future.successful(
+                             PremisesDetails(ua.id,
+                                             Some(address.address1),
+                                             address.address2,
+                                             address.address3,
+                                             address.address4,
+                                             address.postcode,
+                                             Some(LocalDate.now())
+                                            )
+                           )
+        // update the address list with the individual address
+        // :TODO Find out if .updated() morphs original data
+        newAddressList <- appendNewAddress(ua, premisesAddressList, premisesAddress)
+        userAnswersWithAddress <- Future.fromTry(
+                                    ua.set(PremisesAddressListPage, newAddressList)
+                                      .flatMap(_.set(IsleMOrChannelFlagPage, isIomOrCiAddress(address)))
+                                      .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
+                                      .flatMap(_.set(LicencesPremisesDetailsChangesPage, newAddressList != premisesAddressList))
+                                  )
+        _ <- sessionRepository.set(userAnswersWithAddress)
+      } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad())
     }
 
   private def isIomOrCiAddress(address: Address): Boolean =
@@ -117,4 +113,12 @@ class LicencesPremisesAddressLookupController @Inject() (
       normalised.startsWith("JE") ||
       normalised.startsWith("GY")
     }
+
+  /** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
+    */
+  private def appendNewAddress(ua: UserAnswers, addressList: Seq[PremisesDetails], address: PremisesDetails): Future[Seq[PremisesDetails]] =
+    ua.get(PremisesAddressIndexPage)
+      .fold(
+        Future.successful(addressList :+ address)
+      )(index => Future.successful(addressList.updated(index, address)))
 }
