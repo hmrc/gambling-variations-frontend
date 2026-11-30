@@ -107,7 +107,7 @@ class ChooseReturnPeriodsController @Inject() (
                     )
 
                 val hasChanged =
-                  currentReturnPeriodsId.forall(_ != value.returnPeriodsId)
+                  !currentReturnPeriodsId.contains(value.returnPeriodsId)
 
                 val answers =
                   if (hasChanged) {

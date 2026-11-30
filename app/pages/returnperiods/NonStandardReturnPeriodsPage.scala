@@ -17,10 +17,10 @@
 package pages.returnperiods
 
 import models.NonStandardReturnPeriodsOptions
-import pages.QuestionPage
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object NonStandardReturnPeriodsPage extends QuestionPage[NonStandardReturnPeriodsOptions] {
+case object NonStandardReturnPeriodsPage extends FlagPage[NonStandardReturnPeriodsOptions] {
 
   override def path: JsPath = JsPath \ toString
 

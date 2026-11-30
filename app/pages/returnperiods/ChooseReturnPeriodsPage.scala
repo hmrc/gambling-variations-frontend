@@ -16,10 +16,10 @@
 
 package pages.returnperiods
 
-import pages.QuestionPage
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object ChooseReturnPeriodsPage extends QuestionPage[Int] {
+case object ChooseReturnPeriodsPage extends FlagPage[Int] {
 
   override def path: JsPath = JsPath \ toString
 

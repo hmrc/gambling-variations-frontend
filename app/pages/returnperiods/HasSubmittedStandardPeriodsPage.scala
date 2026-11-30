@@ -16,10 +16,10 @@
 
 package pages.returnperiods
 
-import pages.QuestionPage
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object HasSubmittedStandardPeriodsPage extends QuestionPage[Boolean] {
+case object HasSubmittedStandardPeriodsPage extends FlagPage[Boolean] {
 
   override def path: JsPath = JsPath \ "gamblingReturnPeriods" \ toString
 
