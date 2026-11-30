@@ -75,10 +75,10 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
     .success
     .value
 
-  private def getRequestNonGroup(): FakeRequest[AnyContentAsEmpty.type] =
+  private def getRequestNonGroup: FakeRequest[AnyContentAsEmpty.type] =
     FakeRequest(GET, registrationCancellationWarningRouteNonGroup)
 
-  private def getRequestGroup(): FakeRequest[AnyContentAsEmpty.type] =
+  private def getRequestGroup: FakeRequest[AnyContentAsEmpty.type] =
     FakeRequest(GET, registrationCancellationWarningRouteGroup)
 
   "RegistrationCancellationWarning Controller" - {
@@ -92,7 +92,7 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
           val application = applicationBuilder(Some(emptyUserAnswers)).build()
 
           running(application) {
-            val request = getRequestNonGroup()
+            val request = getRequestNonGroup
 
             val result = route(application, request).value
 
@@ -110,7 +110,7 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
           val application = applicationBuilder(Some(userAnswers)).build()
 
           running(application) {
-            val result = route(application, getRequestNonGroup()).value
+            val result = route(application, getRequestNonGroup).value
 
             status(result) mustEqual SEE_OTHER
             redirectLocation(result).value mustEqual
@@ -125,11 +125,11 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
           val application = applicationBuilder(Some(userAnswers)).build()
 
           running(application) {
-            val request = getRequestNonGroup()
+            val request = getRequestNonGroup
 
             val view = application.injector.instanceOf[RegistrationCancellationWarningView]
 
-            val result = route(application, getRequestNonGroup()).value
+            val result = route(application, getRequestNonGroup).value
 
             status(result) mustEqual OK
             contentAsString(result) mustEqual
@@ -144,7 +144,7 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
           val application = applicationBuilder(Some(userAnswers)).build()
 
           running(application) {
-            val result = route(application, getRequestNonGroup()).value
+            val result = route(application, getRequestNonGroup).value
 
             status(result) mustEqual SEE_OTHER
             redirectLocation(result).value mustEqual
@@ -159,7 +159,7 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
           val application = applicationBuilder(Some(userAnswers)).build()
 
           running(application) {
-            val result = route(application, getRequestNonGroup()).value
+            val result = route(application, getRequestNonGroup).value
 
             status(result) mustEqual SEE_OTHER
             redirectLocation(result).value mustEqual
@@ -260,7 +260,7 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
           val application = applicationBuilder(Some(emptyUserAnswersGroup)).build()
 
           running(application) {
-            val request = getRequestGroup()
+            val request = getRequestGroup
 
             val result = route(application, request).value
 
@@ -278,7 +278,7 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
           val application = applicationBuilder(Some(userAnswers)).build()
 
           running(application) {
-            val result = route(application, getRequestGroup()).value
+            val result = route(application, getRequestGroup).value
 
             status(result) mustEqual SEE_OTHER
             redirectLocation(result).value mustEqual
@@ -293,11 +293,11 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
           val application = applicationBuilder(Some(userAnswers)).build()
 
           running(application) {
-            val request = getRequestGroup()
+            val request = getRequestGroup
 
             val view = application.injector.instanceOf[RegistrationCancellationWarningView]
 
-            val result = route(application, getRequestGroup()).value
+            val result = route(application, getRequestGroup).value
 
             status(result) mustEqual OK
             contentAsString(result) mustEqual
@@ -312,7 +312,7 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
           val application = applicationBuilder(Some(userAnswers)).build()
 
           running(application) {
-            val result = route(application, getRequestGroup()).value
+            val result = route(application, getRequestGroup).value
 
             status(result) mustEqual SEE_OTHER
             redirectLocation(result).value mustEqual

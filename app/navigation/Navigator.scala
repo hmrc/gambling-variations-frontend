@@ -28,7 +28,7 @@ import navigation.PartnerDetailsNavigator.{partnerDetailsCheckRoutes, partnerDet
 import pages.*
 import pages.businessaddress.*
 import pages.businessname.*
-import pages.cancellation.{CancelRegistrationDatePage, ChangeGroupRegistrationNumberPage, ReasonForCancellationPage, RegistrationCancellationDeclarationPage}
+import pages.cancellation.*
 import pages.contactdetails.*
 import pages.controllingbody.*
 import pages.correspondencedetails.*
@@ -263,6 +263,8 @@ class Navigator @Inject() () {
     // Cancellation
     case CancelRegistrationDatePage =>
       userAnswers => navigateCancelRegistrationDatePage(userAnswers)
+    case RegistrationCancellationCancelAgainYesNoPage =>
+      userAnswers => navigateRegistrationCancellationCancelAgainYesNoPage(userAnswers)
     case ReasonForCancellationPage =>
       userAnswers => navigateReasonForCancellationPage(userAnswers)
     case ChangeGroupRegistrationNumberPage =>
@@ -672,6 +674,15 @@ private def navigateCancelRegistrationDatePage(
   userAnswers.get(GroupMemberPage) match {
     case Some(true)  => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup()
     case Some(false) => controllers.cancellation.routes.ReasonForCancellationController.onPageLoad()
+    case _           => routes.SystemErrorController.onPageLoad()
+  }
+
+private def navigateRegistrationCancellationCancelAgainYesNoPage(
+  userAnswers: UserAnswers
+): Call =
+  userAnswers.get(GroupMemberPage) match {
+    case Some(true)  => controllers.cancellation.routes.CancelRegistrationDateController.onPageLoadGroup()
+    case Some(false) => controllers.cancellation.routes.CancelRegistrationDateController.onPageLoad()
     case _           => routes.SystemErrorController.onPageLoad()
   }
 

@@ -61,7 +61,7 @@ class CancelRegistrationDateController @Inject() (
 
   def onPageLoad(): Action[AnyContent] =
     (authorise andThen getData andThen requireData) { implicit request =>
-      checkScreen(request.userAnswers, CurrentScreen.Cancel, false) {
+      checkScreen(request.userAnswers, CurrentScreen.Cancel, isGroupRoute = false) {
         request.userAnswers
           .get(DateOfRegistrationPage)
           .fold(
@@ -154,7 +154,7 @@ class CancelRegistrationDateController @Inject() (
 
   def onPageLoadGroup(): Action[AnyContent] =
     (authorise andThen getData andThen requireData) { implicit request =>
-      checkScreen(request.userAnswers, CurrentScreen.Cancel, true) {
+      checkScreen(request.userAnswers, CurrentScreen.Cancel, isGroupRoute = true) {
         request.userAnswers.get(DateOfRegistrationPage).fold(systemErrorRedirect) { dateOfRegistration =>
           val maximumValidDate =
             LocalDate.now(clock).plusDays(14)
