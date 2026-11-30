@@ -1,0 +1,3 @@
+
+GET        /pub-tenant/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(businessPartnerNumber: String, mode: Mode = NormalMode)
+POST       /pub-tenant/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(businessPartnerNumber: String, mode: Mode = NormalMode)
