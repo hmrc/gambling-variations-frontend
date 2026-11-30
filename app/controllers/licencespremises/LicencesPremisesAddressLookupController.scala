@@ -99,7 +99,8 @@ class LicencesPremisesAddressLookupController @Inject() (
                                       .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
                                       .flatMap(_.set(LicencesPremisesDetailsChangesPage, newAddressList != premisesAddressList))
                                   )
-        _ <- sessionRepository.set(userAnswersWithAddress)
+        finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
+        _            <- sessionRepository.set(finalAnswers)
       } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad())
     }
 
@@ -117,6 +118,6 @@ class LicencesPremisesAddressLookupController @Inject() (
   private def appendNewAddress(ua: UserAnswers, addressList: Seq[PremisesDetails], address: PremisesDetails): Future[Seq[PremisesDetails]] =
     ua.get(PremisesAddressIndexPage)
       .fold(
-        Future.successful(addressList ++ Seq(address))
+        Future.successful(addressList :+ address)
       )(index => Future.successful(addressList.updated(index, address)))
 }
