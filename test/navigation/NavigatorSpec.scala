@@ -292,6 +292,59 @@ class NavigatorSpec extends SpecBase {
 
       "return period navigation" - {
 
+        "should route NonStandardReturnPeriodsPage to ChooseReturnPeriods when SwitchToStandard is selected" in {
+          val answers =
+            emptyAnswers
+              .set(
+                NonStandardReturnPeriodsPage,
+                NonStandardReturnPeriodsOptions.SwitchToStandard
+              )
+              .success
+              .value
+
+          navigator.nextPage(NonStandardReturnPeriodsPage, NormalMode, answers) mustBe
+            controllers.returnperiods.routes.ChooseReturnPeriodsController
+              .onPageLoad(NormalMode)
+        }
+
+        "should route NonStandardReturnPeriodsPage to the first non-standard period date when KeepNonStandardAndChangeDates is selected" in {
+          val answers =
+            emptyAnswers
+              .set(
+                NonStandardReturnPeriodsPage,
+                NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates
+              )
+              .success
+              .value
+
+          navigator.nextPage(NonStandardReturnPeriodsPage, NormalMode, answers) mustBe
+            controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+              .onPageLoad(1, NormalMode)
+        }
+
+        "should route NonStandardReturnPeriodsPage to ChangeRegistrationDetails when KeepNonStandard is selected" in {
+          val answers =
+            emptyAnswers
+              .set(
+                NonStandardReturnPeriodsPage,
+                NonStandardReturnPeriodsOptions.KeepNonStandard
+              )
+              .success
+              .value
+
+          navigator.nextPage(NonStandardReturnPeriodsPage, NormalMode, answers) mustBe
+            routes.ChangeRegistrationDetailsController.onPageLoad()
+        }
+
+        "should route NonStandardReturnPeriodsPage to SystemError when unanswered" in {
+          navigator.nextPage(
+            NonStandardReturnPeriodsPage,
+            NormalMode,
+            emptyAnswers
+          ) mustBe
+            routes.SystemErrorController.onPageLoad()
+        }
+
         "should route ChooseReturnPeriodsPage to the first non-standard period date page" in {
           navigator.nextPage(ChooseReturnPeriodsPage, NormalMode, emptyAnswers) mustBe
             controllers.returnperiods.routes.EnterNonStandardPeriodDateController

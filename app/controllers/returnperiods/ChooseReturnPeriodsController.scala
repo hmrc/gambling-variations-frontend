@@ -18,7 +18,7 @@ package controllers.returnperiods
 
 import controllers.actions.*
 import forms.returnperiods.ChooseReturnPeriodsFormProvider
-import models.{CheckMode, ChooseReturnPeriods, Mode, NoReturnPeriodsSet, NormalMode, ReturnPeriodsVariant, StandardReturnPeriodsOptions, UserAnswers}
+import models.{CheckMode, ChooseReturnPeriods, Mode, NoReturnPeriodsSet, NonStandardReturnPeriodsOptions, NormalMode, ReturnPeriodsVariant, StandardReturnPeriodsOptions, UserAnswers}
 import navigation.Navigator
 import pages.returnperiods.*
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -213,13 +213,20 @@ class ChooseReturnPeriodsController @Inject() (
           .map {
 
             case true =>
-              userAnswers.get(NonStandardNotLastReturnPeriodsYesNoPage) match {
+              userAnswers.get(NonStandardReturnPeriodsPage) match {
 
-                case Some(true) =>
+                case Some(NonStandardReturnPeriodsOptions.SwitchToStandard) =>
                   ReturnPeriodsVariant.Standard
 
                 case _ =>
-                  ReturnPeriodsVariant.NonStandard
+                  userAnswers.get(NonStandardNotLastReturnPeriodsYesNoPage) match {
+
+                    case Some(true) =>
+                      ReturnPeriodsVariant.Standard
+
+                    case _ =>
+                      ReturnPeriodsVariant.NonStandard
+                  }
               }
 
             case false =>

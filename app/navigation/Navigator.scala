@@ -188,9 +188,8 @@ class Navigator @Inject() () {
     case BusinessAddressAdditionalInformationPage =>
       _ => controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad()
 
-    // Return Periods
-    //    case NonStandardReturnPeriodsPage =>
-    //      userAnswers => controllers.returnperiods.routes.ReturnPeriodsController.onPageLoad(NormalMode) // change it
+    case NonStandardReturnPeriodsPage =>
+      userAnswers => navigateNonStandardReturnPeriodsPage(userAnswers)
 
     case ReturnPeriodsChoicePage =>
       userAnswers => controllers.returnperiods.routes.ChooseReturnPeriodsController.onPageLoad(NormalMode)
@@ -312,6 +311,27 @@ class Navigator @Inject() () {
         typeChangeRoutes(userAnswers).applyOrElse(page, combinedNormalRoutes(_)(userAnswers))
       case CheckMode =>
         combinedCheckRouteMap(page)(userAnswers)
+    }
+
+  private def navigateNonStandardReturnPeriodsPage(
+    userAnswers: UserAnswers
+  ): Call =
+    userAnswers.get(NonStandardReturnPeriodsPage) match {
+
+      case Some(NonStandardReturnPeriodsOptions.SwitchToStandard) =>
+        controllers.returnperiods.routes.ChooseReturnPeriodsController
+          .onPageLoad(NormalMode)
+
+      case Some(NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates) =>
+        controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+          .onPageLoad(1, NormalMode)
+
+      case Some(NonStandardReturnPeriodsOptions.KeepNonStandard) =>
+        controllers.routes.ChangeRegistrationDetailsController
+          .onPageLoad()
+
+      case None =>
+        routes.SystemErrorController.onPageLoad()
     }
 
   private def navigateNonStandardNotLastReturnPeriodsYesNoPage(answers: UserAnswers): Call =
