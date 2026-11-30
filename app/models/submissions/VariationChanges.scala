@@ -16,11 +16,25 @@
 
 package models.submissions
 
-import models.UserAnswers
+import models.{Section, UserAnswers}
 import pages.contactdetails.BusinessContactDetailsSection
+import queries.Gettable
 
-/** Which sections of the registration have a change to submit. */
+/** Determines which sections of the registration have a change to submit. */
 object VariationChanges {
-  def contactDetails(answers: UserAnswers): Boolean =
-    answers.hasChanges(BusinessContactDetailsSection)
+
+  def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
+  // Next, for example:
+  // def businessName(answers: UserAnswers): Boolean = parts(answers, BusinessNameSection, SoleProprietorPage, BusinessNamePage)
+
+  // Anything in the section differs from what was loaded: a removed value counts, a value changed back does not.
+  // Flags are not answers, so they never count.
+  private[submissions] def whole(answers: UserAnswers, section: Section): Boolean =
+    answers.hasChanges(section)
+
+  // Any part differs from what was loaded, for parts of a section sent separately
+  private[submissions] def parts(answers: UserAnswers, section: Section, pages: Gettable[?]*): Boolean = {
+    val changes = answers.changes(section)
+    pages.exists(_.path.asSingleJson(changes).isDefined)
+  }
 }

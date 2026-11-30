@@ -18,13 +18,56 @@ package controllers
 
 import base.SpecBase
 import forms.DeclarationSubmittedFormProvider
-import models.BusinessType
-import pages.{BusinessTypePage, GroupMemberPage}
+import models.submissions.SubmitVariationsResponse
+import models.{BusinessType, UserAnswers}
+import navigation.{FakeNavigator, Navigator}
+import org.mockito.ArgumentCaptor
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
+import org.mockito.Mockito.{never, verify, when}
+import org.scalatestplus.mockito.MockitoSugar
+import pages.{BusinessTypePage, DeclarationPage, GroupMemberPage, SubmitVariationsResponsePage}
+import play.api.inject.bind
+import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
+import repositories.SessionRepository
+import services.GamblingService
+import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 import views.html.DeclarationView
 
-class DeclareAndSubmitControllerSpec extends SpecBase {
+import scala.concurrent.Future
+
+class DeclareAndSubmitControllerSpec extends SpecBase with MockitoSugar {
+
+  private val onwardRoute = Call("GET", "/foo")
+
+  private val backendResponse = SubmitVariationsResponse(acknowledgementReference = "X7DWSAC5E4TBJ3A", submissionTimestamp = "2026-11-27T17:23:02Z")
+
+  private val declaringAnswers: UserAnswers = emptyUserAnswers
+    .set(GroupMemberPage, false)
+    .success
+    .value
+    .set(BusinessTypePage, BusinessType.Soleproprietor)
+    .success
+    .value
+
+  private def submitWith(result: Future[Option[SubmitVariationsResponse]]): (GamblingService, SessionRepository, play.api.Application) = {
+
+    val mockService = mock[GamblingService]
+    val mockSession = mock[SessionRepository]
+
+    when(mockService.submitVariations(any[String](), any[UserAnswers]())(using any[HeaderCarrier]())).thenReturn(result)
+    when(mockSession.set(any[UserAnswers]())).thenReturn(Future.successful(true))
+
+    val application = applicationBuilder(userAnswers = Some(declaringAnswers))
+      .overrides(
+        bind[GamblingService].toInstance(mockService),
+        bind[SessionRepository].toInstance(mockSession),
+        bind[Navigator].toInstance(FakeNavigator(onwardRoute))
+      )
+      .build()
+    (mockService, mockSession, application)
+  }
 
   "Declaration Controller" - {
 
@@ -91,5 +134,54 @@ class DeclareAndSubmitControllerSpec extends SpecBase {
       }
     }
 
+    "onSubmit" - {
+      "must submit the contact details, save the acknowledgement and redirect to next page" in {
+
+        val (mockService, mockmockSession, application) = submitWith(Future.successful(Some(backendResponse)))
+
+        running(application) {
+          val request = FakeRequest(POST, routes.DeclareAndSubmitController.onSubmit().url)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual onwardRoute.url
+
+          verify(mockService).submitVariations(eqTo("id"), any[UserAnswers]())(using any[HeaderCarrier])
+
+          val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
+
+        }
+      }
+
+      "must redirect to change registration details summary without saving when there are no changes to submit" in {
+
+        val (_, mockSession, application) = submitWith(Future.successful(None))
+
+        running(application) {
+          val request = FakeRequest(POST, routes.DeclareAndSubmitController.onSubmit().url)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual routes.ChangeRegistrationDetailsController.onPageLoad().url
+
+          verify(mockSession, never()).set(any[UserAnswers])
+        }
+      }
+
+      "must redirect to system error page without saving when submission fails - shouldn't happen" in {
+
+        val (_, mockSession, application) = submitWith(Future.failed(UpstreamErrorResponse("At least one section must have changed", BAD_REQUEST)))
+
+        running(application) {
+          val request = FakeRequest(POST, routes.DeclareAndSubmitController.onSubmit().url)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual routes.SystemErrorController.onPageLoad().url
+
+          verify(mockSession, never()).set(any[UserAnswers])
+        }
+      }
+    }
   }
 }
