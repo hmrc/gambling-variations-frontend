@@ -64,10 +64,10 @@ class AddressLookupService @Inject() (
           showConfirmChangeText = false
         ),
         manualAddressEntryConfig = ManualAddressEntryConfig(
-          line1MaxLength = 35,
-          line2MaxLength = 35,
-          line3MaxLength = 35,
-          townMaxLength  = 35,
+          line1MaxLength = 27,
+          line2MaxLength = 27,
+          line3MaxLength = 27,
+          townMaxLength  = 18,
           mandatoryFields = Map(
             "addressLine1" -> true,
             "addressLine2" -> true,
