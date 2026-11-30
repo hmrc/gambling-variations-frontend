@@ -15,14 +15,20 @@
  */
 
 package pages.licencespremises
-
-import models.licencespremises.PremisesDetailsResponse
-import pages.QuestionPage
+import org.scalatest.freespec.AnyFreeSpec
+import org.scalatest.matchers.must.Matchers
 import play.api.libs.json.JsPath
 
-case object PremisesDetailsPage extends QuestionPage[PremisesDetailsResponse] {
+class PremisesPageSpec extends AnyFreeSpec with Matchers {
+  "PremisesDetailsPage" - {
 
-  override def path: JsPath = LicencesPremisesSection.path \ toString
+    "must have the correct toString" in {
+      PremisesPage.toString mustBe "premisesDetails"
+    }
 
-  override def toString: String = "premisesDetails"
+    "must have a path corresponding to its name" in {
+      val expectedPath: JsPath = JsPath \ "licencesPremisesSection" \ "premisesDetails"
+      PremisesPage.path mustBe expectedPath
+    }
+  }
 }

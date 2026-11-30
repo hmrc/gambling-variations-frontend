@@ -16,6 +16,7 @@
 
 package models.licencespremises
 
+import models.Address
 import play.api.libs.json.{Json, OWrites, Reads}
 
 case class LicencesAndPremises(mgdRegNumber: String,
@@ -35,7 +36,7 @@ case class LicencesAndPremises(mgdRegNumber: String,
                                amusement: Option[String],
                                serveAlcohol: Option[String],
                                premisesNotCovered: Option[String],
-                               premisesDetails: Option[PremisesDetailsResponse]
+                               premisesDetails: Option[Premises]
                               )
 
 object LicencesAndPremises {

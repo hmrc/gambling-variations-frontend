@@ -16,11 +16,11 @@
 
 package pages.groupmemberdetails
 
-import models.licencespremises.PremisesDetailsResponse
+import models.licencespremises.Premises
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-final case class MemberDetailsPremisesPage(businessPartnerNumber: String) extends QuestionPage[PremisesDetailsResponse] {
+final case class MemberDetailsPremisesPage(businessPartnerNumber: String) extends QuestionPage[Premises] {
 
   override def path: JsPath = GroupMemberDetailsSection(businessPartnerNumber).path \ toString
 

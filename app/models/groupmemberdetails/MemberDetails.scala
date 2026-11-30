@@ -18,7 +18,7 @@ package models.groupmemberdetails
 
 import models.BackendFlagReads.optionalFlag
 import models.BusinessTradeClass
-import models.licencespremises.PremisesDetails
+import models.Address
 import play.api.libs.functional.syntax.*
 import play.api.libs.json.*
 
@@ -32,7 +32,7 @@ final case class MemberDetails(
   contact: MemberContact,
   trading: MemberTrading,
   licences: MemberLicences,
-  premises: Seq[PremisesDetails]
+  premises: Seq[Address]
 )
 
 final case class MemberEntity(
@@ -190,15 +190,14 @@ object MemberDetails {
   )(MemberLicences.apply)
 
   // The system date of a premises is not read, as it is not an answer (and the specification shows an invalid one)
-  private val premisesReads: Reads[PremisesDetails] = (
-    (__ \ "mgdRegNumber").readWithDefault[String]("").map(_.trim) and
-      text("address1") and
+  private val premisesReads: Reads[Address] = (
+      (__ \ "address1").read[String] and
       text("address2") and
       text("address3") and
       text("address4") and
       text("postcode")
-  )((mgdRegNumber, address1, address2, address3, address4, postcode) =>
-    PremisesDetails(mgdRegNumber, address1, address2, address3, address4, postcode, systemDate = None)
+  )((address1, address2, address3, address4, postcode) =>
+    Address(address1, address2, address3, address4, postcode, None)
   )
 
   // A member without premises may come without the premises list, which is then read as empty
@@ -207,6 +206,6 @@ object MemberDetails {
       contactReads and
       tradingReads and
       licencesReads and
-      (__ \ "premises").readWithDefault[Seq[PremisesDetails]](Nil)(Reads.seq(premisesReads))
+      (__ \ "premises").readWithDefault[Seq[Address]](Nil)(Reads.seq(premisesReads))
   )(MemberDetails.apply)
 }

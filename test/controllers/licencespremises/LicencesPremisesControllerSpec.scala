@@ -19,13 +19,13 @@ package controllers.licencespremises
 import base.SpecBase
 import forms.licencespremises.LicencesPremisesFormProvider
 import models.UserAnswers
-import models.licencespremises.{LicencesAndPremisesRadioOptions, PremisesDetails, PremisesDetailsResponse}
+import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises, PremisesDetails}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.licencespremises.{LicencesPremisesDetailsChangesPage, LicencesPremisesDetailsSubmittedPage, LicencesPremisesPage, PremisesDetailsPage}
+import pages.licencespremises.{LicencesPremisesDetailsChangesPage, LicencesPremisesDetailsSubmittedPage, LicencesPremisesPage, PremisesPage}
 import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.mvc.Call
@@ -48,7 +48,7 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
   private val emptyLicencesPremisesAnswers =
     LoadedLicencesPremises(userAnswersId, Json.obj())
 
-  private val premises = PremisesDetails(userAnswersId, Some("1 Street"), None, None, None, Some("AA1 1AA"), None)
+  private val premises = Address(Some("1 Street"), None, None, None, Some("AA1 1AA"))
 
   "LicencesAndPremisesRadioOptions Controller" - {
 
@@ -71,7 +71,7 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
     "must preselect online for a GET when the question has not been answered and there are premises" in {
 
       val userAnswers = emptyLicencesPremisesAnswers
-        .set(PremisesDetailsPage, PremisesDetailsResponse(Some(1), Seq(premises)))
+        .set(PremisesPage, Premises())
         .success
         .value
 
@@ -169,7 +169,7 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
       val mockSessionRepository = mock[SessionRepository]
 
       val userAnswers = emptyLicencesPremisesAnswers
-        .set(PremisesDetailsPage, PremisesDetailsResponse(Some(1), Seq(premises)))
+        .set(PremisesPage, Premises())
         .success
         .value
 
@@ -202,7 +202,7 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val userAnswers = emptyLicencesPremisesAnswers
-        .set(PremisesDetailsPage, PremisesDetailsResponse(Some(1), Seq(premises)))
+        .set(PremisesPage, Premises())
         .success
         .value
 

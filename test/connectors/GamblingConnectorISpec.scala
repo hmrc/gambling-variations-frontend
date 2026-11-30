@@ -22,7 +22,7 @@ import models.BusinessType.Unincorporatedbody
 import models.controllingbody.ControllingBodyDetails
 import models.groupmemberdetails.MemberDetailsFixtures
 import models.groupmembers.{GroupMember, GroupMembers}
-import models.licencespremises.{LicencesAndPremises, PremisesDetails, PremisesDetailsResponse}
+import models.licencespremises.{LicencesAndPremises, Premises, PremisesDetails}
 import models.*
 import org.mockito.Mockito
 import org.scalatest.BeforeAndAfterAll
@@ -641,10 +641,8 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
            |  "serveAlcohol": "0",
            |  "premisesNotCovered": "0",
            |  "premisesDetails": {
-           |    "totalRows": 2,
            |    "premises": [
            |      {
-           |        "mgdRegNumber": "XGM00000001762",
            |        "address1": "123 Road",
            |        "address2": "Somewhere",
            |        "address3": "A Place",
@@ -653,7 +651,6 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
            |        "systemDate": "2023-04-01"
            |      },
            |      {
-           |        "mgdRegNumber": "XGM00000001763",
            |        "address1": "345 Road",
            |        "address2": "SomewhereElse",
            |        "address3": "ANOTHERPlace",
@@ -1174,31 +1171,22 @@ object GamblingConnectorISpec {
 //    systemDate = Some(LocalDate.of(2026, 7, 30))
   )
 
-  val premisesDetails: Seq[PremisesDetails] = Seq(
-    PremisesDetails(
-      mgdRegNumber = "XGM00000001762",
-      address1     = Some("123 Road"),
-      address2     = Some("Somewhere"),
-      address3     = Some("A Place"),
-      address4     = Some("Earth"),
-      postcode     = Some("SM12 0NL"),
-      systemDate   = Some(LocalDate.of(2023, 4, 1))
+  val premises: Premises = Premises(premisesDetails = Seq(
+    Address(
+      address1 = Some("123 Road"),
+      address2 = Some("Somewhere"),
+      address3 = Some("A Place"),
+      address4 = Some("Earth"),
+      postcode = Some("SM12 0NL")
     ),
-    PremisesDetails(
-      mgdRegNumber = "XGM00000001763",
-      address1     = Some("345 Road"),
-      address2     = Some("SomewhereElse"),
-      address3     = Some("ANOTHERPlace"),
-      address4     = Some("Earth II"),
-      postcode     = Some("SM12 1MO"),
-      systemDate   = Some(LocalDate.of(2023, 4, 1))
+    Address(
+      address1 = Some("345 Road"),
+      address2 = Some("SomewhereElse"),
+      address3 = Some("ANOTHERPlace"),
+      address4 = Some("Earth II"),
+      postcode = Some("SM12 1MO")
     )
-  )
-
-  val premisesDetailsResponse: PremisesDetailsResponse = PremisesDetailsResponse(
-    totalRows = Some(2),
-    premises  = premisesDetails
-  )
+  ))
 
   val licencesAndPremisesResponse: LicencesAndPremises = LicencesAndPremises(
     mgdRegNumber          = mgdRegNumber,
@@ -1218,7 +1206,7 @@ object GamblingConnectorISpec {
     amusement             = Some("0"),
     serveAlcohol          = Some("0"),
     premisesNotCovered    = Some("0"),
-    premisesDetails       = Some(premisesDetailsResponse)
+    premisesDetails       = Some(premises)
   )
 
   val controlBodyResponse: ControllingBodyDetails =

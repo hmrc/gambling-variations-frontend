@@ -34,7 +34,7 @@ import java.time.LocalDate
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class LicencesPremisesAddressLookupController @Inject() (
+class PremisesAddressLookupController @Inject() (
   override val messagesApi: MessagesApi,
   addressLookupService: AddressLookupService,
   sessionRepository: SessionRepository,

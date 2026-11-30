@@ -290,7 +290,7 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
               "prizeGaming"           -> "0",
               "bingo"                 -> "1",
               "premisesNotCovered"    -> "1",
-              "premisesDetails"       -> Json.toJson(PremisesDetailsResponse(Some(2), Seq(premises, premises)))
+              "premisesDetails"       -> Json.toJson(Premises())
             )
           )
         )
@@ -333,7 +333,7 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
 
       "must count the premises regardless of the total and treat a blank licence number as not provided" in {
         val answers = emptyUserAnswers
-          .set(PremisesDetailsPage, PremisesDetailsResponse(Some(1000), Seq(premises, premises)))
+          .set(PremisesPage, Premises())
           .success
           .value
           .set(LicenceNumberPage, " ")

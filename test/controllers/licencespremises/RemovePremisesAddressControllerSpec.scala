@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.RemovePremisesAddressFormProvider
-import models.licencespremises.{PremisesDetails, PremisesDetailsResponse}
+import models.licencespremises.{Premises, PremisesDetails}
 import models.{Address, NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
@@ -49,29 +49,22 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
     country  = None
   )
 
-  val premisesDetailsResponse = PremisesDetailsResponse(
-    totalRows = Some(2),
-    premises = Seq(
-      PremisesDetails(
-        mgdRegNumber = "MGD123456",
-        address1     = Some("Flat 1"),
-        address2     = Some("10 Market Calle"),
-        address3     = Some("Madrid"),
-        address4     = None,
-        postcode     = Some("28085"),
-        systemDate   = Some(LocalDate.of(2026, 9, 21))
-      ),
-      PremisesDetails(
-        mgdRegNumber = "MGD789012",
-        address1     = Some("Flat 2"),
-        address2     = Some("20 Market Calle"),
-        address3     = Some("Madrid"),
-        address4     = None,
-        postcode     = Some("28086"),
-        systemDate   = Some(LocalDate.of(2026, 9, 21))
-      )
+  val premises = Premises(premisesDetails = Seq(
+    Address(
+      address1 = Some("Flat 1"),
+      address2 = Some("10 Market Calle"),
+      address3 = Some("Madrid"),
+      address4 = None,
+      postcode = Some("28085")
+    ),
+    Address(
+      address1 = Some("Flat 2"),
+      address2 = Some("20 Market Calle"),
+      address3 = Some("Madrid"),
+      address4 = None,
+      postcode = Some("28086")
     )
-  )
+  ))
 
   private lazy val removePremisesAddressRoute =
     routes.RemovePremisesAddressController.onPageLoad().url
@@ -81,13 +74,13 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
       .set(ChosenPremisesAddressPage, chosenAddress)
       .success
       .value
-      .setOriginal(PremisesDetailsPage, premisesDetailsResponse)
+      .setOriginal(PremisesPage, premises)
       .success
       .value
 
   private val userAnswersWithoutChosenAddress: UserAnswers =
     LoadedLicencesPremises(userAnswersId, Json.obj())
-      .setOriginal(PremisesDetailsPage, premisesDetailsResponse)
+      .setOriginal(PremisesPage, premises)
       .success
       .value
 
@@ -295,10 +288,10 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
 
-        val remainingPremises = premisesDetailsResponse.premises.tail
+        val remainingPremises = premises.premisesDetails.tail
         val savedAnswers = savedAnswersCaptor.getValue
-        savedAnswers.get(PremisesDetailsPage).value.premises mustEqual remainingPremises
-        savedAnswers.original.get[PremisesDetailsResponse](PremisesDetailsPage.path).value mustEqual premisesDetailsResponse
+        savedAnswers.get(PremisesPage).value.premises mustEqual remainingPremises
+        savedAnswers.original.get[Premises](PremisesPage.path).value mustEqual premises
         savedAnswers.changes(LicencesPremisesSection) mustBe Json.obj(
           "licencesPremisesSection" -> Json.obj("premisesDetails" -> Json.obj("premises" -> remainingPremises))
         )

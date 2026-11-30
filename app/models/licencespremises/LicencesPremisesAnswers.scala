@@ -67,7 +67,7 @@ object LicencesPremisesAnswers {
 
     // The premises are counted rather than using totalRows, so that the count agrees with the premises addresses list, also after removals
     def premisesCount: Int =
-      answers.get(PremisesDetailsPage).map(_.premises.size).getOrElse(0)
+      answers.get(PremisesPage).map(_.premises.size).getOrElse(0)
 
     // The check page and the provide premises addresses question show the same method, derived when it has not been answered
     def provideAddressesAnswer: LicencesAndPremisesRadioOptions =

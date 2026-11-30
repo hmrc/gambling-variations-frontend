@@ -21,7 +21,7 @@ import forms.licencespremises.PremisesAddressListFormProvider
 import models.{NormalMode, UserAnswers}
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
-import pages.licencespremises.PremisesDetailsPage
+import pages.licencespremises.PremisesPage
 import play.api.Application
 import play.api.i18n.Messages
 import play.api.libs.json.Json
@@ -46,25 +46,20 @@ class PremisesAddressListViewModelSpec extends SpecBase {
         "licencesPremisesSection" -> Json.obj(
           "mgdRegNum" -> "XGM000001761",
           "premisesDetails" -> Json.obj(
-            "totalRows" -> 1000,
             "premises" -> Json.arr(
               Json.obj(
-                "mgdRegNumber" -> "XGM000001761",
                 "address1"     -> "123 Road",
                 "address2"     -> "Avenue",
                 "address3"     -> "Hackney",
                 "address4"     -> "London",
                 "postcode"     -> "E8 1EA",
-                "systemDate"   -> LocalDate.now()
               ),
               Json.obj(
-                "mgdRegNumber" -> "XGM000001761",
                 "address1"     -> "456 Road",
                 "address2"     -> "Avenue",
                 "address3"     -> "Hackney",
                 "address4"     -> "London",
                 "postcode"     -> "E8 2EA",
-                "systemDate"   -> LocalDate.now()
               ),
               Json.obj(
                 "mgdRegNumber" -> "XGM000001761",
@@ -83,7 +78,7 @@ class PremisesAddressListViewModelSpec extends SpecBase {
     private val formProvider = new PremisesAddressListFormProvider()
 
     private val maxPremisesNumber = 100
-    private val addressList = userAnswers.get(PremisesDetailsPage).fold(Seq.empty)(list => list.premises)
+    private val addressList = userAnswers.get(PremisesPage).fold(Seq.empty)(list => list.premises)
     private val view = app.injector.instanceOf[PremisesAddressListView]
     private val formWithErrors = formProvider().bind(Map.empty[String, String])
     private val html = view(formWithErrors, NormalMode, addressList, maxPremisesNumber, false)(request, messages)
