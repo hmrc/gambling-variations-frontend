@@ -246,9 +246,15 @@ object ConfirmPageConfig {
 case class SectionConfig(
   callback: String,
   labels: AddressLookupLabels,
-  ukMode: Boolean
+  booleans: ConfigBooleanValues
 )
 
 object SectionConfig {
   implicit val fmt: Format[SectionConfig] = Json.format[SectionConfig]
+}
+
+case class ConfigBooleanValues(ukMode: Boolean, showOrganisation: Boolean, showSearchAgain: Boolean)
+
+object ConfigBooleanValues {
+  implicit val fmt: Format[ConfigBooleanValues] = Json.format[ConfigBooleanValues]
 }

@@ -53,11 +53,11 @@ class AddressLookupService @Inject() (
         ),
         showBackButtons     = true,
         includeHMRCBranding = false,
-        ukMode              = sectionConfig.ukMode,
+        ukMode              = sectionConfig.booleans.ukMode,
         pageHeadingStyle    = "govuk-heading-l",
         selectPageConfig = SelectPageConfig(
           proposalListLimit     = 100,
-          showSearchAgainLink   = true,
+          showSearchAgainLink   = sectionConfig.booleans.showSearchAgain,
           showNoneOfTheseOption = true
         ),
         confirmPageConfig = ConfirmPageConfig(
@@ -79,7 +79,7 @@ class AddressLookupService @Inject() (
             en = ManualAddressEntryLineContent().messages,
             cy = ManualAddressEntryLineContent().messages
           ),
-          showOrganisationName = false
+          showOrganisationName = sectionConfig.booleans.showOrganisation
         )
       ),
       labels = sectionConfig.labels

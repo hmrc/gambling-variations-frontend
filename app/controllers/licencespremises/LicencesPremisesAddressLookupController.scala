@@ -19,7 +19,7 @@ package controllers.licencespremises
 import config.FrontendAppConfig
 import controllers.actions.*
 import models.{Address, UserAnswers}
-import models.addresslookup.SectionConfig
+import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
 import models.licencespremises.PremisesDetails
 import pages.IsleMOrChannelFlagPage
@@ -55,8 +55,8 @@ class LicencesPremisesAddressLookupController @Inject() (
           SectionConfig(
             callback =
               appConfig.host + controllers.licencespremises.routes.LicencesPremisesAddressLookupController.callback("").url.stripSuffix("?id="),
-            labels = AddressLookupSectionLabels.premisesAddress,
-            ukMode = true
+            labels   = AddressLookupSectionLabels.premisesAddress,
+            booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
           )
         )
       // for Premises Address List we need to know the index of the address we're changing, so we save to User Answers
@@ -80,7 +80,6 @@ class LicencesPremisesAddressLookupController @Inject() (
       val premisesAddressList: Seq[PremisesDetails] = ua.get(PremisesAddressListPage).getOrElse(Seq.empty)
       for {
         address <- addressLookupService.retrieveAddress(id)
-        // Map the address from ADLK to a PremisesDetails object
         // :TODO Decide whether PremisesDetails needs to exist as opposed to having Address only
         premisesAddress <- Future.successful(
                              PremisesDetails(ua.id,
@@ -93,7 +92,6 @@ class LicencesPremisesAddressLookupController @Inject() (
                                             )
                            )
         // update the address list with the individual address
-        // :TODO Find out if .updated() morphs original data
         newAddressList <- appendNewAddress(ua, premisesAddressList, premisesAddress)
         userAnswersWithAddress <- Future.fromTry(
                                     ua.set(PremisesAddressListPage, newAddressList)
@@ -119,6 +117,6 @@ class LicencesPremisesAddressLookupController @Inject() (
   private def appendNewAddress(ua: UserAnswers, addressList: Seq[PremisesDetails], address: PremisesDetails): Future[Seq[PremisesDetails]] =
     ua.get(PremisesAddressIndexPage)
       .fold(
-        Future.successful(addressList :+ address)
+        Future.successful(addressList ++ Seq(address))
       )(index => Future.successful(addressList.updated(index, address)))
 }

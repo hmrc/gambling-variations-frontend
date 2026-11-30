@@ -19,7 +19,7 @@ package controllers.correspondencedetails
 import config.FrontendAppConfig
 import controllers.actions.*
 import models.Address
-import models.addresslookup.SectionConfig
+import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
 import pages.IsleMOrChannelFlagPage
 import pages.correspondencedetails.{CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSubmittedPage}
@@ -53,8 +53,8 @@ class CorrespondenceAddressLookupController @Inject() (
           SectionConfig(
             callback =
               appConfig.host + controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.callback("").url.stripSuffix("?id="),
-            labels = AddressLookupSectionLabels.correspondenceAddress,
-            ukMode = true
+            labels   = AddressLookupSectionLabels.correspondenceAddress,
+            booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
           )
         )
         .map(Redirect(_))

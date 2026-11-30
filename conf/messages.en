@@ -1230,13 +1230,32 @@ premisesAddressList.records = Showing {0} to {1} of {2} records
 premisesAddressList.noLabel = No, return to check your licence and premises details
 premisesAddressList.error.required = Select yes if you want to add another address
 
-premisesAddressesLookupAddress.title = Find the premises address
-premisesAddressesLookupAddress.heading = Find the premises address
-premisesAddressesLookupAddress.postcode = Postcode
-premisesAddressesLookupAddress.submit = Continue
-premisesAddressesLookupAddress.noResults = We could not find any results to match that postcode
-premisesAddressesLookupAddress.tooManyResults = There were too many results, add additional details to limit the number of results
-premisesAddressesLookupAddress.manualAddress = Enter the address manually
+#premises addresses - address lookup messages
+
+premisesAddressSelectAddress.title = Select the premises address
+premisesAddressSelectAddress.heading = Select the premises address
+premisesAddressSelectAddress.proposalListLabel = Select an address
+premisesAddressSelectAddress.searchAgain = Search again
+
+premisesAddressLookupAddress.title = Find the premises address
+premisesAddressLookupAddress.heading = Find the premises address
+premisesAddressLookupAddress.postcode = Postcode
+premisesAddressLookupAddress.noResults = We could not find any results to match that postcode
+premisesAddressLookupAddress.tooManyResults = There were too many results, add additional details to limit the number of results
+premisesAddressLookupAddress.manualAddress = Enter the address manually
+
+premisesAddressEditAddress.title = Enter the premises address
+premisesAddressEditAddress.heading = Enter the premises address
+premisesAddressEditAddress.addressLine1 = Address line 1
+premisesAddressEditAddress.addressLine2 = Address line 2
+premisesAddressEditAddress.townOrCity = Town or city (optional)
+premisesAddressEditAddress.county = 	County (optional)
+premisesAddressEditAddress.postcode = 	Postcode (optional)
+
+premisesAddressConfirmPage.title = 	Review and confirm the premises address
+premisesAddressConfirmPage.heading = 	Review and confirm the premises address
+premisesAddressConfirmPage.changeLinkText = 	Edit address
+premisesAddressConfirmPage.submit = 	Confirm
 
 controllingBodyBusinessType.title = What type of business is the controlling body?
 controllingBodyBusinessType.heading = What type of business is the controlling body?

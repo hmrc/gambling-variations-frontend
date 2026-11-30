@@ -16,18 +16,49 @@
 
 package models.addresslookup.labels
 
-import models.addresslookup.LookupPageLabels
+import models.addresslookup.{ConfirmPageLabels, EditPageLabels, LookupPageLabels, SelectPageLabels}
 import play.api.i18n.Messages
 
 object PremisesAddressMessages {
+
+  def selectPageLabels(implicit messages: Messages): SelectPageLabels = SelectPageLabels(
+    title               = Some("premisesAddressSelectAddress.title"),
+    heading             = Some("premisesAddressSelectAddress.heading"),
+    headingWithPostcode = Some("premisesAddressSelectAddress.headingWithPostcode"),
+    proposalListLabel   = Some("premisesAddressSelectAddress.proposalListLabel"),
+    submitLabel         = Some("site.continue"),
+    searchAgainLinkText = Some("premisesAddressSelectAddress.searchAgain"),
+    editAddressLinkText = None
+  ).messages
+
   def lookupPageLabels(implicit messages: Messages): LookupPageLabels = LookupPageLabels(
-    title                      = Some("premisesAddressesLookupAddress.title"),
-    heading                    = Some("premisesAddressesLookupAddress.heading"),
+    title                      = Some("premisesAddressLookupAddress.title"),
+    heading                    = Some("premisesAddressLookupAddress.heading"),
     filterLabel                = None,
-    postcodeLabel              = Some("premisesAddressesLookupAddress.postcode"),
-    submitLabel                = Some("premisesAddressesLookupAddress.submit"),
-    noResultsFoundMessage      = Some("premisesAddressesLookupAddress.noResults"),
-    resultLimitExceededMessage = Some("premisesAddressesLookupAddress.tooManyResults"),
-    manualAddressLinkText      = Some("premisesAddressesLookupAddress.manualAddress")
+    postcodeLabel              = Some("premisesAddressLookupAddress.postcode"),
+    submitLabel                = Some("site.continue"),
+    noResultsFoundMessage      = Some("premisesAddressLookupAddress.noResults"),
+    resultLimitExceededMessage = Some("premisesAddressLookupAddress.tooManyResults"),
+    manualAddressLinkText      = Some("premisesAddressLookupAddress.manualAddress")
+  ).messages
+
+  def confirmPageLabels(implicit messages: Messages): ConfirmPageLabels = ConfirmPageLabels(
+    title               = Some("premisesAddressConfirmPage.title"),
+    heading             = Some("premisesAddressConfirmPage.heading"),
+    submitLabel         = Some("premisesAddressConfirmPage.submit"),
+    searchAgainLinkText = None,
+    changeLinkText      = Some("premisesAddressConfirmPage.changeLinkText")
+  ).messages
+
+  def editPageLabels(implicit messages: Messages): EditPageLabels = EditPageLabels(
+    title         = Some("premisesAddressEditAddress.title"),
+    heading       = Some("premisesAddressEditAddress.heading"),
+    line1Label    = Some("premisesAddressEditAddress.addressLine1"),
+    line2Label    = Some("premisesAddressEditAddress.addressLine2"),
+    line3Label    = Some("premisesAddressEditAddress.county"),
+    townLabel     = Some("premisesAddressEditAddress.townOrCity"),
+    postcodeLabel = Some("premisesAddressEditAddress.postcode"),
+    countryLabel  = None,
+    submitLabel   = Some("site.continue")
   ).messages
 }
