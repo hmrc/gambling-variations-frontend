@@ -1230,6 +1230,14 @@ premisesAddressList.records = Showing {0} to {1} of {2} records
 premisesAddressList.noLabel = No, return to check your licence and premises details
 premisesAddressList.error.required = Select yes if you want to add another address
 
+premisesAddressesLookupAddress.title = Find the premises address
+premisesAddressesLookupAddress.heading = Find the premises address
+premisesAddressesLookupAddress.postcode = Postcode
+premisesAddressesLookupAddress.submit = Continue
+premisesAddressesLookupAddress.noResults = We could not find any results to match that postcode
+premisesAddressesLookupAddress.tooManyResults = There were too many results, add additional details to limit the number of results
+premisesAddressesLookupAddress.manualAddress = Enter the address manually
+
 controllingBodyBusinessType.title = What type of business is the controlling body?
 controllingBodyBusinessType.heading = What type of business is the controlling body?
 controllingBodyBusinessType.error.required = Select the type of business for the controlling body
