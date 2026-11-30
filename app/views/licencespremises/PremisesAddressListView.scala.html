@@ -56,14 +56,8 @@
                 noLabel = messages("premisesAddressList.noLabel")
             ).withHint(HintViewModel(messages("premisesAddressList.hint"))))
 
-            <p class="govuk-body">
-                @govukButton(
-                ButtonViewModel(messages("site.continue"))
-                .withCssClass("govuk-button")
-                .asLink(controllers.licencespremises.routes.LicencesPremisesAddressLookupController.initialise(index = None).url)
-                )
-            </p>
-            } else {
+        @govukButton(ButtonViewModel(messages("site.continue")))
+        } else {
             @p("premisesAddressList.max")
             <p class="govuk-body">
                 @govukButton(
