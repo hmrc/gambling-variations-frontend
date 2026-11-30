@@ -16,6 +16,7 @@
 
 package models.groupmemberdetails
 
+import models.BackendFlagReads.optionalFlag
 import models.BusinessTradeClass
 import models.licencespremises.PremisesDetails
 import play.api.libs.functional.syntax.*
@@ -43,11 +44,11 @@ final case class MemberEntity(
   foreignCorporateRef: Option[String],
   utr: Option[String],
   vrn: Option[String],
-  isUkIncorporated: Option[String],
-  isRepMemSameAsCb: Option[String],
+  isUkIncorporated: Option[Boolean],
+  isRepMemSameAsCb: Option[Boolean],
   dateOfJoining: Option[LocalDate],
   dateOfLeaving: Option[LocalDate],
-  isRepMemberOfGroup: Option[String]
+  isRepMemberOfGroup: Option[Boolean]
 )
 
 final case class MemberContact(
@@ -72,22 +73,22 @@ final case class MemberTrading(
 )
 
 final case class MemberLicences(
-  haveGamblingLicenceNo: Option[String],
+  haveGamblingLicenceNo: Option[Boolean],
   gamblingLicenceNo: Option[String],
-  heldByLandlord: Option[String],
-  localAuthority: Option[String],
-  familyEntertainment: Option[String],
-  clubGaming: Option[String],
-  clubLicence: Option[String],
-  prizeGaming: Option[String],
-  onPremises: Option[String],
-  clubPremises: Option[String],
-  regCert: Option[String],
-  bookmaking: Option[String],
-  bingo: Option[String],
-  amusement: Option[String],
-  serveAlcohol: Option[String],
-  premisesNotCovered: Option[String]
+  heldByLandlord: Option[Boolean],
+  localAuthority: Option[Boolean],
+  familyEntertainment: Option[Boolean],
+  clubGaming: Option[Boolean],
+  clubLicence: Option[Boolean],
+  prizeGaming: Option[Boolean],
+  onPremises: Option[Boolean],
+  clubPremises: Option[Boolean],
+  regCert: Option[Boolean],
+  bookmaking: Option[Boolean],
+  bingo: Option[Boolean],
+  amusement: Option[Boolean],
+  serveAlcohol: Option[Boolean],
+  premisesNotCovered: Option[Boolean]
 )
 
 object MemberDetails {
@@ -116,17 +117,6 @@ object MemberDetails {
       }
     }
 
-  // A flag outside 0 and 1 fails the load rather than being dropped, as a dropped value would look like a removal
-  private def flag(key: String): Reads[Option[Boolean]] =
-    Reads { json =>
-      text(key).reads(json).flatMap {
-        case Some("1") => JsSuccess(Some(true))
-        case Some("0") => JsSuccess(Some(false))
-        case Some(_)   => JsError(__ \ key, "error.invalid")
-        case None      => JsSuccess(None)
-      }
-    }
-
   private def tradeClass(key: String): Reads[Option[BusinessTradeClass]] =
     Reads { json =>
       number(key).reads(json).flatMap {
@@ -152,11 +142,11 @@ object MemberDetails {
       text("foreignCorporateRef") and
       number("utr") and
       number("vrn") and
-      text("isUkIncorporated") and
-      text("isRepMemSameAsCb") and
+      optionalFlag("isUkIncorporated") and
+      optionalFlag("isRepMemSameAsCb") and
       date("dateOfJoining") and
       date("dateOfLeaving") and
-      text("isRepMemberOfGroup")
+      optionalFlag("isRepMemberOfGroup")
   )(MemberEntity.apply)
 
   private val contactReads: Reads[MemberContact] = (
@@ -166,7 +156,7 @@ object MemberDetails {
       text("address4") and
       text("postcode") and
       text("adi") and
-      flag("isIomOrCiFlag") and
+      optionalFlag("isIomOrCiFlag") and
       text("phoneNumber") and
       text("mobilePhoneNumber") and
       text("faxNumber") and
@@ -181,22 +171,22 @@ object MemberDetails {
   )(MemberTrading.apply)
 
   private val licencesReads: Reads[MemberLicences] = (
-    text("haveGamblingLicenceNo") and
+    optionalFlag("haveGamblingLicenceNo") and
       text("gamblingLicenceNo") and
-      text("heldByLandlord") and
-      text("localAuthority") and
-      text("familyEntertainment") and
-      text("clubGaming") and
-      text("clubLicence") and
-      text("prizeGaming") and
-      text("onPremises") and
-      text("clubPremises") and
-      text("regCert") and
-      text("bookmaking") and
-      text("bingo") and
-      text("amusement") and
-      text("serveAlcohol") and
-      text("premisesNotCovered")
+      optionalFlag("heldByLandlord") and
+      optionalFlag("localAuthority") and
+      optionalFlag("familyEntertainment") and
+      optionalFlag("clubGaming") and
+      optionalFlag("clubLicence") and
+      optionalFlag("prizeGaming") and
+      optionalFlag("onPremises") and
+      optionalFlag("clubPremises") and
+      optionalFlag("regCert") and
+      optionalFlag("bookmaking") and
+      optionalFlag("bingo") and
+      optionalFlag("amusement") and
+      optionalFlag("serveAlcohol") and
+      optionalFlag("premisesNotCovered")
   )(MemberLicences.apply)
 
   // The system date of a premises is not read, as it is not an answer (and the specification shows an invalid one)

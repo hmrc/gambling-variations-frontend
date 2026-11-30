@@ -19,7 +19,7 @@ package pages.groupmemberdetails
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-final case class MemberDetailsLicenceClubGamingPage(businessPartnerNumber: String) extends QuestionPage[String] {
+final case class MemberDetailsLicenceClubGamingPage(businessPartnerNumber: String) extends QuestionPage[Boolean] {
 
   override def path: JsPath = GroupMemberDetailsSection(businessPartnerNumber).path \ toString
 

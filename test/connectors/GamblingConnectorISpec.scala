@@ -875,6 +875,22 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
       connector.getGroupMembers(mgdRegNumber).futureValue mustBe GroupMembers(groupMembersResponse.groupMembers.drop(1))
     }
 
+    "throw RuntimeException when a member has a representative member flag other than 0 or 1" in {
+
+      wireMockServer.stubFor(
+        get(urlEqualTo(s"/gambling/group-members/mgd/$mgdRegNumber"))
+          .willReturn(
+            okJson(
+              """{ "groupMembers": [ { "mgdRegNumber": "XGM00000001772", "businessPartnerNumber": "0100001772", "isRepMemberOfGroup": "Y" } ] }"""
+            )
+          )
+      )
+
+      recoverToSucceededIf[RuntimeException] {
+        connector.getGroupMembers(mgdRegNumber)
+      }
+    }
+
     "throw RuntimeException when a member has an empty business partner number" in {
 
       wireMockServer.stubFor(
@@ -1250,7 +1266,7 @@ object GamblingConnectorISpec {
         businessName          = Some("XGM00000001772 0100001772"),
         crn                   = Some("1"),
         foreignCorporateRef   = Some("1"),
-        isRepMemberOfGroup    = Some("1"),
+        isRepMemberOfGroup    = Some(true),
         dateOfJoining         = Some(LocalDate.of(2025, 5, 31)),
         dateOfLeaving         = Some(LocalDate.of(2026, 5, 31)),
         emailAddr             = Some("test@example.com"),

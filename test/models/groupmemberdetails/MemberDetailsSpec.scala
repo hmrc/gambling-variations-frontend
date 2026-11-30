@@ -75,6 +75,38 @@ class MemberDetailsSpec extends AnyFreeSpec with Matchers {
       (payload ++ Json.obj("isIomOrCiFlag" -> "Y")).validate[MemberDetails].isError mustBe true
     }
 
+    "read the other yes or no fields as yes or no, and fail on a value other than 0 or 1" in {
+      val yesNoKeys = Seq(
+        "isUkIncorporated",
+        "isRepMemSameAsCb",
+        "isRepMemberOfGroup",
+        "haveGamblingLicenceNo",
+        "heldByLandlord",
+        "localAuthority",
+        "familyEntertainment",
+        "clubGaming",
+        "clubLicence",
+        "prizeGaming",
+        "onPremises",
+        "clubPremises",
+        "regCert",
+        "bookmaking",
+        "bingo",
+        "amusement",
+        "serveAlcohol",
+        "premisesNotCovered"
+      )
+
+      yesNoKeys.foreach { key =>
+        withClue(key) {
+          (payload ++ Json.obj(key -> "")).validate[MemberDetails].isSuccess mustBe true
+          (payload ++ Json.obj(key -> "Y")).validate[MemberDetails].isError mustBe true
+        }
+      }
+      (payload ++ Json.obj("isUkIncorporated" -> "1")).as[MemberDetails].entity.isUkIncorporated mustBe Some(true)
+      (payload ++ Json.obj("isUkIncorporated" -> "")).as[MemberDetails].entity.isUkIncorporated mustBe None
+    }
+
     "fail on an unknown trade class" in {
       (payload ++ Json.obj("tradeClass" -> 10)).validate[MemberDetails].isError mustBe true
     }

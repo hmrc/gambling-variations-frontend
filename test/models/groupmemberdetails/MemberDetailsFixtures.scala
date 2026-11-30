@@ -115,11 +115,11 @@ object MemberDetailsFixtures {
       foreignCorporateRef    = None,
       utr                    = Some("5202020208"),
       vrn                    = Some("127207785"),
-      isUkIncorporated       = Some("0"),
-      isRepMemSameAsCb       = Some("0"),
+      isUkIncorporated       = Some(false),
+      isRepMemSameAsCb       = Some(false),
       dateOfJoining          = Some(LocalDate.of(2013, 2, 1)),
       dateOfLeaving          = Some(LocalDate.of(2023, 3, 1)),
-      isRepMemberOfGroup     = Some("1")
+      isRepMemberOfGroup     = Some(true)
     ),
     contact = MemberContact(
       address1              = Some("Address 1"),
@@ -141,22 +141,22 @@ object MemberDetailsFixtures {
       associatedRegistrationNumbers = Seq("XYM00000000287")
     ),
     licences = MemberLicences(
-      haveGamblingLicenceNo = Some("1"),
+      haveGamblingLicenceNo = Some(true),
       gamblingLicenceNo     = Some("123-456789-A-123456-789"),
-      heldByLandlord        = Some("1"),
-      localAuthority        = Some("1"),
-      familyEntertainment   = Some("0"),
-      clubGaming            = Some("0"),
-      clubLicence           = Some("1"),
-      prizeGaming           = Some("0"),
-      onPremises            = Some("1"),
-      clubPremises          = Some("0"),
-      regCert               = Some("0"),
-      bookmaking            = Some("0"),
-      bingo                 = Some("0"),
-      amusement             = Some("0"),
-      serveAlcohol          = Some("0"),
-      premisesNotCovered    = Some("0")
+      heldByLandlord        = Some(true),
+      localAuthority        = Some(true),
+      familyEntertainment   = Some(false),
+      clubGaming            = Some(false),
+      clubLicence           = Some(true),
+      prizeGaming           = Some(false),
+      onPremises            = Some(true),
+      clubPremises          = Some(false),
+      regCert               = Some(false),
+      bookmaking            = Some(false),
+      bingo                 = Some(false),
+      amusement             = Some(false),
+      serveAlcohol          = Some(false),
+      premisesNotCovered    = Some(false)
     ),
     premises = Seq(
       PremisesDetails("XCM00000001236", Some("1.Dalford court"), Some("TeLford"), Some("Shropshire"), None, Some("TF3 2BP"), None),
