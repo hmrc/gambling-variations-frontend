@@ -17,6 +17,7 @@
 package controllers.tradingdetails
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import controllers.routes
 import forms.tradingdetails.BusinessTradeClassFormProvider
 import models.{BusinessTradeClass, BusinessType, NormalMode, UserAnswers}
@@ -57,12 +58,14 @@ class BusinessTradeClassControllerSpec extends SpecBase with MockitoSugar {
       .set(BusinessTypePage, BusinessType.Soleproprietor)
       .success
       .value
+      .withTradingDetailsSectionLoaded
 
   private val answeredUserAnswers =
     baseUserAnswers
       .set(BusinessTradeClassPage, BusinessTradeClass.Casino)
       .success
       .value
+      .withTradingDetailsSectionLoaded
 
   "BusinessTradeClass Controller" - {
 

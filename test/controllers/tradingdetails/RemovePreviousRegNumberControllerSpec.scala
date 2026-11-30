@@ -17,6 +17,7 @@
 package controllers.tradingdetails
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import controllers.routes
 import forms.tradingdetails.RemovePreviousRegNumberFormProvider
 import models.{NormalMode, UserAnswers}
@@ -25,7 +26,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.tradingdetails.previousregnumbers.{ChosenPreviousRegNumberPage, PreviousRegNumbersUpdatedPage, RemovePreviousRegNumberPage, UnsubmittedPreviousRegNumbersPage}
+import pages.tradingdetails.previousregnumbers.{ChosenPreviousRegNumberPage, PreviousRegNumbersUpdatedPage, PreviousRegistrationNumbersListPage, RemovePreviousRegNumberPage, UnsubmittedPreviousRegNumbersPage}
 import pages.tradingdetails.{MgdTradeDetailsSectionPage, TradingDetailsChangesPage}
 import play.api.inject.bind
 import play.api.libs.json.Json
@@ -45,16 +46,18 @@ class RemovePreviousRegNumberControllerSpec extends SpecBase with MockitoSugar {
   val form = formProvider()
 
   lazy val removePreviousRegNumberRoute = controllers.tradingdetails.routes.RemovePreviousRegNumberController.onPageLoad().url
-  private val prevRegSeq = Some(Seq("XYM00000000", "b", "c"))
-  private val baseAnswers =
-    UserAnswers(
-      userAnswersId,
-      Json.obj(
-        "previousRegistrationNumbers" -> prevRegSeq,
-        "chosenPreviousRegNumber"     -> "XYM00000000",
-        "mgdTradeDetailsSection"      -> Json.obj("mgdRegNum" -> userAnswersId)
-      )
-    )
+  private val prevRegSeq = Some(Seq("XYM00000000", "b", "c")) // TODO use of Some?
+  private val baseAnswers = UserAnswers(userAnswersId)
+    .set(PreviousRegistrationNumbersListPage, prevRegSeq.get)
+    .success
+    .value
+    .set(ChosenPreviousRegNumberPage, "XYM00000000")
+    .success
+    .value
+    .set(MgdTradeDetailsSectionPage, mgdRegNum)
+    .success
+    .value
+    .withTradingDetailsSectionLoaded
 
   private val answersWithChosenPreviousRegNumber =
     emptyUserAnswers
@@ -67,6 +70,7 @@ class RemovePreviousRegNumberControllerSpec extends SpecBase with MockitoSugar {
       .set(UnsubmittedPreviousRegNumbersPage, Seq("XYM00000000", "b", "c"))
       .success
       .value
+      .withTradingDetailsSectionLoaded
 
   "RemovePreviousRegNumber Controller" - {
 
@@ -148,6 +152,7 @@ class RemovePreviousRegNumberControllerSpec extends SpecBase with MockitoSugar {
           .set(MgdTradeDetailsSectionPage, "MGD999999")
           .success
           .value
+          .withTradingDetailsSectionLoaded
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers)).build()

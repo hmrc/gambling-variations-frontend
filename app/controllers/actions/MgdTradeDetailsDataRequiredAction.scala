@@ -21,9 +21,10 @@ import controllers.routes
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{MgdTradeDetails, UserAnswers}
 import pages.*
+import pages.partnerdetails.ExistingPartnerDetailsSection
 import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
 import pages.tradingdetails.previousregnumbers.PreviousRegistrationNumbersListPage
-import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, MgdTradeDetailsSectionPage, OtherTradeClassPage}
+import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, MgdTradeDetailsSectionPage, OtherTradeClassPage, TradingDetailsSection}
 import play.api.Logging
 import play.api.mvc.Results.Redirect
 import play.api.mvc.{ActionRefiner, Result}
@@ -31,6 +32,7 @@ import repositories.SessionRepository
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
 
+import java.time.{Clock, Instant}
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.Try
@@ -38,7 +40,8 @@ import scala.util.control.NonFatal
 
 class MgdTradeDetailsDataRequiredActionImpl @Inject() (
   val sessionRepository: SessionRepository,
-  val gamblingConnector: GamblingConnector
+  val gamblingConnector: GamblingConnector,
+  clock: Clock
 )(implicit val executionContext: ExecutionContext)
     extends MgdTradeDetailsDataRequiredAction
     with Logging {
@@ -54,10 +57,9 @@ class MgdTradeDetailsDataRequiredActionImpl @Inject() (
 
       case Some(userAnswers) =>
         logger.info(s"User Answers found with id ${userAnswers.id}")
-
-        userAnswers.get(MgdTradeDetailsSectionPage) map { _ =>
+        if (userAnswers.isLoaded(TradingDetailsSection)) {
           Future.successful(Right(DataRequest(request.request, request.mgdRegNum, userAnswers)))
-        } getOrElse {
+        } else {
           given HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
           saveUserAnswersToSessionAndRedirect(userAnswers, request)
         }
@@ -87,6 +89,9 @@ class MgdTradeDetailsDataRequiredActionImpl @Inject() (
 
   private def setMgdTradeDetails(mgdTradeDetails: MgdTradeDetails, answers: UserAnswers): Try[UserAnswers] = {
     logger.info("Setting User Answers for Mgd Trade Details")
+
+    val loadedAnswers = answers.withSectionLoaded(ExistingPartnerDetailsSection, Instant.now(clock))
+
     val previousRegs =
       mgdTradeDetails.previousMgdRegistrationNumbers
         .map(_.map(_.trim).filter(_.nonEmpty))
@@ -98,12 +103,12 @@ class MgdTradeDetailsDataRequiredActionImpl @Inject() (
         .filter(_.nonEmpty)
 
     for {
-      updatedAnswers <- answers.set(MgdTradeDetailsSectionPage, mgdTradeDetails.mgdRegNumber)
-      updatedAnswers <- updatedAnswers.setIfDefined(IsSeasonalBusinessPage, mgdTradeDetails.isBusinessSeasonal)
-      updatedAnswers <- updatedAnswers.setIfDefined(BusinessTradeClassPage, mgdTradeDetails.businessTradeClass)
-      updatedAnswers <- updatedAnswers.setIfDefined(OtherTradeClassPage, mgdTradeDetails.businessActivityDesc)
-      updatedAnswers <- updatedAnswers.setIfDefined(PreviousRegistrationNumbersListPage, previousRegs)
-      updatedAnswers <- updatedAnswers.setIfDefined(AssociatedRegistrationNumbersPage, associatedRegs)
+      updatedAnswers <- loadedAnswers.setOriginal(MgdTradeDetailsSectionPage, mgdTradeDetails.mgdRegNumber)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(IsSeasonalBusinessPage, mgdTradeDetails.isBusinessSeasonal)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(BusinessTradeClassPage, mgdTradeDetails.businessTradeClass)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(OtherTradeClassPage, mgdTradeDetails.businessActivityDesc)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(PreviousRegistrationNumbersListPage, previousRegs)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(AssociatedRegistrationNumbersPage, associatedRegs)
     } yield updatedAnswers
   }
 }

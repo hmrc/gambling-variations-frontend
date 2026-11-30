@@ -17,6 +17,7 @@
 package controllers.tradingdetails
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import connectors.GamblingConnector
 import controllers.routes
 import models.*
@@ -70,6 +71,7 @@ class CheckTradingDetailsControllerSpec extends SpecBase with MockitoSugar {
       .set(AssociatedRegistrationNumbersPage, Seq("ASS789"))
       .success
       .value
+      .withTradingDetailsSectionLoaded
 
   "CheckTradingDetailsController" - {
 
@@ -247,6 +249,7 @@ class CheckTradingDetailsControllerSpec extends SpecBase with MockitoSugar {
             .set(MgdTradeDetailsSectionPage, "MGD999999")
             .success
             .value
+            .withTradingDetailsSectionLoaded
 
         val application =
           applicationBuilder(userAnswers = Some(ua))
@@ -292,6 +295,7 @@ class CheckTradingDetailsControllerSpec extends SpecBase with MockitoSugar {
             .set(SeasonalBusinessPage, true)
             .success
             .value
+            .withTradingDetailsSectionLoaded
 
         val application =
           applicationBuilder(userAnswers = Some(ua))
@@ -321,6 +325,7 @@ class CheckTradingDetailsControllerSpec extends SpecBase with MockitoSugar {
             .set(BusinessTradeClassPage, BusinessTradeClass.Adultgamingcentre)
             .success
             .value
+            .withTradingDetailsSectionLoaded
 
         val application =
           applicationBuilder(userAnswers = Some(ua))
