@@ -271,6 +271,8 @@ class Navigator @Inject() () {
       _ => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
     case RegistrationCancellationDeclarationPage =>
       userAnswers => navigateRegistrationCancellationDeclarationPage(userAnswers)
+    case DeclarationPage =>
+      _ => Call("GET", "#") // TODO: Confirmation page ... when built!
     case _ =>
       _ => routes.PageNotFoundController.onPageLoad()
   }

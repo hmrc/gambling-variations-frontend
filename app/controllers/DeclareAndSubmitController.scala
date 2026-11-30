@@ -21,16 +21,19 @@ import controllers.actions.*
 import forms.DeclarationSubmittedFormProvider
 import models.NormalMode
 import navigation.Navigator
-import pages.{DeclarationPage, GroupMemberPage}
+import pages.{DeclarationPage, GroupMemberPage, SubmitVariationsResponsePage}
+import play.api.Logging
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
+import services.GamblingService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.DeclarationView
 
 import javax.inject.Inject
 import scala.concurrent.Future
+import scala.util.control.NonFatal
 
 class DeclareAndSubmitController @Inject() (
   override val messagesApi: MessagesApi,
@@ -40,10 +43,12 @@ class DeclareAndSubmitController @Inject() (
   getData: DataRetrievalAction,
   requireData: BusinessDetailsDataRequiredAction,
   formProvider: DeclarationSubmittedFormProvider,
+  service: GamblingService,
   val controllerComponents: MessagesControllerComponents,
   view: DeclarationView
 ) extends FrontendBaseController
-    with I18nSupport {
+    with I18nSupport
+    with Logging {
 
   val form: Form[Boolean] = formProvider()
 
@@ -55,9 +60,22 @@ class DeclareAndSubmitController @Inject() (
 
   def onSubmit: Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      for {
-        updatedAnswers <- Future.fromTry(request.userAnswers.set(DeclarationPage, true))
-        _              <- sessionRepository.set(updatedAnswers)
-      } yield Redirect(navigator.nextPage(DeclarationPage, NormalMode, updatedAnswers))
+      service
+        .submitVariations(request.mgdRegNum, request.userAnswers)
+        .flatMap {
+          case None =>
+            logger.warn(s"Declare and Submit with no changes for mgdRegNum ${request.mgdRegNum}")
+            Future.successful(Redirect(routes.ChangeRegistrationDetailsController.onPageLoad()))
+          case Some(response) =>
+            for {
+              declared       <- Future.fromTry(request.userAnswers.set(DeclarationPage, true))
+              updatedAnswers <- Future.fromTry(declared.set(SubmitVariationsResponsePage, response))
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(DeclarationPage, NormalMode, updatedAnswers))
+        }
+        .recover { case NonFatal(e) =>
+          logger.error(s"failed to submit variations for mgdRegNum ${request.mgdRegNum}", e)
+          Redirect(routes.SystemErrorController.onPageLoad())
+        }
     }
 }
