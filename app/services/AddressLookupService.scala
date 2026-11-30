@@ -18,7 +18,6 @@ package services
 
 import config.FrontendAppConfig
 import connectors.AddressLookupConnector
-import controllers.routes
 import models.Address
 import models.addresslookup.*
 import play.api.i18n.Messages
@@ -32,16 +31,16 @@ class AddressLookupService @Inject() (
   appConfig: FrontendAppConfig
 )(implicit ec: ExecutionContext) {
 
-  def initJourney()(implicit hc: HeaderCarrier, messages: Messages): Future[String] =
-    connector.initJourney(configureAddressLookup(ukMode = true))
+  def initJourney(sectionConfig: SectionConfig)(implicit hc: HeaderCarrier, messages: Messages): Future[String] =
+    connector.initJourney(configureAddressLookup(sectionConfig))
 
   def retrieveAddress(id: String)(implicit hc: HeaderCarrier): Future[Address] =
     connector.retrieveAddress(id)
 
-  def configureAddressLookup(ukMode: Boolean)(implicit hc: HeaderCarrier, messages: Messages): AddressLookupConfigSettings =
+  private def configureAddressLookup(sectionConfig: SectionConfig)(implicit messages: Messages): AddressLookupConfigSettings =
     AddressLookupConfigSettings(
       options = AddressLookupConfigOptions(
-        continueUrl                  = appConfig.host + routes.AddressLookupController.callback("").url.stripSuffix("?id="),
+        continueUrl                  = sectionConfig.callback,
         homeNavHref                  = appConfig.addressLookupHomeNavHref,
         signOutHref                  = appConfig.signOutUrl,
         useNewGovUkServiceNavigation = true,
@@ -54,7 +53,7 @@ class AddressLookupService @Inject() (
         ),
         showBackButtons     = true,
         includeHMRCBranding = false,
-        ukMode              = ukMode,
+        ukMode              = sectionConfig.ukMode,
         pageHeadingStyle    = "govuk-heading-l",
         selectPageConfig = SelectPageConfig(
           proposalListLimit     = 100,
@@ -83,27 +82,6 @@ class AddressLookupService @Inject() (
           showOrganisationName = false
         )
       ),
-      labels = AddressLookupLabels(
-        en = AddressLookupLabelContent(
-          appLevelLabels = AppLevelLabels(
-            navTitle = messages("service.name")
-          ),
-          selectPageLabels  = SelectPageLabels().messages,
-          lookupPageLabels  = LookupPageLabels().messages,
-          confirmPageLabels = ConfirmPageLabels().messages,
-          editPageLabels    = EditPageLabels().messages,
-          international     = International.messages
-        ),
-        cy = AddressLookupLabelContent(
-          appLevelLabels = AppLevelLabels(
-            navTitle = messages("service.name")
-          ),
-          selectPageLabels  = SelectPageLabels().messages,
-          lookupPageLabels  = LookupPageLabels().messages,
-          confirmPageLabels = ConfirmPageLabels().messages,
-          editPageLabels    = EditPageLabels().messages,
-          international     = International.messages
-        )
-      )
+      labels = sectionConfig.labels
     )
 }

@@ -37,9 +37,6 @@ GET        /change-registration-details                 controllers.ChangeRegist
 GET        /change-registration-details/declaration             controllers.DeclarationController.onPageLoad()
 POST       /change-registration-details/declaration             controllers.DeclarationController.onSubmit()
 
-GET        /address-lookup                          controllers.AddressLookupController.initialise()
-GET        /address-lookup/callback                 controllers.AddressLookupController.callback(id: String)
-
 # Landing url - These are used by gambling-management-frontend
 
 GET        /:regNumber/change-registration-details      controllers.ChangeRegistrationDetailsController.onLanding(regNumber: String)

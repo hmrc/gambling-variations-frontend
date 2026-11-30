@@ -35,7 +35,7 @@ import uk.gov.hmrc.http.HeaderCarrier
 
 import scala.concurrent.Future
 
-class AddressLookupControllerSpec extends SpecBase with MockitoSugar {
+class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSugar {
 
   private val addressLookupUrl = "/address-lookup/on-ramp"
 

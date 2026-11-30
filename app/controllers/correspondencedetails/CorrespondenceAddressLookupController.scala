@@ -14,12 +14,15 @@
  * limitations under the License.
  */
 
-package controllers
+package controllers.correspondencedetails
 
+import config.FrontendAppConfig
 import controllers.actions.*
 import models.Address
-import pages.correspondencedetails.{CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSubmittedPage}
+import models.addresslookup.SectionConfig
+import models.addresslookup.labels.AddressLookupSectionLabels
 import pages.IsleMOrChannelFlagPage
+import pages.correspondencedetails.{CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSubmittedPage}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -30,13 +33,14 @@ import utils.FlagsUtil.checkIfChanged
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class AddressLookupController @Inject() (
+class CorrespondenceAddressLookupController @Inject() (
   override val messagesApi: MessagesApi,
   addressLookupService: AddressLookupService,
   sessionRepository: SessionRepository,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: CorrespondenceDetailsDataRequiredAction,
+  appConfig: FrontendAppConfig,
   val controllerComponents: MessagesControllerComponents
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
@@ -44,7 +48,16 @@ class AddressLookupController @Inject() (
 
   def initialise(): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      addressLookupService.initJourney().map(Redirect(_))
+      addressLookupService
+        .initJourney(
+          SectionConfig(
+            callback =
+              appConfig.host + controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.callback("").url.stripSuffix("?id="),
+            labels = AddressLookupSectionLabels.correspondenceAddress,
+            ukMode = true
+          )
+        )
+        .map(Redirect(_))
     }
 
   def callback(id: String): Action[AnyContent] =
