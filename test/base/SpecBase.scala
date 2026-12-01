@@ -39,8 +39,8 @@ import scala.concurrent.Future
 
 trait SpecBase extends AnyFreeSpec with Matchers with TryValues with OptionValues with ScalaFutures with IntegrationPatience with MockFactory {
 
-  implicit val actorSystem: ActorSystem = ActorSystem("unit-tests")
-  implicit val mat: Materializer = Materializer.createMaterializer(actorSystem)
+  implicit lazy val actorSystem: ActorSystem = ActorSystem("unit-tests")
+  implicit lazy val mat: Materializer = Materializer.createMaterializer(actorSystem)
 
   val userAnswersId: String = "id"
   val mgdRegNum: String = "XRM00000000574"

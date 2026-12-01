@@ -36,12 +36,12 @@ case object PremisesAddressListViewModel {
           value = ValueViewModel(address).withCssClass("govuk-!-width-one-half"),
           actions = Seq(
             ActionItem(
-              href               = routes.IndexController.onPageLoad().url,
+              href               = routes.PageNotFoundController.onPageLoad().url,
               content            = "site.change",
               visuallyHiddenText = Some(Seq(addr.address1, addr.postcode).flatten.mkString(", "))
             ),
             ActionItem(
-              href               = routes.IndexController.onPageLoad().url,
+              href               = routes.PageNotFoundController.onPageLoad().url,
               content            = "site.remove",
               visuallyHiddenText = Some(Seq(addr.address1, addr.postcode).flatten.mkString(", "))
             )

@@ -28,7 +28,7 @@ import navigation.PartnerDetailsNavigator.{partnerDetailsCheckRoutes, partnerDet
 import pages.*
 import pages.businessaddress.*
 import pages.businessname.*
-import pages.cancellation.{CancelRegistrationDatePage, ChangeGroupRegistrationNumberPage, ReasonForCancellationPage, RegistrationCancellationDeclarationPage}
+import pages.cancellation.*
 import pages.contactdetails.*
 import pages.controllingbody.*
 import pages.correspondencedetails.*
@@ -47,7 +47,7 @@ class Navigator @Inject() () {
 
   private val normalRoutes: PartialFunction[Page, UserAnswers => Call] = {
     case ControllingBodyRemoveVATRegistrationNumberPage =>
-      _ => Call("GET", "#") // TODO: Connect CB-CYA when the controlling body check your answers page is built.
+      _ => routes.PageNotFoundController.onPageLoad() // TODO: Connect CB-CYA when the controlling body check your answers page is built.
     case ControllingBodyBusinessNamePage =>
       answers =>
         val hasExistingControllingBody =
@@ -87,7 +87,7 @@ class Navigator @Inject() () {
     case ControllingBodyVATScreenerPage =>
       userAnswers => navigateControllingBodyVATScreenerPage(userAnswers)
     case ControllingBodyVrnPage =>
-      _ => routes.IndexController.onPageLoad() // TODO: Redirect to CB-ADLK-S in add flow and CB-CYA in change flow.
+      _ => routes.PageNotFoundController.onPageLoad() // TODO: Redirect to CB-ADLK-S in add flow and CB-CYA in change flow.
     case ControllingBodyContactDetailsPage =>
       _ => controllers.controllingbody.routes.ControllingBodyAddFaxNumberYesNoController.onPageLoad()
     case ControllingBodyFaxNumberPage =>
@@ -221,13 +221,13 @@ class Navigator @Inject() () {
     case StandardReturnPeriodsPage =>
       userAnswers => navigateReturnPeriodsPage(userAnswers)
     case RemoveControllingBodyTradeNamePage =>
-      _ => routes.IndexController.onPageLoad() // Change it to CB-CYA
+      _ => routes.PageNotFoundController.onPageLoad() // Change it to CB-CYA
     case RemoveControllingBodyFaxNumberPage =>
-      _ => routes.IndexController.onPageLoad() // Change it to CB-CYA
+      _ => routes.PageNotFoundController.onPageLoad() // Change it to CB-CYA
     case ControllingBodyAdditionalAddressInformationYesNoPage =>
       userAnswers => navigateControllingBodyAdditionalAddressInformationYesNoPage()(userAnswers)
     case RemoveControllingBodyEmailPage =>
-      _ => routes.IndexController.onPageLoad() // Change it to CYA
+      _ => routes.PageNotFoundController.onPageLoad() // Change it to CYA
     case ControllingBodyAddEmailAddressYesNoPage =>
       userAnswers => navigateControllingBodyAddEmailAddressYesNoPage(userAnswers)
     case ControllingBodyAddFaxNumberYesNoPage =>
@@ -262,24 +262,17 @@ class Navigator @Inject() () {
 
     // Cancellation
     case CancelRegistrationDatePage =>
-      ua =>
-        ua.get(GroupMemberPage) match {
-          case Some(true)  => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
-          case Some(false) => controllers.cancellation.routes.ReasonForCancellationController.onPageLoad()
-          case _           => routes.SystemErrorController.onPageLoad()
-        }
+      userAnswers => navigateCancelRegistrationDatePage(userAnswers)
+    case RegistrationCancellationCancelAgainYesNoPage =>
+      userAnswers => navigateRegistrationCancellationCancelAgainYesNoPage(userAnswers)
     case ReasonForCancellationPage =>
       userAnswers => navigateReasonForCancellationPage(userAnswers)
     case ChangeGroupRegistrationNumberPage =>
       _ => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
     case RegistrationCancellationDeclarationPage =>
-      userAnswers =>
-        if (userAnswers.get(GroupMemberPage).contains(true))
-          controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoadGroup()
-        else
-          controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
+      userAnswers => navigateRegistrationCancellationDeclarationPage(userAnswers)
     case _ =>
-      _ => routes.IndexController.onPageLoad()
+      _ => routes.PageNotFoundController.onPageLoad()
   }
 
   private val checkRouteMap: PartialFunction[Page, UserAnswers => Call] = {
@@ -608,8 +601,8 @@ class Navigator @Inject() () {
 
   private def navigateControllingBodyAdditionalAddressInformationYesNoPage()(answers: UserAnswers): Call =
     answers.get(ControllingBodyAdditionalAddressInformationYesNoPage) match {
-      case Some(true)  => routes.IndexController.onPageLoad() // TODO later -> Change it to CB-AI
-      case Some(false) => routes.IndexController.onPageLoad() // TODO later -> Redirect to CB-CN in add flow and CB-CYA in change flow
+      case Some(true)  => routes.PageNotFoundController.onPageLoad() // TODO later -> Change it to CB-AI
+      case Some(false) => routes.PageNotFoundController.onPageLoad() // TODO later -> Redirect to CB-CN in add flow and CB-CYA in change flow
       case None        => routes.SystemErrorController.onPageLoad()
     }
 
@@ -618,7 +611,7 @@ class Navigator @Inject() () {
       .get(ControllingBodyVATScreenerPage)
       .map {
         case true  => controllers.controllingbody.routes.ControllingBodyVatRegistrationNumberController.onPageLoad()
-        case false => routes.IndexController.onPageLoad() // TODO later
+        case false => routes.PageNotFoundController.onPageLoad() // TODO later
       }
       .getOrElse(routes.SystemErrorController.onPageLoad())
 
@@ -675,18 +668,31 @@ private def navigateReasonForCancellationPage(
       routes.SystemErrorController.onPageLoad()
   }
 
-private def navigateCheckReasonForCancellationPage(
+private def navigateCancelRegistrationDatePage(
   userAnswers: UserAnswers
 ): Call =
-  userAnswers.get(ReasonForCancellationPage) match {
-    case Some(ReasonForCancellation.BusinessIsPartOfTheGroup) =>
-      controllers.cancellation.routes.ChangeGroupRegistrationNumberController.onPageLoad()
+  userAnswers.get(GroupMemberPage) match {
+    case Some(true)  => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup()
+    case Some(false) => controllers.cancellation.routes.ReasonForCancellationController.onPageLoad()
+    case _           => routes.SystemErrorController.onPageLoad()
+  }
 
-    case Some(_) =>
-      controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
+private def navigateRegistrationCancellationCancelAgainYesNoPage(
+  userAnswers: UserAnswers
+): Call =
+  userAnswers.get(GroupMemberPage) match {
+    case Some(true)  => controllers.cancellation.routes.CancelRegistrationDateController.onPageLoadGroup()
+    case Some(false) => controllers.cancellation.routes.CancelRegistrationDateController.onPageLoad()
+    case _           => routes.SystemErrorController.onPageLoad()
+  }
 
-    case None =>
-      routes.SystemErrorController.onPageLoad()
+private def navigateRegistrationCancellationDeclarationPage(
+  userAnswers: UserAnswers
+): Call =
+  userAnswers.get(GroupMemberPage) match {
+    case Some(true)  => controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoadGroup()
+    case Some(false) => controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
+    case _           => routes.SystemErrorController.onPageLoad()
   }
 
 private def navigateControllingBodyAddTradingNameYesNoPage(answers: UserAnswers): Call =

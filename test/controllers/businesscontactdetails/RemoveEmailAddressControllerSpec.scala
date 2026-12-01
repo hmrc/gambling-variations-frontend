@@ -154,7 +154,7 @@ class RemoveEmailAddressControllerSpec extends SpecBase with MockitoSugar {
         .thenReturn(Future.successful(true))
 
       when(mockNavigator.nextPage(any(), any(), any()))
-        .thenReturn(routes.IndexController.onPageLoad())
+        .thenReturn(routes.PageNotFoundController.onPageLoad())
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -187,7 +187,7 @@ class RemoveEmailAddressControllerSpec extends SpecBase with MockitoSugar {
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       when(mockNavigator.nextPage(any(), any(), any()))
-        .thenReturn(routes.IndexController.onPageLoad())
+        .thenReturn(routes.PageNotFoundController.onPageLoad())
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -220,7 +220,7 @@ class RemoveEmailAddressControllerSpec extends SpecBase with MockitoSugar {
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       when(mockNavigator.nextPage(any(), any(), any()))
-        .thenReturn(routes.IndexController.onPageLoad())
+        .thenReturn(routes.PageNotFoundController.onPageLoad())
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
