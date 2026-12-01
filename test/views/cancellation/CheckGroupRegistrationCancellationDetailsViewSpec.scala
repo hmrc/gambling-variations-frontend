@@ -18,13 +18,12 @@ package views.cancellation
 
 import base.SpecBase
 import controllers.cancellation.routes
-import models.CheckMode
-import pages.cancellation.RegistrationCancellationDatePage
+import pages.cancellation.CancelRegistrationDatePage
 import play.api.i18n.{Messages, MessagesApi}
 import play.api.mvc.{AnyContent, Request}
 import play.api.test.FakeRequest
 import viewmodels.checkAnswers.cancellation.CheckGroupRegistrationCancellationDetailsViewModel
-import views.html.cancellation.CheckGroupRegistrationCancellationDetailsView
+import views.html.cancellation.CheckRegistrationCancellationDetailsView
 
 import java.time.LocalDate
 
@@ -38,16 +37,16 @@ class CheckGroupRegistrationCancellationDetailsViewSpec extends SpecBase {
   private given messages: Messages =
     application.injector.instanceOf[MessagesApi].preferred(request)
 
-  private val view = application.injector.instanceOf[CheckGroupRegistrationCancellationDetailsView]
+  private val view = application.injector.instanceOf[CheckRegistrationCancellationDetailsView]
 
   private val userAnswers =
-    emptyUserAnswers.set(RegistrationCancellationDatePage, LocalDate.of(2026, 11, 20)).success.value
+    emptyUserAnswers.set(CancelRegistrationDatePage, LocalDate.of(2026, 11, 20)).success.value
 
   private val document = org.jsoup.Jsoup.parse(
-    view(CheckGroupRegistrationCancellationDetailsViewModel.summaryList(userAnswers)).toString
+    view(CheckGroupRegistrationCancellationDetailsViewModel.summaryList(userAnswers), "checkGroupRegistrationCancellationDetails").toString
   )
 
-  "CheckGroupRegistrationCancellationDetailsView" - {
+  "CheckRegistrationCancellationDetailsView" - {
 
     "must display the correct page title" in {
       document.title() must include(messages(s"$msgKey.title"))
@@ -71,7 +70,7 @@ class CheckGroupRegistrationCancellationDetailsViewSpec extends SpecBase {
 
     "must display a Change link to the group cancellation date page" in {
       val link = document.select(".govuk-summary-list__actions a")
-      link.attr("href") mustBe routes.CancelGroupRegistrationDateController.onPageLoad(CheckMode).url
+      link.attr("href") mustBe routes.CancelRegistrationDateController.onPageLoadGroup().url
       link.select(".govuk-visually-hidden").text() mustBe
         messages(s"$msgKey.cancellationDate.change.hidden")
     }

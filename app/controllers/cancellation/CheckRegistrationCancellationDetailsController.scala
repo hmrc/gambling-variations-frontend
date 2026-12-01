@@ -17,11 +17,10 @@
 package controllers.cancellation
 
 import controllers.actions.*
-import models.Mode
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import viewmodels.checkAnswers.cancellation.CheckRegistrationCancellationDetailsViewModel
+import viewmodels.checkAnswers.cancellation.{CheckGroupRegistrationCancellationDetailsViewModel, CheckRegistrationCancellationDetailsViewModel}
 import views.html.cancellation.CheckRegistrationCancellationDetailsView
 
 import javax.inject.Inject
@@ -36,10 +35,16 @@ class CheckRegistrationCancellationDetailsController @Inject() (
 ) extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    val summaryList =
-      CheckRegistrationCancellationDetailsViewModel.summaryList(request.userAnswers)
+  private val nonGroupKey = "checkRegistrationCancellationDetails"
+  private val groupKey = "checkGroupRegistrationCancellationDetails"
 
-    Ok(view(mode, summaryList))
+  def onPageLoad(): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+    val summaryList = CheckRegistrationCancellationDetailsViewModel.summaryList(request.userAnswers)
+    Ok(view(summaryList, nonGroupKey))
+  }
+
+  def onPageLoadGroup(): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+    val summaryList = CheckGroupRegistrationCancellationDetailsViewModel.summaryList(request.userAnswers)
+    Ok(view(summaryList, groupKey))
   }
 }
