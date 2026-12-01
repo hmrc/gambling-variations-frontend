@@ -18,26 +18,21 @@ package forms.groumembers
 
 import forms.mappings.Mappings
 import play.api.data.Form
+import models.{GroupMembersJourney, Journey}
 
 import javax.inject.Inject
 
-class GroupMembersBusinessUKIncorporatedFormProvider @Inject() extends Mappings {
+class GroupMemberDetailsBusinessUKIncorporatedFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[String] =
+
+  def apply(journey: Journey): Form[Boolean] =
+
+    val prefix = journey match {
+      case GroupMembersJourney => "groupMember"
+      case _                   => "licence"
+    }
+
     Form(
-      "value" -> text("groupMembersBusinessUKIncorporated.error.required")
-        .transform[String](
-          {
-            case "true"  => "1"
-            case "false" => "0"
-            case other   => other
-          },
-          {
-            case "1"   => "true"
-            case "0"   => "false"
-            case other => other
-          }
-        )
-        .verifying("error.boolean", value => Set("1", "0").contains(value))
-    )
+    "value" -> boolean(s"${prefix}DetailsBusinessUKIncorporated.error.required")
+  )
 }

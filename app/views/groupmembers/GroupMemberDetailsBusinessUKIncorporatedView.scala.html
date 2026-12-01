@@ -15,6 +15,7 @@
  *@
 
 @import views.html.components.*
+@import models.{Journey, LicensePremisesJourney, GroupMembersJourney}
 
 @this(
     layout: templates.Layout,
@@ -29,9 +30,16 @@
 
 @(form: Form[_], journey: Journey, mode: Mode, call: Call)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = title(form, messages("groupMembersBusinessUKIncorporated.title"), Some(messages("changeRegistrationDetails.caption")))) {
+@prefix = @{
+    if(journey == LicensePremisesJourney){
+        "licence"
+    } else {
+        "groupMember"
+    }
+}
 
-    @formHelper(action = controllers.controllingbody.routes.GroupMembersBusinessUKIncorporatedController.onSubmit(), Symbol("autoComplete") -> "off") {
+@layout(pageTitle = title(form, messages(s"${prefix}DetailsBusinessUKIncorporatedController.title"), Some(messages("changeRegistrationDetails.caption")))) {
+    @formHelper(action = call, Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))
@@ -40,7 +48,7 @@
         @govukRadios(
             RadiosViewModel.yesNo(
                 field = form("value"),
-                legend = LegendViewModel(messages("groupMembersBusinessUKIncorporated.heading")).asPageHeading(viewmodels.LegendSize.Large)
+                legend = LegendViewModel(messages("groupMemberDetailsBusinessUKIncorporated.heading")).asPageHeading(viewmodels.LegendSize.Large)
             )
         )
 

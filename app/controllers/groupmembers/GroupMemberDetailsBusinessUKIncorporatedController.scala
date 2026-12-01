@@ -18,7 +18,7 @@ package controllers.groupmembers
 
 import controllers.actions.*
 import controllers.routes
-import forms.groumembers.GroupMembersBusinessUKIncorporatedFormProvider
+import forms.groumembers.GroupMemberDetailsBusinessUKIncorporatedFormProvider
 import models.{GroupMembersJourney, Mode}
 import navigation.Navigator
 import pages.groupmemberdetails.MemberDetailsIsUkIncorporatedPage
@@ -26,28 +26,26 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import views.html.groupmembers.GroupMembersBusinessUKIncorporatedView
+import views.html.groupmembers.GroupMemberDetailsBusinessUKIncorporatedView
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class GroupMembersBusinessUKIncorporatedController @Inject()(
+class GroupMemberDetailsBusinessUKIncorporatedController @Inject()(
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
   navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
-  requireData: GroupMembersDataRequiredAction,
-  formProvider: GroupMembersBusinessUKIncorporatedFormProvider,
+  requireData: GroupMemberDetailsDataRequiredAction,
+  formProvider: GroupMemberDetailsBusinessUKIncorporatedFormProvider,
   val controllerComponents: MessagesControllerComponents,
-  view: GroupMembersBusinessUKIncorporatedView
+  view: GroupMemberDetailsBusinessUKIncorporatedView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
-
-  val form = formProvider()
-
-  def onPageLoad(partnerNum: String, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+  
+  def onPageLoad(partnerNum: String, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData(partnerNum)) { implicit request =>
 
 
     val preparedForm = request.userAnswers.get(MemberDetailsIsUkIncorporatedPage(partnerNum)) match {
@@ -60,24 +58,32 @@ class GroupMembersBusinessUKIncorporatedController @Inject()(
         preparedForm,
         GroupMembersJourney,
         mode,
-        controllers.groupmemberdetails.routes.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(partnerNum)
+        controllers.groupmemberdetails.routes.GroupMembersBusinessUKIncorporatedController.onSubmit(partnerNum)
       )
     )
     }
 
-  def onSubmit(partnerNum: String, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) async { implicit request =>
-        form
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
-            value =>
-              for {
-                updatedAnswers <- Future.fromTry(request.userAnswers.set(MemberDetailsIsUkIncorporatedPage(partnerNum), value))
-                _              <- sessionRepository.set(updatedAnswers)
-              } yield Redirect(navigator.nextPage(MemberDetailsIsUkIncorporatedPage, mode, updatedAnswers))
-          )
-          .recover { case ex =>
-            Redirect(routes.SystemErrorController.onPageLoad())
-          }
+  def onSubmit(partnerNum: String, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData(partnerNum)) async { implicit request =>
+    
+    formProvider(GroupMembersJourney)
+      .bindFromRequest()
+      .fold(
+        formWithErrors =>
+          Future.successful(
+            BadRequest(
+              view(
+                formWithErrors,
+                GroupMembersJourney,
+                mode,
+                controllers.groupmemberdetails.routes.GroupMembersBusinessUKIncorporatedController.onSubmit(partnerNum)
+              )
+            )
+          ),
+        value =>
+          for {
+            updatedAnswers <- Future.fromTry(request.userAnswers.set(MemberDetailsIsUkIncorporatedPage(partnerNum), value))
+            _              <- sessionRepository.set(updatedAnswers)
+          } yield Redirect(navigator.nextPage(MemberDetailsIsUkIncorporatedPage(partnerNum), mode, updatedAnswers))
+      )
     }
 }
