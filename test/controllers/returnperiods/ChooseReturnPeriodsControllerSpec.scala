@@ -38,10 +38,10 @@ class ChooseReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
   private val onwardRoute =
     Call("GET", "/foo")
-  lazy val chooseReturnPeriodsNormalRoute =
+  lazy val chooseReturnPeriodsNormalRoute: String =
     controllers.returnperiods.routes.ChooseReturnPeriodsController.onPageLoad(NormalMode).url
 
-  lazy val chooseReturnPeriodsCheckRoute =
+  lazy val chooseReturnPeriodsCheckRoute: String =
     controllers.returnperiods.routes.ChooseReturnPeriodsController.onPageLoad(CheckMode).url
 
   private val formProvider =
