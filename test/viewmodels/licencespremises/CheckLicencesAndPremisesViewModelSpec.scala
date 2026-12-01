@@ -18,7 +18,7 @@ package viewmodels.licencespremises
 
 import base.SpecBase
 import controllers.licencespremises.routes
-import models.UserAnswers
+import models.{Address, UserAnswers}
 import models.licencespremises.*
 import models.licencespremises.LicencesAndPremisesRadioOptions.{ByPost, Online}
 import models.licencespremises.OtherLicencesAndPermitsGB.{clubMachine, clubPremises, familyEntertainment, prizeGaming}
@@ -38,7 +38,7 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
 
   private val licenceNumber = "123-456789-A-123456-789"
 
-  private val premises = PremisesDetails(mgdRegNum, Some("1 Street"), None, None, None, Some("AA1 1AA"), None)
+  private val premises = Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None))
 
   private def viewModel(
     licenceNumber: Option[String] = None,
@@ -290,7 +290,7 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
               "prizeGaming"           -> "0",
               "bingo"                 -> "1",
               "premisesNotCovered"    -> "1",
-              "premisesDetails"       -> Json.toJson(Premises())
+              "premisesDetails"       -> Json.toJson(Premises(premises))
             )
           )
         )
@@ -333,7 +333,7 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
 
       "must count the premises regardless of the total and treat a blank licence number as not provided" in {
         val answers = emptyUserAnswers
-          .set(PremisesPage, Premises())
+          .set(PremisesPage, Premises(premises))
           .success
           .value
           .set(LicenceNumberPage, " ")

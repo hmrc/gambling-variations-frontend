@@ -20,7 +20,7 @@ import base.SpecBase
 import forms.licencespremises.RemovePremisesDetailsYesNoFormProvider
 import models.licencespremises.LicencesAndPremisesRadioOptions.{ByPost, Online}
 import models.licencespremises.Premises
-import models.{NormalMode, UserAnswers}
+import models.{NormalMode, UserAnswers, Address}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
@@ -52,7 +52,8 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
         address2 = None,
         address3 = None,
         address4 = None,
-        postcode = Some("AA1 1AA")
+        postcode = Some("AA1 1AA"),
+        country = None
       )
     )
   )

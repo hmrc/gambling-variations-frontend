@@ -46,12 +46,20 @@ class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSug
   private val userAnswers =
     LoadedSectionDetails(userAnswersId, Json.obj(), CorrespondenceDetailsSection)
 
+  private val appConfig = mock[FrontendAppConfig]
+
+  private val mockAddressLookupService = mock[AddressLookupService]
+
+  private val application =
+    applicationBuilder(userAnswers = Some(userAnswers))
+      .overrides(bind[AddressLookupService].toInstance(mockAddressLookupService))
+      .build()
+
+  implicit private val messages: Messages = this.messages(application)
+
   "AddressLookup Controller" - {
 
     "must redirect to the Address Lookup on-ramp URL when initialising a journey" in {
-
-      val mockAddressLookupService = mock[AddressLookupService]
-      val appConfig = mock[FrontendAppConfig]
 
       val sectionConfig = SectionConfig(
         callback =
@@ -63,11 +71,7 @@ class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSug
       when(mockAddressLookupService.initJourney(sectionConfig)(any[HeaderCarrier], any[Messages]))
         .thenReturn(Future.successful(addressLookupUrl))
 
-      val application =
-        applicationBuilder(userAnswers = Some(userAnswers))
-          .overrides(bind[AddressLookupService].toInstance(mockAddressLookupService))
-          .build()
-      implicit val messages: Messages = messages(application)
+
 
       running(application) {
         val request = FakeRequest(GET, controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise().url)

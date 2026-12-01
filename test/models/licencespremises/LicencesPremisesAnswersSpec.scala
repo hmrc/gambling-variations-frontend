@@ -17,6 +17,7 @@
 package models.licencespremises
 
 import base.SpecBase
+import models.Address
 import pages.licencespremises.*
 
 class LicencesPremisesAnswersSpec extends SpecBase {
@@ -184,8 +185,8 @@ class LicencesPremisesAnswersSpec extends SpecBase {
     }
 
     "must derive online from the premises when the question has not been answered" in {
-      val premises = Address("1 Street", None, None, None, Some("AA1 1AA"), None)
-      val answers = emptyUserAnswers.set(PremisesPage, Premises()).success.value
+      val premises = Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None))
+      val answers = emptyUserAnswers.set(PremisesPage, Premises(premises)).success.value
 
       answers.provideAddressesAnswer mustBe LicencesAndPremisesRadioOptions.Online
     }

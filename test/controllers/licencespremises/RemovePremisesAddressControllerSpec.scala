@@ -56,14 +56,16 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         address2 = Some("10 Market Calle"),
         address3 = Some("Madrid"),
         address4 = None,
-        postcode = Some("28085")
+        postcode = Some("28085"),
+        country = None
       ),
       Address(
         address1 = "Flat 2",
         address2 = Some("20 Market Calle"),
         address3 = Some("Madrid"),
         address4 = None,
-        postcode = Some("28086")
+        postcode = Some("28086"),
+        country = None
       )
     )
   )

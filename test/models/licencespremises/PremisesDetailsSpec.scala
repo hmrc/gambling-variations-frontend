@@ -30,7 +30,8 @@ class PremisesDetailsSpec extends AnyWordSpec with Matchers {
     address2 = Some("Town Centre"),
     address3 = Some("London"),
     address4 = None,
-    postcode = Some("AB1 2CD")
+    postcode = Some("AB1 2CD"),
+    country = None
   )
 
   private val premises = Seq(
@@ -39,14 +40,16 @@ class PremisesDetailsSpec extends AnyWordSpec with Matchers {
       address2 = Some("Town Centre"),
       address3 = Some("London"),
       address4 = None,
-      postcode = Some("AB1 2CD")
+      postcode = Some("AB1 2CD"),
+      country = None
     ),
     Address(
       address1 = "456 Main Street",
       address2 = None,
       address3 = Some("Manchester"),
       address4 = None,
-      postcode = Some("MN1 2AB")
+      postcode = Some("MN1 2AB"),
+      country = None
     )
   )
 
@@ -62,11 +65,12 @@ class PremisesDetailsSpec extends AnyWordSpec with Matchers {
 
     "round trip successfully through JSON when optional fields are None" in {
       val premisesDetailsWithNone = Address(
-        address1 = None,
+        address1 = "any",
         address2 = None,
         address3 = None,
         address4 = None,
-        postcode = None
+        postcode = None,
+        country = None
       )
 
       val json = Json.toJson(premisesDetailsWithNone)
@@ -74,51 +78,37 @@ class PremisesDetailsSpec extends AnyWordSpec with Matchers {
       json.as[Address] shouldBe premisesDetailsWithNone
     }
 
-    "return a JsError when the required mgdRegNumber is missing" in {
-      val json: JsObject =
-        Json.toJson(address).as[JsObject] - "mgdRegNumber"
 
-      Json.fromJson[PremisesDetails](json) shouldBe a[JsError]
-    }
+    "PremisesDetailsResponse" should {
 
-    "return a JsError when mgdRegNumber has an invalid type" in {
-      val json: JsObject =
-        Json.toJson(address).as[JsObject] ++
-          Json.obj("mgdRegNumber" -> 123)
+      "round trip successfully through JSON" in {
+        val json = Json.toJson(response)
 
-      Json.fromJson[PremisesDetails](json) shouldBe a[JsError]
-    }
-  }
+        json.as[Premises] shouldBe response
+      }
 
-  "PremisesDetailsResponse" should {
+      "round trip successfully with an empty premises sequence" in {
+        val emptyResponse = Premises(premises = Seq.empty)
 
-    "round trip successfully through JSON" in {
-      val json = Json.toJson(response)
+        val json = Json.toJson(emptyResponse)
 
-      json.as[Premises] shouldBe response
-    }
+        json.as[Premises] shouldBe emptyResponse
+      }
 
-    "round trip successfully with an empty premises sequence" in {
-      val emptyResponse = Premises(premises = Seq.empty)
+      "return a JsError when premises is missing" in {
+        val json: JsObject =
+          Json.toJson(response).as[JsObject] - "premises"
 
-      val json = Json.toJson(emptyResponse)
+        Json.fromJson[Premises](json) shouldBe a[JsError]
+      }
 
-      json.as[Premises] shouldBe emptyResponse
-    }
+      "return a JsError when premises has an invalid type" in {
+        val json: JsObject =
+          Json.toJson(response).as[JsObject] ++
+            Json.obj("premises" -> "invalid")
 
-    "return a JsError when premises is missing" in {
-      val json: JsObject =
-        Json.toJson(response).as[JsObject] - "premises"
-
-      Json.fromJson[Premises](json) shouldBe a[JsError]
-    }
-
-    "return a JsError when premises has an invalid type" in {
-      val json: JsObject =
-        Json.toJson(response).as[JsObject] ++
-          Json.obj("premises" -> "invalid")
-
-      Json.fromJson[Premises](json) shouldBe a[JsError]
+        Json.fromJson[Premises](json) shouldBe a[JsError]
+      }
     }
   }
 }
