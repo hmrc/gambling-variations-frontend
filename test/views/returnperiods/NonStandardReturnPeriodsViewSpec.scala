@@ -231,6 +231,14 @@ class NonStandardReturnPeriodsViewSpec extends SpecBase {
           messages("returnPeriods.nonStandard.notLastPeriod.p4")
         ).mkString(" ")
 
+        Seq(
+          "returnPeriods.noUpcomingPeriods.p1",
+          "returnPeriods.nonStandard.notLastPeriod.p1",
+          "returnPeriods.nonStandard.notLastPeriod.p2",
+          "returnPeriods.nonStandard.notLastPeriod.p4"
+        ).foreach(k => doc.select(".govuk-body").text() must not include k)
+
+
         doc.select(".govuk-table__caption").get(0).text() mustBe messages("returnPeriods.nonStandard.pastTable.caption")
 
         val tables: mutable.Seq[Element] = doc.select("table.govuk-table").asScala
