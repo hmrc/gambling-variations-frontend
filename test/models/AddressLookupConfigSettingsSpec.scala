@@ -17,6 +17,7 @@
 package models
 
 import models.addresslookup.*
+import models.addresslookup.labels.AddressLookupSectionLabels
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.{JsSuccess, JsValue, Json}

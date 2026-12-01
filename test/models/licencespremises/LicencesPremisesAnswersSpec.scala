@@ -158,7 +158,7 @@ class LicencesPremisesAnswersSpec extends SpecBase {
   "premisesCount" - {
 
     "must count the premises rather than use the total" in {
-      val premises = Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None))
+      val premises = Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None), Address("1 Street", None, None, None, Some("AA1 1AA"), None))
       val answers = emptyUserAnswers.set(PremisesPage, Premises(premises)).success.value
 
       answers.premisesCount mustBe 2

@@ -39,12 +39,19 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
   implicit private val messages: Messages = this.messages(app)
 
   private val mockConnector = mock[AddressLookupConnector]
-  private val mockConfig = mock[FrontendAppConfig]
+  private val mockConfig = testFrontendAppConfig
   private val service = new AddressLookupService(mockConnector, testFrontendAppConfig)
-  private val sectionConfig = SectionConfig(
+
+  private val correspondenceAddressConfig = SectionConfig(
+    callback = mockConfig.host + controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.callback("").url.stripSuffix("?id="),
+    labels = AddressLookupSectionLabels.correspondenceAddress,
+    booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
+  )
+
+  private val premisesAddressConfig = SectionConfig(
     callback = mockConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id="),
-  labels   = AddressLookupSectionLabels.correspondenceAddress,
-  booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
+    labels = AddressLookupSectionLabels.premisesAddress,
+    booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
   )
 
   "Correspondence Address" - {
@@ -52,13 +59,14 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
 
         "must initialise an Address Lookup journey with a callback URL and return the on-ramp URL" in {
 
+
         val configCaptor = ArgumentCaptor.forClass(classOf[AddressLookupConfigSettings])
-        val onRampUrl = "/address-lookup/on-ramp"
+        val onRampUrl = "/change-registration-details/correspondence-details/address-lookup/on-ramp"
 
         when(mockConnector.initJourney(any[AddressLookupConfigSettings])(any[HeaderCarrier]))
           .thenReturn(Future.successful(onRampUrl))
 
-        val result = service.initJourney(sectionConfig).futureValue
+        val result = service.initJourney(correspondenceAddressConfig).futureValue
 
         result mustBe onRampUrl
 
@@ -67,7 +75,7 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
 
         config.version mustBe 2
         config.options.continueUrl mustBe
-          "http://localhost:9000/gambling-variations/address-lookup/callback"
+          "http://localhost:9000/gambling-variations/change-registration-details/correspondence-details/address-lookup/callback"
         config.options.homeNavHref mustBe "http://gambling-variations/home"
         config.options.accessibilityFooterUrl mustBe
           "http://localhost:12346/accessibility-statement/gambling-variations-frontend"

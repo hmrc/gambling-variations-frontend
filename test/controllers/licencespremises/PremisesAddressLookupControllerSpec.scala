@@ -17,12 +17,10 @@
 package controllers.licencespremises
 
 import base.{LoadedSectionDetails, SpecBase}
-import controllers.routes
-import models.addresslookup.labels.AddressLookupSectionLabels
-import models.addresslookup.{ConfigBooleanValues, SectionConfig}
+import models.addresslookup.SectionConfig
 import models.{Address, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.IsleMOrChannelFlagPage
@@ -35,7 +33,6 @@ import play.api.test.Helpers.*
 import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.http.HeaderCarrier
-import config.FrontendAppConfig
 import pages.licencespremises.LicencesPremisesSection
 
 import scala.concurrent.Future
@@ -47,8 +44,6 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
   private val userAnswers =
     LoadedSectionDetails(userAnswersId, Json.obj(), LicencesPremisesSection)
 
-  private val appConfig = mock[FrontendAppConfig]
-
   private val mockAddressLookupService = mock[AddressLookupService]
 
   private val application =
@@ -56,20 +51,11 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
       .overrides(bind[AddressLookupService].toInstance(mockAddressLookupService))
       .build()
 
-  implicit private val messages: Messages = this.messages(application)
-
   "AddressLookup Controller" - {
 
     "must redirect to the Address Lookup on-ramp URL when initialising a journey" in {
 
-      val sectionConfig = SectionConfig(
-        callback =
-          appConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id="),
-        labels   = AddressLookupSectionLabels.premisesAddress,
-        booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
-      )
-
-      when(mockAddressLookupService.initJourney(sectionConfig)(any[HeaderCarrier], any[Messages]))
+      when(mockAddressLookupService.initJourney(any[SectionConfig])(any[HeaderCarrier], any[Messages]))
         .thenReturn(Future.successful(addressLookupUrl))
 
 
