@@ -22,6 +22,7 @@ import forms.cancellation.RegistrationCancellationWarningFormProvider
 import models.NormalMode
 import navigation.Navigator
 import pages.cancellation.{RegistrationCancellationCancelAgainYesNoPage, RegistrationCancellationDeclarationPage}
+import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -49,9 +50,10 @@ class RegistrationCancellationWarningController @Inject() (
 
   private val groupKey = "cancelGroupRegistrationWarning"
   private val nonGroupKey = "cancelRegistrationWarning"
+  private val form: Form[Boolean] = formProvider()
 
   def onPageLoad(): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    checkScreen(request.userAnswers, CurrentScreen.Warning, false) {
+    checkScreen(request.userAnswers, CurrentScreen.Warning, isGroupRoute = false) {
       request.userAnswers
         .get(RegistrationCancellationDeclarationPage)
         .fold(Redirect(routes.SystemErrorController.onPageLoad())) { cancellationDate =>
@@ -66,7 +68,6 @@ class RegistrationCancellationWarningController @Inject() (
 
   def onSubmit(): Action[AnyContent] = {
     (authorise andThen getData andThen requireData).async { implicit request =>
-      val form = formProvider()
 
       request.userAnswers
         .get(RegistrationCancellationDeclarationPage)
@@ -91,7 +92,7 @@ class RegistrationCancellationWarningController @Inject() (
                                     )
                   _ <- sessionRepository.set(updatedAnswers)
                 } yield Redirect(
-                  navigator.nextPage(RegistrationCancellationDeclarationPage, NormalMode, updatedAnswers)
+                  navigator.nextPage(RegistrationCancellationCancelAgainYesNoPage, NormalMode, updatedAnswers)
                 )
             )
         }
@@ -114,11 +115,11 @@ class RegistrationCancellationWarningController @Inject() (
 
   def onSubmitGroup(): Action[AnyContent] = {
     (authorise andThen getData andThen requireData).async { implicit request =>
-      val form = formProvider()
 
       request.userAnswers
         .get(RegistrationCancellationDeclarationPage)
         .fold(Future.successful(Redirect(routes.SystemErrorController.onPageLoad().url))) { cancellationDate =>
+
           form
             .bindFromRequest()
             .fold(
@@ -139,7 +140,7 @@ class RegistrationCancellationWarningController @Inject() (
                                     )
                   _ <- sessionRepository.set(updatedAnswers)
                 } yield Redirect(
-                  navigator.nextPage(RegistrationCancellationDeclarationPage, NormalMode, updatedAnswers)
+                  navigator.nextPage(RegistrationCancellationCancelAgainYesNoPage, NormalMode, updatedAnswers)
                 )
             )
         }

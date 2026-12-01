@@ -107,7 +107,7 @@ class ChooseReturnPeriodsController @Inject() (
                     )
 
                 val hasChanged =
-                  currentReturnPeriodsId.forall(_ != value.returnPeriodsId)
+                  !currentReturnPeriodsId.contains(value.returnPeriodsId)
 
                 val returnPeriodsChanged =
                   hasChanged ||
@@ -128,15 +128,9 @@ class ChooseReturnPeriodsController @Inject() (
                   updatedAnswers <-
                     Future.fromTry(
                       answersAfterClear
-                        .set(
-                          ChooseReturnPeriodsPage,
-                          value.returnPeriodsId
-                        )
+                        .set(ChooseReturnPeriodsPage, value.returnPeriodsId)
                         .flatMap(
-                          _.set(
-                            HasExistingNstpValuesPage,
-                            variant == ReturnPeriodsVariant.NonStandard
-                          )
+                          _.set(HasExistingNstpValuesPage, variant == ReturnPeriodsVariant.NonStandard)
                         )
                         .flatMap(
                           _.set(

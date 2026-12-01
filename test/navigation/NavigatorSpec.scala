@@ -2692,5 +2692,173 @@ class NavigatorSpec extends SpecBase {
       }
     }
 
+    "Cancellation navigation" - {
+      "should route CancelRegistrationDatePage to ReasonForCancellation if is part of a group" in {
+        val answers =
+          emptyAnswers.set(GroupMemberPage, false).success.value
+
+        navigator.nextPage(CancelRegistrationDatePage, NormalMode, answers) mustBe
+          controllers.cancellation.routes.ReasonForCancellationController
+            .onPageLoad()
+      }
+
+      "should route CancelRegistrationDatePage to CheckRegistrationCancellationDetailsController if is part of a group" in {
+        val answers =
+          emptyAnswers.set(GroupMemberPage, true).success.value
+
+        navigator.nextPage(CancelRegistrationDatePage, NormalMode, answers) mustBe
+          controllers.cancellation.routes.CheckRegistrationCancellationDetailsController
+            .onPageLoadGroup()
+      }
+
+      "should route RegistrationCancellationCancelAgainYesNoPage to CancelRegistrationDateController if is part of a group" in {
+        val answers =
+          emptyAnswers.set(GroupMemberPage, true).success.value
+
+        navigator.nextPage(RegistrationCancellationCancelAgainYesNoPage, NormalMode, answers) mustBe
+          controllers.cancellation.routes.CancelRegistrationDateController
+            .onPageLoadGroup()
+      }
+
+      "should route RegistrationCancellationCancelAgainYesNoPage to CancelRegistrationDateController if it's not part of a group" in {
+        val answers =
+          emptyAnswers.set(GroupMemberPage, false).success.value
+
+        navigator.nextPage(RegistrationCancellationCancelAgainYesNoPage, NormalMode, answers) mustBe
+          controllers.cancellation.routes.CancelRegistrationDateController
+            .onPageLoad()
+      }
+
+      "should route RegistrationCancellationCancelAgainYesNoPage to SystemErrorController if GroupMemberPage is missing" in {
+        val answers =
+          emptyAnswers
+
+        navigator.nextPage(RegistrationCancellationCancelAgainYesNoPage, NormalMode, answers) mustBe
+          routes.SystemErrorController.onPageLoad()
+      }
+
+      "should route ReasonForCancellationPage to group registration number when the business is part of a group" in {
+        val answers =
+          emptyAnswers
+            .set(
+              ReasonForCancellationPage,
+              ReasonForCancellation.BusinessIsPartOfTheGroup
+            )
+            .success
+            .value
+
+        navigator.nextPage(ReasonForCancellationPage, NormalMode, answers) mustBe
+          controllers.cancellation.routes.ChangeGroupRegistrationNumberController
+            .onPageLoad()
+      }
+
+      "should route ReasonForCancellationPage to cancellation check answers for any other reason" in {
+        val answers =
+          emptyAnswers
+            .set(
+              ReasonForCancellationPage,
+              ReasonForCancellation.NoLongerNeedToBeRegistered
+            )
+            .success
+            .value
+
+        navigator.nextPage(ReasonForCancellationPage, NormalMode, answers) mustBe
+          controllers.cancellation.routes.CheckRegistrationCancellationDetailsController
+            .onPageLoad()
+      }
+
+      "should route ReasonForCancellationPage to SystemError when unanswered" in {
+        navigator.nextPage(ReasonForCancellationPage, NormalMode, emptyAnswers) mustBe
+          routes.SystemErrorController.onPageLoad()
+      }
+
+      "should route ChangeGroupRegistrationNumberPage to cancellation check answers" in {
+        navigator.nextPage(
+          ChangeGroupRegistrationNumberPage,
+          NormalMode,
+          emptyAnswers
+        ) mustBe
+          controllers.cancellation.routes.CheckRegistrationCancellationDetailsController
+            .onPageLoad()
+      }
+
+      "should route CancelRegistrationDatePage to group cancellation check answers in NormalMode" in {
+        val answers = emptyAnswers.set(GroupMemberPage, true).success.value
+
+        navigator.nextPage(CancelRegistrationDatePage, NormalMode, answers) mustBe
+          controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup()
+      }
+
+      "should route RegistrationCancellationDeclarationPage to non-group confirmation when not a group member" in {
+        val userAnswers = emptyAnswers.set(GroupMemberPage, false).success.value
+        navigator.nextPage(RegistrationCancellationDeclarationPage, NormalMode, userAnswers) mustBe
+          controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
+      }
+
+      "should route RegistrationCancellationDeclarationPage to group confirmation when a group member" in {
+        val userAnswers = emptyAnswers.set(GroupMemberPage, true).success.value
+        navigator.nextPage(RegistrationCancellationDeclarationPage, NormalMode, userAnswers) mustBe
+          controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoadGroup()
+      }
+    }
+
+    "Return Periods navigation" - {
+
+      "should route ChooseReturnPeriodsPage to the first non-standard period date page" in {
+        navigator.nextPage(ChooseReturnPeriodsPage, NormalMode, emptyAnswers) mustBe
+          controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+            .onPageLoad(1, NormalMode)
+      }
+
+      "should route NonStandardPeriodDate1Page to the second non-standard period date page" in {
+        navigator.nextPage(NonStandardPeriodDate1Page, NormalMode, emptyAnswers) mustBe
+          controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+            .onPageLoad(2, NormalMode)
+      }
+
+      "should route NonStandardPeriodDate2Page to the third non-standard period date page" in {
+        navigator.nextPage(NonStandardPeriodDate2Page, NormalMode, emptyAnswers) mustBe
+          controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+            .onPageLoad(3, NormalMode)
+      }
+
+      "should route NonStandardPeriodDate3Page to the fourth non-standard period date page" in {
+        navigator.nextPage(NonStandardPeriodDate3Page, NormalMode, emptyAnswers) mustBe
+          controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+            .onPageLoad(4, NormalMode)
+      }
+
+      "should route NonStandardPeriodDate4Page to the fifth non-standard period date page" in {
+        navigator.nextPage(NonStandardPeriodDate4Page, NormalMode, emptyAnswers) mustBe
+          controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+            .onPageLoad(5, NormalMode)
+      }
+
+      "should route NonStandardPeriodDate5Page to the sixth non-standard period date page" in {
+        navigator.nextPage(NonStandardPeriodDate5Page, NormalMode, emptyAnswers) mustBe
+          controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+            .onPageLoad(6, NormalMode)
+      }
+
+      "should route NonStandardPeriodDate6Page to the seventh non-standard period date page" in {
+        navigator.nextPage(NonStandardPeriodDate6Page, NormalMode, emptyAnswers) mustBe
+          controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+            .onPageLoad(7, NormalMode)
+      }
+
+      "should route NonStandardPeriodDate7Page to the eighth non-standard period date page" in {
+        navigator.nextPage(NonStandardPeriodDate7Page, NormalMode, emptyAnswers) mustBe
+          controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+            .onPageLoad(8, NormalMode)
+      }
+
+      "should route NonStandardPeriodDate8Page to CheckReturnPeriods" in {
+        navigator.nextPage(NonStandardPeriodDate8Page, NormalMode, emptyAnswers) mustBe
+          controllers.returnperiods.routes.CheckReturnPeriodsController
+            .onPageLoad()
+      }
+
+    }
+
   }
 }

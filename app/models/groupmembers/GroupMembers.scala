@@ -16,6 +16,7 @@
 
 package models.groupmembers
 
+import models.BackendFlagReads.optionalFlag
 import play.api.libs.functional.syntax.*
 import play.api.libs.json.*
 
@@ -28,7 +29,7 @@ final case class GroupMember(
   businessName: Option[String],
   crn: Option[String],
   foreignCorporateRef: Option[String],
-  isRepMemberOfGroup: Option[String],
+  isRepMemberOfGroup: Option[Boolean],
   dateOfJoining: Option[LocalDate],
   dateOfLeaving: Option[LocalDate],
   emailAddr: Option[String],
@@ -47,7 +48,7 @@ object GroupMember {
       optionalText("businessName") and
       optionalText("crn") and
       optionalText("foreignCorporateRef") and
-      optionalText("isRepMemberOfGroup") and
+      optionalFlag("isRepMemberOfGroup") and
       (__ \ "dateOfJoining").readNullable[LocalDate] and
       (__ \ "dateOfLeaving").readNullable[LocalDate] and
       optionalText("emailAddr") and

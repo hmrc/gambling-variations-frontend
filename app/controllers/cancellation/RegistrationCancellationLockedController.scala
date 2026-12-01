@@ -45,6 +45,6 @@ class RegistrationCancellationLockedController @Inject() (
   def onPageLoadGroup(): Action[AnyContent] = show(messageKey = groupKey, isGroup = true)
 
   private def show(messageKey: String, isGroup: Boolean): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    checkScreen(request.userAnswers, CurrentScreen.Locked, isGroup)(Ok(view(appConfig.gamblingManagementHomeUrl, messageKey)))
+    checkScreen(request.userAnswers, CurrentScreen.Locked, isGroupRoute = isGroup)(Ok(view(appConfig.gamblingManagementHomeUrl, messageKey)))
   }
 }
