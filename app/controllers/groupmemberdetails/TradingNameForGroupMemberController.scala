@@ -18,10 +18,10 @@ package controllers.groupmemberdetails
 
 import controllers.actions.*
 import forms.groupmemberdetails.TradingNameForGroupMemberFormProvider
-import models.{NormalMode, TradingNameForGroupMember}
+import models.NormalMode
 import navigation.Navigator
-import pages.QuestionPage
-import pages.groupmemberdetails.{RemoveTradingNameForGroupMemberPage, TradingNameForGroupMemberPage}
+import pages.FlagPage
+import pages.groupmemberdetails.{MemberDetailsTradingNamePage, RemoveTradingNameForGroupMemberPage, TradingNameForGroupMemberPage}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -37,7 +37,7 @@ class TradingNameForGroupMemberController @Inject() (
   navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
-  requireData: DataRequiredAction,
+  requireData: GroupMemberDetailsDataRequiredAction,
   formProvider: TradingNameForGroupMemberFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: TradingNameForGroupMemberView
@@ -45,30 +45,37 @@ class TradingNameForGroupMemberController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(remove: Boolean): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    val page = questionPage(remove)
-    val form = formProvider(page.toString)
-    val preparedForm = request.userAnswers.get(page).fold(form)(form.fill)
+  def onPageLoad(businessPartnerNumber: String, remove: Boolean): Action[AnyContent] =
+    (authorise andThen getData andThen requireData(businessPartnerNumber)) { implicit request =>
+      val page = questionPage(businessPartnerNumber, remove)
+      val form = formProvider(page.toString)
+      val preparedForm = request.userAnswers.get(page).fold(form)(form.fill)
 
-    Ok(view(preparedForm, page.toString, routes.TradingNameForGroupMemberController.onSubmit(remove)))
-  }
+      Ok(view(preparedForm, page.toString, routes.TradingNameForGroupMemberController.onSubmit(businessPartnerNumber, remove)))
+    }
 
-  def onSubmit(remove: Boolean): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
-    val page = questionPage(remove)
+  def onSubmit(businessPartnerNumber: String, remove: Boolean): Action[AnyContent] =
+    (authorise andThen getData andThen requireData(businessPartnerNumber)).async { implicit request =>
+      val page = questionPage(businessPartnerNumber, remove)
+      val submitCall = routes.TradingNameForGroupMemberController.onSubmit(businessPartnerNumber, remove)
 
-    formProvider(page.toString)
-      .bindFromRequest()
-      .fold(
-        formWithErrors =>
-          Future.successful(BadRequest(view(formWithErrors, page.toString, routes.TradingNameForGroupMemberController.onSubmit(remove)))),
-        value =>
-          for {
-            updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
-            _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(page, NormalMode, updatedAnswers))
-      )
-  }
+      formProvider(page.toString)
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, page.toString, submitCall))),
+          value =>
+            for {
+              flaggedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
+              updatedAnswers <- if (remove && value) {
+                                  Future.fromTry(flaggedAnswers.remove(MemberDetailsTradingNamePage(businessPartnerNumber)))
+                                } else {
+                                  Future.successful(flaggedAnswers)
+                                }
+              _ <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(page, NormalMode, updatedAnswers))
+        )
+    }
 
-  private def questionPage(remove: Boolean): QuestionPage[TradingNameForGroupMember] =
-    if (remove) RemoveTradingNameForGroupMemberPage else TradingNameForGroupMemberPage
+  private def questionPage(businessPartnerNumber: String, remove: Boolean): FlagPage[Boolean] =
+    if (remove) RemoveTradingNameForGroupMemberPage(businessPartnerNumber) else TradingNameForGroupMemberPage(businessPartnerNumber)
 }

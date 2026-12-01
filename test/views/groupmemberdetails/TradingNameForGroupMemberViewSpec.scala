@@ -19,6 +19,7 @@ package views.groupmemberdetails
 import base.SpecBase
 import controllers.groupmemberdetails.routes
 import forms.groupmemberdetails.TradingNameForGroupMemberFormProvider
+import models.groupmemberdetails.MemberDetailsFixtures.businessPartnerNumber
 import org.jsoup.Jsoup
 import play.api.test.FakeRequest
 import play.api.test.Helpers.running
@@ -32,7 +33,7 @@ class TradingNameForGroupMemberViewSpec extends SpecBase {
       (true, "removeTradingNameForGroupMember", "Are you sure you want to remove this group member’s trading name?")
     ).foreach { case (remove, messageKey, heading) =>
       val form = new TradingNameForGroupMemberFormProvider()(messageKey)
-      def submitCall = routes.TradingNameForGroupMemberController.onSubmit(remove)
+      def submitCall = routes.TradingNameForGroupMemberController.onSubmit(businessPartnerNumber, remove)
 
       s"for $messageKey" - {
         "must render the heading, Back link, Yes and No options, and Continue button" in {
@@ -49,10 +50,10 @@ class TradingNameForGroupMemberViewSpec extends SpecBase {
             document.select("a.govuk-back-link").attr("href") mustEqual "#"
             document.select(".govuk-caption-l").text() mustEqual msgs("changeRegistrationDetails.caption")
 
-            document.getElementById("value_0").attr("value") mustEqual "yes"
-            document.select("label[for=value_0]").text() mustEqual msgs("site.yes")
-            document.getElementById("value_1").attr("value") mustEqual "no"
-            document.select("label[for=value_1]").text() mustEqual msgs("site.no")
+            document.getElementById("value").attr("value") mustEqual "true"
+            document.select("label[for=value]").text() mustEqual msgs("site.yes")
+            document.getElementById("value-no").attr("value") mustEqual "false"
+            document.select("label[for=value-no]").text() mustEqual msgs("site.no")
 
             document.select("button[type=submit]").text() mustEqual msgs("site.continue")
           }
@@ -68,8 +69,8 @@ class TradingNameForGroupMemberViewSpec extends SpecBase {
             val document = Jsoup.parse(view(boundForm, messageKey, submitCall)(FakeRequest(), msgs).body)
 
             document.title() must startWith(msgs("error.title.prefix"))
-            document.select(".govuk-error-summary__list a").attr("href") mustEqual "#value_0"
-            document.getElementById("value_0").attr("value") mustEqual "yes"
+            document.select(".govuk-error-summary__list a").attr("href") mustEqual "#value"
+            document.getElementById("value").attr("value") mustEqual "true"
           }
         }
       }

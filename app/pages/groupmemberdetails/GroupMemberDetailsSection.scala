@@ -28,13 +28,3 @@ final case class GroupMemberDetailsSection(businessPartnerNumber: String) extend
 
   override def path: JsPath = JsPath \ "groupMemberDetailsSection" \ businessPartnerNumber
 }
-
-object GroupMemberDetailsSection {
-
-  case object TradingNameAnswers extends Section {
-
-    val key = "groupmemberdetails"
-
-    override def path: JsPath = JsPath \ s"${key}section"
-  }
-}

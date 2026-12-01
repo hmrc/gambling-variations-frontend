@@ -16,22 +16,20 @@
 
 package forms.groupmemberdetails
 
-import forms.behaviours.OptionFieldBehaviours
-import models.TradingNameForGroupMember
+import forms.behaviours.BooleanFieldBehaviours
 import play.api.data.FormError
 
-class TradingNameForGroupMemberFormProviderSpec extends OptionFieldBehaviours {
+class TradingNameForGroupMemberFormProviderSpec extends BooleanFieldBehaviours {
 
   Seq("tradingNameForGroupMember", "removeTradingNameForGroupMember").foreach { messageKey =>
     s"$messageKey.value" - {
       val form = new TradingNameForGroupMemberFormProvider()(messageKey)
       val fieldName = "value"
 
-      behave like optionsField[TradingNameForGroupMember](
+      behave like booleanField(
         form,
         fieldName,
-        validValues  = TradingNameForGroupMember.values,
-        invalidError = FormError(fieldName, "error.invalid")
+        invalidError = FormError(fieldName, "error.boolean")
       )
 
       behave like mandatoryField(

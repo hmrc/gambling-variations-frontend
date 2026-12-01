@@ -16,13 +16,21 @@
 
 package pages.groupmemberdetails
 
-import models.TradingNameForGroupMember
-import pages.QuestionPage
+import models.UserAnswers
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object TradingNameForGroupMemberPage extends QuestionPage[TradingNameForGroupMember] {
+import scala.util.Try
 
-  override def path: JsPath = GroupMemberDetailsSection.TradingNameAnswers.path \ toString
+final case class TradingNameForGroupMemberPage(businessPartnerNumber: String) extends FlagPage[Boolean] {
+
+  override def path: JsPath = GroupMemberDetailsSection(businessPartnerNumber).path \ toString
 
   override def toString: String = "tradingNameForGroupMember"
+
+  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
+    value match {
+      case Some(false) => userAnswers.remove(MemberDetailsTradingNamePage(businessPartnerNumber))
+      case _           => Try(userAnswers)
+    }
 }

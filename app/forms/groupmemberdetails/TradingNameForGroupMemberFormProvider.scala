@@ -17,15 +17,14 @@
 package forms.groupmemberdetails
 
 import forms.mappings.Mappings
-import models.TradingNameForGroupMember
 import play.api.data.Form
 
 import javax.inject.Inject
 
 class TradingNameForGroupMemberFormProvider @Inject() extends Mappings {
 
-  def apply(messageKey: String): Form[TradingNameForGroupMember] =
+  def apply(messageKey: String): Form[Boolean] =
     Form(
-      "value" -> enumerable[TradingNameForGroupMember](s"$messageKey.error.required")
+      "value" -> boolean(s"$messageKey.error.required")
     )
 }

@@ -47,7 +47,7 @@ import javax.inject.{Inject, Singleton}
 class Navigator @Inject() () {
 
   private val normalRoutes: PartialFunction[Page, UserAnswers => Call] = {
-    case TradingNameForGroupMemberPage | RemoveTradingNameForGroupMemberPage =>
+    case _: TradingNameForGroupMemberPage | _: RemoveTradingNameForGroupMemberPage =>
       _ => Call("GET", "#")
     case ControllingBodyRemoveVATRegistrationNumberPage =>
       _ => routes.PageNotFoundController.onPageLoad() // TODO: Connect CB-CYA when the controlling body check your answers page is built.

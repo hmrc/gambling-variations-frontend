@@ -17,60 +17,75 @@
 package controllers.groupmemberdetails
 
 import base.SpecBase
-import models.TradingNameForGroupMember
+import connectors.GamblingConnector
+import models.UserAnswers
+import models.groupmemberdetails.MemberDetailsFixtures.{businessPartnerNumber, memberDetails}
 import org.jsoup.Jsoup
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentCaptor
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.groupmemberdetails.{GroupMemberDetailsSection, RemoveTradingNameForGroupMemberPage, TradingNameForGroupMemberPage}
+import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsTradingNamePage, RemoveTradingNameForGroupMemberPage, TradingNameForGroupMemberPage}
 import play.api.inject.bind
-import play.api.libs.json.Json
+import play.api.libs.json.{JsNull, JsObject, Json}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 
+import java.time.Instant
 import scala.concurrent.Future
 
 class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar {
 
   private val controller = routes.TradingNameForGroupMemberController
-  private val basePath = "/change-registration-details/group-member-details"
+  private val basePath = "/manage-gambling-tax/change-registration-details/group-member-details"
+  private val otherBusinessPartnerNumber = "0200053091"
+  private val section = GroupMemberDetailsSection(businessPartnerNumber)
+  private val otherSection = GroupMemberDetailsSection(otherBusinessPartnerNumber)
+  private val tradingNamePage = MemberDetailsTradingNamePage(businessPartnerNumber)
+  private val otherTradingNamePage = MemberDetailsTradingNamePage(otherBusinessPartnerNumber)
+  private val tradingName = "Existing trading name"
+  private val otherTradingName = "Other member’s trading name"
+  private val loadedAnswers = emptyUserAnswers
+    .withSectionLoaded(section, Instant.EPOCH)
+    .withSectionLoaded(otherSection, Instant.EPOCH)
+    .setOriginal(tradingNamePage, tradingName)
+    .success
+    .value
+    .setOriginal(otherTradingNamePage, otherTradingName)
+    .success
+    .value
 
   "TradingNameForGroupMemberController" - {
 
-    "must store both trading name answers under the lowercase group member details section" in {
-      val answers = emptyUserAnswers
-        .set(TradingNameForGroupMemberPage, TradingNameForGroupMember.Yes)
-        .success
-        .value
-        .set(RemoveTradingNameForGroupMemberPage, TradingNameForGroupMember.No)
-        .success
-        .value
-
-      answers.changes(GroupMemberDetailsSection.TradingNameAnswers) mustEqual Json.obj(
-        "groupmemberdetailssection" -> Json.obj(
-          "tradingNameForGroupMember"       -> "yes",
-          "removeTradingNameForGroupMember" -> "no"
-        )
-      )
-    }
-
     Seq(
-      (false, "trading-name-yes-no", TradingNameForGroupMemberPage, "Select yes if you want to add a trading name for the group member"),
-      (true, "remove-trading-name", RemoveTradingNameForGroupMemberPage, "Select yes if you want to remove this group member’s trading name")
-    ).foreach { case (remove, path, page, requiredMessage) =>
+      (false,
+       "trading-name-yes-no",
+       TradingNameForGroupMemberPage(businessPartnerNumber),
+       false,
+       "Select yes if you want to add a trading name for the group member"
+      ),
+      (true,
+       "remove-trading-name",
+       RemoveTradingNameForGroupMemberPage(businessPartnerNumber),
+       true,
+       "Select yes if you want to remove this group member’s trading name"
+      )
+    ).foreach { case (remove, path, page, removalAnswer, requiredMessage) =>
       s"at $path" - {
-        def getCall = controller.onPageLoad(remove)
-        def postCall = controller.onSubmit(remove)
+        def getCall = controller.onPageLoad(businessPartnerNumber, remove)
+        def postCall = controller.onSubmit(businessPartnerNumber, remove)
 
-        "must render the question with no selection on a fresh session" in {
-          val application = applicationBuilder().build()
+        "must load the selected member and render the question with no selection on a fresh session" in {
+          val connector = mock[GamblingConnector]
+          when(connector.getMemberDetails(eqTo(userAnswersId), eqTo(businessPartnerNumber))(any())).thenReturn(Future.successful(memberDetails))
+          val application = applicationBuilder().overrides(bind[GamblingConnector].toInstance(connector)).build()
 
           running(application) {
             val result = route(application, FakeRequest(getCall)).value
 
             status(result) mustEqual OK
-            getCall.url must endWith(s"$basePath/$path")
+            getCall.url mustEqual s"$basePath/$businessPartnerNumber/$path"
             postCall.url mustEqual getCall.url
 
             val document = Jsoup.parse(contentAsString(result))
@@ -79,8 +94,8 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
           }
         }
 
-        "must preselect the saved answer for this question" in {
-          val userAnswers = emptyUserAnswers.set(page, TradingNameForGroupMember.No).success.value
+        "must preselect the saved answer only for the member who answered the question" in {
+          val userAnswers = loadedAnswers.set(page, false).success.value
           val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
           running(application) {
@@ -88,18 +103,21 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
 
             status(result) mustEqual OK
             val document = Jsoup.parse(contentAsString(result))
-            document.select(".govuk-radios__input[checked]").attr("value") mustEqual "no"
+            document.select(".govuk-radios__input[checked]").attr("value") mustEqual "false"
+
+            val otherResult = route(application, FakeRequest(controller.onPageLoad(otherBusinessPartnerNumber, remove))).value
+            status(otherResult) mustEqual OK
+            Jsoup.parse(contentAsString(otherResult)).select(".govuk-radios__input[checked]") mustBe empty
           }
         }
 
-        TradingNameForGroupMember.values.foreach { answer =>
+        Seq(true, false).foreach { answer =>
           s"must save $answer and redirect to the placeholder" in {
-            val otherPage = if (remove) TradingNameForGroupMemberPage else RemoveTradingNameForGroupMemberPage
-            val userAnswers = emptyUserAnswers.set(otherPage, TradingNameForGroupMember.Yes).success.value
             val repository = mock[SessionRepository]
+            val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
             when(repository.set(any())).thenReturn(Future.successful(true))
 
-            val application = applicationBuilder(userAnswers = Some(userAnswers))
+            val application = applicationBuilder(userAnswers = Some(loadedAnswers))
               .overrides(bind[SessionRepository].toInstance(repository))
               .build()
 
@@ -109,14 +127,33 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
 
               status(result) mustEqual SEE_OTHER
               redirectLocation(result).value mustEqual "#"
-              verify(repository).set(userAnswers.set(page, answer).success.value)
+              verify(repository).set(savedAnswers.capture())
+
+              val saved = Json.toJsObject(savedAnswers.getValue)
+              page.path.asSingleJson((saved \ "flags").as[JsObject]).validate[Boolean].get mustBe answer
+
+              val reloaded = saved.as[UserAnswers]
+              reloaded.get(page) mustBe Some(answer)
+              reloaded.original mustEqual loadedAnswers.original
+              reloaded.get(otherTradingNamePage) mustBe Some(otherTradingName)
+              reloaded.hasChanges(otherSection) mustBe false
+
+              if (answer == removalAnswer) {
+                reloaded.get(tradingNamePage) mustBe None
+                reloaded.changes(section) mustEqual Json.obj(
+                  "groupMemberDetailsSection" -> Json.obj(businessPartnerNumber -> Json.obj("tradingName" -> JsNull))
+                )
+              } else {
+                reloaded.get(tradingNamePage) mustBe Some(tradingName)
+                reloaded.hasChanges(section) mustBe false
+              }
             }
           }
         }
 
         "must render the required error for an empty submission" in {
           val repository = mock[SessionRepository]
-          val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          val application = applicationBuilder(userAnswers = Some(loadedAnswers))
             .overrides(bind[SessionRepository].toInstance(repository))
             .build()
 

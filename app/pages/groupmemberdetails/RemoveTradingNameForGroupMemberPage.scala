@@ -16,13 +16,12 @@
 
 package pages.groupmemberdetails
 
-import models.TradingNameForGroupMember
-import pages.QuestionPage
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object RemoveTradingNameForGroupMemberPage extends QuestionPage[TradingNameForGroupMember] {
+final case class RemoveTradingNameForGroupMemberPage(businessPartnerNumber: String) extends FlagPage[Boolean] {
 
-  override def path: JsPath = GroupMemberDetailsSection.TradingNameAnswers.path \ toString
+  override def path: JsPath = GroupMemberDetailsSection(businessPartnerNumber).path \ toString
 
   override def toString: String = "removeTradingNameForGroupMember"
 }
