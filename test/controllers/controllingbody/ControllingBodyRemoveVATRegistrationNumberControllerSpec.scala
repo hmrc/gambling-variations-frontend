@@ -107,7 +107,7 @@ class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase 
               .withFormUrlEncodedBody("removeVATRegistrationNumberYesNo" -> answer.toString)
           ).value
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual "#"
+          redirectLocation(result).value mustEqual routes.PageNotFoundController.onPageLoad().url
           val originalAnswers = UserAnswers("id", requiredAnswer)
           val expectedAnswers = (if (answer) originalAnswers.remove(ControllingBodyVrnPage).success.value else originalAnswers)
             .set(ControllingBodyRemoveVATRegistrationNumberPage, answer)

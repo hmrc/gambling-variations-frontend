@@ -48,7 +48,7 @@ class Navigator @Inject() () {
 
   private val normalRoutes: PartialFunction[Page, UserAnswers => Call] = {
     case ControllingBodyRemoveVATRegistrationNumberPage =>
-      _ => Call("GET", "#") // TODO: Connect CB-CYA when the controlling body check your answers page is built.
+      _ => routes.PageNotFoundController.onPageLoad() // TODO: Connect CB-CYA when the controlling body check your answers page is built.
     case ControllingBodyBusinessNamePage =>
       answers =>
         val hasExistingControllingBody =
@@ -88,7 +88,7 @@ class Navigator @Inject() () {
     case ControllingBodyVATScreenerPage =>
       userAnswers => navigateControllingBodyVATScreenerPage(userAnswers)
     case ControllingBodyVrnPage =>
-      _ => routes.IndexController.onPageLoad() // TODO: Redirect to CB-ADLK-S in add flow and CB-CYA in change flow.
+      _ => routes.PageNotFoundController.onPageLoad() // TODO: Redirect to CB-ADLK-S in add flow and CB-CYA in change flow.
     case ControllingBodyContactDetailsPage =>
       _ => controllers.controllingbody.routes.ControllingBodyAddFaxNumberYesNoController.onPageLoad()
     case ControllingBodyFaxNumberPage =>
@@ -222,13 +222,13 @@ class Navigator @Inject() () {
     case StandardReturnPeriodsPage =>
       userAnswers => navigateReturnPeriodsPage(userAnswers)
     case RemoveControllingBodyTradeNamePage =>
-      _ => routes.IndexController.onPageLoad() // Change it to CB-CYA
+      _ => routes.PageNotFoundController.onPageLoad() // Change it to CB-CYA
     case RemoveControllingBodyFaxNumberPage =>
-      _ => routes.IndexController.onPageLoad() // Change it to CB-CYA
+      _ => routes.PageNotFoundController.onPageLoad() // Change it to CB-CYA
     case ControllingBodyAdditionalAddressInformationYesNoPage =>
       userAnswers => navigateControllingBodyAdditionalAddressInformationYesNoPage()(userAnswers)
     case RemoveControllingBodyEmailPage =>
-      _ => routes.IndexController.onPageLoad() // Change it to CYA
+      _ => routes.PageNotFoundController.onPageLoad() // Change it to CYA
     case ControllingBodyAddEmailAddressYesNoPage =>
       userAnswers => navigateControllingBodyAddEmailAddressYesNoPage(userAnswers)
     case ControllingBodyAddFaxNumberYesNoPage =>
@@ -275,7 +275,7 @@ class Navigator @Inject() () {
 
       // Default
     case _ =>
-      _ => routes.IndexController.onPageLoad()
+      _ => routes.PageNotFoundController.onPageLoad()
   }
 
   private val checkRouteMap: PartialFunction[Page, UserAnswers => Call] = {
@@ -604,8 +604,8 @@ class Navigator @Inject() () {
 
   private def navigateControllingBodyAdditionalAddressInformationYesNoPage()(answers: UserAnswers): Call =
     answers.get(ControllingBodyAdditionalAddressInformationYesNoPage) match {
-      case Some(true)  => routes.IndexController.onPageLoad() // TODO later -> Change it to CB-AI
-      case Some(false) => routes.IndexController.onPageLoad() // TODO later -> Redirect to CB-CN in add flow and CB-CYA in change flow
+      case Some(true)  => routes.PageNotFoundController.onPageLoad() // TODO later -> Change it to CB-AI
+      case Some(false) => routes.PageNotFoundController.onPageLoad() // TODO later -> Redirect to CB-CN in add flow and CB-CYA in change flow
       case None        => routes.SystemErrorController.onPageLoad()
     }
 
@@ -614,7 +614,7 @@ class Navigator @Inject() () {
       .get(ControllingBodyVATScreenerPage)
       .map {
         case true  => controllers.controllingbody.routes.ControllingBodyVatRegistrationNumberController.onPageLoad()
-        case false => routes.IndexController.onPageLoad() // TODO later
+        case false => routes.PageNotFoundController.onPageLoad() // TODO later
       }
       .getOrElse(routes.SystemErrorController.onPageLoad())
 

@@ -53,11 +53,11 @@ class NavigatorSpec extends SpecBase {
 
     "in Normal mode" - {
 
-      "should route an unknown page to Index" in {
+      "should route an unknown page to NotFound" in {
         case object UnknownPage extends Page
 
         navigator.nextPage(UnknownPage, NormalMode, emptyAnswers) mustBe
-          routes.IndexController.onPageLoad()
+          routes.PageNotFoundController.onPageLoad()
       }
 
       "should route TradingNamePage to CheckBusinessName" in {
@@ -1278,7 +1278,7 @@ class NavigatorSpec extends SpecBase {
 
       "should route RemoveControllingBodyFaxNumberPage to Index until CB-CYA is built" in {
         navigator.nextPage(RemoveControllingBodyFaxNumberPage, NormalMode, emptyAnswers) mustBe
-          routes.IndexController.onPageLoad()
+          routes.PageNotFoundController.onPageLoad()
       }
 
       "should route ControllingBodyVATScreenerPage to CB-VAT when the answer is Yes" in {
@@ -1292,7 +1292,7 @@ class NavigatorSpec extends SpecBase {
         val answers = emptyAnswers.set(ControllingBodyVATScreenerPage, false).success.value
 
         navigator.nextPage(ControllingBodyVATScreenerPage, NormalMode, answers) mustBe
-          routes.IndexController.onPageLoad()
+          routes.PageNotFoundController.onPageLoad()
       }
 
       "should route ControllingBodyVATScreenerPage to SystemError when there is no answer" in {
@@ -1302,7 +1302,7 @@ class NavigatorSpec extends SpecBase {
 
       "should route ControllingBodyVrnPage to Index until CB-ADLK-S and CB-CYA are built" in {
         navigator.nextPage(ControllingBodyVrnPage, NormalMode, emptyAnswers) mustBe
-          routes.IndexController.onPageLoad()
+          routes.PageNotFoundController.onPageLoad()
       }
 
       "should route ChooseReturnPeriodsPage to CheckReturnPeriodsController for standard return periods" in {
