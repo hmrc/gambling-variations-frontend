@@ -53,7 +53,7 @@ class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSug
       val mockAddressLookupService = mock[AddressLookupService]
       val appConfig = mock[FrontendAppConfig]
 
-      def sectionConfig(implicit messages: Messages) = SectionConfig(
+      val sectionConfig = SectionConfig(
         callback =
           appConfig.host + controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.callback("").url.stripSuffix("?id="),
         labels   = AddressLookupSectionLabels.correspondenceAddress,
@@ -67,6 +67,7 @@ class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSug
         applicationBuilder(userAnswers = Some(userAnswers))
           .overrides(bind[AddressLookupService].toInstance(mockAddressLookupService))
           .build()
+      implicit val messages: Messages = messages(application)
 
       running(application) {
         val request = FakeRequest(GET, controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise().url)

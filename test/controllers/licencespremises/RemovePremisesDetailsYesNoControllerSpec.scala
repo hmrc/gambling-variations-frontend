@@ -48,7 +48,7 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
   private val premisesDetails = Premises(premises =
     Seq(
       Address(
-        address1 = Some("1 Test Street"),
+        address1 = "1 Test Street",
         address2 = None,
         address3 = None,
         address4 = None,

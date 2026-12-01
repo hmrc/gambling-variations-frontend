@@ -26,11 +26,12 @@ import java.time.LocalDate
 class LicencesAndPremisesSpec extends AnyWordSpec with Matchers {
 
   private val address = Address(
-    address1 = Some("123 High Street"),
+    address1 = "123 High Street",
     address2 = Some("Town Centre"),
     address3 = Some("London"),
     address4 = None,
-    postcode = Some("AB1 2CD")
+    postcode = Some("AB1 2CD"),
+    country  = None
   )
 
   private val licencesAndPremises = LicencesAndPremises(

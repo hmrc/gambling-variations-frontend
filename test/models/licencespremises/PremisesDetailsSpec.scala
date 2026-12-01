@@ -26,7 +26,7 @@ import java.time.LocalDate
 class PremisesDetailsSpec extends AnyWordSpec with Matchers {
 
   private val address = Address(
-    address1 = Some("123 High Street"),
+    address1 = "123 High Street",
     address2 = Some("Town Centre"),
     address3 = Some("London"),
     address4 = None,
@@ -35,14 +35,14 @@ class PremisesDetailsSpec extends AnyWordSpec with Matchers {
 
   private val premises = Seq(
     Address(
-      address1 = Some("123 High Street"),
+      address1 = "123 High Street",
       address2 = Some("Town Centre"),
       address3 = Some("London"),
       address4 = None,
       postcode = Some("AB1 2CD")
     ),
     Address(
-      address1 = Some("456 Main Street"),
+      address1 = "456 Main Street",
       address2 = None,
       address3 = Some("Manchester"),
       address4 = None,

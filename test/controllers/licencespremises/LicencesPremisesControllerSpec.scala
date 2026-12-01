@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.LicencesPremisesFormProvider
-import models.{UserAnswers, Address}
+import models.{Address, UserAnswers}
 import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
@@ -48,7 +48,7 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
   private val emptyLicencesPremisesAnswers =
     LoadedLicencesPremises(userAnswersId, Json.obj())
 
-  private val premises = Address("1 Street", None, None, None, Some("AA1 1AA"))
+  private val premises = Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None))
 
   "LicencesAndPremisesRadioOptions Controller" - {
 
@@ -169,7 +169,7 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
       val mockSessionRepository = mock[SessionRepository]
 
       val userAnswers = emptyLicencesPremisesAnswers
-        .set(PremisesPage, Premises())
+        .set(PremisesPage, Premises(premises))
         .success
         .value
 
@@ -202,7 +202,7 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val userAnswers = emptyLicencesPremisesAnswers
-        .set(PremisesPage, Premises())
+        .set(PremisesPage, Premises(premises))
         .success
         .value
 

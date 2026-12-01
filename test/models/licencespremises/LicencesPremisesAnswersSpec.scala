@@ -157,8 +157,8 @@ class LicencesPremisesAnswersSpec extends SpecBase {
   "premisesCount" - {
 
     "must count the premises rather than use the total" in {
-      val premises = PremisesDetails("id", Some("1 Street"), None, None, None, Some("AA1 1AA"), None)
-      val answers = emptyUserAnswers.set(PremisesPage, Premises()).success.value
+      val premises = Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None))
+      val answers = emptyUserAnswers.set(PremisesPage, Premises(premises)).success.value
 
       answers.premisesCount mustBe 2
     }
@@ -171,9 +171,9 @@ class LicencesPremisesAnswersSpec extends SpecBase {
   "provideAddressesAnswer" - {
 
     "must use the stored answer when the question has been answered" in {
-      val premises = PremisesDetails("id", Some("1 Street"), None, None, None, Some("AA1 1AA"), None)
+      val premises = Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None))
       val answers = emptyUserAnswers
-        .set(PremisesPage, Premises())
+        .set(PremisesPage, Premises(premises))
         .success
         .value
         .set(LicencesPremisesPage, LicencesAndPremisesRadioOptions.ByPost)
@@ -184,7 +184,7 @@ class LicencesPremisesAnswersSpec extends SpecBase {
     }
 
     "must derive online from the premises when the question has not been answered" in {
-      val premises = PremisesDetails("id", Some("1 Street"), None, None, None, Some("AA1 1AA"), None)
+      val premises = Address("1 Street", None, None, None, Some("AA1 1AA"), None)
       val answers = emptyUserAnswers.set(PremisesPage, Premises()).success.value
 
       answers.provideAddressesAnswer mustBe LicencesAndPremisesRadioOptions.Online

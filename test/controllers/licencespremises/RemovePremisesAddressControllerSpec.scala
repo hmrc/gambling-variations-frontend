@@ -52,14 +52,14 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
   val premises = Premises(premises =
     Seq(
       Address(
-        address1 = Some("Flat 1"),
+        address1 = "Flat 1",
         address2 = Some("10 Market Calle"),
         address3 = Some("Madrid"),
         address4 = None,
         postcode = Some("28085")
       ),
       Address(
-        address1 = Some("Flat 2"),
+        address1 = "Flat 2",
         address2 = Some("20 Market Calle"),
         address3 = Some("Madrid"),
         address4 = None,

@@ -186,7 +186,8 @@ object LicencesPremisesDataRequiredActionSpec {
     address2 = Some("Testville"),
     address3 = None,
     address4 = None,
-    postcode = Some("AA1 1AA")
+    postcode = Some("AA1 1AA"),
+    country  = None
   )
 
   val licencesAndPremises: LicencesAndPremises = LicencesAndPremises(

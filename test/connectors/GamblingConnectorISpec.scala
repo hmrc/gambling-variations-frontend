@@ -1178,14 +1178,16 @@ object GamblingConnectorISpec {
         address2 = Some("Somewhere"),
         address3 = Some("A Place"),
         address4 = Some("Earth"),
-        postcode = Some("SM12 0NL")
+        postcode = Some("SM12 0NL"),
+        country  = None
       ),
       Address(
         address1 = "345 Road",
         address2 = Some("SomewhereElse"),
         address3 = Some("ANOTHERPlace"),
         address4 = Some("Earth II"),
-        postcode = Some("SM12 1MO")
+        postcode = Some("SM12 1MO"),
+        country  = None
       )
     )
   )

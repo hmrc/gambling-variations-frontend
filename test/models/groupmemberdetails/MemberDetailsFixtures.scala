@@ -16,8 +16,8 @@
 
 package models.groupmemberdetails
 
-import models.BusinessTradeClass
-import models.licencespremises.PremisesDetails
+import models.{Address, BusinessTradeClass}
+import models.licencespremises.Premises
 import play.api.libs.json.{JsObject, Json}
 
 import java.time.LocalDate
@@ -159,9 +159,9 @@ object MemberDetailsFixtures {
       premisesNotCovered    = Some(false)
     ),
     premises = Seq(
-      PremisesDetails("XCM00000001236", Some("1.Dalford court"), Some("TeLford"), Some("Shropshire"), None, Some("TF3 2BP"), None),
-      PremisesDetails("XCM00000001236", Some("2.Dalford court"), Some("TeLford"), Some("Shropshire"), None, Some("TF3 2BP"), None)
-    )
+        Address("1.Dalford court", Some("TeLford"), Some("Shropshire"), None, Some("TF3 2BP"), None),
+        Address("2.Dalford court", Some("TeLford"), Some("Shropshire"), None, Some("TF3 2BP"), None)
+      )
   )
 
   // What the backend returns for a member it holds nothing about
