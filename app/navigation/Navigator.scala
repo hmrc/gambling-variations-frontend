@@ -273,7 +273,7 @@ class Navigator @Inject() () {
     case RegistrationCancellationDeclarationPage =>
       userAnswers => navigateRegistrationCancellationDeclarationPage(userAnswers)
 
-      // Default
+    // Default
     case _ =>
       _ => routes.PageNotFoundController.onPageLoad()
   }
