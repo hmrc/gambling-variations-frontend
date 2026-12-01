@@ -19,9 +19,9 @@ package controllers.groupmembers
 import controllers.actions.*
 import controllers.routes
 import forms.groumembers.GroupMembersBusinessUKIncorporatedFormProvider
-import models.{BusinessType, Mode}
+import models.{GroupMembersJourney, Mode}
 import navigation.Navigator
-import pages.groupmembers.{GroupMembersBusinessTypePage, GroupMembersIsUkIncorporatedPage}
+import pages.groupmemberdetails.MemberDetailsIsUkIncorporatedPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -37,7 +37,7 @@ class GroupMembersBusinessUKIncorporatedController @Inject()(
   navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
-  requireData: DataRequiredAction,
+  requireData: GroupMembersDataRequiredAction,
   formProvider: GroupMembersBusinessUKIncorporatedFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: GroupMembersBusinessUKIncorporatedView
@@ -47,39 +47,37 @@ class GroupMembersBusinessUKIncorporatedController @Inject()(
 
   val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+  def onPageLoad(partnerNum: String, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
 
-    request.userAnswers.get(GroupMembersBusinessTypePage) match {
-      case Some(BusinessType.Corporatebody) =>
-        val preparedForm = request.userAnswers.get(GroupMembersIsUkIncorporatedPage).fold(form)(form.fill)
-        Ok(view(preparedForm, mode))
 
-      case _ =>
-        Redirect(routes.SystemErrorController.onPageLoad())
+    val preparedForm = request.userAnswers.get(MemberDetailsIsUkIncorporatedPage(partnerNum)) match {
+      case None        => formProvider(GroupMembersJourney)
+      case Some(value) => formProvider(GroupMembersJourney).fill(value)
     }
-  }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) async { implicit request =>
+    Ok(
+      view(
+        preparedForm,
+        GroupMembersJourney,
+        mode,
+        controllers.groupmemberdetails.routes.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(partnerNum)
+      )
+    )
+    }
 
-    request.userAnswers.get(GroupMembersBusinessTypePage) match {
-      case Some(BusinessType.Corporatebody) =>
+  def onSubmit(partnerNum: String, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) async { implicit request =>
         form
           .bindFromRequest()
           .fold(
             formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
             value =>
               for {
-                updatedAnswers <- Future.fromTry(request.userAnswers.set(GroupMembersIsUkIncorporatedPage, value))
+                updatedAnswers <- Future.fromTry(request.userAnswers.set(MemberDetailsIsUkIncorporatedPage(partnerNum), value))
                 _              <- sessionRepository.set(updatedAnswers)
-              } yield Redirect(navigator.nextPage(GroupMembersIsUkIncorporatedPage, mode, updatedAnswers))
+              } yield Redirect(navigator.nextPage(MemberDetailsIsUkIncorporatedPage, mode, updatedAnswers))
           )
           .recover { case ex =>
             Redirect(routes.SystemErrorController.onPageLoad())
           }
-      case _ =>
-        Future.successful(
-          Redirect(routes.SystemErrorController.onPageLoad())
-        )
     }
-  }
 }
