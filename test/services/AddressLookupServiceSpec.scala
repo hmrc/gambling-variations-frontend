@@ -17,9 +17,11 @@
 package services
 
 import base.SpecBase
+import config.FrontendAppConfig
 import connectors.AddressLookupConnector
 import models.Address
-import models.addresslookup.AddressLookupConfigSettings
+import models.addresslookup.labels.AddressLookupSectionLabels
+import models.addresslookup.{AddressLookupConfigSettings, ConfigBooleanValues, SectionConfig}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
@@ -37,65 +39,73 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
   implicit private val messages: Messages = this.messages(app)
 
   private val mockConnector = mock[AddressLookupConnector]
+  private val mockConfig = mock[FrontendAppConfig]
   private val service = new AddressLookupService(mockConnector, testFrontendAppConfig)
+  private val sectionConfig = SectionConfig(
+    callback = mockConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id="),
+  labels   = AddressLookupSectionLabels.correspondenceAddress,
+  booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
+  )
 
-  ".initJourney" - {
+  "Correspondence Address" - {
+      ".initJourney" - {
 
-    "must initialise an Address Lookup journey with a callback URL and return the on-ramp URL" in {
+        "must initialise an Address Lookup journey with a callback URL and return the on-ramp URL" in {
 
-      val configCaptor = ArgumentCaptor.forClass(classOf[AddressLookupConfigSettings])
-      val onRampUrl = "/address-lookup/on-ramp"
+        val configCaptor = ArgumentCaptor.forClass(classOf[AddressLookupConfigSettings])
+        val onRampUrl = "/address-lookup/on-ramp"
 
-      when(mockConnector.initJourney(any[AddressLookupConfigSettings])(any[HeaderCarrier]))
-        .thenReturn(Future.successful(onRampUrl))
+        when(mockConnector.initJourney(any[AddressLookupConfigSettings])(any[HeaderCarrier]))
+          .thenReturn(Future.successful(onRampUrl))
 
-      val result = service.initJourney().futureValue
+        val result = service.initJourney(sectionConfig).futureValue
 
-      result mustBe onRampUrl
+        result mustBe onRampUrl
 
-      verify(mockConnector).initJourney(configCaptor.capture())(any[HeaderCarrier])
-      val config = configCaptor.getValue
+        verify(mockConnector).initJourney(configCaptor.capture())(any[HeaderCarrier])
+        val config = configCaptor.getValue
 
-      config.version mustBe 2
-      config.options.continueUrl mustBe
-        "http://localhost:9000/gambling-variations/address-lookup/callback"
-      config.options.homeNavHref mustBe "http://gambling-variations/home"
-      config.options.accessibilityFooterUrl mustBe
-        "http://localhost:12346/accessibility-statement/gambling-variations-frontend"
-      config.options.deskProServiceName mustBe "gambling-variations-frontend"
-      config.options.ukMode mustBe true
-      config.options.selectPageConfig.showSearchAgainLink mustBe true
-      config.options.timeoutConfig mustBe models.addresslookup.TimeoutConfig(
-        timeoutAmount       = 900,
-        timeoutUrl          = "http://localhost:9000/gambling-variations/there-is-a-problem",
-        timeoutKeepAliveUrl = "http://localhost:9000/gambling-variations/refresh-session"
-      )
-
-      config.labels.en.lookupPageLabels.title mustBe "Find the correspondence address"
-      config.labels.en.lookupPageLabels.heading mustBe "Find the correspondence address"
-      config.labels.en.lookupPageLabels.postcodeLabel mustBe "Postcode"
-      config.labels.en.lookupPageLabels.filterLabel mustBe "Property name or number (optional)"
-      config.labels.en.lookupPageLabels.submitLabel mustBe "Continue"
-      config.labels.en.lookupPageLabels.manualAddressLinkText mustBe "Enter the address manually"
-      config.labels.en.confirmPageLabels.heading mustBe "Review and confirm the correspondence address"
-      config.labels.en.confirmPageLabels.changeLinkText mustBe "Edit address"
-      config.labels.en.confirmPageLabels.submitLabel mustBe "Confirm address"
-      config.labels.en.editPageLabels.townLabel mustBe "Town or city"
-      config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.addressLine1 mustBe
-        "Address line 1 must be 35 characters or less"
+        config.version mustBe 2
+        config.options.continueUrl mustBe
+          "http://localhost:9000/gambling-variations/address-lookup/callback"
+        config.options.homeNavHref mustBe "http://gambling-variations/home"
+        config.options.accessibilityFooterUrl mustBe
+          "http://localhost:12346/accessibility-statement/gambling-variations-frontend"
+        config.options.deskProServiceName mustBe "gambling-variations-frontend"
+        config.options.ukMode mustBe true
+        config.options.selectPageConfig.showSearchAgainLink mustBe true
+        config.options.timeoutConfig mustBe models.addresslookup.TimeoutConfig(
+          timeoutAmount = 900,
+          timeoutUrl = "http://localhost:9000/gambling-variations/there-is-a-problem",
+          timeoutKeepAliveUrl = "http://localhost:9000/gambling-variations/refresh-session"
+        )
+          
+        config.labels.en.lookupPageLabels.value.title.get mustBe "Find the correspondence address"
+        config.labels.en.lookupPageLabels.value.heading.get mustBe "Find the correspondence address"
+        config.labels.en.lookupPageLabels.value.postcodeLabel.get mustBe "Postcode"
+        config.labels.en.lookupPageLabels.value.filterLabel.get mustBe "Property name or number (optional)"
+        config.labels.en.lookupPageLabels.value.submitLabel.get mustBe "Continue"
+        config.labels.en.lookupPageLabels.value.manualAddressLinkText.get mustBe "Enter the address manually"
+        config.labels.en.confirmPageLabels.value.heading.get mustBe "Review and confirm the correspondence address"
+        config.labels.en.confirmPageLabels.value.changeLinkText.get mustBe "Edit address"
+        config.labels.en.confirmPageLabels.value.submitLabel.get mustBe "Confirm address"
+        config.labels.en.editPageLabels.value.townLabel.get mustBe "Town or city"
+        config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.addressLine1 mustBe
+          "Address line 1 must be 35 characters or less"
+      }
     }
-  }
 
-  ".retrieveAddress" - {
+      ".retrieveAddress" - {
 
-    "must return an address from the connector" in {
+        "must return an address from the connector" in {
 
-      val address = Address("1 Test Street", Some("Testtown"), None, None, Some("AA1 1AA"), Some("GB"))
+          val address = Address("1 Test Street", Some("Testtown"), None, None, Some("AA1 1AA"), Some("GB"))
 
-      when(mockConnector.retrieveAddress(any[String])(any[HeaderCarrier], any[ExecutionContext]))
-        .thenReturn(Future.successful(address))
+          when(mockConnector.retrieveAddress(any[String])(any[HeaderCarrier], any[ExecutionContext]))
+            .thenReturn(Future.successful(address))
 
-      service.retrieveAddress("journey-id").futureValue mustBe address
+          service.retrieveAddress("journey-id").futureValue mustBe address
+        }
     }
   }
 }
