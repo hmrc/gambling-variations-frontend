@@ -32,7 +32,6 @@ import pages.cancellation.*
 import pages.contactdetails.*
 import pages.controllingbody.*
 import pages.correspondencedetails.*
-import pages.groupmemberdetails.{RemoveTradingNameForGroupMemberPage, TradingNameForGroupMemberPage}
 import pages.licencespremises.*
 import pages.returnperiods.{NonStandardNotLastReturnPeriodsYesNoPage, *}
 import pages.tradingdetails.*
@@ -47,8 +46,6 @@ import javax.inject.{Inject, Singleton}
 class Navigator @Inject() () {
 
   private val normalRoutes: PartialFunction[Page, UserAnswers => Call] = {
-    case TradingNameForGroupMemberPage | RemoveTradingNameForGroupMemberPage =>
-      _ => Call("GET", "#")
     case ControllingBodyRemoveVATRegistrationNumberPage =>
       _ => routes.PageNotFoundController.onPageLoad() // TODO: Connect CB-CYA when the controlling body check your answers page is built.
     case ControllingBodyBusinessNamePage =>

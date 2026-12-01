@@ -17,20 +17,18 @@
 package navigation
 
 import controllers.routes
-import models.{Mode, UserAnswers}
+import controllers.groupmemberdetails.routes.TradingNameForGroupMemberController
+import models.{Mode, NormalMode, UserAnswers}
 import pages.Page
-import play.api.mvc.Call
 import pages.groupmemberdetails.*
+import play.api.mvc.Call
 
 import javax.inject.{Inject, Singleton}
 
 @Singleton
 class GroupMemberDetailsNavigator @Inject() () {
 
-  private val normalRoutes: PartialFunction[Page, UserAnswers => Call] = {
-    case MemberDetailsBusinessNamePage(_) =>
-      _ => routes.ChangeRegistrationDetailsController.onPageLoad()
-
+  private val normalRoutes: Page => UserAnswers => Call = {
     // TODO: Go to GR-UTR-SC in the add journey and to GR-CYA in the change journey.
     case MemberDetailsCrnPage(_) =>
       _ => Call("GET", "#")
@@ -53,7 +51,11 @@ class GroupMemberDetailsNavigator @Inject() () {
   }
 
   def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call =
-    mode match {
-      case _ => normalRoutes.applyOrElse(page, (_: Page) => (_: UserAnswers) => routes.ChangeRegistrationDetailsController.onPageLoad())(userAnswers)
+    (page, mode) match {
+      case (MemberDetailsBusinessNamePage(index: Int), NormalMode) =>
+        TradingNameForGroupMemberController.onPageLoad(index.toString, NormalMode, remove = false)
+
+      case _ =>
+        normalRoutes(page)(userAnswers)
     }
 }

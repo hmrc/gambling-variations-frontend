@@ -18,14 +18,15 @@ package controllers.groupmemberdetails
 
 import controllers.actions.*
 import forms.groupmemberdetails.TradingNameForGroupMemberFormProvider
-import models.{NormalMode, TradingNameForGroupMember}
-import navigation.Navigator
-import pages.QuestionPage
-import pages.groupmemberdetails.{RemoveTradingNameForGroupMemberPage, TradingNameForGroupMemberPage}
+import models.Mode
+import navigation.GroupMemberDetailsNavigator
+import pages.{BusinessNumberOrIndex, FlagPage}
+import pages.groupmemberdetails.{MemberDetailsTradingNamePage, RemoveTradingNameForGroupMemberPage, TradingNameForGroupMemberPage}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import utils.PartnerUtils
 import views.html.groupmemberdetails.TradingNameForGroupMemberView
 
 import javax.inject.Inject
@@ -34,10 +35,10 @@ import scala.concurrent.{ExecutionContext, Future}
 class TradingNameForGroupMemberController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
-  navigator: Navigator,
+  navigator: GroupMemberDetailsNavigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
-  requireData: DataRequiredAction,
+  requireData: GroupMemberDetailsDataRequiredAction,
   formProvider: TradingNameForGroupMemberFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: TradingNameForGroupMemberView
@@ -45,30 +46,47 @@ class TradingNameForGroupMemberController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(remove: Boolean): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    val page = questionPage(remove)
-    val form = formProvider(page.toString)
-    val preparedForm = request.userAnswers.get(page).fold(form)(form.fill)
+  def onPageLoad(index: String, mode: Mode, remove: Boolean): Action[AnyContent] = {
+    val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
+    (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
+      val page = questionPage(businessNumberOrIndex, remove)
+      val form = formProvider(page.toString)
+      val preparedForm = request.userAnswers.get(page).fold(form)(form.fill)
 
-    Ok(view(preparedForm, page.toString, routes.TradingNameForGroupMemberController.onSubmit(remove)))
+      Ok(view(preparedForm, page.toString, routes.TradingNameForGroupMemberController.onSubmit(index, mode, remove)))
+    }
   }
 
-  def onSubmit(remove: Boolean): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
-    val page = questionPage(remove)
+  def onSubmit(index: String, mode: Mode, remove: Boolean): Action[AnyContent] = {
+    val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
+    (authorise andThen getData andThen requireData(businessNumberOrIndex)).async { implicit request =>
+      val page = questionPage(businessNumberOrIndex, remove)
+      val submitCall = routes.TradingNameForGroupMemberController.onSubmit(index, mode, remove)
 
-    formProvider(page.toString)
-      .bindFromRequest()
-      .fold(
-        formWithErrors =>
-          Future.successful(BadRequest(view(formWithErrors, page.toString, routes.TradingNameForGroupMemberController.onSubmit(remove)))),
-        value =>
-          for {
-            updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
-            _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(page, NormalMode, updatedAnswers))
-      )
+      formProvider(page.toString)
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, page.toString, submitCall))),
+          value =>
+            for {
+              flaggedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
+              updatedAnswers <- if (remove && value) {
+                                  Future.fromTry(flaggedAnswers.remove(MemberDetailsTradingNamePage(businessNumberOrIndex)))
+                                } else {
+                                  Future.successful(flaggedAnswers)
+                                }
+              saved <- sessionRepository.set(updatedAnswers)
+            } yield {
+              if (saved) {
+                Redirect(navigator.nextPage(page, mode, updatedAnswers))
+              } else {
+                Redirect(controllers.routes.SystemErrorController.onPageLoad())
+              }
+            }
+        )
+    }
   }
 
-  private def questionPage(remove: Boolean): QuestionPage[TradingNameForGroupMember] =
-    if (remove) RemoveTradingNameForGroupMemberPage else TradingNameForGroupMemberPage
+  private def questionPage(businessNumberOrIndex: BusinessNumberOrIndex, remove: Boolean): FlagPage[Boolean] =
+    if (remove) RemoveTradingNameForGroupMemberPage(businessNumberOrIndex) else TradingNameForGroupMemberPage(businessNumberOrIndex)
 }
