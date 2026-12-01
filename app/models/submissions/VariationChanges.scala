@@ -20,12 +20,13 @@ import models.{Section, UserAnswers}
 import pages.contactdetails.BusinessContactDetailsSection
 import queries.Gettable
 
-/** Determines which sections of the registration have a change to submit. */
+/** Determines which sections the user has changed, and needs to be submitted to the backend, by comparing user answers with what was loaded.
+  *
+  * A new section is one line: `whole` for when a section needs to be sent in full when any changed is made; `parts` for when parts need to be sent.
+  */
 object VariationChanges {
 
   def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
-  // Next, for example:
-  // def businessName(answers: UserAnswers): Boolean = parts(answers, BusinessNameSection, SoleProprietorPage, BusinessNamePage)
 
   // Anything in the section differs from what was loaded: a removed value counts, a value changed back does not.
   // Flags are not answers, so they never count.

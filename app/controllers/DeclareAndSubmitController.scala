@@ -21,7 +21,7 @@ import controllers.actions.*
 import forms.DeclarationSubmittedFormProvider
 import models.NormalMode
 import navigation.Navigator
-import pages.{DeclarationPage, GroupMemberPage, SubmitVariationsResponsePage}
+import pages.{DeclarationPage, GroupMemberPage}
 import play.api.Logging
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -43,7 +43,7 @@ class DeclareAndSubmitController @Inject() (
   getData: DataRetrievalAction,
   requireData: BusinessDetailsDataRequiredAction,
   formProvider: DeclarationSubmittedFormProvider,
-  service: GamblingService,
+  gamblingService: GamblingService,
   val controllerComponents: MessagesControllerComponents,
   view: DeclarationView
 ) extends FrontendBaseController
@@ -60,21 +60,20 @@ class DeclareAndSubmitController @Inject() (
 
   def onSubmit: Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      service
+      gamblingService
         .submitVariations(request.mgdRegNum, request.userAnswers)
         .flatMap {
           case None =>
-            logger.warn(s"Declare and Submit with no changes for mgdRegNum ${request.mgdRegNum}")
+            logger.warn(s"Variations not submitted for ${request.mgdRegNum}: no section has changed")
             Future.successful(Redirect(routes.ChangeRegistrationDetailsController.onPageLoad()))
           case Some(response) =>
-            for {
-              declared       <- Future.fromTry(request.userAnswers.set(DeclarationPage, true))
-              updatedAnswers <- Future.fromTry(declared.set(SubmitVariationsResponsePage, response))
-              _              <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(navigator.nextPage(DeclarationPage, NormalMode, updatedAnswers))
+            val submittedAnswers = request.userAnswers.submitted(response)
+            sessionRepository
+              .set(submittedAnswers)
+              .map(_ => Redirect(navigator.nextPage(DeclarationPage, NormalMode, submittedAnswers)))
         }
         .recover { case NonFatal(e) =>
-          logger.error(s"failed to submit variations for mgdRegNum ${request.mgdRegNum}", e)
+          logger.error(s"Failed to submit variations for mgdRegNum ${request.mgdRegNum}", e)
           Redirect(routes.SystemErrorController.onPageLoad())
         }
     }

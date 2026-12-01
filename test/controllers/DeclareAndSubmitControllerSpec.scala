@@ -25,7 +25,9 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.{BusinessTypePage, DeclarationPage, GroupMemberPage, SubmitVariationsResponsePage}
+import pages.contactdetails.{BusinessEmailAddressPage, ContactDetailsChangesPage}
+import pages.{BusinessTypePage, DeclarationPage, GroupMemberPage}
+import play.api.libs.json.Json
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -44,10 +46,16 @@ class DeclareAndSubmitControllerSpec extends SpecBase with MockitoSugar {
   private val backendResponse = SubmitVariationsResponse(acknowledgementReference = "X7DWSAC5E4TBJ3A", submissionTimestamp = "2026-11-27T17:23:02Z")
 
   private val declaringAnswers: UserAnswers = emptyUserAnswers
+    .setOriginal(BusinessEmailAddressPage, "loaded@hmrc.gov.uk")
+    .success
+    .value
     .set(GroupMemberPage, false)
     .success
     .value
     .set(BusinessTypePage, BusinessType.Soleproprietor)
+    .success
+    .value
+    .set(ContactDetailsChangesPage, true)
     .success
     .value
 
@@ -69,7 +77,7 @@ class DeclareAndSubmitControllerSpec extends SpecBase with MockitoSugar {
     (mockService, mockSession, application)
   }
 
-  "Declaration Controller" - {
+  "DeclareAndSubmitController" - {
 
     "must return OK and the correct view for a GET when isGroupMember is true" in {
 
@@ -122,7 +130,7 @@ class DeclareAndSubmitControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    "must redirect view for a GET when isGroupMember is None" in {
+    "must redirect to system error page view for a GET when isGroupMember is missing" in {
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
       running(application) {
@@ -135,9 +143,9 @@ class DeclareAndSubmitControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "onSubmit" - {
-      "must submit the contact details, save the acknowledgement and redirect to next page" in {
+      "must submit the changes, keep the acknowledgement, clear the session's changes and flags, and redirect to next page" in {
 
-        val (mockService, mockmockSession, application) = submitWith(Future.successful(Some(backendResponse)))
+        val (mockService, mockSession, application) = submitWith(Future.successful(Some(backendResponse)))
 
         running(application) {
           val request = FakeRequest(POST, routes.DeclareAndSubmitController.onSubmit().url)
@@ -149,7 +157,14 @@ class DeclareAndSubmitControllerSpec extends SpecBase with MockitoSugar {
           verify(mockService).submitVariations(eqTo("id"), any[UserAnswers]())(using any[HeaderCarrier])
 
           val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
+          verify(mockSession).set(savedAnswers.capture())
+          val saved = savedAnswers.getValue
 
+          saved.submitVariationsResponse mustBe Some(backendResponse) // acknowledgement saved to UserAnswers
+          saved.modified.data mustBe Json.obj() // cleared session
+          saved.flags.data mustBe Json.obj()
+          saved.original mustBe declaringAnswers.original // loaded answers are kept
+          saved.get(DeclarationPage) mustBe None
         }
       }
 
@@ -168,7 +183,7 @@ class DeclareAndSubmitControllerSpec extends SpecBase with MockitoSugar {
         }
       }
 
-      "must redirect to system error page without saving when submission fails - shouldn't happen" in {
+      "must redirect to system error page without saving when submission fails" in {
 
         val (_, mockSession, application) = submitWith(Future.failed(UpstreamErrorResponse("At least one section must have changed", BAD_REQUEST)))
 

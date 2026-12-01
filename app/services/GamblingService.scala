@@ -29,6 +29,7 @@ class GamblingService @Inject() (
   connector: GamblingConnector
 )(using ExecutionContext) {
 
+  // Posts sections the user changed. When nothing's changed, no need for a backend call.
   def submitVariations(mgdRegNumber: String, userAnswers: UserAnswers)(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] = {
     val request = SubmitVariationsRequest(
       contactDetails = contactDetails(userAnswers)
@@ -38,7 +39,7 @@ class GamblingService @Inject() (
     else connector.submitVariations(mgdRegNumber = mgdRegNumber, submission = request).map(Some(_))
   }
 
-  // The whole section when anything in it differs from what was loaded, as iForms replaces the element whole
+  // The whole section since iForms replaces the whole element
   private def contactDetails(userAnswers: UserAnswers): Option[ContactDetails] =
     if (VariationChanges.contactDetails(userAnswers))
       userAnswers.data.asOpt(BusinessContactDetailsSection.path.read[ContactDetails])

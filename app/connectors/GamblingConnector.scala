@@ -377,5 +377,4 @@ class GamblingConnector @Inject() (config: ServicesConfig, http: HttpClientV2)(i
       .post(url"$baseUrl/submit-variation/mgd/$mgdRegNumber")
       .withBody(Json.toJson(submission))
       .execute[SubmitVariationsResponse]
-
 }

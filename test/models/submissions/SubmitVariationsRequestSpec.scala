@@ -16,15 +16,15 @@
 
 package models.submissions
 
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.wordspec.AnyWordSpec
+import org.scalatest.freespec.AnyFreeSpec
+import org.scalatest.matchers.must.Matchers
 import play.api.libs.json.Json
 
-class SubmitVariationsRequestSpec extends AnyWordSpec with Matchers {
+class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
-  "SubmitVariationRequest.writes" should {
+  "SubmitVariationsRequests.writes" - {
 
-    "write the contract details under businessContactDetailsSection, the key the backend reads" in {
+    "write the contact details under businessContactDetailsSection, the key the backend reads" in {
 
       val submission = SubmitVariationsRequest(
         contactDetails = Some(
@@ -35,7 +35,7 @@ class SubmitVariationsRequestSpec extends AnyWordSpec with Matchers {
           )
         )
       )
-      Json.toJson(submission) shouldBe Json.parse(
+      Json.toJson(submission) mustBe Json.parse(
         """
           |{
           | "businessContactDetailsSection": {
@@ -51,7 +51,7 @@ class SubmitVariationsRequestSpec extends AnyWordSpec with Matchers {
       )
     }
 
-    "leave out contract details fields that are None, such as removed fax number or no mobile" in {
+    "leave out contact details fields that are None, such as removed fax number or no mobile" in {
 
       val submission = SubmitVariationsRequest(
         contactDetails = Some(
@@ -62,7 +62,7 @@ class SubmitVariationsRequestSpec extends AnyWordSpec with Matchers {
           )
         )
       )
-      Json.toJson(submission) shouldBe Json.parse(
+      Json.toJson(submission) mustBe Json.parse(
         """
           |{
           | "businessContactDetailsSection": {
@@ -80,7 +80,7 @@ class SubmitVariationsRequestSpec extends AnyWordSpec with Matchers {
       val submission = SubmitVariationsRequest(
         contactDetails = None
       )
-      Json.toJson(submission) shouldBe Json.obj()
+      Json.toJson(submission) mustBe Json.obj()
     }
   }
 }
