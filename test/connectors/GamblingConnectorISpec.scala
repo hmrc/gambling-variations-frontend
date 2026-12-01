@@ -22,7 +22,7 @@ import models.BusinessType.Unincorporatedbody
 import models.controllingbody.ControllingBodyDetails
 import models.groupmemberdetails.MemberDetailsFixtures
 import models.groupmembers.{GroupMember, GroupMembers}
-import models.licencespremises.{LicencesAndPremises, Premises, PremisesDetails}
+import models.licencespremises.{LicencesAndPremises, Premises}
 import models.*
 import org.mockito.Mockito
 import org.scalatest.BeforeAndAfterAll
@@ -1174,14 +1174,14 @@ object GamblingConnectorISpec {
   val premises: Premises = Premises(premises =
     Seq(
       Address(
-        address1 = Some("123 Road"),
+        address1 = "123 Road",
         address2 = Some("Somewhere"),
         address3 = Some("A Place"),
         address4 = Some("Earth"),
         postcode = Some("SM12 0NL")
       ),
       Address(
-        address1 = Some("345 Road"),
+        address1 = "345 Road",
         address2 = Some("SomewhereElse"),
         address3 = Some("ANOTHERPlace"),
         address4 = Some("Earth II"),

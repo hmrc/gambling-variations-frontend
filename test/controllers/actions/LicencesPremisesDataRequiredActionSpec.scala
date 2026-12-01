@@ -18,9 +18,9 @@ package controllers.actions
 
 import base.SpecBase
 import connectors.GamblingConnector
-import models.licencespremises.{LicencesAndPremises, Premises, PremisesDetails}
+import models.licencespremises.{LicencesAndPremises, Premises}
 import models.requests.{DataRequest, OptionalDataRequest}
-import models.{OriginalAnswers, UserAnswers}
+import models.{Address, OriginalAnswers, UserAnswers}
 import org.mockito.ArgumentMatchers.*
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
@@ -182,7 +182,7 @@ object LicencesPremisesDataRequiredActionSpec {
   val clock: Clock = Clock.fixed(now, ZoneOffset.UTC)
 
   private val address = Address(
-    address1 = Some("1 Test Street"),
+    address1 = "1 Test Street",
     address2 = Some("Testville"),
     address3 = None,
     address4 = None,

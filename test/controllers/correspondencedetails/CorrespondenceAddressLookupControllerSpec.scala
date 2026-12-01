@@ -14,24 +14,28 @@
  * limitations under the License.
  */
 
-package controllers
+package controllers.correspondencedetails
 
 import base.{LoadedSectionDetails, SpecBase}
+import controllers.routes
+import models.addresslookup.labels.AddressLookupSectionLabels
+import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.{Address, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.correspondencedetails.*
 import pages.IsleMOrChannelFlagPage
-import play.api.inject.bind
+import pages.correspondencedetails.*
 import play.api.i18n.Messages
+import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.http.HeaderCarrier
+import config.FrontendAppConfig
 
 import scala.concurrent.Future
 
@@ -47,8 +51,16 @@ class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSug
     "must redirect to the Address Lookup on-ramp URL when initialising a journey" in {
 
       val mockAddressLookupService = mock[AddressLookupService]
+      val appConfig = mock[FrontendAppConfig]
 
-      when(mockAddressLookupService.initJourney()(any[HeaderCarrier], any[Messages]))
+      def sectionConfig(implicit messages: Messages) = SectionConfig(
+        callback =
+          appConfig.host + controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.callback("").url.stripSuffix("?id="),
+        labels   = AddressLookupSectionLabels.correspondenceAddress,
+        booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
+      )
+
+      when(mockAddressLookupService.initJourney(sectionConfig)(any[HeaderCarrier], any[Messages]))
         .thenReturn(Future.successful(addressLookupUrl))
 
       val application =
@@ -57,7 +69,7 @@ class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSug
           .build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.AddressLookupController.initialise().url)
+        val request = FakeRequest(GET, controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise().url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -90,7 +102,7 @@ class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSug
           .build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.AddressLookupController.callback("journey-id").url)
+        val request = FakeRequest(GET, controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.callback("journey-id").url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER

@@ -18,8 +18,8 @@ package controllers.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.LicencesPremisesFormProvider
-import models.UserAnswers
-import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises, PremisesDetails}
+import models.{UserAnswers, Address}
+import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
@@ -48,7 +48,7 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
   private val emptyLicencesPremisesAnswers =
     LoadedLicencesPremises(userAnswersId, Json.obj())
 
-  private val premises = Address(Some("1 Street"), None, None, None, Some("AA1 1AA"))
+  private val premises = Address("1 Street", None, None, None, Some("AA1 1AA"))
 
   "LicencesAndPremisesRadioOptions Controller" - {
 
@@ -71,7 +71,7 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
     "must preselect online for a GET when the question has not been answered and there are premises" in {
 
       val userAnswers = emptyLicencesPremisesAnswers
-        .set(PremisesPage, Premises())
+        .set(PremisesPage, Premises(premises))
         .success
         .value
 

@@ -19,7 +19,7 @@ package controllers.licencespremises
 import base.SpecBase
 import forms.licencespremises.RemovePremisesDetailsYesNoFormProvider
 import models.licencespremises.LicencesAndPremisesRadioOptions.{ByPost, Online}
-import models.licencespremises.{Premises, PremisesDetails}
+import models.licencespremises.Premises
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor

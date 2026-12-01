@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.RemovePremisesAddressFormProvider
-import models.licencespremises.{Premises, PremisesDetails}
+import models.licencespremises.Premises
 import models.{Address, NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any

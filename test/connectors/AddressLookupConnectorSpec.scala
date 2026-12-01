@@ -90,10 +90,10 @@ class AddressLookupConnectorSpec extends AsyncWordSpec with Matchers with Before
         showConfirmChangeText = true
       ),
       manualAddressEntryConfig = ManualAddressEntryConfig(
-        line1MaxLength  = 35,
-        line2MaxLength  = 35,
-        line3MaxLength  = 35,
-        townMaxLength   = 35,
+        line1MaxLength  = 27,
+        line2MaxLength  = 27,
+        line3MaxLength  = 27,
+        townMaxLength   = 18,
         mandatoryFields = Map("addressLine1" -> true),
         maxLengthErrorMessages = MaxLengthErrorMessages(
           en = ManualAddressEntryLineContent("line1", "line2", "line3", "town"),
@@ -104,12 +104,12 @@ class AddressLookupConnectorSpec extends AsyncWordSpec with Matchers with Before
     ),
     labels = {
       val editPageLabels = EditPageLabels(
-        title         = "Enter address",
-        heading       = "Enter address",
-        line1Label    = "Address line 1",
-        line2Label    = "Address line 2",
-        line3Label    = "Address line 3",
-        townLabel     = "Town or city",
+        title         = Some("Enter address"),
+        heading       = Some("Enter address"),
+        line1Label    = Some("Address line 1"),
+        line2Label    = Some("Address line 2"),
+        line3Label    = Some("Address line 3"),
+        townLabel     = Some("Town or city"),
         postcodeLabel = Some("Postcode"),
         countryLabel  = Some("Country"),
         submitLabel   = Some("Continue")
@@ -117,34 +117,40 @@ class AddressLookupConnectorSpec extends AsyncWordSpec with Matchers with Before
 
       val labels = AddressLookupLabelContent(
         appLevelLabels = AppLevelLabels("Manage your gambling variation"),
-        selectPageLabels = SelectPageLabels(
-          title               = "Select address",
-          heading             = "Select address",
-          headingWithPostcode = "Select address",
-          proposalListLabel   = "Select an address",
-          submitLabel         = "Continue",
-          searchAgainLinkText = "Search again",
-          editAddressLinkText = "Enter address manually"
+        selectPageLabels = Some(
+          SelectPageLabels(
+            title               = Some("Select address"),
+            heading             = Some("Select address"),
+            headingWithPostcode = Some("Select address"),
+            proposalListLabel   = Some("Select an address"),
+            submitLabel         = Some("Continue"),
+            searchAgainLinkText = Some("Search again"),
+            editAddressLinkText = Some("Enter address manually")
+          )
         ),
-        lookupPageLabels = LookupPageLabels(
-          title                      = "Find address",
-          heading                    = "Find address",
-          filterLabel                = "Property name or number (optional)",
-          postcodeLabel              = "Postcode",
-          submitLabel                = "Find address",
-          noResultsFoundMessage      = "We could not find any results to match that postcode",
-          resultLimitExceededMessage = "There were too many results, add additional details to limit the number of results",
-          manualAddressLinkText      = "Enter address manually"
+        lookupPageLabels = Some(
+          LookupPageLabels(
+            title                      = Some("Find address"),
+            heading                    = Some("Find address"),
+            filterLabel                = Some("Property name or number (optional)"),
+            postcodeLabel              = Some("Postcode"),
+            submitLabel                = Some("Find address"),
+            noResultsFoundMessage      = Some("We could not find any results to match that postcode"),
+            resultLimitExceededMessage = Some("There were too many results, add additional details to limit the number of results"),
+            manualAddressLinkText      = Some("Enter address manually")
+          )
         ),
-        confirmPageLabels = ConfirmPageLabels(
-          title               = "Confirm address",
-          heading             = "Confirm address",
-          submitLabel         = "Continue",
-          searchAgainLinkText = "Search again",
-          changeLinkText      = "Change"
+        confirmPageLabels = Some(
+          ConfirmPageLabels(
+            title               = Some("Confirm address"),
+            heading             = Some("Confirm address"),
+            submitLabel         = Some("Continue"),
+            searchAgainLinkText = Some("Search again"),
+            changeLinkText      = Some("Change")
+          )
         ),
-        editPageLabels = editPageLabels,
-        international  = International(editPageLabels)
+        editPageLabels = Some(editPageLabels),
+        international  = Some(International(editPageLabels))
       )
 
       AddressLookupLabels(en = labels, cy = labels)
