@@ -28,6 +28,7 @@ import viewmodels.checkAnswers.returnperiods.NonStandardReturnPeriodsViewModel
 import views.html.returnperiods.NonStandardReturnPeriodsView
 
 import java.time.LocalDate
+import java.util
 import scala.collection.mutable
 import scala.jdk.CollectionConverters.*
 
@@ -76,6 +77,9 @@ class NonStandardReturnPeriodsViewSpec extends SpecBase {
     }
   }
 
+  private def assertTranslated(keys: String*)(implicit messages: Messages): Unit =
+    keys.foreach(key => withClue(s"Missing message key: $key")(messages.isDefinedAt(key) mustBe true))
+
   "NonStandardReturnPeriodsViewSpec" - {
 
     "NonStandard" - {
@@ -98,13 +102,11 @@ class NonStandardReturnPeriodsViewSpec extends SpecBase {
         doc.select(".govuk-table__caption").get(0).text() mustBe messages("returnPeriods.nonStandard.upcomingTable.caption")
         doc.select(".govuk-table__caption").get(1).text() mustBe messages("returnPeriods.nonStandard.pastTable.caption")
 
-        val tables = doc.select("table.govuk-table").asScala
+        val tables: String => Option[Element] = (msg: String) => doc.select("table.govuk-table").asScala.find(_.select("caption").text().trim == msg)
 
-        val pastTable = tables
-          .find(_.select("caption").text().trim == messages("returnPeriods.nonStandard.upcomingTable.caption"))
+        val pastTable: Option[Element] = tables(messages("returnPeriods.nonStandard.upcomingTable.caption"))
 
-        val upcomingTable = tables
-          .find(_.select("caption").text().trim == messages("returnPeriods.nonStandard.pastTable.caption"))
+        val upcomingTable: Option[Element] = tables(messages("returnPeriods.nonStandard.pastTable.caption"))
 
         assert(pastTable.isDefined, "Non-standard return periods table should exist")
         assert(upcomingTable.isDefined, "Standard return periods table should exist")
@@ -119,7 +121,7 @@ class NonStandardReturnPeriodsViewSpec extends SpecBase {
 
       "must render the radio options" in new Setup(true) {
 
-        val radioOptions = doc.select(".govuk-radios__item label").eachText()
+        val radioOptions: util.List[String] = doc.select(".govuk-radios__item label").eachText()
 
         radioOptions must contain(
           messages("returnPeriods.nonStandard.switchToStandard")
@@ -174,13 +176,11 @@ class NonStandardReturnPeriodsViewSpec extends SpecBase {
         doc.select(".govuk-table__caption").get(0).text() mustBe messages("returnPeriods.nonStandard.upcomingTable.caption")
         doc.select(".govuk-table__caption").get(1).text() mustBe messages("returnPeriods.nonStandard.pastTable.caption")
 
-        val tables = doc.select("table.govuk-table").asScala
+        val tables: String => Option[Element] = (msg: String) => doc.select("table.govuk-table").asScala.find(_.select("caption").text().trim == msg)
 
-        val pastTable = tables
-          .find(_.select("caption").text().trim == messages("returnPeriods.nonStandard.upcomingTable.caption"))
+        val pastTable: Option[Element] = tables(messages("returnPeriods.nonStandard.upcomingTable.caption"))
 
-        val upcomingTable = tables
-          .find(_.select("caption").text().trim == messages("returnPeriods.nonStandard.pastTable.caption"))
+        val upcomingTable: Option[Element] = tables(messages("returnPeriods.nonStandard.pastTable.caption"))
 
         assert(pastTable.isDefined, "Non-standard return periods table should exist")
         assert(upcomingTable.isDefined, "Standard return periods table should exist")
@@ -224,12 +224,15 @@ class NonStandardReturnPeriodsViewSpec extends SpecBase {
         doc.select(".govuk-fieldset__legend").text() mustBe
           messages("returnPeriods.noUpcomingPeriods.caption")
 
-        doc.select(".govuk-body").text() mustBe Seq(
-          messages("returnPeriods.noUpcomingPeriods.p1"),
-          messages("returnPeriods.nonStandard.notLastPeriod.p1"),
-          messages("returnPeriods.nonStandard.notLastPeriod.p2"),
-          messages("returnPeriods.nonStandard.notLastPeriod.p4")
-        ).mkString(" ")
+        val keys: Seq[String] = Seq(
+          "returnPeriods.noUpcomingPeriods.p1",
+          "returnPeriods.nonStandard.notLastPeriod.p1",
+          "returnPeriods.nonStandard.notLastPeriod.p2",
+          "returnPeriods.nonStandard.notLastPeriod.p4"
+        )
+
+        assertTranslated(keys*)
+        doc.select(".govuk-body").text() mustBe keys.map(messages(_)).mkString(" ")
 
         doc.select(".govuk-table__caption").get(0).text() mustBe messages("returnPeriods.nonStandard.pastTable.caption")
 
@@ -248,7 +251,7 @@ class NonStandardReturnPeriodsViewSpec extends SpecBase {
 
       "must render the radio options" in new Setup(false) {
 
-        val radioOptions = doc.select(".govuk-radios__item label").asScala.map(_.text()).toSeq
+        val radioOptions: Seq[String] = doc.select(".govuk-radios__item label").asScala.map(_.text()).toSeq
 
         radioOptions mustEqual Seq(messages("site.yes"), messages("site.no"))
 
