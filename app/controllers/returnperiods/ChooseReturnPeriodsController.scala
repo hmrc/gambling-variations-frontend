@@ -122,15 +122,9 @@ class ChooseReturnPeriodsController @Inject() (
                   updatedAnswers <-
                     Future.fromTry(
                       answersAfterClear
-                        .set(
-                          ChooseReturnPeriodsPage,
-                          value.returnPeriodsId
-                        )
+                        .set(ChooseReturnPeriodsPage, value.returnPeriodsId)
                         .flatMap(
-                          _.set(
-                            HasExistingNstpValuesPage,
-                            variant == ReturnPeriodsVariant.NonStandard
-                          )
+                          _.set(HasExistingNstpValuesPage, variant == ReturnPeriodsVariant.NonStandard)
                         )
                     )
 
