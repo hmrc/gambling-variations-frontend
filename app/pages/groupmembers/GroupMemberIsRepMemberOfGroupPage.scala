@@ -19,7 +19,7 @@ package pages.groupmembers
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-final case class GroupMemberIsRepMemberOfGroupPage(businessPartnerNumber: String) extends QuestionPage[String] {
+final case class GroupMemberIsRepMemberOfGroupPage(businessPartnerNumber: String) extends QuestionPage[Boolean] {
 
   override def path: JsPath = GroupMembersSection.path \ businessPartnerNumber \ toString
 

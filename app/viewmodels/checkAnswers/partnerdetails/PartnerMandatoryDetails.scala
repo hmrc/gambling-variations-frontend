@@ -45,7 +45,7 @@ object PartnerMandatoryDetails {
   def isMissing(userAnswers: UserAnswers, index: BusinessNumberOrIndex): Boolean =
     firstMissing(userAnswers, index).isDefined
 
-  /** Removes answers to conditional pages that don't apply to the partner's current business type. */
+  /** Removes answers to conditional pages that don't apply to the partner's current business type. - NOT WIRED IN */
   def cleanUp(userAnswers: UserAnswers, index: BusinessNumberOrIndex): Try[UserAnswers] = {
     val keep = required(userAnswers, index).map(_.page).toSet
 
