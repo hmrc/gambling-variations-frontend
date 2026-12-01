@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package models.submissions
+package services
 
 import models.{Section, UserAnswers}
 import pages.contactdetails.BusinessContactDetailsSection
@@ -22,7 +22,8 @@ import queries.Gettable
 
 /** Determines which sections the user has changed, and needs to be submitted to the backend, by comparing user answers with what was loaded.
   *
-  * A new section is one line: `whole` for when a section needs to be sent in full when any changed is made; `parts` for when parts need to be sent.
+  * A new section is one line: `whole` for when a section needs to be sent in full when any element in it is changed; `parts` for when parts need to
+  * be sent.
   */
 object VariationChanges {
 
@@ -30,11 +31,11 @@ object VariationChanges {
 
   // Anything in the section differs from what was loaded: a removed value counts, a value changed back does not.
   // Flags are not answers, so they never count.
-  private[submissions] def whole(answers: UserAnswers, section: Section): Boolean =
+  private[services] def whole(answers: UserAnswers, section: Section): Boolean =
     answers.hasChanges(section)
 
   // Any part differs from what was loaded, for parts of a section sent separately
-  private[submissions] def parts(answers: UserAnswers, section: Section, pages: Gettable[?]*): Boolean = {
+  private[services] def parts(answers: UserAnswers, section: Section, pages: Gettable[?]*): Boolean = {
     val changes = answers.changes(section)
     pages.exists(_.path.asSingleJson(changes).isDefined)
   }

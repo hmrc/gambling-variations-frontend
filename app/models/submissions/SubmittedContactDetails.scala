@@ -18,11 +18,13 @@ package models.submissions
 
 import play.api.libs.json.{Json, OFormat}
 
-final case class ContactNumber(
-  phoneNumber: Option[String] = None,
-  mobilePhoneNumber: Option[String] = None
+//The contact details as the backend reads them: field names are the backend's keys
+final case class SubmittedContactDetails(
+  businessContactNumber: Option[SubmittedContactNumber] = None,
+  businessFaxNumber: Option[String] = None,
+  businessEmailAddress: Option[String] = None
 )
 
-object ContactNumber {
-  given format: OFormat[ContactNumber] = Json.format[ContactNumber]
+object SubmittedContactDetails {
+  given format: OFormat[SubmittedContactDetails] = Json.format[SubmittedContactDetails]
 }

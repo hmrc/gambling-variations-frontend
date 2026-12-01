@@ -18,7 +18,7 @@ package services
 
 import connectors.GamblingConnector
 import models.UserAnswers
-import models.submissions.{ContactDetails, SubmitVariationsRequest, SubmitVariationsResponse, VariationChanges}
+import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedContactDetails}
 import pages.contactdetails.BusinessContactDetailsSection
 import uk.gov.hmrc.http.HeaderCarrier
 
@@ -40,8 +40,8 @@ class GamblingService @Inject() (
   }
 
   // The whole section since iForms replaces the whole element
-  private def contactDetails(userAnswers: UserAnswers): Option[ContactDetails] =
+  private def contactDetails(userAnswers: UserAnswers): Option[SubmittedContactDetails] =
     if (VariationChanges.contactDetails(userAnswers))
-      userAnswers.data.asOpt(BusinessContactDetailsSection.path.read[ContactDetails])
+      userAnswers.data.asOpt(BusinessContactDetailsSection.path.read[SubmittedContactDetails])
     else None
 }

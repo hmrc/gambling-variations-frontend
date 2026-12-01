@@ -20,7 +20,7 @@ import play.api.libs.json.{JsObject, Json, OWrites}
 
 // The variations posted to the backend: one field per section, None when the user has not changed it.
 final case class SubmitVariationsRequest(
-  contactDetails: Option[ContactDetails] = None
+  contactDetails: Option[SubmittedContactDetails] = None
 ) {
   // Each section's JSON at the key the backend reads.
   private[submissions] def sections: Seq[Option[JsObject]] = Seq(

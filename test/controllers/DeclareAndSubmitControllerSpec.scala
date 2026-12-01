@@ -130,7 +130,7 @@ class DeclareAndSubmitControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    "must redirect to system error page view for a GET when isGroupMember is missing" in {
+    "must redirect to the system error page view for a GET when isGroupMember is missing" in {
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
       running(application) {

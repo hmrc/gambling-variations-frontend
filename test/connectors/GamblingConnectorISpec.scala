@@ -24,7 +24,7 @@ import models.controllingbody.ControllingBodyDetails
 import models.groupmemberdetails.MemberDetailsFixtures
 import models.groupmembers.{GroupMember, GroupMembers}
 import models.licencespremises.{LicencesAndPremises, PremisesDetails, PremisesDetailsResponse}
-import models.submissions.{ContactDetails as SubmissionContactDetails, ContactNumber as SubmissionContactNumber, SubmitVariationsRequest, SubmitVariationsResponse}
+import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedContactDetails, SubmittedContactNumber}
 import org.mockito.Mockito
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.concurrent.ScalaFutures.convertScalaFuture
@@ -1023,8 +1023,8 @@ object GamblingConnectorISpec {
 
   val submitVariationsRequest: SubmitVariationsRequest = SubmitVariationsRequest(
     contactDetails = Some(
-      SubmissionContactDetails(
-        businessContactNumber = Some(SubmissionContactNumber(phoneNumber = Some("1111 1111 1111"), mobilePhoneNumber = Some("2222 2222 2222"))),
+      SubmittedContactDetails(
+        businessContactNumber = Some(SubmittedContactNumber(phoneNumber = Some("1111 1111 1111"), mobilePhoneNumber = Some("2222 2222 2222"))),
         businessFaxNumber     = None,
         businessEmailAddress  = Some("wild-horses@rollingstones.co.uk")
       )

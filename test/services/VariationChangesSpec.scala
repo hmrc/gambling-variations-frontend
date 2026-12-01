@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package models.submissions
+package services
 
 import base.LoadedSectionDetails
 import models.{ContactNumber, UserAnswers}

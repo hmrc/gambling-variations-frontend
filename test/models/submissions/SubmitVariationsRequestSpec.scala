@@ -22,14 +22,14 @@ import play.api.libs.json.Json
 
 class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
-  "SubmitVariationsRequests.writes" - {
+  "SubmitVariationsRequest.writes" - {
 
     "write the contact details under businessContactDetailsSection, the key the backend reads" in {
 
       val submission = SubmitVariationsRequest(
         contactDetails = Some(
-          ContactDetails(
-            businessContactNumber = Some(ContactNumber(phoneNumber = Some("111 111 111"), mobilePhoneNumber = Some("222 222 222"))),
+          SubmittedContactDetails(
+            businessContactNumber = Some(SubmittedContactNumber(phoneNumber = Some("111 111 111"), mobilePhoneNumber = Some("222 222 222"))),
             businessFaxNumber     = Some("333 333 333"),
             businessEmailAddress  = Some("you-cant-always-get-what-you-want@rollingstones.co.uk")
           )
@@ -55,8 +55,8 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
       val submission = SubmitVariationsRequest(
         contactDetails = Some(
-          ContactDetails(
-            businessContactNumber = Some(ContactNumber(phoneNumber = Some("111 111 111"))),
+          SubmittedContactDetails(
+            businessContactNumber = Some(SubmittedContactNumber(phoneNumber = Some("111 111 111"))),
             businessFaxNumber     = None,
             businessEmailAddress  = Some("you-cant-always-get-what-you-want@rollingstones.co.uk")
           )
@@ -81,6 +81,17 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
         contactDetails = None
       )
       Json.toJson(submission) mustBe Json.obj()
+    }
+  }
+
+  "SubmitVariationsRequest.isEmpty" - {
+
+    "be true when no section is set" in {
+      SubmitVariationsRequest().isEmpty mustBe true
+    }
+
+    "be false when contact details are set" in {
+      SubmitVariationsRequest(contactDetails = Some(SubmittedContactDetails(businessEmailAddress = Some("new@hmrc.gov.uk")))).isEmpty mustBe false
     }
   }
 }

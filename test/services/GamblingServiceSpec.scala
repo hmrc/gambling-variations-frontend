@@ -18,7 +18,7 @@ package services
 
 import base.LoadedSectionDetails
 import connectors.GamblingConnector
-import models.submissions.{ContactDetails, ContactNumber as SubmissionContactNumber, SubmitVariationsRequest, SubmitVariationsResponse}
+import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedContactDetails, SubmittedContactNumber}
 import models.{ContactNumber, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
@@ -55,7 +55,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
   private def loaded(section: JsObject = originalMongo): UserAnswers =
     LoadedSectionDetails(mgdRegNumber, Json.obj("businessContactDetailsSection" -> section), BusinessContactDetailsSection)
 
-  private val originalPhoneNumbers = Some(SubmissionContactNumber(Some("01111 1111"), Some("02222 2222")))
+  private val originalPhoneNumbers = Some(SubmittedContactNumber(Some("01111 1111"), Some("02222 2222")))
 
   private def submittedRequest(variations: SubmitVariationsRequest): Unit =
     verify(mockConnector)
@@ -99,7 +99,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       submittedRequest(
         SubmitVariationsRequest(contactDetails =
           Some(
-            ContactDetails(
+            SubmittedContactDetails(
               businessContactNumber = originalPhoneNumbers,
               businessFaxNumber     = Some("03333 3333"),
               businessEmailAddress  = Some("anothertest@hmrc.gov.uk")
@@ -116,7 +116,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       submittedRequest(
         SubmitVariationsRequest(contactDetails =
           Some(
-            ContactDetails(
+            SubmittedContactDetails(
               businessContactNumber = originalPhoneNumbers,
               businessFaxNumber     = None,
               businessEmailAddress  = Some("test@hmrc.gov.uk")
@@ -133,8 +133,8 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       submittedRequest(
         SubmitVariationsRequest(contactDetails =
           Some(
-            ContactDetails(
-              businessContactNumber = Some(SubmissionContactNumber(Some("01111 1111"), None)),
+            SubmittedContactDetails(
+              businessContactNumber = Some(SubmittedContactNumber(Some("01111 1111"), None)),
               businessFaxNumber     = Some("03333 3333"),
               businessEmailAddress  = Some("test@hmrc.gov.uk")
             )
@@ -154,8 +154,8 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       submittedRequest(
         SubmitVariationsRequest(contactDetails =
           Some(
-            ContactDetails(
-              businessContactNumber = Some(SubmissionContactNumber(Some("04444 4444"), Some("05555 5555"))),
+            SubmittedContactDetails(
+              businessContactNumber = Some(SubmittedContactNumber(Some("04444 4444"), Some("05555 5555"))),
               businessFaxNumber     = Some("2"),
               businessEmailAddress  = None
             )
@@ -176,7 +176,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       when(mockConnector.submitVariations(any[String](), any[SubmitVariationsRequest]())(using any[HeaderCarrier]()))
         .thenReturn(Future.failed(UpstreamErrorResponse("At least one section must have changed", 400)))
 
-      val answers = loaded().set(BusinessEmailAddressPage, "changed@hrmc.gov.uk").success.value
+      val answers = loaded().set(BusinessEmailAddressPage, "changed@hmrc.gov.uk").success.value
 
       service.submitVariations(mgdRegNumber, answers).failed.futureValue mustBe an[UpstreamErrorResponse]
     }
