@@ -209,30 +209,89 @@ class ReturnPeriodsController @Inject() (
     }
   }
 
-  private def screenFor(userAnswers: UserAnswers)(implicit messages: Messages): Option[ReturnPeriodsScreen] =
+  private def screenFor(
+    userAnswers: UserAnswers
+  )(implicit messages: Messages): Option[ReturnPeriodsScreen] =
     userAnswers.get(GamblingReturnPeriodsPage).flatMap { periods =>
-      val hasSwitchedToStandard = userAnswers.get(HasSwitchedToStandardValuesPage).contains(true)
-      val hasSwitchedToNonStandard = userAnswers.get(HasSwitchedToNonStandardValuesPage).contains(true)
 
-      val hasSubmittedStandard = userAnswers.get(HasSubmittedStandardPeriodsPage).contains(true)
-      val hasSubmittedNonStandard = userAnswers.get(HasSubmittedNonStandardPeriodsPage).contains(true)
+      val hasSwitchedToNonStandard =
+        userAnswers
+          .get(HasSwitchedToNonStandardValuesPage)
+          .contains(true)
 
-      val switchedToNonStandardButNonSubmitted = hasSwitchedToNonStandard && !hasSubmittedNonStandard
-      val switchedToStandardAndSubmitted = hasSwitchedToStandard && hasSubmittedStandard
+      val hasSubmittedNonStandard =
+        userAnswers
+          .get(HasSubmittedNonStandardPeriodsPage)
+          .contains(true)
 
-      val isInLastNstp = periods.isInLastNstp.contains(true)
+      val switchedToNonStandardButNonSubmitted =
+        hasSwitchedToNonStandard &&
+          !hasSubmittedNonStandard
 
-      if periods.returnPeriodsId.isEmpty then Some(NoPeriodsSet)
-      else if switchedToStandardAndSubmitted then Some(LockedPeriods)
-      else
+      val switchedToStandardFromNotLast =
+        userAnswers
+          .get(NonStandardNotLastReturnPeriodsYesNoPage)
+          .contains(true)
+
+      val switchedToStandardFromLast =
+        userAnswers
+          .get(NonStandardReturnPeriodsPage)
+          .contains(
+            NonStandardReturnPeriodsOptions.SwitchToStandard
+          )
+
+      val hasSwitchedToStandard =
+        switchedToStandardFromNotLast ||
+          switchedToStandardFromLast
+
+      val hasSubmittedReturnPeriods =
+        userAnswers
+          .get(ReturnPeriodsSubmittedPage)
+          .contains(true)
+
+      val hasStandardReturnPeriods =
+        userAnswers
+          .get(HasExistingNstpValuesPage)
+          .contains(false)
+
+      val switchedToStandardAndSubmitted =
+        hasSwitchedToStandard &&
+          hasSubmittedReturnPeriods &&
+          hasStandardReturnPeriods
+
+      val isInLastNstp =
+        periods.isInLastNstp.contains(true)
+
+      if periods.returnPeriodsId.isEmpty then {
+        Some(NoPeriodsSet)
+      } else if switchedToStandardAndSubmitted then {
+        Some(LockedPeriods)
+      } else {
         periods.hasExistingNstpValues.flatMap {
-          case false => Some(Standard(periods.returnPeriodsId.map(_.toString)))
+
+          case false =>
+            Some(
+              Standard(
+                periods.returnPeriodsId.map(_.toString)
+              )
+            )
 
           case true if switchedToNonStandardButNonSubmitted =>
-            NonStandardNotSubmittedReturnPeriodsViewModel.from(periods).map(NonStandardNotSubmitted(_))
-          case true if isInLastNstp => NonStandardReturnPeriodsViewModel.from(periods).map(NonStandard(_))
-          case true                 => NonStandardReturnPeriodsViewModel.from(periods).map(NonStandardNotLast(_))
+            NonStandardNotSubmittedReturnPeriodsViewModel
+              .from(periods)
+              .map(NonStandardNotSubmitted(_))
+
+          case true if isInLastNstp =>
+            NonStandardReturnPeriodsViewModel
+              .from(periods)
+              .map(NonStandard(_))
+
+          case true =>
+            NonStandardReturnPeriodsViewModel
+              .from(periods)
+              .map(NonStandardNotLast(_))
         }
+      }
     }
 
   private def prepare[A: Reads](form: Form[A], page: QuestionPage[A])(implicit request: DataRequest[?]): Form[A] =
