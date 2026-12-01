@@ -41,7 +41,7 @@ import scala.concurrent.Future
 
 class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSugar {
 
-  private val addressLookupUrl = "/address-lookup/on-ramp"
+  private val addressLookupUrl = "/change-registration-details/correspondence-details/address-lookup/on-ramp"
 
   private val userAnswers =
     LoadedSectionDetails(userAnswersId, Json.obj(), CorrespondenceDetailsSection)

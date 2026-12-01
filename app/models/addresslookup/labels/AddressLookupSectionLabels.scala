@@ -52,7 +52,10 @@ object AddressLookupSectionLabels {
         appLevelLabels = AppLevelLabels(
           navTitle = messages("service.name")
         ),
-        lookupPageLabels = Some(PremisesAddressMessages.lookupPageLabels)
+        selectPageLabels  = Some(PremisesAddressMessages.selectPageLabels),
+        lookupPageLabels = Some(PremisesAddressMessages.lookupPageLabels),
+        confirmPageLabels = Some(PremisesAddressMessages.confirmPageLabels),
+        editPageLabels    = Some(PremisesAddressMessages.editPageLabels)
       ),
       cy = AddressLookupLabelContent(
         appLevelLabels = AppLevelLabels(
