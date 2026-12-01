@@ -16,7 +16,6 @@
 
 package models.licencespremises
 
-import models.Address
 import play.api.libs.json.{Json, OWrites, Reads}
 
 case class LicencesAndPremises(mgdRegNumber: String,

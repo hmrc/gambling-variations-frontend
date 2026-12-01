@@ -45,15 +45,17 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
   val formProvider = new RemovePremisesDetailsYesNoFormProvider()
   val form: Form[Boolean] = formProvider()
 
-  private val premisesDetails = Premises(premisesDetails = Seq(
-    Address(
-      address1 = Some("1 Test Street"),
-      address2 = None,
-      address3 = None,
-      address4 = None,
-      postcode = Some("AA1 1AA"),
+  private val premisesDetails = Premises(premises =
+    Seq(
+      Address(
+        address1 = Some("1 Test Street"),
+        address2 = None,
+        address3 = None,
+        address4 = None,
+        postcode = Some("AA1 1AA")
+      )
     )
-  ))
+  )
 
   val userAnswersWithPremisesDetails: UserAnswers =
     LoadedLicencesPremises(userAnswersId, Json.obj())

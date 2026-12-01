@@ -50,7 +50,7 @@ class PremisesDetailsSpec extends AnyWordSpec with Matchers {
     )
   )
 
-  private val response = Premises(premisesDetails = premises)
+  private val response = Premises(premises = premises)
 
   "PremisesDetails" should {
 
@@ -99,7 +99,7 @@ class PremisesDetailsSpec extends AnyWordSpec with Matchers {
     }
 
     "round trip successfully with an empty premises sequence" in {
-      val emptyResponse = Premises(premisesDetails = Seq.empty)
+      val emptyResponse = Premises(premises = Seq.empty)
 
       val json = Json.toJson(emptyResponse)
 

@@ -21,7 +21,6 @@ import controllers.actions.*
 import models.{Address, UserAnswers}
 import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
-import models.licencespremises.PremisesDetails
 import pages.IsleMOrChannelFlagPage
 import pages.licencespremises.*
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -30,7 +29,6 @@ import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 
-import java.time.LocalDate
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -53,8 +51,7 @@ class PremisesAddressLookupController @Inject() (
       val addressLookupUrl: Future[String] = addressLookupService
         .initJourney(
           SectionConfig(
-            callback =
-              appConfig.host + controllers.licencespremises.routes.LicencesPremisesAddressLookupController.callback("").url.stripSuffix("?id="),
+            callback = appConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id="),
             labels   = AddressLookupSectionLabels.premisesAddress,
             booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
           )
@@ -77,22 +74,11 @@ class PremisesAddressLookupController @Inject() (
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       val ua = request.userAnswers
-      val premisesAddressList: Seq[PremisesDetails] = ua.get(PremisesAddressListPage).getOrElse(Seq.empty)
+      val premisesAddressList: Seq[Address] = ua.get(PremisesAddressListPage).getOrElse(Seq.empty)
       for {
         address <- addressLookupService.retrieveAddress(id)
-        // :TODO Decide whether PremisesDetails needs to exist as opposed to having Address only
-        premisesAddress <- Future.successful(
-                             PremisesDetails(ua.id,
-                                             Some(address.address1),
-                                             address.address2,
-                                             address.address3,
-                                             address.address4,
-                                             address.postcode,
-                                             Some(LocalDate.now())
-                                            )
-                           )
         // update the address list with the individual address
-        newAddressList <- appendNewAddress(ua, premisesAddressList, premisesAddress)
+        newAddressList <- appendNewAddress(ua, premisesAddressList, address)
         userAnswersWithAddress <- Future.fromTry(
                                     ua.set(PremisesAddressListPage, newAddressList)
                                       .flatMap(_.set(IsleMOrChannelFlagPage, isIomOrCiAddress(address)))
@@ -115,7 +101,7 @@ class PremisesAddressLookupController @Inject() (
 
   /** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
     */
-  private def appendNewAddress(ua: UserAnswers, addressList: Seq[PremisesDetails], address: PremisesDetails): Future[Seq[PremisesDetails]] =
+  private def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Future[Seq[Address]] =
     ua.get(PremisesAddressIndexPage)
       .fold(
         Future.successful(addressList :+ address)

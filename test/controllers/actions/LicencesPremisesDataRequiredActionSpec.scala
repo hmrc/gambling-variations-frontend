@@ -18,7 +18,7 @@ package controllers.actions
 
 import base.SpecBase
 import connectors.GamblingConnector
-import models.licencespremises.{LicencesAndPremises, PremisesDetails, Premises}
+import models.licencespremises.{LicencesAndPremises, Premises, PremisesDetails}
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{OriginalAnswers, UserAnswers}
 import org.mockito.ArgumentMatchers.*
@@ -182,12 +182,12 @@ object LicencesPremisesDataRequiredActionSpec {
   val clock: Clock = Clock.fixed(now, ZoneOffset.UTC)
 
   private val address = Address(
-    address1     = Some("1 Test Street"),
-    address2     = Some("Testville"),
-    address3     = None,
-    address4     = None,
-    postcode     = Some("AA1 1AA"),
-  ))
+    address1 = Some("1 Test Street"),
+    address2 = Some("Testville"),
+    address3 = None,
+    address4 = None,
+    postcode = Some("AA1 1AA")
+  )
 
   val licencesAndPremises: LicencesAndPremises = LicencesAndPremises(
     mgdRegNumber          = "XGM000001761",
@@ -233,7 +233,7 @@ object LicencesPremisesDataRequiredActionSpec {
       "serveAlcohol"          -> "0",
       "premisesNotCovered"    -> "1",
       "premisesDetails" -> Json.obj(
-        "premises"  -> Json.arr(Json.toJson(address))
+        "premises" -> Json.arr(Json.toJson(address))
       )
     )
   )

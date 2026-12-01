@@ -19,23 +19,7 @@ package models.licencespremises
 import models.Address
 import play.api.libs.json.{Json, OWrites, Reads}
 
-import java.time.LocalDate
-
-case class PremisesDetails(mgdRegNumber: String,
-                           address1: Option[String],
-                           address2: Option[String],
-                           address3: Option[String],
-                           address4: Option[String],
-                           postcode: Option[String],
-                           systemDate: Option[LocalDate]
-                          )
-
-case class Premises(premisesDetails: Seq[Address])
-
-object PremisesDetails {
-  implicit val reads: Reads[PremisesDetails] = Json.reads[PremisesDetails]
-  implicit val writes: OWrites[PremisesDetails] = Json.writes[PremisesDetails]
-}
+case class Premises(premises: Seq[Address])
 
 object Premises {
   implicit val reads: Reads[Premises] = Json.reads[Premises]

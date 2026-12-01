@@ -191,14 +191,12 @@ object MemberDetails {
 
   // The system date of a premises is not read, as it is not an answer (and the specification shows an invalid one)
   private val premisesReads: Reads[Address] = (
-      (__ \ "address1").read[String] and
+    (__ \ "address1").read[String] and
       text("address2") and
       text("address3") and
       text("address4") and
       text("postcode")
-  )((address1, address2, address3, address4, postcode) =>
-    Address(address1, address2, address3, address4, postcode, None)
-  )
+  )((address1, address2, address3, address4, postcode) => Address(address1, address2, address3, address4, postcode, None))
 
   // A member without premises may come without the premises list, which is then read as empty
   implicit val reads: Reads[MemberDetails] = (

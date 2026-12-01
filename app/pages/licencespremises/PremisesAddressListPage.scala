@@ -16,11 +16,11 @@
 
 package pages.licencespremises
 
-import models.licencespremises.PremisesDetails
+import models.Address
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-case object PremisesAddressListPage extends QuestionPage[Seq[PremisesDetails]] {
+case object PremisesAddressListPage extends QuestionPage[Seq[Address]] {
 
   override def path: JsPath = LicencesPremisesSection.path \ "premisesDetails" \ toString
 

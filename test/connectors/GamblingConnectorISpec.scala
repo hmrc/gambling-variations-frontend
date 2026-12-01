@@ -1171,22 +1171,24 @@ object GamblingConnectorISpec {
 //    systemDate = Some(LocalDate.of(2026, 7, 30))
   )
 
-  val premises: Premises = Premises(premisesDetails = Seq(
-    Address(
-      address1 = Some("123 Road"),
-      address2 = Some("Somewhere"),
-      address3 = Some("A Place"),
-      address4 = Some("Earth"),
-      postcode = Some("SM12 0NL")
-    ),
-    Address(
-      address1 = Some("345 Road"),
-      address2 = Some("SomewhereElse"),
-      address3 = Some("ANOTHERPlace"),
-      address4 = Some("Earth II"),
-      postcode = Some("SM12 1MO")
+  val premises: Premises = Premises(premises =
+    Seq(
+      Address(
+        address1 = Some("123 Road"),
+        address2 = Some("Somewhere"),
+        address3 = Some("A Place"),
+        address4 = Some("Earth"),
+        postcode = Some("SM12 0NL")
+      ),
+      Address(
+        address1 = Some("345 Road"),
+        address2 = Some("SomewhereElse"),
+        address3 = Some("ANOTHERPlace"),
+        address4 = Some("Earth II"),
+        postcode = Some("SM12 1MO")
+      )
     )
-  ))
+  )
 
   val licencesAndPremisesResponse: LicencesAndPremises = LicencesAndPremises(
     mgdRegNumber          = mgdRegNumber,

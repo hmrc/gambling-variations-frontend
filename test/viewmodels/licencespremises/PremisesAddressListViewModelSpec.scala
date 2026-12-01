@@ -48,18 +48,18 @@ class PremisesAddressListViewModelSpec extends SpecBase {
           "premisesDetails" -> Json.obj(
             "premises" -> Json.arr(
               Json.obj(
-                "address1"     -> "123 Road",
-                "address2"     -> "Avenue",
-                "address3"     -> "Hackney",
-                "address4"     -> "London",
-                "postcode"     -> "E8 1EA",
+                "address1" -> "123 Road",
+                "address2" -> "Avenue",
+                "address3" -> "Hackney",
+                "address4" -> "London",
+                "postcode" -> "E8 1EA"
               ),
               Json.obj(
-                "address1"     -> "456 Road",
-                "address2"     -> "Avenue",
-                "address3"     -> "Hackney",
-                "address4"     -> "London",
-                "postcode"     -> "E8 2EA",
+                "address1" -> "456 Road",
+                "address2" -> "Avenue",
+                "address3" -> "Hackney",
+                "address4" -> "London",
+                "postcode" -> "E8 2EA"
               ),
               Json.obj(
                 "mgdRegNumber" -> "XGM000001761",

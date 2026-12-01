@@ -49,22 +49,24 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
     country  = None
   )
 
-  val premises = Premises(premisesDetails = Seq(
-    Address(
-      address1 = Some("Flat 1"),
-      address2 = Some("10 Market Calle"),
-      address3 = Some("Madrid"),
-      address4 = None,
-      postcode = Some("28085")
-    ),
-    Address(
-      address1 = Some("Flat 2"),
-      address2 = Some("20 Market Calle"),
-      address3 = Some("Madrid"),
-      address4 = None,
-      postcode = Some("28086")
+  val premises = Premises(premises =
+    Seq(
+      Address(
+        address1 = Some("Flat 1"),
+        address2 = Some("10 Market Calle"),
+        address3 = Some("Madrid"),
+        address4 = None,
+        postcode = Some("28085")
+      ),
+      Address(
+        address1 = Some("Flat 2"),
+        address2 = Some("20 Market Calle"),
+        address3 = Some("Madrid"),
+        address4 = None,
+        postcode = Some("28086")
+      )
     )
-  ))
+  )
 
   private lazy val removePremisesAddressRoute =
     routes.RemovePremisesAddressController.onPageLoad().url
@@ -288,7 +290,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
 
-        val remainingPremises = premises.premisesDetails.tail
+        val remainingPremises = premises.premises.tail
         val savedAnswers = savedAnswersCaptor.getValue
         savedAnswers.get(PremisesPage).value.premises mustEqual remainingPremises
         savedAnswers.original.get[Premises](PremisesPage.path).value mustEqual premises

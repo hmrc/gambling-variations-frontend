@@ -89,10 +89,10 @@ class PremisesAddressListViewSpec extends SpecBase {
               .toJson(
                 Seq.fill(100)(
                   Json.obj(
-                    "address1"     -> "123 Road",
-                    "address2"     -> "Avenue",
-                    "address3"     -> "London",
-                    "postcode"     -> "E8 1EA",
+                    "address1" -> "123 Road",
+                    "address2" -> "Avenue",
+                    "address3" -> "London",
+                    "postcode" -> "E8 1EA"
                   )
                 )
               )
