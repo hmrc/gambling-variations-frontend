@@ -34,6 +34,7 @@ import views.html.licencespremises.RemovePremisesAddressView
 
 import java.time.LocalDate
 import scala.concurrent.Future
+import scala.util.Failure
 
 class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
@@ -42,6 +43,15 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
   private val chosenAddress: Address = Address(
     address1 = "Flat 1",
+    address2 = Some("10 Market Calle"),
+    address3 = Some("Madrid"),
+    address4 = None,
+    postcode = Some("28085"),
+    country  = None
+  )
+
+  private val badAddress: Address = Address(
+    address1 = "Flat 1  bad",
     address2 = Some("10 Market Calle"),
     address3 = Some("Madrid"),
     address4 = None,
@@ -76,6 +86,15 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
   private val userAnswersWithChosenAddress: UserAnswers =
     LoadedLicencesPremises(userAnswersId, Json.obj())
       .set(ChosenPremisesAddressPage, chosenAddress)
+      .success
+      .value
+      .setOriginal(PremisesPage, premises)
+      .success
+      .value
+
+  private val userAnswersWithBadAddress: UserAnswers =
+    LoadedLicencesPremises(userAnswersId, Json.obj())
+      .set(ChosenPremisesAddressPage, badAddress)
       .success
       .value
       .setOriginal(PremisesPage, premises)
@@ -337,6 +356,36 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
         savedAnswers.get(RemovePremisesAddressPage).value mustEqual false
         savedAnswers.get(ChosenPremisesAddressPage) mustEqual None
+      }
+    }
+
+    "must return failure when chosen address differs from similar premises list" in {
+
+      val mockSessionRepository = mock[SessionRepository]
+
+      when(mockSessionRepository.set(any[UserAnswers]))
+        .thenReturn(Future.successful(true))
+
+      val application =
+        applicationBuilder(userAnswers = Some(userAnswersWithBadAddress))
+          .overrides(
+            bind[SessionRepository].toInstance(mockSessionRepository)
+          )
+          .build()
+
+      running(application) {
+        val request =
+          FakeRequest(
+            POST,
+            routes.RemovePremisesAddressController.onSubmit().url
+          )
+            .withFormUrlEncodedBody("value" -> "true")
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+
       }
     }
   }

@@ -100,7 +100,7 @@ class RemovePremisesAddressController @Inject() (
 
             case (Some(address), Some(details)) =>
               val updatedPremises = details.premises.filterNot { premises =>
-                premises.address1.contains(address.address1) &&
+                premises.address1 == address.address1 &&
                 premises.address2 == address.address2 &&
                 premises.address3 == address.address3 &&
                 premises.address4 == address.address4 &&

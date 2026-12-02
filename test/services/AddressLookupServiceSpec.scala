@@ -108,21 +108,21 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
         config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.town mustBe
           "County must be 18 characters or less"
       }
-      }
     }
+  }
 
-    ".retrieveAddress" - {
+  ".retrieveAddress" - {
 
-      "must return an address from the connector" in new Setup {
+    "must return an address from the connector" in new Setup {
 
-        val address = Address("1 Test Street", Some("Testtown"), None, None, Some("AA1 1AA"), Some("GB"))
+      val address = Address("1 Test Street", Some("Testtown"), None, None, Some("AA1 1AA"), Some("GB"))
 
-        when(mockConnector.retrieveAddress(any[String])(any[HeaderCarrier], any[ExecutionContext]))
-          .thenReturn(Future.successful(address))
+      when(mockConnector.retrieveAddress(any[String])(any[HeaderCarrier], any[ExecutionContext]))
+        .thenReturn(Future.successful(address))
 
-        service.retrieveAddress("journey-id").futureValue mustBe address
-      }
+      service.retrieveAddress("journey-id").futureValue mustBe address
     }
+  }
 
   "Premises Address" - {
     ".initJourney" - {
