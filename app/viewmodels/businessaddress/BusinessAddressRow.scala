@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-package viewmodels.checkAnswers.businessaddress
+package viewmodels.businessaddress
 
 import models.{Address, UserAnswers}
-import play.api.i18n.Messages
 import pages.businessaddress.{BusinessAddressNonUkPage, BusinessAddressUkPage}
+import play.api.i18n.Messages
 import play.twirl.api.Html
 import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{SummaryListRow, Value}

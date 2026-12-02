@@ -14,17 +14,18 @@
  * limitations under the License.
  */
 
-package viewmodels.checkAnswers.businessaddress
+package viewmodels.businessaddress
 
 import base.SpecBase
-import models.BusinessChangeAddrOption.DifferentUkAddress
 import models.Address
+import models.BusinessChangeAddrOption.DifferentUkAddress
 import pages.*
 import pages.businessaddress.*
 import play.api.i18n.Messages
 import play.api.test.FakeRequest
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryList
+import viewmodels.businessaddress.BusinessAddressViewModel
 
 class BusinessAddressViewModelSpec extends SpecBase {
 
