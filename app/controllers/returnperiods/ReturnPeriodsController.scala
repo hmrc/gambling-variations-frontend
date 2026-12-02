@@ -358,25 +358,39 @@ class ReturnPeriodsController @Inject() (
             value match {
 
               case NonStandardReturnPeriodsOptions.SwitchToStandard =>
-                answersWithSelection
-                  .flatMap(
-                    _.set(
-                      ReturnPeriodsSubmittedPage,
-                      true
+                existingReturnPeriodsId match {
+                  case Some(returnPeriodsId) =>
+                    answersWithSelection
+                      .flatMap(
+                        _.set(
+                          ChooseReturnPeriodsPage,
+                          returnPeriodsId
+                        )
+                      )
+                      .flatMap(
+                        _.set(
+                          ReturnPeriodsSubmittedPage,
+                          true
+                        )
+                      )
+                      .flatMap(
+                        _.set(
+                          ReturnPeriodsChangesPage,
+                          true
+                        )
+                      )
+                      .flatMap(
+                        _.set(
+                          HasExistingNstpValuesPage,
+                          false
+                        )
+                      )
+
+                  case None =>
+                    scala.util.Failure(
+                      new IllegalStateException("Return periods ID is missing")
                     )
-                  )
-                  .flatMap(
-                    _.set(
-                      ReturnPeriodsChangesPage,
-                      true
-                    )
-                  )
-                  .flatMap(
-                    _.set(
-                      HasExistingNstpValuesPage,
-                      false
-                    )
-                  )
+                }
 
               case NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates =>
                 existingReturnPeriodsId match {
@@ -469,6 +483,11 @@ class ReturnPeriodsController @Inject() (
             )
           ),
         value => {
+          val existingReturnPeriodsId =
+            request.userAnswers
+              .get(GamblingReturnPeriodsPage)
+              .flatMap(_.returnPeriodsId)
+
           val updatedAnswers =
             request.userAnswers
               .set(
@@ -477,29 +496,46 @@ class ReturnPeriodsController @Inject() (
               )
               .flatMap { answers =>
                 if (value) {
-                  answers
-                    .set(
-                      NonStandardReturnPeriodsPage,
-                      NonStandardReturnPeriodsOptions.SwitchToStandard
-                    )
-                    .flatMap(
-                      _.set(
-                        ReturnPeriodsSubmittedPage,
-                        true
+                  existingReturnPeriodsId match {
+
+                    case Some(returnPeriodsId) =>
+                      answers
+                        .set(
+                          ChooseReturnPeriodsPage,
+                          returnPeriodsId
+                        )
+                        .flatMap(
+                          _.set(
+                            NonStandardReturnPeriodsPage,
+                            NonStandardReturnPeriodsOptions.SwitchToStandard
+                          )
+                        )
+                        .flatMap(
+                          _.set(
+                            ReturnPeriodsSubmittedPage,
+                            true
+                          )
+                        )
+                        .flatMap(
+                          _.set(
+                            ReturnPeriodsChangesPage,
+                            true
+                          )
+                        )
+                        .flatMap(
+                          _.set(
+                            HasExistingNstpValuesPage,
+                            false
+                          )
+                        )
+
+                    case None =>
+                      scala.util.Failure(
+                        new IllegalStateException(
+                          "Return periods ID is missing"
+                        )
                       )
-                    )
-                    .flatMap(
-                      _.set(
-                        ReturnPeriodsChangesPage,
-                        true
-                      )
-                    )
-                    .flatMap(
-                      _.set(
-                        HasExistingNstpValuesPage,
-                        false
-                      )
-                    )
+                  }
                 } else {
                   scala.util.Success(answers)
                 }
