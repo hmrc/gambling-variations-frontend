@@ -21,7 +21,7 @@ import play.api.libs.json.JsPath
 
 case object HasExistingNstpValuesPage extends QuestionPage[Boolean] {
 
-  override def path: JsPath = JsPath \ toString
+  override def path: JsPath = ReturnPeriodsSection.path \ toString
 
   override def toString: String = "hasExistingNstpValues"
 }

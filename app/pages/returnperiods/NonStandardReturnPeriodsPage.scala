@@ -22,7 +22,6 @@ import play.api.libs.json.JsPath
 
 case object NonStandardReturnPeriodsPage extends QuestionPage[NonStandardReturnPeriodsOptions] {
 
-  override def path: JsPath = JsPath \ toString
-
+  override def path: JsPath = ReturnPeriodsSection.path \ toString
   override def toString: String = "nonStandardReturnPeriods"
 }
