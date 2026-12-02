@@ -152,6 +152,12 @@ declaration.group.link = You can view Excise Notice 452 for more information on 
 declaration.group.p2 = I confirm that all the group members and the controlling body, if appropriate, meet the conditions for a Machine Games Duty group.
 declaration.submit = Declare and submit
 
+changesSubmitted.panel.title = Changes submitted
+changesSubmitted.panel.p1 = Your reference is
+changesSubmitted.heading = What happens next
+changesSubmitted.p1 = We are reviewing your changes and will notify you if there are any issues.
+changesSubmitted.p2 = It may take up to 48 hours for HMRC to approve your changes.
+
 soleProprietorName.title = 	What is the sole proprietor’s name?
 soleProprietorName.heading = What is the sole proprietor’s name?
 soleProprietorName.title.label = Title
