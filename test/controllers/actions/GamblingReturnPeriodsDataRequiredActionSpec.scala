@@ -17,6 +17,7 @@
 package controllers.actions
 
 import base.SpecBase
+import base.UserAnswersExtensionX.withLoadedSection
 import connectors.GamblingConnector
 import controllers.actions.GamblingReturnPeriodsDataRequiredActionSpec.gamblingReturnPeriods
 import models.requests.{DataRequest, OptionalDataRequest}
@@ -24,7 +25,7 @@ import models.{GamblingReturnPeriods, UserAnswers}
 import org.mockito.ArgumentMatchers.*
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
-import pages.returnperiods.GamblingReturnPeriodsPage
+import pages.returnperiods.{GamblingReturnPeriodsPage, ReturnPeriodsSection}
 import play.api.http.Status.INTERNAL_SERVER_ERROR
 import play.api.mvc.Results.*
 import play.api.mvc.{AnyContent, Result}
@@ -200,6 +201,7 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
 
           val existingUserAnswers =
             UserAnswers(mgdRegNum)
+              .withLoadedSection(ReturnPeriodsSection)
               .set(
                 GamblingReturnPeriodsPage,
                 gamblingReturnPeriods

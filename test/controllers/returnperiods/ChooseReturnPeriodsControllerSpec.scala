@@ -17,6 +17,7 @@
 package controllers.returnperiods
 
 import base.SpecBase
+import base.UserAnswersExtensionX.withLoadedSection
 import forms.returnperiods.ChooseReturnPeriodsFormProvider
 import models.ChooseReturnPeriods.{Feb, Jan, Mar}
 import models.{CheckMode, GamblingReturnPeriods, NormalMode, ReturnPeriodsVariant, UserAnswers}
@@ -24,7 +25,7 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, HasExistingNstpValuesPage}
+import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, HasExistingNstpValuesPage, ReturnPeriodsSection}
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -78,6 +79,7 @@ class ChooseReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
       )
       .success
       .value
+      .withLoadedSection(ReturnPeriodsSection)
 
   private val nonStandardUserAnswers =
     UserAnswers(userAnswersId)
@@ -87,6 +89,7 @@ class ChooseReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
       )
       .success
       .value
+      .withLoadedSection(ReturnPeriodsSection)
 
   private def controller(application: play.api.Application) =
     application.injector
@@ -290,6 +293,7 @@ class ChooseReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           )
           .success
           .value
+          .withLoadedSection(ReturnPeriodsSection)
 
       val application =
         applicationBuilder(
@@ -347,6 +351,7 @@ class ChooseReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           )
           .success
           .value
+          .withLoadedSection(ReturnPeriodsSection)
 
       val application =
         applicationBuilder(

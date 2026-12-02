@@ -17,6 +17,7 @@
 package controllers.returnperiods
 
 import base.SpecBase
+import base.UserAnswersExtensionX.withLoadedSection
 import connectors.GamblingConnector
 import models.ChooseReturnPeriods.{Feb, Jan}
 import models.{BusinessDetails, GamblingReturnPeriods, NoReturnPeriodsSet, NormalMode, RegistrationStatus, UserAnswers}
@@ -24,7 +25,7 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{reset, verify, verifyNoInteractions, when}
 import org.scalatest.BeforeAndAfterEach
 import org.scalatestplus.mockito.MockitoSugar
-import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, HasExistingNstpValuesPage, NonStandardPeriodDatePages, ReturnPeriodsChoicePage}
+import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, HasExistingNstpValuesPage, NonStandardPeriodDatePages, ReturnPeriodsChoicePage, ReturnPeriodsSection}
 import play.api.Application
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -197,7 +198,7 @@ class CheckReturnPeriodsControllerSpec extends SpecBase with MockitoSugar with B
     userAnswers: UserAnswers
   ): Application =
     applicationBuilder(
-      userAnswers = Some(userAnswers)
+      userAnswers = Some(userAnswers.withLoadedSection(ReturnPeriodsSection))
     )
       .overrides(
         bind[GamblingConnector]

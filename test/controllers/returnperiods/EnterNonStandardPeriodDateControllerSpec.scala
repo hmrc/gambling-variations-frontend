@@ -17,6 +17,7 @@
 package controllers.returnperiods
 
 import base.SpecBase
+import base.UserAnswersExtensionX.withLoadedSection
 import connectors.GamblingConnector
 import models.ChooseReturnPeriods.Jan
 import models.{BusinessDetails, BusinessType, GamblingReturnPeriods, NormalMode, RegistrationStatus, UserAnswers}
@@ -25,7 +26,7 @@ import org.jsoup.Jsoup
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDatePages}
+import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDatePages, ReturnPeriodsSection}
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -275,6 +276,7 @@ class EnterNonStandardPeriodDateControllerSpec extends SpecBase with MockitoSuga
             )
             .success
             .value
+            .withLoadedSection(ReturnPeriodsSection)
 
         verify(mockSessionRepository).set(expectedAnswers)
       }
