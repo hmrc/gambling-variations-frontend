@@ -58,14 +58,43 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
       when(mockAddressLookupService.initJourney(any[SectionConfig])(any[HeaderCarrier], any[Messages]))
         .thenReturn(Future.successful(addressLookupUrl))
 
-
-
       running(application) {
         val request = FakeRequest(GET, controllers.licencespremises.routes.PremisesAddressLookupController.initialise(None).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual addressLookupUrl
+      }
+    }
+
+    "must save the index when initialising" in {
+      val mockSessionRepository = mock[SessionRepository]
+
+      val application =
+        applicationBuilder(userAnswers = Some(userAnswers))
+          .overrides(
+            bind[AddressLookupService].toInstance(mockAddressLookupService),
+            bind[SessionRepository].toInstance(mockSessionRepository)
+          )
+          .build()
+
+      when(mockAddressLookupService.initJourney(any[SectionConfig])(any[HeaderCarrier], any[Messages]))
+        .thenReturn(Future.successful(addressLookupUrl))
+      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+
+      val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
+
+      running(application) {
+        val request = FakeRequest(GET, controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(0)).url)
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual addressLookupUrl
+        verify(mockSessionRepository).set(savedAnswersCaptor.capture())
+
+        savedAnswersCaptor.getValue.get(PremisesAddressIndexPage).value mustEqual 0
+
       }
     }
 
@@ -96,11 +125,14 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
         redirectLocation(result).value mustEqual controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
 
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
-        savedAnswersCaptor.getValue.get(PremisesAddressListPage).value(0) mustBe address
+        savedAnswersCaptor.getValue.get(PremisesPage).get.premises.head mustBe address
         savedAnswersCaptor.getValue.get(IsleMOrChannelFlagPage).value mustBe true
         savedAnswersCaptor.getValue.get(LicencesPremisesDetailsChangesPage).value mustBe true
         savedAnswersCaptor.getValue.get(LicencesPremisesDetailsSubmittedPage).value mustBe true
+        savedAnswersCaptor.getValue.get(PremisesAddressIndexPage) mustBe None
+
       }
     }
+
   }
 }

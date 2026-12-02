@@ -31,7 +31,7 @@ class PremisesDetailsSpec extends AnyWordSpec with Matchers {
     address3 = Some("London"),
     address4 = None,
     postcode = Some("AB1 2CD"),
-    country = None
+    country  = None
   )
 
   private val premises = Seq(
@@ -41,7 +41,7 @@ class PremisesDetailsSpec extends AnyWordSpec with Matchers {
       address3 = Some("London"),
       address4 = None,
       postcode = Some("AB1 2CD"),
-      country = None
+      country  = None
     ),
     Address(
       address1 = "456 Main Street",
@@ -49,7 +49,7 @@ class PremisesDetailsSpec extends AnyWordSpec with Matchers {
       address3 = Some("Manchester"),
       address4 = None,
       postcode = Some("MN1 2AB"),
-      country = None
+      country  = None
     )
   )
 
@@ -70,14 +70,13 @@ class PremisesDetailsSpec extends AnyWordSpec with Matchers {
         address3 = None,
         address4 = None,
         postcode = None,
-        country = None
+        country  = None
       )
 
       val json = Json.toJson(premisesDetailsWithNone)
 
       json.as[Address] shouldBe premisesDetailsWithNone
     }
-
 
     "PremisesDetailsResponse" should {
 

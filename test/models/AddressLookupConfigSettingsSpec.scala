@@ -93,32 +93,38 @@ class AddressLookupConfigSettingsSpec extends AnyWordSpec with Matchers {
 
     val labelContent = AddressLookupLabelContent(
       appLevelLabels = AppLevelLabels(navTitle = "Manage your gambling variation"),
-      selectPageLabels = Some(SelectPageLabels(
-        title               = Some("Select the correspondence address"),
-        heading             = Some("Select the correspondence address"),
-        headingWithPostcode = Some("Select the correspondence address"),
-        proposalListLabel   = Some("Select an address"),
-        submitLabel         = Some("Continue"),
-        searchAgainLinkText = Some("Search again"),
-        editAddressLinkText = Some("Enter the address manually")
-      )),
-      lookupPageLabels = Some(LookupPageLabels(
-        title                      = Some("Enter the correspondence address"),
-        heading                    = Some("Enter the correspondence address"),
-        filterLabel                = Some("Property name or number (optional)"),
-        postcodeLabel              = Some("Postcode"),
-        submitLabel                = Some("Find address"),
-        noResultsFoundMessage      = Some("No addresses found"),
-        resultLimitExceededMessage = Some("Too many addresses found"),
-        manualAddressLinkText      = Some("Enter the address manually")
-      )),
-      confirmPageLabels = Some(ConfirmPageLabels(
-        title               = Some("Confirm the correspondence address"),
-        heading             = Some("Review and confirm"),
-        submitLabel         = Some("Confirm address"),
-        searchAgainLinkText = Some("Search again"),
-        changeLinkText      = Some("Change")
-      )),
+      selectPageLabels = Some(
+        SelectPageLabels(
+          title               = Some("Select the correspondence address"),
+          heading             = Some("Select the correspondence address"),
+          headingWithPostcode = Some("Select the correspondence address"),
+          proposalListLabel   = Some("Select an address"),
+          submitLabel         = Some("Continue"),
+          searchAgainLinkText = Some("Search again"),
+          editAddressLinkText = Some("Enter the address manually")
+        )
+      ),
+      lookupPageLabels = Some(
+        LookupPageLabels(
+          title                      = Some("Enter the correspondence address"),
+          heading                    = Some("Enter the correspondence address"),
+          filterLabel                = Some("Property name or number (optional)"),
+          postcodeLabel              = Some("Postcode"),
+          submitLabel                = Some("Find address"),
+          noResultsFoundMessage      = Some("No addresses found"),
+          resultLimitExceededMessage = Some("Too many addresses found"),
+          manualAddressLinkText      = Some("Enter the address manually")
+        )
+      ),
+      confirmPageLabels = Some(
+        ConfirmPageLabels(
+          title               = Some("Confirm the correspondence address"),
+          heading             = Some("Review and confirm"),
+          submitLabel         = Some("Confirm address"),
+          searchAgainLinkText = Some("Search again"),
+          changeLinkText      = Some("Change")
+        )
+      ),
       editPageLabels = Some(editPageLabels),
       international  = Some(International(editPageLabels = editPageLabels))
     )

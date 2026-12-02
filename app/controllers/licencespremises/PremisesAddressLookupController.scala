@@ -21,6 +21,7 @@ import controllers.actions.*
 import models.{Address, UserAnswers}
 import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
+import models.licencespremises.Premises
 import pages.IsleMOrChannelFlagPage
 import pages.licencespremises.*
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -74,13 +75,13 @@ class PremisesAddressLookupController @Inject() (
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       val ua = request.userAnswers
-      val premisesAddressList: Seq[Address] = ua.get(PremisesAddressListPage).getOrElse(Seq.empty)
+      val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
       for {
         address <- addressLookupService.retrieveAddress(id)
         // update the address list with the individual address
         newAddressList <- appendNewAddress(ua, premisesAddressList, address)
         userAnswersWithAddress <- Future.fromTry(
-                                    ua.set(PremisesAddressListPage, newAddressList)
+                                    ua.set(PremisesPage, Premises(newAddressList))
                                       .flatMap(_.set(IsleMOrChannelFlagPage, isIomOrCiAddress(address)))
                                       .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
                                       .flatMap(_.set(LicencesPremisesDetailsChangesPage, newAddressList != premisesAddressList))

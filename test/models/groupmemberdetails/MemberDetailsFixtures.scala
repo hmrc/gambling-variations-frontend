@@ -159,9 +159,9 @@ object MemberDetailsFixtures {
       premisesNotCovered    = Some(false)
     ),
     premises = Seq(
-        Address("1.Dalford court", Some("TeLford"), Some("Shropshire"), None, Some("TF3 2BP"), None),
-        Address("2.Dalford court", Some("TeLford"), Some("Shropshire"), None, Some("TF3 2BP"), None)
-      )
+      Address("1.Dalford court", Some("TeLford"), Some("Shropshire"), None, Some("TF3 2BP"), None),
+      Address("2.Dalford court", Some("TeLford"), Some("Shropshire"), None, Some("TF3 2BP"), None)
+    )
   )
 
   // What the backend returns for a member it holds nothing about

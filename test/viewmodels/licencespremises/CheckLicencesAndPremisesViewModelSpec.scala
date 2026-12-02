@@ -38,7 +38,8 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
 
   private val licenceNumber = "123-456789-A-123456-789"
 
-  private val premises = Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None), Address("1 Street", None, None, None, Some("AA1 1AA"), None))
+  private val premises =
+    Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None), Address("1 Street", None, None, None, Some("AA1 1AA"), None))
 
   private def viewModel(
     licenceNumber: Option[String] = None,

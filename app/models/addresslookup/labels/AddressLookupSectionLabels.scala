@@ -53,7 +53,7 @@ object AddressLookupSectionLabels {
           navTitle = messages("service.name")
         ),
         selectPageLabels  = Some(PremisesAddressMessages.selectPageLabels),
-        lookupPageLabels = Some(PremisesAddressMessages.lookupPageLabels),
+        lookupPageLabels  = Some(PremisesAddressMessages.lookupPageLabels),
         confirmPageLabels = Some(PremisesAddressMessages.confirmPageLabels),
         editPageLabels    = Some(PremisesAddressMessages.editPageLabels)
       ),

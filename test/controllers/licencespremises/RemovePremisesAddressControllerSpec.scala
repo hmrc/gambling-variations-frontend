@@ -57,15 +57,15 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         address3 = Some("Madrid"),
         address4 = None,
         postcode = Some("28085"),
-        country = None
+        country  = None
       ),
       Address(
-        address1 = "Flat 2",
+        address1 = "Flat 1",
         address2 = Some("20 Market Calle"),
         address3 = Some("Madrid"),
         address4 = None,
         postcode = Some("28086"),
-        country = None
+        country  = None
       )
     )
   )
@@ -283,6 +283,8 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
           .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
           .build()
 
+      println(userAnswersWithChosenAddress)
+
       running(application) {
         val request =
           FakeRequest(POST, routes.RemovePremisesAddressController.onSubmit().url)
@@ -294,6 +296,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
         val remainingPremises = premises.premises.tail
         val savedAnswers = savedAnswersCaptor.getValue
+        println(savedAnswers)
         savedAnswers.get(PremisesPage).value.premises mustEqual remainingPremises
         savedAnswers.original.get[Premises](PremisesPage.path).value mustEqual premises
         savedAnswers.changes(LicencesPremisesSection) mustBe Json.obj(

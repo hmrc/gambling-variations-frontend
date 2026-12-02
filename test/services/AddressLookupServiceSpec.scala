@@ -44,21 +44,20 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
 
   private val correspondenceAddressConfig = SectionConfig(
     callback = mockConfig.host + controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.callback("").url.stripSuffix("?id="),
-    labels = AddressLookupSectionLabels.correspondenceAddress,
+    labels   = AddressLookupSectionLabels.correspondenceAddress,
     booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
   )
 
   private val premisesAddressConfig = SectionConfig(
     callback = mockConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id="),
-    labels = AddressLookupSectionLabels.premisesAddress,
+    labels   = AddressLookupSectionLabels.premisesAddress,
     booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
   )
 
   "Correspondence Address" - {
-      ".initJourney" - {
+    ".initJourney" - {
 
-        "must initialise an Address Lookup journey with a callback URL and return the on-ramp URL" in {
-
+      "must initialise an Address Lookup journey with a callback URL and return the on-ramp URL" in {
 
         val configCaptor = ArgumentCaptor.forClass(classOf[AddressLookupConfigSettings])
         val onRampUrl = "/change-registration-details/correspondence-details/address-lookup/on-ramp"
@@ -83,11 +82,11 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
         config.options.ukMode mustBe true
         config.options.selectPageConfig.showSearchAgainLink mustBe true
         config.options.timeoutConfig mustBe models.addresslookup.TimeoutConfig(
-          timeoutAmount = 900,
-          timeoutUrl = "http://localhost:9000/gambling-variations/there-is-a-problem",
+          timeoutAmount       = 900,
+          timeoutUrl          = "http://localhost:9000/gambling-variations/there-is-a-problem",
           timeoutKeepAliveUrl = "http://localhost:9000/gambling-variations/refresh-session"
         )
-          
+
         config.labels.en.lookupPageLabels.value.title.get mustBe "Find the correspondence address"
         config.labels.en.lookupPageLabels.value.heading.get mustBe "Find the correspondence address"
         config.labels.en.lookupPageLabels.value.postcodeLabel.get mustBe "Postcode"
@@ -103,17 +102,17 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
       }
     }
 
-      ".retrieveAddress" - {
+    ".retrieveAddress" - {
 
-        "must return an address from the connector" in {
+      "must return an address from the connector" in {
 
-          val address = Address("1 Test Street", Some("Testtown"), None, None, Some("AA1 1AA"), Some("GB"))
+        val address = Address("1 Test Street", Some("Testtown"), None, None, Some("AA1 1AA"), Some("GB"))
 
-          when(mockConnector.retrieveAddress(any[String])(any[HeaderCarrier], any[ExecutionContext]))
-            .thenReturn(Future.successful(address))
+        when(mockConnector.retrieveAddress(any[String])(any[HeaderCarrier], any[ExecutionContext]))
+          .thenReturn(Future.successful(address))
 
-          service.retrieveAddress("journey-id").futureValue mustBe address
-        }
+        service.retrieveAddress("journey-id").futureValue mustBe address
+      }
     }
   }
 }
