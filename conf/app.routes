@@ -35,8 +35,8 @@ GET        /there-is-a-problem-with-the-service         controllers.SystemErrorC
 GET        /there-is-a-problem-access-denied            controllers.AccessDeniedController.onPageLoad()
 GET        /page-not-found                              controllers.PageNotFoundController.onPageLoad()
 
-GET        /declaration                                 controllers.DeclarationController.onPageLoad()
-POST       /declaration                                 controllers.DeclarationController.onSubmit()
+GET        /declaration                                 controllers.DeclareAndSubmitController.onPageLoad()
+POST       /declaration                                 controllers.DeclareAndSubmitController.onSubmit()
 
 GET        /address-lookup                              controllers.AddressLookupController.initialise()
 GET        /address-lookup/callback                     controllers.AddressLookupController.callback(id: String)
