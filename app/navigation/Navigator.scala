@@ -33,7 +33,7 @@ import pages.contactdetails.*
 import pages.controllingbody.*
 import pages.correspondencedetails.*
 import pages.licencespremises.*
-import pages.returnperiods.*
+import pages.returnperiods.{NonStandardNotLastReturnPeriodsYesNoPage, *}
 import pages.tradingdetails.*
 import pages.tradingdetails.associatedregnumbers.*
 import pages.tradingdetails.previousregnumbers.*
@@ -188,9 +188,8 @@ class Navigator @Inject() () {
     case BusinessAddressAdditionalInformationPage =>
       _ => controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad()
 
-    // Return Periods
-    //    case NonStandardReturnPeriodsPage =>
-    //      userAnswers => controllers.returnperiods.routes.ReturnPeriodsController.onPageLoad(NormalMode) // change it
+    case NonStandardReturnPeriodsPage =>
+      userAnswers => navigateNonStandardReturnPeriodsPage(userAnswers)
 
     case ReturnPeriodsChoicePage =>
       userAnswers => controllers.returnperiods.routes.ChooseReturnPeriodsController.onPageLoad(NormalMode)
@@ -242,6 +241,8 @@ class Navigator @Inject() () {
     // Return Periods
     case ChooseReturnPeriodsPage =>
       userAnswers => navigateChooseReturnPeriodsPage(userAnswers)
+    case NonStandardNotLastReturnPeriodsYesNoPage =>
+      userAnswers => navigateNonStandardNotLastReturnPeriodsYesNoPage(userAnswers)
     case NonStandardPeriodDate1Page =>
       _ => controllers.returnperiods.routes.EnterNonStandardPeriodDateController.onPageLoad(2, NormalMode)
     case NonStandardPeriodDate2Page =>
@@ -271,6 +272,9 @@ class Navigator @Inject() () {
       _ => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
     case RegistrationCancellationDeclarationPage =>
       userAnswers => navigateRegistrationCancellationDeclarationPage(userAnswers)
+    case DeclarationPage =>
+      _ => routes.PageNotFoundController.onPageLoad() // TODO: CH-REG-CNF - Confirmation page
+
     case _ =>
       _ => routes.PageNotFoundController.onPageLoad()
   }
@@ -303,6 +307,36 @@ class Navigator @Inject() () {
         typeChangeRoutes(userAnswers).applyOrElse(page, combinedNormalRoutes(_)(userAnswers))
       case CheckMode =>
         combinedCheckRouteMap(page)(userAnswers)
+    }
+
+  private def navigateNonStandardReturnPeriodsPage(
+    userAnswers: UserAnswers
+  ): Call =
+    userAnswers.get(NonStandardReturnPeriodsPage) match {
+
+      case Some(NonStandardReturnPeriodsOptions.SwitchToStandard) =>
+        controllers.routes.ChangeRegistrationDetailsController
+          .onPageLoad()
+
+      case Some(NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates) =>
+        controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+          .onPageLoad(1, NormalMode)
+
+      case Some(NonStandardReturnPeriodsOptions.KeepNonStandard) =>
+        controllers.routes.ChangeRegistrationDetailsController
+          .onPageLoad()
+
+      case None =>
+        routes.SystemErrorController.onPageLoad()
+    }
+
+  private def navigateNonStandardNotLastReturnPeriodsYesNoPage(answers: UserAnswers): Call =
+    answers.get(NonStandardNotLastReturnPeriodsYesNoPage) match {
+      case Some(true) =>
+        controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
+
+      case _ =>
+        controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
     }
 
   private def navigateChooseReturnPeriodsPage(userAnswers: UserAnswers): Call =

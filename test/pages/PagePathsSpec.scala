@@ -91,8 +91,7 @@ object PagePathsSpec {
   val knownComposites: Set[String] = Set(
     "pages.controllingbody.ControllingBodyCorrespondenceSectionPage",
     "pages.partnerdetails.PartnerDetailsCorrespondenceDetailsSectionPage",
-    "pages.partnerdetails.PartnerDetailsNewCorrespondenceDetailsSectionPage",
-    "pages.returnperiods.GamblingReturnPeriodsPage"
+    "pages.partnerdetails.PartnerDetailsNewCorrespondenceDetailsSectionPage"
   )
 
   // Different page classes that write to the same path. Two names for one page are a maintenance risk, so this list
