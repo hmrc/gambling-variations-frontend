@@ -626,7 +626,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
           answers <- answers.set(ControllingBodyTradingNamePage, "Controlling Traders")
           answers <- answers.set(ControllingBodyAddNINumberYesNoPage, true)
           answers <- answers.set(ControllingBodyNinoPage, "QQ123456C")
-          answers <- answers.set(ControllingBodyIsUkIncorporatedPage, "0")
+          answers <- answers.set(ControllingBodyIsUkIncorporatedPage, false)
           answers <- answers.set(ControllingBodyCountryOfIncorporationPage, "Spain")
           answers <- answers.set(ControllingBodyForeignCorpRefPage, "ES123")
           answers <- answers.set(ControllingBodyDateOfIncorporationPage, LocalDate.of(2000, 1, 1))
@@ -656,9 +656,9 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         )
       }
 
-      "must read a UK incorporated flag of 1 as yes and treat blank values as missing" in {
+      "must read the UK incorporated flag and treat blank values as missing" in {
         val answers = (for {
-          answers <- emptyUserAnswers.set(ControllingBodyIsUkIncorporatedPage, "1")
+          answers <- emptyUserAnswers.set(ControllingBodyIsUkIncorporatedPage, true)
           answers <- answers.set(ControllingBodyUtrPage, " ")
           answers <- answers.set(ControllingBodyTradingNamePage, "")
           answers <- answers.set(ControllingBodyAddressPage, address.copy(address1 = " "))

@@ -61,13 +61,13 @@ class ControllingBodyChangeScreenerControllerSpec extends SpecBase with MockitoS
   private val validAnswers =
     userAnswersWith(
       "businessName"     -> businessName,
-      "isRepMemSameAsCb" -> "0"
+      "isRepMemSameAsCb" -> false
     )
 
   private val repMemDifferentAnswers =
     userAnswersWith(
       "businessName"     -> businessName,
-      "isRepMemSameAsCb" -> "1"
+      "isRepMemSameAsCb" -> true
     )
 
   private val soleProprietorAnswers: UserAnswers =
@@ -78,7 +78,7 @@ class ControllingBodyChangeScreenerControllerSpec extends SpecBase with MockitoS
         "middleName" -> "Mary",
         "lastName"   -> "Smith"
       ),
-      "isRepMemSameAsCb" -> "0"
+      "isRepMemSameAsCb" -> false
     )
 
   private val noNameAnswers: UserAnswers =
@@ -138,7 +138,7 @@ class ControllingBodyChangeScreenerControllerSpec extends SpecBase with MockitoS
         }
       }
 
-      "must redirect to ControllingBodyChangeScreenerController if isRepMemSameAsCb is 1" in {
+      "must redirect to ControllingBodyChangeScreenerController if isRepMemSameAsCb is true" in {
 
         val application =
           applicationBuilder(userAnswers = Some(repMemDifferentAnswers)).build()

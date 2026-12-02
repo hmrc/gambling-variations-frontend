@@ -50,7 +50,7 @@ class ChangeRegistrationDetailsControllerSpec extends SpecBase with MockitoSugar
 
   private def controllingBodyDetails(
     mgdRegNumber: String,
-    isRepMemSameAsCb: Option[String]
+    isRepMemSameAsCb: Option[Boolean]
   ): ControllingBodyDetails =
     ControllingBodyDetails(
       mgdRegNumber           = mgdRegNumber,
@@ -143,7 +143,7 @@ class ChangeRegistrationDetailsControllerSpec extends SpecBase with MockitoSugar
     val application =
       applicationWith(
         userAnswers,
-        controllingBodyDetails("XGM00000001761", Some("1"))
+        controllingBodyDetails("XGM00000001761", Some(true))
       )
 
     running(application) {
@@ -247,7 +247,7 @@ class ChangeRegistrationDetailsControllerSpec extends SpecBase with MockitoSugar
     val application =
       applicationWith(
         userAnswers,
-        controllingBodyDetails("XGM00000001761", Some("1"))
+        controllingBodyDetails("XGM00000001761", Some(true))
       )
 
     running(application) {

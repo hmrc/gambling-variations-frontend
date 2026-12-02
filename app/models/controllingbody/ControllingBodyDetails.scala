@@ -16,6 +16,7 @@
 
 package models.controllingbody
 
+import models.BackendFlag.flagFormat
 import models.BusinessType
 import play.api.libs.json.{Json, OWrites, Reads}
 
@@ -53,11 +54,12 @@ final case class ControllingBodyDetails(
   faxNumber: Option[String],
   emailAddr: Option[String],
   typeOfControllingBody: Option[BusinessType],
-  isRepMemSameAsCb: Option[String],
-  isUkIncorporated: Option[String]
+  isRepMemSameAsCb: Option[Boolean],
+  isUkIncorporated: Option[Boolean]
 )
 
 object ControllingBodyDetails {
+  // The backend sends the flags as "1" or "0", and they are written back the same way
   implicit val reads: Reads[ControllingBodyDetails] = Json.reads[ControllingBodyDetails]
   implicit val writes: OWrites[ControllingBodyDetails] = Json.writes[ControllingBodyDetails]
 }

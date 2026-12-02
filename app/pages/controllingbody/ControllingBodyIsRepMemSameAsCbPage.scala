@@ -19,7 +19,7 @@ package pages.controllingbody
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-case object ControllingBodyIsRepMemSameAsCbPage extends QuestionPage[String] {
+case object ControllingBodyIsRepMemSameAsCbPage extends QuestionPage[Boolean] {
 
   override def path: JsPath = ControllingBodySection.path \ toString
 

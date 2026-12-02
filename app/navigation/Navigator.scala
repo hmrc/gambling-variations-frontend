@@ -651,9 +651,9 @@ class Navigator @Inject() () {
 
   private def navigateControllingBodyIsUkIncorporatedPage(userAnswers: UserAnswers): Call =
     (userAnswers.get(ControllingBodyBusinessTypePage), userAnswers.get(ControllingBodyIsUkIncorporatedPage)) match {
-      case (Some(Corporatebody), Some("1")) => controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()
-      case (Some(Corporatebody), Some("0")) => controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
-      case _                                => routes.SystemErrorController.onPageLoad()
+      case (Some(Corporatebody), Some(true))  => controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()
+      case (Some(Corporatebody), Some(false)) => controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
+      case _                                  => routes.SystemErrorController.onPageLoad()
     }
 }
 

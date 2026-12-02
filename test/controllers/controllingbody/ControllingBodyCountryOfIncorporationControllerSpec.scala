@@ -42,7 +42,7 @@ class ControllingBodyCountryOfIncorporationControllerSpec extends SpecBase with 
       .set(ControllingBodyBusinessTypePage, BusinessType.Corporatebody)
       .success
       .value
-      .set(ControllingBodyIsUkIncorporatedPage, "0")
+      .set(ControllingBodyIsUkIncorporatedPage, false)
       .success
       .value
 
@@ -55,7 +55,7 @@ class ControllingBodyCountryOfIncorporationControllerSpec extends SpecBase with 
       .set(ControllingBodyBusinessTypePage, BusinessType.Corporatebody)
       .success
       .value
-      .set(ControllingBodyIsUkIncorporatedPage, "0")
+      .set(ControllingBodyIsUkIncorporatedPage, false)
       .success
       .value
 

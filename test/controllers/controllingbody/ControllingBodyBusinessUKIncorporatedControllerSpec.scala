@@ -216,7 +216,7 @@ class ControllingBodyBusinessUKIncorporatedControllerSpec extends SpecBase with 
 
         val savedAnswers = savedAnswersCaptor.getValue
 
-        savedAnswers.get(ControllingBodyIsUkIncorporatedPage).value mustEqual "1"
+        savedAnswers.get(ControllingBodyIsUkIncorporatedPage).value mustEqual true
       }
     }
 
@@ -252,7 +252,7 @@ class ControllingBodyBusinessUKIncorporatedControllerSpec extends SpecBase with 
 
         val savedAnswers = savedAnswersCaptor.getValue
 
-        savedAnswers.get(ControllingBodyIsUkIncorporatedPage).value mustEqual "0"
+        savedAnswers.get(ControllingBodyIsUkIncorporatedPage).value mustEqual false
       }
     }
 
