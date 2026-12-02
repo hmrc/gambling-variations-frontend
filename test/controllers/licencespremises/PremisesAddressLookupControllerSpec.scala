@@ -83,7 +83,6 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
         .thenReturn(Future.successful(addressLookupUrl))
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
-
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
 
       running(application) {

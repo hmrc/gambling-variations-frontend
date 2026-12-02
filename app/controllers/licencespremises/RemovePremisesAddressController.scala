@@ -110,7 +110,7 @@ class RemovePremisesAddressController @Inject() (
               if (updatedPremises.size == details.premises.size) {
                 Failure(new RuntimeException("Chosen premises address was not found in premises details"))
               } else {
-                val updatedDetails = details.copy()
+                val updatedDetails = details.copy(premises = updatedPremises)
                 updatedAnswers.set(PremisesPage, updatedDetails)
               }
             case _ =>

@@ -191,7 +191,7 @@ object MemberDetails {
 
   // The system date of a premises is not read, as it is not an answer (and the specification shows an invalid one)
   private val premisesReads: Reads[Address] = (
-    (__ \ "address1").read[String] and
+    (__ \ "address1").read[String].map(_.trim) and
       text("address2") and
       text("address3") and
       text("address4") and

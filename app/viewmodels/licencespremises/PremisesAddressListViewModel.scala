@@ -38,12 +38,12 @@ case object PremisesAddressListViewModel {
             ActionItem(
               href               = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(index)).url,
               content            = "site.change",
-              visuallyHiddenText = Some(Seq(addr.address1, addr.postcode.getOrElse("")).flatten.mkString(", "))
+              visuallyHiddenText = Some(Seq(Some(addr.address1), addr.postcode).flatten.mkString(", "))
             ),
             ActionItem(
               href               = routes.IndexController.onPageLoad().url,
               content            = "site.remove",
-              visuallyHiddenText = Some(Seq(addr.address1, addr.postcode.getOrElse("")).flatten.mkString(", "))
+              visuallyHiddenText = Some(Seq(Some(addr.address1), addr.postcode).flatten.mkString(", "))
             )
           )
         )

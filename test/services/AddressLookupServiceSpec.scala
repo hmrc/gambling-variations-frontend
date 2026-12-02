@@ -34,29 +34,30 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
 
-trait Setup {
-  implicit val ec: ExecutionContext = ExecutionContext.global
-  implicit val hc: HeaderCarrier = HeaderCarrier()
-   val app = applicationBuilder().build()
+  trait Setup {
+    implicit val ec: ExecutionContext = ExecutionContext.global
+    implicit val hc: HeaderCarrier = HeaderCarrier()
+    val app = applicationBuilder().build()
 
-   val mockConnector = mock[AddressLookupConnector]
-   val mockConfig = testFrontendAppConfig
-   val service = new AddressLookupService(mockConnector, testFrontendAppConfig)
+    val mockConnector = mock[AddressLookupConnector]
+    val mockConfig = testFrontendAppConfig
+    val service = new AddressLookupService(mockConnector, testFrontendAppConfig)
 
-   val correspondenceAddressConfig = SectionConfig(
-    callback = mockConfig.host + controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.callback("").url.stripSuffix("?id="),
-    labels = AddressLookupSectionLabels.correspondenceAddress,
-    booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
-  )
+    val correspondenceAddressConfig = SectionConfig(
+      callback =
+        mockConfig.host + controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.callback("").url.stripSuffix("?id="),
+      labels   = AddressLookupSectionLabels.correspondenceAddress,
+      booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
+    )
 
-   val premisesAddressConfig = SectionConfig(
-    callback = mockConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id="),
-    labels = AddressLookupSectionLabels.premisesAddress,
-    booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
-  )
-  implicit lazy val messages: Messages = app.injector.instanceOf[MessagesApi].preferred(FakeRequest())
+    val premisesAddressConfig = SectionConfig(
+      callback = mockConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id="),
+      labels   = AddressLookupSectionLabels.premisesAddress,
+      booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
+    )
+    implicit lazy val messages: Messages = app.injector.instanceOf[MessagesApi].preferred(FakeRequest())
 
-}
+  }
 
   "Correspondence Address" - {
     ".initJourney" - {
@@ -108,7 +109,7 @@ trait Setup {
 
     ".retrieveAddress" - {
 
-      "must return an address from the connector" in new Setup{
+      "must return an address from the connector" in new Setup {
 
         val address = Address("1 Test Street", Some("Testtown"), None, None, Some("AA1 1AA"), Some("GB"))
 
@@ -148,8 +149,8 @@ trait Setup {
         config.options.ukMode mustBe true
         config.options.selectPageConfig.showSearchAgainLink mustBe true
         config.options.timeoutConfig mustBe models.addresslookup.TimeoutConfig(
-          timeoutAmount = 900,
-          timeoutUrl = "http://localhost:9000/gambling-variations/there-is-a-problem",
+          timeoutAmount       = 900,
+          timeoutUrl          = "http://localhost:9000/gambling-variations/there-is-a-problem",
           timeoutKeepAliveUrl = "http://localhost:9000/gambling-variations/refresh-session"
         )
 
@@ -180,7 +181,7 @@ trait Setup {
         config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.addressLine1 mustBe
           "Address line 1 must be 35 characters or less"
 
-    }
+      }
     }
 
     ".retrieveAddress" - {
