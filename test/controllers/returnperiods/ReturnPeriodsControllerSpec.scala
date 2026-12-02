@@ -661,6 +661,12 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
               .success
               .value
               .set(
+                ChooseReturnPeriodsPage,
+                gamblingReturnPeriods.returnPeriodsId.value
+              )
+              .success
+              .value
+              .set(
                 NonStandardReturnPeriodsPage,
                 NonStandardReturnPeriodsOptions.SwitchToStandard
               )
@@ -901,6 +907,12 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
               .set(
                 ReturnPeriodsSubmittedPage,
                 true
+              )
+              .success
+              .value
+              .set(
+                ChooseReturnPeriodsPage,
+                gamblingReturnPeriods.returnPeriodsId.value
               )
               .success
               .value
