@@ -479,8 +479,14 @@ class ReturnPeriodsController @Inject() (
                 if (value) {
                   answers
                     .set(
-                      ReturnPeriodsSubmittedPage,
-                      true
+                      NonStandardReturnPeriodsPage,
+                      NonStandardReturnPeriodsOptions.SwitchToStandard
+                    )
+                    .flatMap(
+                      _.set(
+                        ReturnPeriodsSubmittedPage,
+                        true
+                      )
                     )
                     .flatMap(
                       _.set(

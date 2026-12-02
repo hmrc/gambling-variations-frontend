@@ -654,7 +654,34 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
           val expectedAnswers =
             userAnswersNonStandardNotLastReturnPeriods
-              .set(NonStandardNotLastReturnPeriodsYesNoPage, true)
+              .set(
+                NonStandardNotLastReturnPeriodsYesNoPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                NonStandardReturnPeriodsPage,
+                NonStandardReturnPeriodsOptions.SwitchToStandard
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsSubmittedPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsChangesPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                HasExistingNstpValuesPage,
+                false
+              )
               .success
               .value
 
@@ -865,7 +892,28 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
           val expectedAnswers =
             userAnswersNonStandardReturnPeriods
-              .set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.values.head)
+              .set(
+                NonStandardReturnPeriodsPage,
+                NonStandardReturnPeriodsOptions.SwitchToStandard
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsSubmittedPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsChangesPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                HasExistingNstpValuesPage,
+                false
+              )
               .success
               .value
 
