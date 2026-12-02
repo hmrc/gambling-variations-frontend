@@ -64,23 +64,15 @@ class GamblingReturnPeriodsDataRequiredActionImpl @Inject() (
           s"User Answers found with id ${userAnswers.id}"
         )
 
-        userAnswers.get(GamblingReturnPeriodsPage) match {
-          case Some(_) =>
-            Future.successful(
-              Right(
-                DataRequest(
-                  request.request,
-                  request.mgdRegNum,
-                  userAnswers
-                )
-              )
-            )
+        if (userAnswers.isLoaded(ReturnPeriodsSection)) {
+          logger.info(s"MgdRegNum found for ReturnPeriods with id ${userAnswers.id}")
 
-          case None =>
-            given HeaderCarrier =
-              HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+          Future.successful(Right(DataRequest(request.request, request.mgdRegNum, userAnswers)))
+        } else {
+          logger.info(s"User Answers found with id ${userAnswers.id}")
 
-            saveUserAnswersToSessionAndRedirect(userAnswers, request)
+          given HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+          saveUserAnswersToSessionAndRedirect(userAnswers, request)
         }
     }
   }
