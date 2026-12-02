@@ -19,7 +19,7 @@ package controllers.returnperiods
 import base.SpecBase
 import base.UserAnswersExtensionX.withLoadedSection
 import config.FrontendAppConfig
-import forms.returnperiods.{NoReturnPeriodsSetFormProvider, NonStandardLastReturnPeriodsFormProvider, NonStandardNotLastReturnPeriodsFormProvider, NonStandardNotSubmittedReturnPeriodsFormProvider, NonStandardReturnPeriodsFormProvider, StandardReturnPeriodsFormProvider}
+import forms.returnperiods.*
 import models.ChooseReturnPeriods.Jan
 import models.{GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, NormalMode, StandardReturnPeriodsOptions, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
@@ -1095,15 +1095,6 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           .success
           .value
           .withLoadedSection(ReturnPeriodsSection)
-
-      val userAnswersPreviouslyNonStandard =
-        userAnswersWithNonStandardDates
-          .set(
-            ReturnPeriodsChoicePage,
-            NoReturnPeriodsSet.Nonstandard
-          )
-          .success
-          .value
 
       "must clear all non-standard dates when changing from Nonstandard to Standard" in {
 

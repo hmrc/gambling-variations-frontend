@@ -31,8 +31,8 @@ import uk.gov.hmrc.play.http.HeaderCarrierConverter
 import java.time.{Clock, Instant}
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
+import scala.util.Try
 import scala.util.control.NonFatal
-import scala.util.{Failure, Success, Try}
 
 class GamblingReturnPeriodsDataRequiredActionImpl @Inject() (
   val sessionRepository: SessionRepository,
@@ -85,59 +85,27 @@ class GamblingReturnPeriodsDataRequiredActionImpl @Inject() (
     gamblingConnector
       .getGamblingReturnPeriods(answers.id)
       .flatMap { gamblingReturnPeriods =>
-
-        setGamblingReturnPeriods(
-          gamblingReturnPeriods,
-          answers
-        ) match {
-
-          case Success(updatedAnswers) =>
-            logger.info(
-              "User Answers updated with Gambling Return Periods. Saving User Answers"
-            )
+        setGamblingReturnPeriods(gamblingReturnPeriods, answers)
+          .map { updatedAnswers =>
+            logger.info("User Answers updated with Gambling Return Periods. Saving User Answers")
 
             sessionRepository.set(updatedAnswers).map {
               case true =>
                 logger.info("User Answers saved.")
-
-                Right(
-                  DataRequest(
-                    request.request,
-                    request.mgdRegNum,
-                    updatedAnswers
-                  )
-                )
+                Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))
 
               case false =>
                 logger.info("User Answers failed.")
-
-                Left(
-                  Redirect(routes.SystemErrorController.onPageLoad())
-                )
+                Left(Redirect(routes.SystemErrorController.onPageLoad()))
             }
 
-          case Failure(exception) =>
-            logger.warn(
-              s"Unable to set Gambling Return Periods for id ${request.mgdRegNum}",
-              exception
-            )
-
-            Future.successful(
-              Left(
-                Redirect(routes.SystemErrorController.onPageLoad())
-              )
-            )
-        }
+          }
+          .getOrElse(Future.successful(Left(Redirect(routes.SystemErrorController.onPageLoad()))))
       }
       .recover { case NonFatal(e) =>
-        logger.warn(
-          s"Unable to populate Gambling Return Periods for id ${request.mgdRegNum}",
-          e
-        )
+        logger.warn(s"Unable to populate Gambling Return Periods for id ${request.mgdRegNum}", e)
 
-        Left(
-          Redirect(routes.SystemErrorController.onPageLoad())
-        )
+        Left(Redirect(routes.SystemErrorController.onPageLoad()))
       }
   }
 

@@ -17,6 +17,7 @@
 package controllers.businessaddress
 
 import base.SpecBase
+import base.UserAnswersExtensionX.withLoadedSection
 import controllers.routes
 import forms.businessaddress.BusinessNonUKAddressFormProvider
 import models.{Address, NormalMode, UserAnswers}
@@ -24,9 +25,9 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import pages.businessaddress.BusinessAddressNonUkPage
+import pages.businessaddress.{BusinessAddressNonUkPage, BusinessAddressSection}
+import play.api.data.Form
 import play.api.inject.bind
-import play.api.libs.json.Json
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -39,8 +40,7 @@ class BusinessNonUKAddressControllerSpec extends SpecBase with MockitoSugar {
 
   def onwardRoute: Call = Call("GET", "/foo")
 
-  val formProvider = new BusinessNonUKAddressFormProvider()
-  val form = formProvider()
+  val form: Form[Address] = (new BusinessNonUKAddressFormProvider())()
 
   val validAddress: Address =
     Address(
@@ -62,14 +62,7 @@ class BusinessNonUKAddressControllerSpec extends SpecBase with MockitoSugar {
     )
 
   val noAnswers: UserAnswers =
-    UserAnswers(
-      userAnswersId,
-      Json.obj(
-        "businessAddressSection" -> Json.obj(
-          "mgdRegNum" -> userAnswersId
-        )
-      )
-    )
+    UserAnswers(userAnswersId).withLoadedSection(BusinessAddressSection)
 
   lazy val addressRoute: String =
     controllers.businessaddress.routes.BusinessNonUKAddressController.onPageLoad().url

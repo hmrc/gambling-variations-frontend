@@ -17,6 +17,7 @@
 package controllers.businessaddress
 
 import base.SpecBase
+import base.UserAnswersExtensionX.withLoadedSection
 import controllers.routes
 import forms.businessaddress.RemoveBusinessAddressAddInfoFormProvider
 import models.{NormalMode, UserAnswers}
@@ -25,9 +26,9 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.businessaddress.{BusinessAddressChangesPage, RemoveBusinessAddressAddInfoPage}
+import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressChangesPage, BusinessAddressSection, RemoveBusinessAddressAddInfoPage}
+import play.api.data.Form
 import play.api.inject.bind
-import play.api.libs.json.Json
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -40,20 +41,16 @@ class RemoveBusinessAddressAddInfoControllerSpec extends SpecBase with MockitoSu
 
   def onwardRoute = Call("GET", "/foo")
 
-  val formProvider = new RemoveBusinessAddressAddInfoFormProvider()
-  val form = formProvider()
+  val form: Form[Boolean] = (new RemoveBusinessAddressAddInfoFormProvider())()
 
   lazy val removeAddrAddInfoRoute: String = controllers.businessaddress.routes.RemoveBusinessAddressAddInfoController.onPageLoad().url
 
   private val baseAnswers =
-    UserAnswers(userAnswersId,
-                Json.obj(
-                  "businessAddressSection" -> Json.obj(
-                    "mgdRegNum"                            -> userAnswersId,
-                    "businessAddressAdditionalInformation" -> "abc"
-                  )
-                )
-               )
+    UserAnswers(userAnswersId)
+      .set(BusinessAddressAdditionalInformationPage, "abc")
+      .success
+      .value
+      .withLoadedSection(BusinessAddressSection)
 
   "RemoveBusinessAddressAddInfo Controller" - {
 

@@ -17,8 +17,9 @@
 package controllers.businessaddress
 
 import base.SpecBase
+import base.UserAnswersExtensionX.withLoadedSection
 import models.{Address, UserAnswers}
-import play.api.libs.json.Json
+import pages.businessaddress.{BusinessAddressSection, BusinessAddressUkPage}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import views.html.businessaddress.BusinessAddressView
@@ -29,21 +30,11 @@ class CheckBusinessAddressControllerSpec extends SpecBase {
 
     "must return OK and the correct view for a GET when address is present" in {
 
-      val addressOnlyUa: UserAnswers = UserAnswers(
-        "id",
-        Json.obj(
-          "businessAddressSection" -> Json.obj("mgdRegNum" -> "XMY1000002",
-                                               "businessAddressUk" -> Address(
-                                                 "abc",
-                                                 Some("abc"),
-                                                 Some("abc"),
-                                                 Some("abc"),
-                                                 Some("abc"),
-                                                 Some("abc")
-                                               )
-                                              )
-        )
-      )
+      val addressOnlyUa: UserAnswers = UserAnswers("id")
+        .set(BusinessAddressUkPage, Address("abc", Some("abc"), Some("abc"), Some("abc"), Some("abc"), Some("abc")))
+        .success
+        .value
+        .withLoadedSection(BusinessAddressSection)
 
       val application = applicationBuilder(userAnswers = Some(addressOnlyUa)).build()
 
@@ -60,15 +51,9 @@ class CheckBusinessAddressControllerSpec extends SpecBase {
     }
 
     "must redirect to add address route when address is not present" in {
-
-      val regOnly = Json.obj(
-        "businessAddressSection" -> Json.obj(
-          "mgdRegNum" -> "XMY1000001"
-        )
-      )
       val reroute = controllers.businessaddress.routes.BusinessUKAddrScreenerController.onPageLoad().url
 
-      val basicAnswers = UserAnswers("id", regOnly)
+      val basicAnswers = UserAnswers("id").withLoadedSection(BusinessAddressSection)
 
       val application = applicationBuilder(userAnswers = Some(basicAnswers)).build()
 

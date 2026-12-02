@@ -18,11 +18,13 @@ package controllers.actions
 
 import base.SpecBase
 import connectors.GamblingConnector
+import controllers.businesscontactdetails.LoadedPartnerDetails
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{Address, BusinessAddress, UserAnswers}
 import org.mockito.ArgumentMatchers.*
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
+import pages.businessaddress.BusinessAddressSection
 import play.api.http.Status.INTERNAL_SERVER_ERROR
 import play.api.libs.json.Json
 import play.api.mvc.Results.*
@@ -227,10 +229,12 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
             )
           )
 
-          val result: Either[Result, DataRequest[AnyContent]] =
-            action.callRefine(OptionalDataRequest(request, mgdRegNum, Some(UserAnswers(mgdRegNum, data)))).futureValue
+          val minimalDataWithSections: UserAnswers = LoadedPartnerDetails.apply(mgdRegNum, data, BusinessAddressSection)
 
-          val expected = DataRequest(request, mgdRegNum, UserAnswers(mgdRegNum, data))
+          val result: Either[Result, DataRequest[AnyContent]] =
+            action.callRefine(OptionalDataRequest(request, mgdRegNum, Some(minimalDataWithSections))).futureValue
+
+          val expected = DataRequest(request, mgdRegNum, minimalDataWithSections)
 
           result.map { req =>
             req.request mustBe expected.request

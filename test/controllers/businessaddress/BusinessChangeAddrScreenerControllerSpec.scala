@@ -17,14 +17,16 @@
 package controllers.businessaddress
 
 import base.SpecBase
+import base.UserAnswersExtensionX.withLoadedSection
 import forms.businessaddress.BusinessChangeAddrScreenerFormProvider
 import models.BusinessChangeAddrOption.EditCurrentAddress
-import models.{NormalMode, UserAnswers}
+import models.{BusinessChangeAddrOption, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import pages.businessaddress.BusinessChangeAddrScreenerPage
+import pages.businessaddress.{BusinessAddressSection, BusinessChangeAddrScreenerPage}
+import play.api.data.Form
 import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.mvc.Call
@@ -39,16 +41,11 @@ class BusinessChangeAddrScreenerControllerSpec extends SpecBase with MockitoSuga
 
   def onwardRoute = Call("GET", "/foo")
 
-  val formProvider = new BusinessChangeAddrScreenerFormProvider()
-  val form = formProvider()
+  val form: Form[BusinessChangeAddrOption] = (new BusinessChangeAddrScreenerFormProvider())()
 
-  lazy val BusinessChangeAddrScreenerRoute = controllers.businessaddress.routes.BusinessChangeAddrScreenerController.onPageLoad().url
+  lazy val BusinessChangeAddrScreenerRoute: String = controllers.businessaddress.routes.BusinessChangeAddrScreenerController.onPageLoad().url
 
-  val noAnswers =
-    UserAnswers(
-      userAnswersId,
-      Json.obj("businessAddressSection" -> Json.obj("mgdRegNum" -> userAnswersId))
-    )
+  val noAnswers: UserAnswers = UserAnswers(userAnswersId).withLoadedSection(BusinessAddressSection)
 
   "BusinessChangeAddrScreener Controller" - {
 
@@ -70,11 +67,8 @@ class BusinessChangeAddrScreenerControllerSpec extends SpecBase with MockitoSuga
 
     "must populate the view correctly on a GET when the question has previously been answered" in {
 
-      val data = Json.obj(
-        "businessAddressSection" -> Json.obj("mgdRegNum" -> userAnswersId)
-      )
-
-      val userAnswers = UserAnswers(userAnswersId, data).set(BusinessChangeAddrScreenerPage, EditCurrentAddress).success.value
+      val userAnswers =
+        UserAnswers(userAnswersId).set(BusinessChangeAddrScreenerPage, EditCurrentAddress).success.value.withLoadedSection(BusinessAddressSection)
 
       val filledForm = form.fill(EditCurrentAddress)
 
