@@ -24,7 +24,7 @@ import models.controllingbody.ControllingBodyDetails
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessTypePage, ControllingBodySectionPage}
+import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessTypePage}
 import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
@@ -41,9 +41,8 @@ class CheckControllingBodyDetailsControllerSpec extends SpecBase with MockitoSug
 
   private val userAnswers: UserAnswers =
     (for {
-      answers <- emptyUserAnswers.set(ControllingBodySectionPage, mgdRegNum)
-      answers <- answers.set(ControllingBodyBusinessTypePage, Corporatebody)
-      answers <- answers.set(ControllingBodyBusinessNamePage, "BRUCE HOPKINS LIMITED")
+      answers <- LoadedControllingBody(userAnswersId).setOriginal(ControllingBodyBusinessTypePage, Corporatebody)
+      answers <- answers.setOriginal(ControllingBodyBusinessNamePage, "BRUCE HOPKINS LIMITED")
     } yield answers).success.value
 
   private val controllingBodyDetails: ControllingBodyDetails =

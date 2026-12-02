@@ -41,19 +41,13 @@ class ControllingBodyBusinessUKIncorporatedControllerSpec extends SpecBase with 
     routes.ControllingBodyBusinessUKIncorporatedController.onPageLoad().url
 
   private val userAnswersWithBusinessUKIncorporated: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
-      .set(ControllingBodyBusinessTypePage, BusinessType.Corporatebody)
+    LoadedControllingBody(userAnswersId)
+      .setOriginal(ControllingBodyBusinessTypePage, BusinessType.Corporatebody)
       .success
       .value
 
   private val userAnswersWithoutBusinessType: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
+    LoadedControllingBody(userAnswersId)
 
   "ControllingBodyBusinessUKIncorporated Controller" - {
 

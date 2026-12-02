@@ -51,10 +51,10 @@ class ControllingBodyChangeScreenerControllerSpec extends SpecBase with MockitoS
   private val businessName = "Totally Different Group Holdings Ltd"
 
   private def userAnswersWith(fields: (String, Json.JsValueWrapper)*): UserAnswers =
-    UserAnswers(
+    LoadedControllingBody(
       mgdRegNum,
       Json.obj(
-        "controllingBodyDetails" -> (Json.obj("mgdRegNum" -> mgdRegNum) ++ Json.obj(fields*))
+        "controllingBodyDetails" -> (Json.obj() ++ Json.obj(fields*))
       )
     )
 

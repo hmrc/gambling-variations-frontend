@@ -26,7 +26,7 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.mockito.ArgumentCaptor
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodySectionPage, ControllingBodyTradingNamePage}
+import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodyTradingNamePage}
 import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.mvc.Call
@@ -47,11 +47,8 @@ class ControllingBodyTradingNameControllerSpec extends SpecBase with MockitoSuga
   lazy val controllingBodyTradingNameRoute = routes.ControllingBodyTradingNameController.onPageLoad().url
 
   private def loadedAnswers(bodyType: BusinessType = BusinessType.Soleproprietor): UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
-      .set(ControllingBodyBusinessTypePage, bodyType)
+    LoadedControllingBody(userAnswersId)
+      .setOriginal(ControllingBodyBusinessTypePage, bodyType)
       .success
       .value
 
@@ -183,7 +180,7 @@ class ControllingBodyTradingNameControllerSpec extends SpecBase with MockitoSuga
 
     BusinessType.values.foreach { bodyType =>
       s"show the hint only for a sole proprietor on GET and validation errors for $bodyType" in {
-        val answers = UserAnswers(loadedAnswers(bodyType).id, loadedAnswers(bodyType).data ++ Json.obj("businessType" -> 1))
+        val answers = LoadedControllingBody(userAnswersId, loadedAnswers(bodyType).data ++ Json.obj("businessType" -> 1))
         val repository = mock[SessionRepository]
         when(repository.set(any())).thenReturn(Future.successful(true))
         val application = applicationBuilder(userAnswers = Some(answers))
@@ -212,15 +209,13 @@ class ControllingBodyTradingNameControllerSpec extends SpecBase with MockitoSuga
 
     Seq(GET, POST).foreach { method =>
       Seq(
-        "missing type"           -> Json.obj("mgdRegNum" -> userAnswersId),
-        "invalid type"           -> Json.obj("mgdRegNum" -> userAnswersId, "typeOfControllingBody" -> 99),
-        "empty registration"     -> Json.obj("mgdRegNum" -> "", "typeOfControllingBody" -> 1),
-        "different registration" -> Json.obj("mgdRegNum" -> "another-registration", "typeOfControllingBody" -> 1)
+        "missing type" -> Json.obj(),
+        "invalid type" -> Json.obj("typeOfControllingBody" -> 99)
       ).foreach { case (scenario, details) =>
         s"reject $method with cached $scenario without saving a trading name" in {
           val repository = mock[SessionRepository]
           val navigator = mock[Navigator]
-          val answers = UserAnswers(userAnswersId, Json.obj("controllingBodyDetails" -> details, "businessType" -> 1))
+          val answers = LoadedControllingBody(userAnswersId, Json.obj("controllingBodyDetails" -> details, "businessType" -> 1))
           val application = applicationBuilder(userAnswers = Some(answers))
             .overrides(bind[SessionRepository].toInstance(repository), bind[Navigator].toInstance(navigator))
             .build()

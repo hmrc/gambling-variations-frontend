@@ -19,9 +19,10 @@ package pages.controllingbody
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-case object ControllingBodySectionPage extends QuestionPage[String] {
+// Whether the address of the controlling body is in the Isle of Man or the Channel Islands, as the backend returns it
+case object ControllingBodyIomOrCiFlagPage extends QuestionPage[Boolean] {
 
-  override def path: JsPath = JsPath \ "controllingBodyDetails" \ toString
+  override def path: JsPath = ControllingBodySection.path \ "correspondenceSection" \ toString
 
-  override def toString: String = "mgdRegNum"
+  override def toString: String = "iomOrCiFlag"
 }

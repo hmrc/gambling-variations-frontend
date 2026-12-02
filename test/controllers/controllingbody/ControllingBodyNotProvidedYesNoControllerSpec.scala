@@ -45,14 +45,13 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
     controllers.controllingbody.routes.ControllingBodyNotProvidedYesNoController.onPageLoad().url
 
   private val baseAnswers =
-    UserAnswers(userAnswersId,
-                Json.obj(
-                  "controllingBodyDetails" -> Json.obj(
-                    "mgdRegNum"    -> userAnswersId,
-                    "businessName" -> "abc"
-                  )
-                )
-               )
+    LoadedControllingBody(userAnswersId,
+                          Json.obj(
+                            "controllingBodyDetails" -> Json.obj(
+                              "businessName" -> "abc"
+                            )
+                          )
+                         )
 
   "ControllingBodyNotProvidedYesNoController Controller" - {
 

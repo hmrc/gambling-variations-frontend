@@ -18,7 +18,7 @@ package controllers.actions
 
 import connectors.GamblingConnector
 import controllers.routes
-import models.{Address, ContactDetails, ContactNumber, SoleProprietorName, UserAnswers}
+import models.{Address, ContactNumber, SoleProprietorName, UserAnswers}
 import models.controllingbody.ControllingBodyDetails
 import models.requests.{DataRequest, OptionalDataRequest}
 import pages.controllingbody.*
@@ -29,6 +29,7 @@ import repositories.SessionRepository
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
 
+import java.time.{Clock, Instant}
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.Try
@@ -36,18 +37,17 @@ import scala.util.control.NonFatal
 
 class ControllingBodyDetailsDataRequiredActionImpl @Inject() (
   val sessionRepository: SessionRepository,
-  val gamblingConnector: GamblingConnector
+  val gamblingConnector: GamblingConnector,
+  clock: Clock
 )(implicit val executionContext: ExecutionContext)
     extends ControllingBodyDetailsDataRequiredAction
     with Logging {
 
   override protected def refine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = {
     val answers = request.userAnswers.getOrElse(UserAnswers(request.mgdRegNum))
-    // Only the full-section marker proves all details were fetched. The old
-    // name-only "loaded" flag must not prevent loading addresses and identifiers.
-    answers.get(ControllingBodySectionPage) match {
-      case Some(_) => Future.successful(Right(DataRequest(request.request, request.mgdRegNum, answers)))
-      case None =>
+    answers.isLoaded(ControllingBodySection) match {
+      case true => Future.successful(Right(DataRequest(request.request, request.mgdRegNum, answers)))
+      case false =>
         given HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
         (for {
           details        <- gamblingConnector.getControllingBodyDetails(request.mgdRegNum)
@@ -83,45 +83,32 @@ class ControllingBodyDetailsDataRequiredActionImpl @Inject() (
           Some(ContactNumber(phoneNumber, mobilePhoneNumber))
       }
 
-    val correspondenceDetails = ContactDetails(
-      mgdRegNumber          = details.mgdRegNumber,
-      nameLine1             = None,
-      nameLine2             = None,
-      correspondenceAddress = address,
-      additionalInformation = details.adi,
-      iomOrCiFlag           = details.isIomOrCiFlag.flatMap(parseIomOrCiFlag),
-      contactNumber         = contactNumberDetails,
-      faxNumber             = details.faxNumber,
-      emailAddr             = details.emailAddr
-    )
+    val loadedAnswers = answers.withSectionLoaded(ControllingBodySection, Instant.now(clock))
 
     for {
-      updatedAnswers <- answers.set(ControllingBodySectionPage, details.mgdRegNumber)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyBusinessPartnerNumberPage, details.businessPartnerNumber)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyDateOfJoiningPage, details.dateOfJoining)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyDateOfLeavingPage, details.dateOfLeaving)
-      updatedAnswers <- updatedAnswers.set(ControllingBodyCorrespondenceSectionPage, correspondenceDetails)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyDateOfIncorporationPage, details.dateOfIncorporation)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyCountryOfIncorporationPage, details.countryOfIncorporation)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyForeignCorpRefPage, details.foreignCorporateRef)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyDateOfBirthPage, details.dateOfBirth)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyNinoPage, details.nino)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyUtrPage, details.utr.map(_.toString))
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyVrnPage, details.vrn.map(_.toString))
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyCrnPage, details.crn)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyContinuePage, Some(false))
-      updatedAnswers <-
-        updatedAnswers.setIfDefined(ControllingBodyBusinessNamePage, answers.get(ControllingBodyBusinessNamePage).orElse(details.businessName))
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyTradingNamePage, details.tradingName)
-      updatedAnswers <-
-        updatedAnswers.setIfDefined(ControllingBodyBusinessTypePage,
-                                    answers.get(ControllingBodyBusinessTypePage).orElse(details.typeOfControllingBody)
-                                   )
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyIsRepMemSameAsCbPage, details.isRepMemSameAsCb)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodyIsUkIncorporatedPage, details.isUkIncorporated)
-      updatedAnswers <- updatedAnswers.setIfDefined(ControllingBodySoleProprietorPage,
-                                                    answers.get(ControllingBodySoleProprietorPage).orElse(buildSoleProprietorName(details))
-                                                   )
+      updatedAnswers <- loadedAnswers.setOriginalIfDefined(ControllingBodyBusinessPartnerNumberPage, details.businessPartnerNumber)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyDateOfJoiningPage, details.dateOfJoining)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyDateOfLeavingPage, details.dateOfLeaving)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyAddressPage, address)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyAdditionalInfoPage, details.adi)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyIomOrCiFlagPage, details.isIomOrCiFlag.flatMap(parseIomOrCiFlag))
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyContactDetailsPage, contactNumberDetails)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyFaxNumberPage, details.faxNumber)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyEmailPage, details.emailAddr)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyDateOfIncorporationPage, details.dateOfIncorporation)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyCountryOfIncorporationPage, details.countryOfIncorporation)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyForeignCorpRefPage, details.foreignCorporateRef)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyDateOfBirthPage, details.dateOfBirth)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyNinoPage, details.nino)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyUtrPage, details.utr.map(_.toString))
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyVrnPage, details.vrn.map(_.toString))
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyCrnPage, details.crn)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyBusinessNamePage, details.businessName)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyTradingNamePage, details.tradingName)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyBusinessTypePage, details.typeOfControllingBody)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyIsRepMemSameAsCbPage, details.isRepMemSameAsCb)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodyIsUkIncorporatedPage, details.isUkIncorporated)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(ControllingBodySoleProprietorPage, buildSoleProprietorName(details))
     } yield updatedAnswers
   }
 

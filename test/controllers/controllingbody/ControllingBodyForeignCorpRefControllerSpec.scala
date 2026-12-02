@@ -25,7 +25,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodyChangesPage, ControllingBodyForeignCorpRefPage, ControllingBodyIsUkIncorporatedPage, ControllingBodySectionPage, ControllingBodySubmittedPage}
+import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodyChangesPage, ControllingBodyForeignCorpRefPage, ControllingBodyIsUkIncorporatedPage, ControllingBodySubmittedPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -49,23 +49,17 @@ class ControllingBodyForeignCorpRefControllerSpec extends SpecBase with MockitoS
     ControllingBodyForeignCorpRefController.onSubmit().url
 
   private val corporateBodyAnswers: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
+    LoadedControllingBody(userAnswersId)
+      .setOriginal(ControllingBodyBusinessTypePage, Corporatebody)
       .success
       .value
-      .set(ControllingBodyBusinessTypePage, Corporatebody)
-      .success
-      .value
-      .set(ControllingBodyIsUkIncorporatedPage, "0")
+      .setOriginal(ControllingBodyIsUkIncorporatedPage, "0")
       .success
       .value
 
   private val answersWithFcr: UserAnswers =
     corporateBodyAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
-      .set(ControllingBodyForeignCorpRefPage, fcr)
+      .setOriginal(ControllingBodyForeignCorpRefPage, fcr)
       .success
       .value
 
