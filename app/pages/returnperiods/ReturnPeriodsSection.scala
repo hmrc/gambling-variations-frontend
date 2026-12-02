@@ -19,5 +19,5 @@ package pages.returnperiods
 import models.Section
 
 case object ReturnPeriodsSection extends Section {
-  val key = "returnPeriodsSection"
+  val key = "returnPeriods"
 }
