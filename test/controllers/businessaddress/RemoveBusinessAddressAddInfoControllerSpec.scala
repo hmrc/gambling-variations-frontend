@@ -17,7 +17,7 @@
 package controllers.businessaddress
 
 import base.SpecBase
-import base.UserAnswersExtensionX.withLoadedSection
+import base.UserAnswersExtension.withLoadedSection
 import controllers.routes
 import forms.businessaddress.RemoveBusinessAddressAddInfoFormProvider
 import models.{NormalMode, UserAnswers}

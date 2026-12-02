@@ -17,7 +17,7 @@
 package controllers.returnperiods
 
 import base.SpecBase
-import base.UserAnswersExtensionX.withLoadedSection
+import base.UserAnswersExtension.withLoadedSection
 import forms.returnperiods.ChooseReturnPeriodsFormProvider
 import models.ChooseReturnPeriods.{Feb, Jan, Mar}
 import models.{CheckMode, GamblingReturnPeriods, NormalMode, ReturnPeriodsVariant, UserAnswers}

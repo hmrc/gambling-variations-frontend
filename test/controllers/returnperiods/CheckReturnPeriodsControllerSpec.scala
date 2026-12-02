@@ -17,7 +17,7 @@
 package controllers.returnperiods
 
 import base.SpecBase
-import base.UserAnswersExtensionX.withLoadedSection
+import base.UserAnswersExtension.withLoadedSection
 import connectors.GamblingConnector
 import models.ChooseReturnPeriods.{Feb, Jan}
 import models.{BusinessDetails, GamblingReturnPeriods, NoReturnPeriodsSet, NormalMode, RegistrationStatus, UserAnswers}

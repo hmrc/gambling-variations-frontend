@@ -20,7 +20,7 @@ import models.{Section, UserAnswers}
 
 import java.time.Instant
 
-object UserAnswersExtensionX {
+object UserAnswersExtension {
   extension (userAnswers: UserAnswers) {
 
     def withLoaded(loaded: Map[String, Instant]): UserAnswers =

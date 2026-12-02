@@ -17,7 +17,7 @@
 package controllers.returnperiods
 
 import base.SpecBase
-import base.UserAnswersExtensionX.withLoadedSection
+import base.UserAnswersExtension.withLoadedSection
 import config.FrontendAppConfig
 import forms.returnperiods.*
 import models.ChooseReturnPeriods.Jan

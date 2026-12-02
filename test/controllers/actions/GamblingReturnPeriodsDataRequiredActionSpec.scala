@@ -17,7 +17,7 @@
 package controllers.actions
 
 import base.SpecBase
-import base.UserAnswersExtensionX.withLoadedSection
+import base.UserAnswersExtension.withLoadedSection
 import connectors.GamblingConnector
 import controllers.actions.GamblingReturnPeriodsDataRequiredActionSpec.gamblingReturnPeriods
 import models.requests.{DataRequest, OptionalDataRequest}
