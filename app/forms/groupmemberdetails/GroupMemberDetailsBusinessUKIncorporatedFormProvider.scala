@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package forms.groumembers
+package forms.groupmemberdetails
 
 import forms.mappings.Mappings
 import play.api.data.Form
@@ -24,7 +24,6 @@ import javax.inject.Inject
 
 class GroupMemberDetailsBusinessUKIncorporatedFormProvider @Inject() extends Mappings {
 
-
   def apply(journey: Journey): Form[Boolean] =
 
     val prefix = journey match {
@@ -33,6 +32,6 @@ class GroupMemberDetailsBusinessUKIncorporatedFormProvider @Inject() extends Map
     }
 
     Form(
-    "value" -> boolean(s"${prefix}DetailsBusinessUKIncorporated.error.required")
-  )
+      "value" -> boolean(s"${prefix}DetailsBusinessUKIncorporated.error.required")
+    )
 }

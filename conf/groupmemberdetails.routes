@@ -2,5 +2,5 @@
 GET        /pub-tenant/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(businessPartnerNumber: String, mode: Mode = NormalMode)
 POST       /pub-tenant/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(businessPartnerNumber: String, mode: Mode = NormalMode)
 
-GET        /business-incorporated-uk/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMembersBusinessUKIncorporatedController.onPageLoad(businessPartnerNumber: String, mode: Mode = NormalMode)
-POST       /business-incorporated-uk/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMembersBusinessUKIncorporatedController.onSubmit(businessPartnerNumber: String, mode: Mode = NormalMode)
+GET        /business-incorporated-uk/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedController.onPageLoad(businessPartnerNumber: String, mode: Mode = NormalMode)
+POST       /business-incorporated-uk/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedController.onSubmit(businessPartnerNumber: String, mode: Mode = NormalMode)
