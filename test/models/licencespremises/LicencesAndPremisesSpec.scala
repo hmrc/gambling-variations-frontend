@@ -36,22 +36,22 @@ class LicencesAndPremisesSpec extends AnyWordSpec with Matchers {
 
   private val licencesAndPremises = LicencesAndPremises(
     mgdRegNumber          = "MGD123456",
-    haveGamblingLicenceNo = Some("Yes"),
+    haveGamblingLicenceNo = Some(true),
     gamblingLicenceNo     = Some("123-456789-A-123456-789"),
-    heldByLandlord        = Some("No"),
-    localAuthority        = Some("Yes"),
-    familyEntertainment   = Some("No"),
-    clubGaming            = Some("Yes"),
-    clubLicence           = Some("No"),
-    prizeGaming           = Some("Yes"),
-    onPremises            = Some("No"),
-    clubPremises          = Some("Yes"),
-    regCert               = Some("No"),
-    bookmaking            = Some("Yes"),
-    bingo                 = Some("No"),
-    amusement             = Some("Yes"),
-    serveAlcohol          = Some("No"),
-    premisesNotCovered    = Some("Yes"),
+    heldByLandlord        = Some(false),
+    localAuthority        = Some(true),
+    familyEntertainment   = Some(false),
+    clubGaming            = Some(true),
+    clubLicence           = Some(false),
+    prizeGaming           = Some(true),
+    onPremises            = Some(false),
+    clubPremises          = Some(true),
+    regCert               = Some(false),
+    bookmaking            = Some(true),
+    bingo                 = Some(false),
+    amusement             = Some(true),
+    serveAlcohol          = Some(false),
+    premisesNotCovered    = Some(true),
     premisesDetails = Some(
       PremisesDetailsResponse(
         totalRows = Some(1),
@@ -93,6 +93,23 @@ class LicencesAndPremisesSpec extends AnyWordSpec with Matchers {
       val json = Json.toJson(licencesAndPremisesWithNone)
 
       json.as[LicencesAndPremises] shouldBe licencesAndPremisesWithNone
+    }
+
+    "read and write the flags as 1 or 0, as the backend holds them" in {
+      val json = Json.toJson(licencesAndPremises)
+
+      (json \ "haveGamblingLicenceNo").as[String] shouldBe "1"
+      (json \ "heldByLandlord").as[String]        shouldBe "0"
+      (json \ "premisesNotCovered").as[String]    shouldBe "1"
+    }
+
+    Seq("Y", "", " ").foreach { flag =>
+      s"return a JsError when a flag is '$flag' rather than 1 or 0" in {
+        val json = Json.toJson(licencesAndPremises).as[play.api.libs.json.JsObject] ++
+          Json.obj("clubLicence" -> flag)
+
+        Json.fromJson[LicencesAndPremises](json) shouldBe a[JsError]
+      }
     }
 
     "return a JsError when the required mgdRegNumber is missing" in {

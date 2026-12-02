@@ -237,7 +237,7 @@ class NavigatorSpec extends SpecBase {
       }
 
       "should route a licence change to PremisesNotCoveredYesNoController when the premises not covered question is in scope and unanswered" in {
-        val inScope = emptyAnswers.set(LicenceHeldByLandlordPage, "1").success.value
+        val inScope = emptyAnswers.set(LicenceHeldByLandlordPage, true).success.value
 
         Seq(LicenceNumberPage, LicenceHeldByLandlordPage, OtherLicencesAndPermitsGBPage, OtherLicencesAndPermitsNIPage).foreach { page =>
           navigator.nextPage(page, NormalMode, inScope) mustBe
@@ -247,10 +247,10 @@ class NavigatorSpec extends SpecBase {
 
       "should route a licence change to CheckLicencesAndPremisesController when the premises not covered question has been answered" in {
         val answered = emptyAnswers
-          .set(LicenceHeldByLandlordPage, "1")
+          .set(LicenceHeldByLandlordPage, true)
           .success
           .value
-          .set(LicencePremisesNotCoveredPage, "0")
+          .set(LicencePremisesNotCoveredPage, false)
           .success
           .value
 
@@ -259,7 +259,7 @@ class NavigatorSpec extends SpecBase {
       }
 
       "should route a licence change to CheckLicencesAndPremisesController when the premises not covered question is out of scope" in {
-        val outOfScope = emptyAnswers.set(LicenceHeldByLandlordPage, "0").success.value
+        val outOfScope = emptyAnswers.set(LicenceHeldByLandlordPage, false).success.value
 
         navigator.nextPage(LicenceHeldByLandlordPage, NormalMode, outOfScope) mustBe
           controllers.licencespremises.routes.CheckLicencesAndPremisesController.onPageLoad()

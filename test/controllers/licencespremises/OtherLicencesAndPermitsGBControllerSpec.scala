@@ -53,13 +53,13 @@ class OtherLicencesAndPermitsGBControllerSpec extends SpecBase with MockitoSugar
     userAnswersId,
     Json.obj(
       "licencesPremisesSection" -> Json.obj(
-        "clubGaming"          -> "1",
-        "clubMachine"         -> "0",
-        "clubPremises"        -> "0",
-        "familyEntertainment" -> "1",
-        "localAuthority"      -> "0",
-        "onPremises"          -> "1",
-        "prizeGaming"         -> "0"
+        "clubGaming"          -> true,
+        "clubMachine"         -> false,
+        "clubPremises"        -> false,
+        "familyEntertainment" -> true,
+        "localAuthority"      -> false,
+        "onPremises"          -> true,
+        "prizeGaming"         -> false
       )
     )
   )
@@ -153,13 +153,13 @@ class OtherLicencesAndPermitsGBControllerSpec extends SpecBase with MockitoSugar
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
-        savedAnswersCaptor.getValue.get(LicenceClubGamingPage).value mustEqual "1"
-        savedAnswersCaptor.getValue.get(ClubLicencePage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceClubPremisesPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceFamilyEntertainmentPage).value mustEqual "1"
-        savedAnswersCaptor.getValue.get(LicenceLocalAuthorityPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceOnPremisesPage).value mustEqual "1"
-        savedAnswersCaptor.getValue.get(LicencePrizeGamingPage).value mustEqual "0"
+        savedAnswersCaptor.getValue.get(LicenceClubGamingPage).value mustEqual true
+        savedAnswersCaptor.getValue.get(ClubLicencePage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceClubPremisesPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceFamilyEntertainmentPage).value mustEqual true
+        savedAnswersCaptor.getValue.get(LicenceLocalAuthorityPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceOnPremisesPage).value mustEqual true
+        savedAnswersCaptor.getValue.get(LicencePrizeGamingPage).value mustEqual false
         savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsGBPage).value mustEqual "0"
       }
     }
@@ -189,13 +189,13 @@ class OtherLicencesAndPermitsGBControllerSpec extends SpecBase with MockitoSugar
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
-        savedAnswersCaptor.getValue.get(LicenceClubGamingPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(ClubLicencePage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceClubPremisesPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceFamilyEntertainmentPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceLocalAuthorityPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceOnPremisesPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicencePrizeGamingPage).value mustEqual "0"
+        savedAnswersCaptor.getValue.get(LicenceClubGamingPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(ClubLicencePage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceClubPremisesPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceFamilyEntertainmentPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceLocalAuthorityPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceOnPremisesPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicencePrizeGamingPage).value mustEqual false
         savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsGBPage).value mustEqual "1"
       }
     }

@@ -75,12 +75,7 @@ class OtherLicencesAndPermitsNIController @Inject() (
   }
 
   private def updateValuesAndCombine(formValues: Set[OtherLicencesAndPermitsNI], ua: UserAnswers): Try[UserAnswers] = {
-    val trueVal = "1"
-    val falseVal = "0"
-
-    def returnIfSelected(value: OtherLicencesAndPermitsNI): String = {
-      if (formValues.contains(value)) trueVal else falseVal
-    }
+    def returnIfSelected(value: OtherLicencesAndPermitsNI): Boolean = formValues.contains(value)
 
     for {
       ua <- ua.set(LicenceAmusementPage, returnIfSelected(amusement))
@@ -88,7 +83,7 @@ class OtherLicencesAndPermitsNIController @Inject() (
       ua <- ua.set(LicenceBookmakingPage, returnIfSelected(bookmaking))
       ua <- ua.set(LicenceServeAlcoholPage, returnIfSelected(serveAlcohol))
       ua <- ua.set(LicenceRegCertPage, returnIfSelected(regCert))
-      ua <- ua.set(NoOtherLicencesAndPermitsNIPage, returnIfSelected(noOtherLicencesAndPermits))
+      ua <- ua.set(NoOtherLicencesAndPermitsNIPage, if (returnIfSelected(noOtherLicencesAndPermits)) "1" else "0")
     } yield ua
   }
 }

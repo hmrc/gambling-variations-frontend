@@ -23,60 +23,15 @@ class LicencesPremisesAnswersSpec extends SpecBase {
 
   import LicencesPremisesAnswers.*
 
-  "backendFlagOption" - {
-
-    "must convert 1 to true and 0 to false" in {
-      emptyUserAnswers.set(ClubLicencePage, "1").success.value.backendFlagOption(ClubLicencePage) mustBe Some(true)
-      emptyUserAnswers.set(ClubLicencePage, "0").success.value.backendFlagOption(ClubLicencePage) mustBe Some(false)
-    }
-
-    "must be empty when the flag is missing" in {
-      emptyUserAnswers.backendFlagOption(ClubLicencePage) mustBe None
-    }
-
-    "must throw an exception when the flag is neither 1 nor 0" in {
-      an[IllegalArgumentException] mustBe thrownBy(emptyUserAnswers.set(ClubLicencePage, "Y").success.value.backendFlagOption(ClubLicencePage))
-    }
-  }
-
-  "backendFlag" - {
-
-    "must convert 1 to true and 0 to false" in {
-      emptyUserAnswers.set(ClubLicencePage, "1").success.value.backendFlag(ClubLicencePage) mustBe true
-      emptyUserAnswers.set(ClubLicencePage, "0").success.value.backendFlag(ClubLicencePage) mustBe false
-    }
-
-    "must treat a missing flag as false" in {
-      emptyUserAnswers.backendFlag(ClubLicencePage) mustBe false
-    }
-
-    "must throw an exception when the flag is neither 1 nor 0" in {
-      an[IllegalArgumentException] mustBe thrownBy(emptyUserAnswers.set(ClubLicencePage, "Y").success.value.backendFlag(ClubLicencePage))
-    }
-  }
-
-  "setBackendFlag" - {
-
-    "must write true as 1 and false as 0" in {
-      emptyUserAnswers.setBackendFlag(ClubLicencePage, true).success.value.get(ClubLicencePage) mustBe Some("1")
-      emptyUserAnswers.setBackendFlag(ClubLicencePage, false).success.value.get(ClubLicencePage) mustBe Some("0")
-    }
-
-    "must round trip through backendFlag" in {
-      emptyUserAnswers.setBackendFlag(ClubLicencePage, true).success.value.backendFlag(ClubLicencePage) mustBe true
-      emptyUserAnswers.setBackendFlag(ClubLicencePage, false).success.value.backendFlag(ClubLicencePage) mustBe false
-    }
-  }
-
   "pubTenantAnswer" - {
 
     "must be No when there is no answer" in {
       emptyUserAnswers.pubTenantAnswer mustBe false
     }
 
-    "must read the backend flag" in {
-      emptyUserAnswers.set(LicenceHeldByLandlordPage, "1").success.value.pubTenantAnswer mustBe true
-      emptyUserAnswers.set(LicenceHeldByLandlordPage, "0").success.value.pubTenantAnswer mustBe false
+    "must read the answer" in {
+      emptyUserAnswers.set(LicenceHeldByLandlordPage, true).success.value.pubTenantAnswer mustBe true
+      emptyUserAnswers.set(LicenceHeldByLandlordPage, false).success.value.pubTenantAnswer mustBe false
     }
   }
 
@@ -86,9 +41,9 @@ class LicencesPremisesAnswersSpec extends SpecBase {
       emptyUserAnswers.premisesNotCoveredAnswer mustBe false
     }
 
-    "must read the backend flag" in {
-      emptyUserAnswers.set(LicencePremisesNotCoveredPage, "1").success.value.premisesNotCoveredAnswer mustBe true
-      emptyUserAnswers.set(LicencePremisesNotCoveredPage, "0").success.value.premisesNotCoveredAnswer mustBe false
+    "must read the answer" in {
+      emptyUserAnswers.set(LicencePremisesNotCoveredPage, true).success.value.premisesNotCoveredAnswer mustBe true
+      emptyUserAnswers.set(LicencePremisesNotCoveredPage, false).success.value.premisesNotCoveredAnswer mustBe false
     }
   }
 
@@ -105,9 +60,9 @@ class LicencesPremisesAnswersSpec extends SpecBase {
     "must be true when any single licence or permit has been provided" in {
       Seq(
         emptyUserAnswers.set(LicenceNumberPage, "123").success.value,
-        emptyUserAnswers.set(LicenceHeldByLandlordPage, "1").success.value,
-        emptyUserAnswers.set(ClubLicencePage, "1").success.value,
-        emptyUserAnswers.set(LicenceBingoPage, "1").success.value
+        emptyUserAnswers.set(LicenceHeldByLandlordPage, true).success.value,
+        emptyUserAnswers.set(ClubLicencePage, true).success.value,
+        emptyUserAnswers.set(LicenceBingoPage, true).success.value
       ).foreach(_.hasLicencesOrPermits mustBe true)
     }
 
@@ -119,7 +74,7 @@ class LicencesPremisesAnswersSpec extends SpecBase {
         .set(NoOtherLicencesAndPermitsNIPage, "1")
         .success
         .value
-        .set(ClubLicencePage, "0")
+        .set(ClubLicencePage, false)
         .success
         .value
 
@@ -142,7 +97,7 @@ class LicencesPremisesAnswersSpec extends SpecBase {
     }
 
     "must be false when premises not covered has been answered" in {
-      changedWithLicence.set(LicencePremisesNotCoveredPage, "0").success.value.isPremisesNotCoveredMissing mustBe false
+      changedWithLicence.set(LicencePremisesNotCoveredPage, false).success.value.isPremisesNotCoveredMissing mustBe false
     }
 
     "must be false when the section has not been changed" in {
