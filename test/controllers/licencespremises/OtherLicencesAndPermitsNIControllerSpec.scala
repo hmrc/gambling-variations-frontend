@@ -53,11 +53,11 @@ class OtherLicencesAndPermitsNIControllerSpec extends SpecBase with MockitoSugar
     userAnswersId,
     Json.obj(
       "licencesPremisesSection" -> Json.obj(
-        "amusement"    -> "1",
-        "bingo"        -> "0",
-        "bookmaking"   -> "0",
-        "serveAlcohol" -> "1",
-        "regCert"      -> "0"
+        "amusement"    -> true,
+        "bingo"        -> false,
+        "bookmaking"   -> false,
+        "serveAlcohol" -> true,
+        "regCert"      -> false
       )
     )
   )
@@ -151,11 +151,11 @@ class OtherLicencesAndPermitsNIControllerSpec extends SpecBase with MockitoSugar
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
-        savedAnswersCaptor.getValue.get(LicenceAmusementPage).value mustEqual "1"
-        savedAnswersCaptor.getValue.get(LicenceBingoPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceBookmakingPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceServeAlcoholPage).value mustEqual "1"
-        savedAnswersCaptor.getValue.get(LicenceRegCertPage).value mustEqual "0"
+        savedAnswersCaptor.getValue.get(LicenceAmusementPage).value mustEqual true
+        savedAnswersCaptor.getValue.get(LicenceBingoPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceBookmakingPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceServeAlcoholPage).value mustEqual true
+        savedAnswersCaptor.getValue.get(LicenceRegCertPage).value mustEqual false
         savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsNIPage).value mustEqual "0"
       }
     }
@@ -185,11 +185,11 @@ class OtherLicencesAndPermitsNIControllerSpec extends SpecBase with MockitoSugar
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
-        savedAnswersCaptor.getValue.get(LicenceAmusementPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceBingoPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceBookmakingPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceServeAlcoholPage).value mustEqual "0"
-        savedAnswersCaptor.getValue.get(LicenceRegCertPage).value mustEqual "0"
+        savedAnswersCaptor.getValue.get(LicenceAmusementPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceBingoPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceBookmakingPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceServeAlcoholPage).value mustEqual false
+        savedAnswersCaptor.getValue.get(LicenceRegCertPage).value mustEqual false
         savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsNIPage).value mustEqual "1"
       }
     }
