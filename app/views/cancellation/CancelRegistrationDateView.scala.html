@@ -45,12 +45,12 @@
 }
 
 @hintMessage = @{
- messages(s"$messageKey.hint", fullDate(registrationDate), fullDate(maximumDate), numericDate(middleOfDateRange))
+    messages(s"$messageKey.hint", fullDate(registrationDate), fullDate(maximumDate), numericDate(middleOfDateRange))
 }
 
 @ifGroupMessage(isGroup: Boolean) = @{
     if(isGroup) {
-       p("<br>" + messages(s"$messageKey.p1", fullDate(registrationDate), fullDate(maximumDate), numericDate(middleOfDateRange)))
+        p(messages(s"$messageKey.p1", fullDate(registrationDate), fullDate(maximumDate), numericDate(middleOfDateRange))).toString
     } else {""}
 }
 
@@ -75,7 +75,7 @@
              field  = form("value"),
              legend = LegendViewModel(messages(s"$messageKey.title")).withCssClass("govuk-label govuk-label--m").asPageHeading(Large)
           )
-          .withHint(HintViewModel(HtmlContent(hintMessage + ifGroupMessage(isGroup))))
+          .withHint(HintViewModel(HtmlContent(ifGroupMessage(isGroup) + hintMessage)))
         )
 
         @govukButton(
