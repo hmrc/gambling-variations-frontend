@@ -187,7 +187,6 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
         val gamblingConnector = mock[GamblingConnector]
         when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getMemberDetails(any(), any())(any())) thenReturn Future(noMember)
-        val action = new Harness(sessionRepository, gamblingConnector)
 
         val changedAnswers = UserAnswers(mgdRegNum, OriginalAnswers(loadedData, Map(section.key -> now)))
           .set(MemberDetailsBusinessNamePage(businessPartnerNumber), "Renamed Ltd")

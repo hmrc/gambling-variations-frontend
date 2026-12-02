@@ -217,7 +217,7 @@ class ChangeRegistrationDetailsControllerSpec extends SpecBase with MockitoSugar
 
       button.size mustEqual 1
       button.text mustEqual "Submit changes"
-      button.attr("href") mustEqual routes.DeclarationController.onPageLoad().url
+      button.attr("href") mustEqual routes.DeclareAndSubmitController.onPageLoad().url
 
       content must not include
         "You need to change at least one detail before you can submit your changes to HMRC."

@@ -1471,9 +1471,11 @@ controllingBodySameAsRepYesNo.error.required = Select yes if you want to provide
 returnPeriods.nonStandard.notLastPeriod.p1 = You
 returnPeriods.nonStandard.notLastPeriod.p2 = must contact HMRC (opens in new tab)
 returnPeriods.nonStandard.notLastPeriod.p3 = to change your non-standard return periods.
+returnPeriods.nonStandard.notLastPeriod.p4 = if you want to provide new dates.
 
 returnPeriods.nonStandard.switchToStandard.caption = Do you want to switch to standard return periods?
 returnPeriods.noUpcomingPeriods.p1 = You do not have any upcoming non-standard return periods
+returnPeriods.noUpcomingPeriods.caption = Do you want to use standard return periods?
 
 returnPeriods.nonStandard.notLast.error.required = Select yes if you want to use standard return periods
 returnPeriods.nonStandard.last.error.required = Select what you want to do when your last non-standard return period ends

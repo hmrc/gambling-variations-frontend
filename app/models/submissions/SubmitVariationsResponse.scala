@@ -14,24 +14,15 @@
  * limitations under the License.
  */
 
-package controllers
+package models.submissions
 
-import controllers.actions.AuthorisedAction
-import play.api.i18n.I18nSupport
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import views.html.IndexView
+import play.api.libs.json.{Json, OFormat}
 
-import javax.inject.Inject
+final case class SubmitVariationsResponse(
+  acknowledgementReference: String,
+  submissionTimestamp: String
+)
 
-class IndexController @Inject() (
-  val controllerComponents: MessagesControllerComponents,
-  authorise: AuthorisedAction,
-  view: IndexView
-) extends FrontendBaseController
-    with I18nSupport {
-
-  def onPageLoad(): Action[AnyContent] = authorise { implicit request =>
-    Ok(view())
-  }
+object SubmitVariationsResponse {
+  given format: OFormat[SubmitVariationsResponse] = Json.format[SubmitVariationsResponse]
 }

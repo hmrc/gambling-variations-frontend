@@ -29,6 +29,7 @@ import org.scalatestplus.mockito.MockitoSugar
 import play.api.i18n.{Messages, MessagesApi}
 import play.api.test.FakeRequest
 import uk.gov.hmrc.http.HeaderCarrier
+import play.api.test.Helpers.*
 
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -139,6 +140,20 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
         verify(mockConnector).initJourney(configCaptor.capture())(any[HeaderCarrier])
         val config = configCaptor.getValue
 
+        config.version mustBe 2
+        config.options.continueUrl mustBe
+          "http://localhost:9000/manage-gambling-tax/change-registration-details//licences-and-premises/address-lookup/callback"
+        config.options.homeNavHref mustBe "http://gambling-variations/home"
+        config.options.accessibilityFooterUrl mustBe
+          "http://localhost:12346/accessibility-statement/gambling-variations-frontend"
+        config.options.deskProServiceName mustBe "gambling-variations-frontend"
+        config.options.ukMode mustBe true
+        config.options.selectPageConfig.showSearchAgainLink mustBe true
+        config.options.timeoutConfig mustBe models.addresslookup.TimeoutConfig(
+          timeoutAmount       = 900,
+          timeoutUrl          = "http://localhost:9000/gambling-variations/there-is-a-problem",
+          timeoutKeepAliveUrl = "http://localhost:9000/gambling-variations/refresh-session"
+        )
         config.version mustBe 2
         config.options.continueUrl mustBe
           "http://localhost:9000/gambling-variations/change-registration-details/licences-and-premises/address-lookup/callback"

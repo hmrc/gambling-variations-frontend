@@ -21,7 +21,6 @@ import play.api.libs.json.JsPath
 
 case object ChooseReturnPeriodsPage extends QuestionPage[Int] {
 
-  override def path: JsPath = JsPath \ toString
-
+  override def path: JsPath = ReturnPeriodsSection.path \ toString
   override def toString: String = "chooseReturnPeriods"
 }

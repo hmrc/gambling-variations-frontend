@@ -41,7 +41,7 @@ case object PremisesAddressListViewModel {
               visuallyHiddenText = Some(Seq(Some(addr.address1), addr.postcode).flatten.mkString(", "))
             ),
             ActionItem(
-              href               = routes.IndexController.onPageLoad().url,
+              href               = routes.PageNotFoundController.onPageLoad().url,
               content            = "site.remove",
               visuallyHiddenText = Some(Seq(Some(addr.address1), addr.postcode).flatten.mkString(", "))
             )

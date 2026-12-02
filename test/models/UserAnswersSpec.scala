@@ -24,6 +24,7 @@ import pages.contactdetails.*
 import play.api.libs.json.*
 import queries.{Gettable, Settable}
 import uk.gov.hmrc.mongo.play.json.formats.MongoJavatimeFormats
+import models.submissions.SubmitVariationsResponse
 
 import java.time.Instant
 import scala.util.Try
@@ -310,6 +311,40 @@ class UserAnswersSpec extends AnyFreeSpec with Matchers with TryValues with Opti
       (json \ "loaded" \ section.key).as[Instant](MongoJavatimeFormats.instantFormat) mustBe loadedAt
       (json \ "modified").as[JsObject] mustBe contactDetails("businessFaxNumber" -> JsNull)
     }
+
+    "must write and readback the submission response" in {
+      val answers = UserAnswers("id").submitted(SubmitVariationsResponse("ACK-123", "2026-11-30T17:09:00Z"))
+      val json = Json.toJson(answers).as[JsObject]
+
+      (json \ "submitVariationsResponse" \ "acknowledgementReference").as[String] mustBe "ACK-123"
+      json.as[UserAnswers].submitVariationsResponse mustBe answers.submitVariationsResponse
+    }
+
+    "must leave the submission response out when there is none, and read a document without one" in {
+      val answers = UserAnswers("id")
+      val json = Json.toJson(answers).as[JsObject]
+
+      (json \ "submitVariationsResponse").isDefined mustBe false
+      json.as[UserAnswers].submitVariationsResponse mustBe None
+    }
+
+    "submitted must clear the user changes and flags, retain the loaded answers and set the response" in {
+      val response = SubmitVariationsResponse("ACK-123", "2026-11-30T17:09:00Z")
+      val answers = UserAnswers("id", Json.obj("businessContactDetailsSection" -> Json.obj("businessFaxNumber" -> "2")))
+        .set(pages.contactdetails.BusinessEmailAddressPage, "new@hmrc.gov.uk")
+        .success
+        .value
+        .set(pages.contactdetails.ContactDetailsChangesPage, true)
+        .success
+        .value
+
+      val submitted = answers.submitted(response)
+      submitted.modified.data mustBe Json.obj()
+      submitted.flags.data mustBe Json.obj()
+      submitted.original mustBe answers.original
+      submitted.submitVariationsResponse mustBe Some(response)
+    }
+
   }
 }
 
