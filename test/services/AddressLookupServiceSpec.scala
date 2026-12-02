@@ -104,7 +104,10 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
         config.labels.en.confirmPageLabels.value.submitLabel.get mustBe "Confirm address"
         config.labels.en.editPageLabels.value.townLabel.get mustBe "Town or city"
         config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.addressLine1 mustBe
-          "Address line 1 must be 35 characters or less"
+          "Address line 1 must be 27 characters or less"
+        config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.town mustBe
+          "County must be 18 characters or less"
+      }
       }
     }
 
@@ -120,7 +123,6 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
         service.retrieveAddress("journey-id").futureValue mustBe address
       }
     }
-  }
 
   "Premises Address" - {
     ".initJourney" - {
@@ -191,10 +193,12 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
         config.labels.en.editPageLabels.value.line1Label.get mustBe "Address line 1"
         config.labels.en.editPageLabels.value.line2Label.get mustBe "Address line 2"
         config.labels.en.editPageLabels.value.line3Label.get mustBe "County (optional)"
-        config.labels.en.editPageLabels.value.townLabel.get mustBe "Town or city (optional)"
+        config.labels.en.editPageLabels.value.townLabel.get mustBe "Town or city"
         config.labels.en.editPageLabels.value.postcodeLabel.get mustBe "Postcode (optional)"
         config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.addressLine1 mustBe
-          "Address line 1 must be 35 characters or less"
+          "Address line 1 must be 27 characters or less"
+        config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.town mustBe
+          "County must be 18 characters or less"
 
       }
     }
