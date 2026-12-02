@@ -17,8 +17,9 @@
 package controllers.returnperiods
 
 import base.SpecBase
+import base.UserAnswersExtension.withLoadedSection
 import config.FrontendAppConfig
-import forms.returnperiods.{NoReturnPeriodsSetFormProvider, NonStandardLastReturnPeriodsFormProvider, NonStandardNotLastReturnPeriodsFormProvider, NonStandardNotSubmittedReturnPeriodsFormProvider, NonStandardReturnPeriodsFormProvider, StandardReturnPeriodsFormProvider}
+import forms.returnperiods.*
 import models.ChooseReturnPeriods.Jan
 import models.{GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, NormalMode, StandardReturnPeriodsOptions, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
@@ -96,6 +97,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           )
           .success
           .value
+          .withLoadedSection(ReturnPeriodsSection)
 
       val answeredUserAnswers =
         userAnswers
@@ -105,6 +107,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           )
           .success
           .value
+          .withLoadedSection(ReturnPeriodsSection)
 
       val userAnswersMissingHasExistingNstpValues =
         userAnswers
@@ -114,6 +117,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           )
           .success
           .value
+          .withLoadedSection(ReturnPeriodsSection)
 
       val returnPeriodsId =
         Some(Jan.returnPeriodsId.toString)
@@ -579,6 +583,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
         )
         .success
         .value
+        .withLoadedSection(ReturnPeriodsSection)
 
       val userAnswersNonStandardNotLastReturnPeriodsMissingIsInLastNstp = emptyUserAnswers
         .set(
@@ -587,6 +592,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
         )
         .success
         .value
+        .withLoadedSection(ReturnPeriodsSection)
 
       "must return OK and the correct view for a GET" in {
 
@@ -819,6 +825,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
         )
         .success
         .value
+        .withLoadedSection(ReturnPeriodsSection)
 
       val userAnswersNonStandardReturnPeriodsMissingIsInLastNstp = emptyUserAnswers
         .set(
@@ -827,6 +834,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
         )
         .success
         .value
+        .withLoadedSection(ReturnPeriodsSection)
 
       "must return OK and the correct view for a GET" in {
 
@@ -1056,6 +1064,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
         .set(GamblingReturnPeriodsPage, gamblingReturnPeriods)
         .success
         .value
+        .withLoadedSection(ReturnPeriodsSection)
 
       val nonStandardDate = LocalDate.of(2026, 5, 1)
 
@@ -1085,15 +1094,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           .set(NonStandardPeriodDate8Page, nonStandardDate.plusMonths(7))
           .success
           .value
-
-      val userAnswersPreviouslyNonStandard =
-        userAnswersWithNonStandardDates
-          .set(
-            ReturnPeriodsChoicePage,
-            NoReturnPeriodsSet.Nonstandard
-          )
-          .success
-          .value
+          .withLoadedSection(ReturnPeriodsSection)
 
       "must clear all non-standard dates when changing from Nonstandard to Standard" in {
 
@@ -1270,6 +1271,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           .set(GamblingReturnPeriodsPage, gamblingReturnPeriods.copy(hasExistingNstpValues = None))
           .success
           .value
+          .withLoadedSection(ReturnPeriodsSection)
 
         val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -1419,6 +1421,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           )
           .success
           .value
+          .withLoadedSection(ReturnPeriodsSection)
 
       "must return OK and the locked view for a GET" in {
 
@@ -1636,7 +1639,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
         val withNonStd = switchedToNonStandard.fold(base)(v => base.set(HasSwitchedToNonStandardValuesPage, v).success.value)
         val withSubmitted = hasSubmitted.fold(withNonStd)(v => withNonStd.set(HasSubmittedNonStandardPeriodsPage, v).success.value)
         val withStd = switchedToStandard.fold(withSubmitted)(v => withSubmitted.set(HasSwitchedToStandardValuesPage, v).success.value)
-        hasSubmittedStandard.fold(withStd)(v => withStd.set(HasSubmittedStandardPeriodsPage, v).success.value)
+        hasSubmittedStandard.fold(withStd)(v => withStd.set(HasSubmittedStandardPeriodsPage, v).success.value).withLoadedSection(ReturnPeriodsSection)
       }
 
       val notSubmittedAnswers = answersWith()
@@ -1657,7 +1660,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
       }
 
       def assertNonStandardView(answers: UserAnswers): Unit = {
-        val application = applicationBuilder(userAnswers = Some(answers)).build()
+        val application = applicationBuilder(userAnswers = Some(answers.withLoadedSection(ReturnPeriodsSection))).build()
 
         running(application) {
           val request = FakeRequest(GET, returnPeriodsRoute)
