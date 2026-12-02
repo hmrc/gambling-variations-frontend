@@ -1602,11 +1602,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"                  -> "XGM00000001761",
-                          "controllingBodySameAsRepYesNo" -> false
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodySameAsRepYesNoPage, false).success.value
         navigator.nextPage(ControllingBodySameAsRepYesNoPage, NormalMode, answers) mustBe
           controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
       }
@@ -1616,11 +1615,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"                  -> "XGM00000001761",
-                          "controllingBodySameAsRepYesNo" -> true
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodySameAsRepYesNoPage, true).success.value
         navigator.nextPage(ControllingBodySameAsRepYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyBusinessTypeController.onPageLoad()
       }
@@ -1629,11 +1627,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"                    -> "XGM00000001761",
-                          "controllingBodyNotProvidedYesNo" -> true
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyNotProvidedYesNoPage, true).success.value
         navigator.nextPage(ControllingBodyNotProvidedYesNoPage, NormalMode, answers) mustBe
           controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
       }
@@ -1643,11 +1640,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"                    -> "XGM00000001761",
-                          "controllingBodyNotProvidedYesNo" -> false
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyNotProvidedYesNoPage, false).success.value
         navigator.nextPage(ControllingBodyNotProvidedYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyBusinessTypeController.onPageLoad()
       }
@@ -1659,11 +1655,10 @@ class NavigatorSpec extends SpecBase {
             UserAnswers("id",
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
-                            "mgdRegNumber"   -> "XGM00000001761",
-                            "addTradingName" -> true
+                            "mgdRegNumber" -> "XGM00000001761"
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, true).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.ControllingBodyTradingNameController.onPageLoad()
@@ -1675,11 +1670,10 @@ class NavigatorSpec extends SpecBase {
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
                             "mgdRegNumber"          -> "XGM00000001761",
-                            "addTradingName"        -> false,
                             "typeOfControllingBody" -> 2
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.ControllingBodyBusinessUKIncorporatedController.onPageLoad()
@@ -1691,11 +1685,10 @@ class NavigatorSpec extends SpecBase {
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
                             "mgdRegNumber"          -> "XGM00000001761",
-                            "addTradingName"        -> false,
                             "typeOfControllingBody" -> 4
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.ControllingBodyVATScreenerController.onPageLoad()
@@ -1707,11 +1700,10 @@ class NavigatorSpec extends SpecBase {
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
                             "mgdRegNumber"          -> "XGM00000001761",
-                            "addTradingName"        -> false,
                             "typeOfControllingBody" -> 5
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()
@@ -1723,11 +1715,10 @@ class NavigatorSpec extends SpecBase {
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
                             "mgdRegNumber"          -> "XGM00000001761",
-                            "addTradingName"        -> false,
                             "typeOfControllingBody" -> 3
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad()
@@ -1739,11 +1730,10 @@ class NavigatorSpec extends SpecBase {
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
                             "mgdRegNumber"          -> "XGM00000001761",
-                            "addTradingName"        -> false,
                             "typeOfControllingBody" -> 1
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.ControllingBodyAddNINumberYesNoController.onPageLoad()
@@ -1754,11 +1744,10 @@ class NavigatorSpec extends SpecBase {
             UserAnswers("id",
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
-                            "mgdRegNumber"   -> "XGM00000001761",
-                            "addTradingName" -> false
+                            "mgdRegNumber" -> "XGM00000001761"
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             routes.SystemErrorController.onPageLoad()
@@ -1843,11 +1832,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber" -> "XGM00000001761",
-                          "addFaxNumber" -> true
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddFaxNumberYesNoPage, true).success.value
 
         navigator.nextPage(ControllingBodyAddFaxNumberYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyFaxNumberController.onPageLoad()
@@ -1858,11 +1846,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber" -> "XGM00000001761",
-                          "addFaxNumber" -> false
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddFaxNumberYesNoPage, false).success.value
 
         navigator.nextPage(ControllingBodyAddFaxNumberYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyAddEmailAddressYesNoController.onPageLoad()
@@ -1880,11 +1867,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"    -> "XGM00000001761",
-                          "addEmailAddress" -> true
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddEmailAddressYesNoPage, true).success.value
 
         navigator.nextPage(ControllingBodyAddEmailAddressYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyEmailAddressController.onPageLoad()
@@ -1895,11 +1881,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"    -> "XGM00000001761",
-                          "addEmailAddress" -> false
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddEmailAddressYesNoPage, false).success.value
 
         navigator.nextPage(ControllingBodyAddEmailAddressYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.CheckControllingBodyDetailsController.onPageLoad()
@@ -1929,11 +1914,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber" -> "XGM00000001761",
-                          "addNINumber"  -> false
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddNINumberYesNoPage, false).success.value
 
         navigator.nextPage(ControllingBodyAddNINumberYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad()
@@ -1944,11 +1928,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber" -> "XGM00000001761",
-                          "addNINumber"  -> true
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddNINumberYesNoPage, true).success.value
 
         navigator.nextPage(ControllingBodyAddNINumberYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyNINumberController.onPageLoad()

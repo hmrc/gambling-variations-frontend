@@ -16,7 +16,7 @@
 
 package controllers.actions
 
-import base.SpecBase
+import base.{LoadedSectionDetails, SpecBase}
 import connectors.GamblingConnector
 import models.controllingbody.ControllingBodyDetails
 import models.requests.{DataRequest, OptionalDataRequest}
@@ -24,8 +24,7 @@ import models.{Address, ContactDetails, ContactNumber, SoleProprietorName, UserA
 import org.mockito.ArgumentMatchers.*
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.ControllingBodySectionPage
-import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessTypePage, ControllingBodySoleProprietorPage}
+import pages.controllingbody.ControllingBodySection
 import play.api.http.Status.INTERNAL_SERVER_ERROR
 import play.api.libs.json.Json
 import play.api.mvc.Results.*
@@ -34,6 +33,7 @@ import play.api.test.FakeRequest
 import repositories.SessionRepository
 import uk.gov.hmrc.http.UpstreamErrorResponse
 
+import java.time.{Clock, Instant, ZoneOffset}
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
@@ -42,40 +42,15 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
   import ControllingBodyDetailsDataRequiredActionSpec.*
 
   class Harness(sessionRepository: SessionRepository, gamblingConnector: GamblingConnector)
-      extends ControllingBodyDetailsDataRequiredActionImpl(sessionRepository, gamblingConnector) {
+      extends ControllingBodyDetailsDataRequiredActionImpl(sessionRepository, gamblingConnector, clock) {
     def callRefine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = refine(request)
   }
 
   "ControllingBodyDetails DataRequiredAction" - {
 
-    "preserve edited names and business type when loading the rest of the section" in {
-      val repository = mock[SessionRepository]
-      val connector = mock[GamblingConnector]
-      when(repository.set(any())) thenReturn Future.successful(true)
-      when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(controllingBodyDetails)
-      val editedProprietor = SoleProprietorName("Ms", "Jane", None, "Jones")
-      val answers = (for {
-        withType       <- emptyUserAnswers.set(ControllingBodyBusinessTypePage, models.BusinessType.Soleproprietor)
-        withName       <- withType.set(ControllingBodyBusinessNamePage, "Edited name")
-        withProprietor <- withName.set(ControllingBodySoleProprietorPage, editedProprietor)
-      } yield withProprietor).success.value
-      val result = new Harness(repository, connector)
-        .callRefine(OptionalDataRequest(FakeRequest(), mgdRegNum, Some(answers)))
-        .futureValue
-        .toOption
-        .value
-        .userAnswers
-
-      result.get(ControllingBodyBusinessTypePage).value mustBe models.BusinessType.Soleproprietor
-      result.get(ControllingBodyBusinessNamePage).value mustBe "Edited name"
-      result.get(ControllingBodySoleProprietorPage).value mustBe editedProprietor
-      result.get(ControllingBodySectionPage).value mustBe controllingBodyDetails.mgdRegNumber
-      verify(repository).set(result)
-    }
-
     "when there is no User Answers in the cache" - {
 
-      "return the request with a populated User Answers with data from the backend" in {
+      "return the request with User Answers holding the controlling body as original answers" in {
 
         val request = FakeRequest()
         val sessionRepository = mock[SessionRepository]
@@ -88,12 +63,10 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
 
         val data = Json.obj(
           "controllingBodyDetails" -> Json.obj(
-            "mgdRegNum"             -> "XGM00000001761",
             "businessPartnerNumber" -> "0100053091",
             "dateOfJoining"         -> "2013-02-01",
             "dateOfLeaving"         -> "2023-03-01",
             "correspondenceSection" -> Json.obj(
-              "mgdRegNumber" -> "XGM00000001761",
               "correspondenceAddress" -> Json.obj(
                 "address1" -> "Address 1",
                 "address2" -> "Address 2",
@@ -103,7 +76,7 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
                 "country"  -> "Spain"
               ),
               "additionalInformation" -> "adi",
-              "iomOrCiFlag"           -> "N",
+              "iomOrCiFlag"           -> false,
               "contactNumber" -> Json.obj(
                 "phoneNumber"       -> "phoneNumber",
                 "mobilePhoneNumber" -> "mobilePhoneNumber"
@@ -124,7 +97,6 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
             "typeOfControllingBody"  -> 2,
             "isRepMemSameAsCb"       -> "0",
             "isUkIncorporated"       -> "0",
-            "Continue"               -> false,
             "soleProprietor" -> Json.obj(
               "title"      -> "Mx",
               "firstName"  -> "solePropFirstName",
@@ -137,13 +109,12 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
         val result: Either[Result, DataRequest[AnyContent]] =
           action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
 
-        val expected =
-          DataRequest(request, mgdRegNum, UserAnswers(mgdRegNum, data))
-
         val req = result.toOption.value
-        req.request mustBe expected.request
-        req.userAnswers.data mustBe expected.userAnswers.data
-        req.userAnswers.id mustBe expected.userAnswers.id
+        req.request mustBe request
+        req.userAnswers.id mustBe mgdRegNum
+        req.userAnswers.original.data mustBe data
+        req.userAnswers.original.loaded mustBe Map(ControllingBodySection.key -> now)
+        req.userAnswers.modified.data mustBe Json.obj()
 
         verify(sessionRepository, times(1)).set(any())
         verify(gamblingConnector, times(1)).getControllingBodyDetails(any())(any())
@@ -206,11 +177,11 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
 
           val data = Json.obj(
             "controllingBodyDetails" -> Json.obj(
-              "mgdRegNum" -> "XGM00000001761"
+              "businessName" -> "BRUCE HOPKINS LIMITED"
             )
           )
 
-          val userAnswers = UserAnswers(mgdRegNum, data)
+          val userAnswers = LoadedSectionDetails(mgdRegNum, data, ControllingBodySection)
 
           val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -257,8 +228,7 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
               req.request mustBe request
               req.userAnswers.id mustBe mgdRegNum
 
-              req.userAnswers.get(ControllingBodySectionPage) mustBe
-                Some("XGM00000001761")
+              req.userAnswers.isLoaded(ControllingBodySection) mustBe true
 
             case Left(result) =>
               fail(s"Expected Right but got Left($result)")
@@ -273,6 +243,9 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
 }
 
 object ControllingBodyDetailsDataRequiredActionSpec {
+
+  val now: Instant = Instant.parse("2026-12-01T09:00:00Z")
+  val clock: Clock = Clock.fixed(now, ZoneOffset.UTC)
 
   val controllingBodyDetails: ControllingBodyDetails =
     ControllingBodyDetails(

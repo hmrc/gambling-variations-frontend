@@ -45,26 +45,24 @@ class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoS
   lazy val controllingBodyChangeScreenerRoute: String = routes.ControllingBodyChangeScreenerController.onPageLoad().url
 
   private val repMemSameAnswers =
-    UserAnswers(userAnswersId,
-                Json.obj(
-                  "controllingBodyDetails" -> Json.obj(
-                    "mgdRegNum"        -> userAnswersId,
-                    "businessName"     -> "abc",
-                    "isRepMemSameAsCb" -> "1"
-                  )
-                )
-               )
+    LoadedControllingBody(userAnswersId,
+                          Json.obj(
+                            "controllingBodyDetails" -> Json.obj(
+                              "businessName"     -> "abc",
+                              "isRepMemSameAsCb" -> "1"
+                            )
+                          )
+                         )
 
   private val repMemDifferentAnswers =
-    UserAnswers(userAnswersId,
-                Json.obj(
-                  "controllingBodyDetails" -> Json.obj(
-                    "mgdRegNum"        -> userAnswersId,
-                    "businessName"     -> "abc",
-                    "isRepMemSameAsCb" -> "0"
-                  )
-                )
-               )
+    LoadedControllingBody(userAnswersId,
+                          Json.obj(
+                            "controllingBodyDetails" -> Json.obj(
+                              "businessName"     -> "abc",
+                              "isRepMemSameAsCb" -> "0"
+                            )
+                          )
+                         )
 
   "ControllingBodySameAsRepYesNoController Controller" - {
 

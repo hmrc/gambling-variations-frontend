@@ -89,7 +89,6 @@ object PagePathsSpec {
   // each is to be resolved when its section migrates to the original and modified stores. The section marker pages
   // among them go with that migration.
   val knownComposites: Set[String] = Set(
-    "pages.controllingbody.ControllingBodyCorrespondenceSectionPage",
     "pages.partnerdetails.PartnerDetailsCorrespondenceDetailsSectionPage",
     "pages.partnerdetails.PartnerDetailsNewCorrespondenceDetailsSectionPage"
   )

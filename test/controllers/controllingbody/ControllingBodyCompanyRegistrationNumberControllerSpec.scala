@@ -47,32 +47,23 @@ class ControllingBodyCompanyRegistrationNumberControllerSpec extends SpecBase wi
     ControllingBodyCompanyRegistrationNumberController.onSubmit().url
 
   private val corporateBodyAnswers: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
+    LoadedControllingBody(userAnswersId)
+      .setOriginal(ControllingBodyBusinessTypePage, Corporatebody)
       .success
       .value
-      .set(ControllingBodyBusinessTypePage, Corporatebody)
-      .success
-      .value
-      .set(ControllingBodyIsUkIncorporatedPage, "1")
+      .setOriginal(ControllingBodyIsUkIncorporatedPage, "1")
       .success
       .value
 
   private val answersWithCrn: UserAnswers =
     corporateBodyAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
-      .set(ControllingBodyCrnPage, crn)
+      .setOriginal(ControllingBodyCrnPage, crn)
       .success
       .value
 
   private val llpAnswers: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
-      .set(ControllingBodyBusinessTypePage, LimitedLiabilityPartnership)
+    LoadedControllingBody(userAnswersId)
+      .setOriginal(ControllingBodyBusinessTypePage, LimitedLiabilityPartnership)
       .success
       .value
 
