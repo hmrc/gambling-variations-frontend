@@ -19,6 +19,7 @@ package controllers.licencespremises
 import base.{LoadedSectionDetails, SpecBase}
 import models.addresslookup.SectionConfig
 import models.{Address, UserAnswers}
+import models.licencespremises.Premises
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
@@ -53,7 +54,7 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
 
   "AddressLookup Controller" - {
 
-    "must redirect to the Address Lookup on-ramp URL when initialising a journey" in {
+    "must redirect to the Address Lookup on-ramp URL when initialising a journey without index (add flow)" in {
 
       when(mockAddressLookupService.initJourney(any[SectionConfig])(any[HeaderCarrier], any[Messages]))
         .thenReturn(Future.successful(addressLookupUrl))
@@ -67,7 +68,7 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    "must save the index when initialising" in {
+    "must save the index when initialising (change flow)" in {
       val mockSessionRepository = mock[SessionRepository]
 
       val application =
@@ -133,6 +134,5 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
 
       }
     }
-
   }
 }

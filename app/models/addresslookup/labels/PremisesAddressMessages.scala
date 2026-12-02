@@ -24,7 +24,7 @@ object PremisesAddressMessages {
   def selectPageLabels(implicit messages: Messages): SelectPageLabels = SelectPageLabels(
     title               = Some("premisesAddressSelectAddress.title"),
     heading             = Some("premisesAddressSelectAddress.heading"),
-    headingWithPostcode = Some("premisesAddressSelectAddress.headingWithPostcode"),
+    headingWithPostcode = None,
     proposalListLabel   = Some("premisesAddressSelectAddress.proposalListLabel"),
     submitLabel         = Some("site.continue"),
     searchAgainLinkText = Some("premisesAddressSelectAddress.searchAgain"),
