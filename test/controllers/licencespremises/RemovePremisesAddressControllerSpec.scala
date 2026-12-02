@@ -138,7 +138,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        
+
       }
     }
 
