@@ -21,7 +21,7 @@ import controllers.routes
 import forms.controllingbody.ControllingBodySameAsRepYesNoFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyIsRepMemSameAsCbPage, ControllingBodySameAsRepYesNoPage}
+import pages.controllingbody.{ControllingBodyIsRepMemSameAsCbPage, ControllingBodySameAsRepYesNoPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -38,6 +38,8 @@ class ControllingBodySameAsRepYesNoController @Inject() (
   navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
+  requireBusinessName: BusinessNameDataRequiredAction,
+  loadedAnswers: LoadedAnswersAction,
   requireData: ControllingBodyDetailsDataRequiredAction,
   formProvider: ControllingBodySameAsRepYesNoFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -48,31 +50,32 @@ class ControllingBodySameAsRepYesNoController @Inject() (
 
   val form: Form[Boolean] = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen requireData) { implicit request =>
-      val businessName = request.userAnswers.get(ControllingBodyBusinessNamePage).getOrElse("")
-      val preparedForm = request.userAnswers.get(ControllingBodySameAsRepYesNoPage) match {
-        case None        => form
-        case Some(value) => form.fill(value)
-      }
+  // The representative member's name is loaded by the Business Name section
+  private val loadData = authorise andThen getData andThen requireBusinessName andThen loadedAnswers andThen requireData
 
-      // checks if the rep member is the same as Controlling body, if it is then redirects
-      // to the same as rep page, in case user hits this url directly
-      request.userAnswers.get(ControllingBodyIsRepMemSameAsCbPage) match {
-        case Some(true)  => Ok(view(preparedForm, mode, businessName))
-        case Some(false) => Redirect(controllers.controllingbody.routes.ControllingBodyChangeScreenerController.onPageLoad().url)
-        case _           => Redirect(routes.SystemErrorController.onPageLoad().url)
+  def onPageLoad(mode: Mode): Action[AnyContent] =
+    loadData { implicit request =>
+      // The page is only for a representative member that is the controlling body, also when this url is opened directly
+      (request.userAnswers.get(ControllingBodyIsRepMemSameAsCbPage), RepresentativeMember.name(request.userAnswers)) match {
+        case (Some(true), Some(name)) =>
+          val preparedForm = request.userAnswers.get(ControllingBodySameAsRepYesNoPage) match {
+            case None        => form
+            case Some(value) => form.fill(value)
+          }
+          Ok(view(preparedForm, mode, name))
+        case (Some(false), _) => Redirect(controllers.controllingbody.routes.ControllingBodyChangeScreenerController.onPageLoad().url)
+        case _                => Redirect(routes.SystemErrorController.onPageLoad().url)
       }
     }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
-    request.userAnswers
-      .get(ControllingBodyBusinessNamePage)
-      .map { businessName =>
+  def onSubmit(mode: Mode): Action[AnyContent] = loadData.async { implicit request =>
+    RepresentativeMember
+      .name(request.userAnswers)
+      .map { name =>
         form
           .bindFromRequest()
           .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, businessName))),
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, name))),
             value =>
               for {
                 updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodySameAsRepYesNoPage, value))

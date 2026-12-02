@@ -119,7 +119,7 @@ object PagePathsSpec {
   }
 
   // The compiled classes of the app, found from a class that lives there
-  private def discover(): Seq[Found] = {
+  private[pages] def discover(): Seq[Found] = {
     val classesDir = Paths.get(classOf[QuestionPage[?]].getProtectionDomain.getCodeSource.getLocation.toURI)
     val loader = classOf[QuestionPage[?]].getClassLoader
 

@@ -18,7 +18,7 @@ package controllers.controllingbody
 
 import base.SpecBase
 import connectors.GamblingConnector
-import models.controllingbody.ControllingBodyDetails
+import models.controllingbody.{ControllingBody, RepresentativeMemberIsControllingBody}
 import forms.controllingbody.ControllingBodyTradingNameFormProvider
 import models.{BusinessType, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
@@ -232,8 +232,8 @@ class ControllingBodyTradingNameControllerSpec extends SpecBase with MockitoSuga
       }
 
       Seq(
-        "unknown registration" -> Future.successful(Json.obj("mgdRegNumber" -> "").as[ControllingBodyDetails]),
-        "backend failure"      -> Future.failed[ControllingBodyDetails](new RuntimeException("Not found"))
+        "a representative member that is the controlling body" -> Future.successful(RepresentativeMemberIsControllingBody),
+        "backend failure"                                      -> Future.failed[ControllingBody](new RuntimeException("Not found"))
       ).foreach { case (scenario, backendResult) =>
         s"reject $method for $scenario when there is no cache" in {
           val connector = mock[GamblingConnector]
@@ -266,7 +266,9 @@ class ControllingBodyTradingNameControllerSpec extends SpecBase with MockitoSuga
       val connector = mock[GamblingConnector]
       val repository = mock[SessionRepository]
       val details =
-        Json.obj("mgdRegNumber" -> userAnswersId, "typeOfControllingBody" -> 1, "tradingName" -> "Existing Trading Name").as[ControllingBodyDetails]
+        Json
+          .obj("mgdRegNumber" -> userAnswersId, "isRepMemSameAsCb" -> "0", "typeOfControllingBody" -> 1, "tradingName" -> "Existing Trading Name")
+          .as[ControllingBody]
       when(connector.getControllingBodyDetails(any())(any())).thenReturn(Future.successful(details))
       when(repository.set(any())).thenReturn(Future.successful(true))
       val application = applicationBuilder(userAnswers = None)

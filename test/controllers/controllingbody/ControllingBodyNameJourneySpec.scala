@@ -58,6 +58,7 @@ class ControllingBodyNameJourneySpec extends SpecBase with MockitoSugar {
                 Json
                   .obj(
                     "mgdRegNumber"          -> userAnswersId,
+                    "isRepMemSameAsCb"      -> "0",
                     "typeOfControllingBody" -> businessType.code,
                     "businessName"          -> "Original Name"
                   )
