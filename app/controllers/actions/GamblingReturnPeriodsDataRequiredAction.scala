@@ -20,7 +20,7 @@ import connectors.GamblingConnector
 import controllers.routes
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{GamblingReturnPeriods, UserAnswers}
-import pages.returnperiods.GamblingReturnPeriodsPage
+import pages.returnperiods.{GamblingReturnPeriodsPage, ReturnPeriodsSection}
 import play.api.Logging
 import play.api.mvc.Results.Redirect
 import play.api.mvc.{ActionRefiner, Result}
@@ -28,14 +28,16 @@ import repositories.SessionRepository
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
 
+import java.time.{Clock, Instant}
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
-import scala.util.{Failure, Success, Try}
 import scala.util.control.NonFatal
+import scala.util.{Failure, Success, Try}
 
 class GamblingReturnPeriodsDataRequiredActionImpl @Inject() (
   val sessionRepository: SessionRepository,
-  val gamblingConnector: GamblingConnector
+  val gamblingConnector: GamblingConnector,
+  clock: Clock
 )(implicit val executionContext: ExecutionContext)
     extends GamblingReturnPeriodsDataRequiredAction
     with Logging {
@@ -151,9 +153,17 @@ class GamblingReturnPeriodsDataRequiredActionImpl @Inject() (
     gamblingReturnPeriods: GamblingReturnPeriods,
     answers: UserAnswers
   ): Try[UserAnswers] = {
-
     logger.info("Setting User Answers for Gambling Return Periods")
+    val loadedAnswers: UserAnswers = answers.withSectionLoaded(ReturnPeriodsSection, Instant.now(clock))
+    copyGamblingReturnPeriods(gamblingReturnPeriods, loadedAnswers)
+  }
 
+  private def copyGamblingReturnPeriods(
+    gamblingReturnPeriods: GamblingReturnPeriods,
+    answers: UserAnswers
+  ): Try[UserAnswers] = {
+
+    logger.info("Updating User Answers with Gambling Return Periods")
     answers.setOriginal(GamblingReturnPeriodsPage, gamblingReturnPeriods)
   }
 }

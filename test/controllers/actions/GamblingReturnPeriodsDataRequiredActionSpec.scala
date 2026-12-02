@@ -32,7 +32,7 @@ import play.api.test.FakeRequest
 import repositories.SessionRepository
 import uk.gov.hmrc.http.UpstreamErrorResponse
 
-import java.time.LocalDate
+import java.time.{Clock, LocalDate, ZoneOffset}
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
@@ -40,10 +40,12 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
 
   class Harness(
     sessionRepository: SessionRepository,
-    gamblingConnector: GamblingConnector
+    gamblingConnector: GamblingConnector,
+    clock: Clock
   ) extends GamblingReturnPeriodsDataRequiredActionImpl(
         sessionRepository,
-        gamblingConnector
+        gamblingConnector,
+        clock
       ) {
 
     def callRefine[A](
@@ -51,6 +53,17 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
     ): Future[Either[Result, DataRequest[A]]] =
       refine(request)
   }
+
+  private val today: LocalDate =
+    LocalDate.of(2026, 9, 5)
+
+  private val clock: Clock =
+    Clock.fixed(
+      today
+        .atStartOfDay(ZoneOffset.UTC)
+        .toInstant,
+      ZoneOffset.UTC
+    )
 
   "GamblingReturnPeriods DataRequiredAction" - {
 
@@ -69,7 +82,7 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
         ) thenReturn Future(gamblingReturnPeriods)
 
         val action =
-          new Harness(sessionRepository, gamblingConnector)
+          new Harness(sessionRepository, gamblingConnector, clock)
 
         val result: Either[Result, DataRequest[AnyContent]] =
           action
@@ -108,7 +121,7 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
         ) thenReturn Future(gamblingReturnPeriods)
 
         val action =
-          new Harness(sessionRepository, gamblingConnector)
+          new Harness(sessionRepository, gamblingConnector, clock)
 
         val result: Either[Result, DataRequest[AnyContent]] =
           action
@@ -149,7 +162,7 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
         )
 
         val action =
-          new Harness(sessionRepository, gamblingConnector)
+          new Harness(sessionRepository, gamblingConnector, clock)
 
         val result: Either[Result, DataRequest[AnyContent]] =
           action
@@ -194,7 +207,7 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
               .get
 
           val action =
-            new Harness(sessionRepository, gamblingConnector)
+            new Harness(sessionRepository, gamblingConnector, clock)
 
           val result: Either[Result, DataRequest[AnyContent]] =
             action
@@ -247,7 +260,7 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
             )
 
           val action =
-            new Harness(sessionRepository, gamblingConnector)
+            new Harness(sessionRepository, gamblingConnector, clock)
 
           val result: Either[Result, DataRequest[AnyContent]] =
             action
@@ -306,7 +319,7 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
             )
 
           val action =
-            new Harness(sessionRepository, gamblingConnector)
+            new Harness(sessionRepository, gamblingConnector, clock)
 
           val result: Either[Result, DataRequest[AnyContent]] =
             action
@@ -357,7 +370,7 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
             )
 
           val action =
-            new Harness(sessionRepository, gamblingConnector)
+            new Harness(sessionRepository, gamblingConnector, clock)
 
           val result: Either[Result, DataRequest[AnyContent]] =
             action

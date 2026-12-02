@@ -31,6 +31,7 @@ import play.api.test.FakeRequest
 import repositories.SessionRepository
 import uk.gov.hmrc.http.UpstreamErrorResponse
 
+import java.time.{Clock, LocalDate, ZoneOffset}
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
@@ -38,11 +39,21 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
 
   import BusinessAddressDataRequiredActionSpec.*
 
-  class Harness(sessionRepository: SessionRepository, gamblingConnector: GamblingConnector)
-      extends BusinessAddressDataRequiredActionImpl(sessionRepository, gamblingConnector) {
+  class Harness(sessionRepository: SessionRepository, gamblingConnector: GamblingConnector, clock: Clock)
+      extends BusinessAddressDataRequiredActionImpl(sessionRepository, gamblingConnector, clock) {
     def callRefine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = refine(request)
   }
 
+  private val today: LocalDate =
+    LocalDate.of(2026, 9, 5)
+
+  private val clock: Clock =
+    Clock.fixed(
+      today
+        .atStartOfDay(ZoneOffset.UTC)
+        .toInstant,
+      ZoneOffset.UTC
+    )
   "BusinessAddress DataRequiredAction" - {
 
     "when there is no User Answers in the cache" - {
@@ -55,7 +66,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
           val gamblingConnector = mock[GamblingConnector]
           when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk)
-          val action = new Harness(sessionRepository, gamblingConnector)
+          val action = new Harness(sessionRepository, gamblingConnector, clock)
 
           val data = Json.obj(
             "businessAddressSection" -> Json.obj(
@@ -94,7 +105,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
           val gamblingConnector = mock[GamblingConnector]
           when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressNonUk)
-          val action = new Harness(sessionRepository, gamblingConnector)
+          val action = new Harness(sessionRepository, gamblingConnector, clock)
 
           val data = Json.obj(
             "businessAddressSection" -> Json.obj(
@@ -132,7 +143,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
           val gamblingConnector = mock[GamblingConnector]
           when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressIom)
-          val action = new Harness(sessionRepository, gamblingConnector)
+          val action = new Harness(sessionRepository, gamblingConnector, clock)
 
           val data = Json.obj(
             "businessAddressSection" -> Json.obj(
@@ -171,7 +182,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
           val gamblingConnector = mock[GamblingConnector]
           when(sessionRepository.set(any())) thenReturn Future(false)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk)
-          val action = new Harness(sessionRepository, gamblingConnector)
+          val action = new Harness(sessionRepository, gamblingConnector, clock)
 
           val result: Either[Result, DataRequest[AnyContent]] =
             action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
@@ -188,7 +199,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
           val gamblingConnector = mock[GamblingConnector]
           when(sessionRepository.set(any())) thenReturn Future(false)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future.failed(UpstreamErrorResponse("Fail", INTERNAL_SERVER_ERROR))
-          val action = new Harness(sessionRepository, gamblingConnector)
+          val action = new Harness(sessionRepository, gamblingConnector, clock)
 
           val result: Either[Result, DataRequest[AnyContent]] =
             action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
@@ -208,7 +219,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
           val request = FakeRequest()
           val sessionRepository = mock[SessionRepository]
           val gamblingConnector = mock[GamblingConnector]
-          val action = new Harness(sessionRepository, gamblingConnector)
+          val action = new Harness(sessionRepository, gamblingConnector, clock)
 
           val data = Json.obj(
             "businessAddressSection" -> Json.obj(
@@ -237,7 +248,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
           val gamblingConnector = mock[GamblingConnector]
           when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk)
-          val action = new Harness(sessionRepository, gamblingConnector)
+          val action = new Harness(sessionRepository, gamblingConnector, clock)
 
           val updatedSessionData = Json.obj(
             "businessNameSection" -> Json.obj(

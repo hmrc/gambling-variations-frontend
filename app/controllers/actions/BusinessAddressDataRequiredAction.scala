@@ -21,7 +21,7 @@ import controllers.routes
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{BusinessAddress, UserAnswers}
 import pages.*
-import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressIsleMOrChannelFlagPage, BusinessAddressNonUkPage, BusinessAddressSectionPage, BusinessAddressUkPage}
+import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressIsleMOrChannelFlagPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressSectionPage, BusinessAddressUkPage}
 import play.api.Logging
 import play.api.libs.json.Writes
 import play.api.mvc.Results.Redirect
@@ -30,6 +30,7 @@ import repositories.SessionRepository
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
 
+import java.time.{Clock, Instant}
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.Try
@@ -37,7 +38,8 @@ import scala.util.control.NonFatal
 
 class BusinessAddressDataRequiredActionImpl @Inject() (
   val sessionRepository: SessionRepository,
-  val gamblingConnector: GamblingConnector
+  val gamblingConnector: GamblingConnector,
+  clock: Clock
 )(implicit val executionContext: ExecutionContext)
     extends BusinessAddressDataRequiredAction
     with Logging {
@@ -70,7 +72,7 @@ class BusinessAddressDataRequiredActionImpl @Inject() (
   private def saveUserAnswersToSessionAndRedirect[A](answers: UserAnswers, request: OptionalDataRequest[A])(using HeaderCarrier) = {
     gamblingConnector.getBusinessAddress(answers.id) flatMap { businessAddress =>
 
-      copyBusinessAddressToUserAnswers(businessAddress, answers) map { updatedAnswers =>
+      setBusinessAddress(businessAddress, answers) map { updatedAnswers =>
         logger.info("User Answers updated with Business Address. Saving User Answers")
         sessionRepository.set(updatedAnswers) map {
           case true =>
@@ -86,6 +88,12 @@ class BusinessAddressDataRequiredActionImpl @Inject() (
       logger.warn(s"Unable to populate User Answers for id ${request.mgdRegNum}", e)
       Left(Redirect(routes.SystemErrorController.onPageLoad()))
     }
+  }
+
+  private def setBusinessAddress(businessAddress: BusinessAddress, answers: UserAnswers): Try[UserAnswers] = {
+    logger.info("Setting User Answers for Business Address")
+    val loadedAnswers: UserAnswers = answers.withSectionLoaded(BusinessAddressSection, Instant.now(clock))
+    copyBusinessAddressToUserAnswers(businessAddress, loadedAnswers)
   }
 
   private def copyBusinessAddressToUserAnswers(businessAddress: BusinessAddress, answers: UserAnswers): Try[UserAnswers] = {
