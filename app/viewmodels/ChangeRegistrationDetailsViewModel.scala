@@ -137,7 +137,7 @@ object ChangeRegistrationDetailsViewModel {
     ChangeRegistrationDetailsViewModel(
       mgdRegNumber      = mgdRegNumber,
       managementHomeUrl = managementHomeUrl,
-      submitUrl         = routes.DeclarationController.onPageLoad().url,
+      submitUrl         = routes.DeclareAndSubmitController.onPageLoad().url,
       sections          = sections
     )
   }
