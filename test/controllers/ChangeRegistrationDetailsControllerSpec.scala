@@ -18,9 +18,9 @@ package controllers
 
 import base.SpecBase
 import connectors.GamblingConnector
-import models.controllingbody.ControllingBodyDetails
+import models.controllingbody.{BusinessControllingBodyDetails, ControllingBody, RepresentativeMemberIsControllingBody}
 import controllers.actions.{BusinessDetailsDataRequiredAction, FakeAgentAuthorisedAction, FakeAuthenticatedAction, FakeDataRetrievalAction}
-import models.{BusinessType, UserAnswers}
+import models.{BusinessType, ContactDetails, UserAnswers}
 import org.jsoup.Jsoup
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
@@ -50,47 +50,32 @@ class ChangeRegistrationDetailsControllerSpec extends SpecBase with MockitoSugar
 
   private def controllingBodyDetails(
     mgdRegNumber: String,
-    isRepMemSameAsCb: Option[Boolean]
-  ): ControllingBodyDetails =
-    ControllingBodyDetails(
-      mgdRegNumber           = mgdRegNumber,
-      businessPartnerNumber  = None,
-      dateOfJoining          = None,
-      dateOfLeaving          = None,
-      solePropTitle          = None,
-      solePropFirstName      = None,
-      solePropMiddleName     = None,
-      solePropLastName       = None,
-      businessName           = None,
-      tradingName            = None,
-      dateOfBirth            = None,
-      nino                   = None,
-      utr                    = None,
-      vrn                    = None,
-      crn                    = None,
-      dateOfIncorporation    = None,
-      countryOfIncorporation = None,
-      foreignCorporateRef    = None,
-      address1               = None,
-      address2               = None,
-      address3               = None,
-      address4               = None,
-      postcode               = None,
-      country                = None,
-      adi                    = None,
-      isIomOrCiFlag          = None,
-      phoneNumber            = None,
-      mobilePhoneNumber      = None,
-      faxNumber              = None,
-      emailAddr              = None,
-      typeOfControllingBody  = None,
-      isRepMemSameAsCb       = isRepMemSameAsCb,
-      isUkIncorporated       = None
-    )
+    isRepMemSameAsCb: Option[String]
+  ): ControllingBody =
+    isRepMemSameAsCb match {
+      case Some("1") => RepresentativeMemberIsControllingBody
+      case _ =>
+        BusinessControllingBodyDetails(
+          businessType           = BusinessType.Corporatebody,
+          businessPartnerNumber  = None,
+          dateOfJoining          = None,
+          dateOfLeaving          = None,
+          businessName           = None,
+          tradingName            = None,
+          isUkIncorporated       = None,
+          dateOfIncorporation    = None,
+          crn                    = None,
+          countryOfIncorporation = None,
+          foreignCorporateRef    = None,
+          utr                    = None,
+          vrn                    = None,
+          contactDetails         = ContactDetails(mgdRegNumber, None, None, None, None, None, None, None, None)
+        )
+    }
 
   private def applicationWith(
     userAnswers: UserAnswers,
-    details: ControllingBodyDetails
+    details: ControllingBody
   ): Application = {
     val gamblingConnector = mock[GamblingConnector]
 
@@ -143,7 +128,7 @@ class ChangeRegistrationDetailsControllerSpec extends SpecBase with MockitoSugar
     val application =
       applicationWith(
         userAnswers,
-        controllingBodyDetails("XGM00000001761", Some(true))
+        controllingBodyDetails("XGM00000001761", Some("1"))
       )
 
     running(application) {
@@ -247,7 +232,7 @@ class ChangeRegistrationDetailsControllerSpec extends SpecBase with MockitoSugar
     val application =
       applicationWith(
         userAnswers,
-        controllingBodyDetails("XGM00000001761", Some(true))
+        controllingBodyDetails("XGM00000001761", Some("1"))
       )
 
     running(application) {

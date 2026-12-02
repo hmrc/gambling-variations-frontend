@@ -19,13 +19,14 @@ package controllers.actions
 import base.{LoadedSectionDetails, SpecBase}
 import connectors.GamblingConnector
 import models.{BusinessType, SoleProprietorName, UserAnswers}
-import models.controllingbody.ControllingBodyDetails
+import models.controllingbody.ControllingBody
 import models.requests.OptionalDataRequest
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.libs.json.{Json, Reads}
+import play.api.libs.json.Json.JsValueWrapper
 import play.api.mvc.Results.Redirect
 import play.api.test.FakeRequest
 import repositories.SessionRepository
@@ -39,13 +40,11 @@ class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
     def run(answers: Option[UserAnswers]) = refine(OptionalDataRequest(FakeRequest(), mgdRegNum, answers))
   }
 
-  private val backendDetails = Json
-    .obj(
-      "mgdRegNumber"          -> mgdRegNum,
-      "typeOfControllingBody" -> 4,
-      "businessName"          -> "Backend Partnership"
-    )
-    .as[ControllingBodyDetails]
+  // A controlling body of its own, as I1.36 returns it
+  private def backend(fields: (String, JsValueWrapper)*): ControllingBody =
+    (Json.obj("mgdRegNumber" -> mgdRegNum, "isRepMemSameAsCb" -> "0") ++ Json.obj(fields*)).as[ControllingBody]
+
+  private val backendDetails = backend("typeOfControllingBody" -> 4, "businessName" -> "Backend Partnership")
 
   private trait Setup {
     val repository = mock[SessionRepository]
@@ -105,18 +104,14 @@ class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
     }
 
     "allow an absent business name to be displayed as a blank input" in new Setup {
-      when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(backendDetails.copy(businessName = None))
+      when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(backend("typeOfControllingBody" -> 4))
       val answers = action.run(None).futureValue.toOption.value.userAnswers
       answers.get(ControllingBodyBusinessNamePage) mustBe None
       answers.isLoaded(ControllingBodySection) mustBe true
     }
 
     "load available sole proprietor fields even when some fields are absent" in new Setup {
-      val details =
-        backendDetails.copy(typeOfControllingBody = Some(BusinessType.Soleproprietor),
-                            solePropFirstName     = Some("Jane"),
-                            solePropLastName      = Some("Smith")
-                           )
+      val details = backend("typeOfControllingBody" -> 1, "solePropFirstName" -> "Jane", "solePropLastName" -> "Smith")
       when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(details)
       val answers = action.run(None).futureValue.toOption.value.userAnswers
       answers.get(ControllingBodySoleProprietorPage).value mustEqual SoleProprietorName("", "Jane", None, "Smith")
@@ -124,7 +119,7 @@ class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
 
     "allow a sole proprietor with no name fields" in new Setup {
       when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(
-        backendDetails.copy(typeOfControllingBody = Some(BusinessType.Soleproprietor))
+        backend("typeOfControllingBody" -> 1)
       )
       action.run(None).futureValue.toOption.value.userAnswers.get(ControllingBodySoleProprietorPage) mustBe None
     }
@@ -133,7 +128,7 @@ class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
       val name = SoleProprietorName("Ms", "Jane", None, "Jones")
       val answers = emptyUserAnswers.set(ControllingBodySoleProprietorPage, name).success.value
       when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(
-        backendDetails.copy(typeOfControllingBody = Some(BusinessType.Soleproprietor), solePropFirstName = Some("Old"))
+        backend("typeOfControllingBody" -> 1, "solePropFirstName" -> "Old")
       )
       action.run(Some(answers)).futureValue.toOption.value.userAnswers.get(ControllingBodySoleProprietorPage).value mustEqual name
     }
