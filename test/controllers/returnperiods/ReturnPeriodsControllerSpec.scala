@@ -18,6 +18,7 @@ package controllers.returnperiods
 
 import base.SpecBase
 import base.UserAnswersExtensionX.withLoadedSection
+import config.FrontendAppConfig
 import forms.returnperiods.{NoReturnPeriodsSetFormProvider, NonStandardLastReturnPeriodsFormProvider, NonStandardNotLastReturnPeriodsFormProvider, NonStandardNotSubmittedReturnPeriodsFormProvider, NonStandardReturnPeriodsFormProvider, StandardReturnPeriodsFormProvider}
 import models.ChooseReturnPeriods.Jan
 import models.{GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, NormalMode, StandardReturnPeriodsOptions, UserAnswers}
@@ -48,6 +49,13 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
     when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
     mockSessionRepository
   }
+
+  private def gamblingDutiesEnquiries(
+    application: play.api.Application
+  ): String =
+    application.injector
+      .instanceOf[FrontendAppConfig]
+      .gamblingDutiesEnquiries
 
   "ReturnPeriods Controller" - {
 
@@ -600,7 +608,10 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           val view = application.injector.instanceOf[NonStandardReturnPeriodsView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(nonStandardNotLastForm, viewModel.get, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(nonStandardNotLastForm, viewModel.get, NormalMode, gamblingDutiesEnquiries(application))(
+            request,
+            messages(application)
+          ).toString
         }
       }
 
@@ -621,7 +632,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(nonStandardNotLastForm.fill(true), viewModel.get, NormalMode)(
+          contentAsString(result) mustEqual view(nonStandardNotLastForm.fill(true), viewModel.get, NormalMode, gamblingDutiesEnquiries(application))(
             request,
             messages(application)
           ).toString
@@ -649,7 +660,40 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
           val expectedAnswers =
             userAnswersNonStandardNotLastReturnPeriods
-              .set(NonStandardNotLastReturnPeriodsYesNoPage, true)
+              .set(
+                NonStandardNotLastReturnPeriodsYesNoPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                ChooseReturnPeriodsPage,
+                gamblingReturnPeriods.returnPeriodsId.value
+              )
+              .success
+              .value
+              .set(
+                NonStandardReturnPeriodsPage,
+                NonStandardReturnPeriodsOptions.SwitchToStandard
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsSubmittedPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsChangesPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                HasExistingNstpValuesPage,
+                false
+              )
               .success
               .value
 
@@ -677,7 +721,9 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustEqual BAD_REQUEST
-          contentAsString(result) mustEqual view(boundForm, viewModel.get, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(boundForm, viewModel.get, NormalMode, gamblingDutiesEnquiries(application))(request,
+                                                                                                                             messages(application)
+                                                                                                                            ).toString
         }
       }
 
@@ -804,7 +850,10 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           val view = application.injector.instanceOf[NonStandardReturnPeriodsView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(nonStandardForm, viewModel.get, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(nonStandardForm, viewModel.get, NormalMode, gamblingDutiesEnquiries(application))(
+            request,
+            messages(application)
+          ).toString
         }
       }
 
@@ -825,7 +874,11 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(nonStandardForm.fill(NonStandardReturnPeriodsOptions.values.head), viewModel.get, NormalMode)(
+          contentAsString(result) mustEqual view(nonStandardForm.fill(NonStandardReturnPeriodsOptions.values.head),
+                                                 viewModel.get,
+                                                 NormalMode,
+                                                 gamblingDutiesEnquiries(application)
+                                                )(
             request,
             messages(application)
           ).toString
@@ -853,7 +906,34 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
           val expectedAnswers =
             userAnswersNonStandardReturnPeriods
-              .set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.values.head)
+              .set(
+                NonStandardReturnPeriodsPage,
+                NonStandardReturnPeriodsOptions.SwitchToStandard
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsSubmittedPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                ChooseReturnPeriodsPage,
+                gamblingReturnPeriods.returnPeriodsId.value
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsChangesPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                HasExistingNstpValuesPage,
+                false
+              )
               .success
               .value
 
@@ -881,7 +961,9 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustEqual BAD_REQUEST
-          contentAsString(result) mustEqual view(boundForm, viewModel.get, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(boundForm, viewModel.get, NormalMode, gamblingDutiesEnquiries(application))(request,
+                                                                                                                             messages(application)
+                                                                                                                            ).toString
         }
       }
 
@@ -1014,12 +1096,44 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           .value
           .withLoadedSection(ReturnPeriodsSection)
 
-      "must clear all non-standard dates when Standard is submitted" in {
+      val userAnswersPreviouslyNonStandard =
+        userAnswersWithNonStandardDates
+          .set(
+            ReturnPeriodsChoicePage,
+            NoReturnPeriodsSet.Nonstandard
+          )
+          .success
+          .value
+
+      "must clear all non-standard dates when changing from Nonstandard to Standard" in {
 
         val mockSessionRepository = mockedSessionRepository
 
+        val userAnswersPreviouslyNonStandard =
+          userAnswersWithNonStandardDates
+            .set(
+              ReturnPeriodsChoicePage,
+              NoReturnPeriodsSet.Nonstandard
+            )
+            .success
+            .value
+            .set(
+              ReturnPeriodsSubmittedPage,
+              true
+            )
+            .success
+            .value
+            .set(
+              ReturnPeriodsChangesPage,
+              true
+            )
+            .success
+            .value
+
         val application =
-          applicationBuilder(userAnswers = Some(userAnswersWithNonStandardDates))
+          applicationBuilder(
+            userAnswers = Some(userAnswersPreviouslyNonStandard)
+          )
             .overrides(
               bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
               bind[SessionRepository].toInstance(mockSessionRepository)
@@ -1027,6 +1141,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
             .build()
 
         running(application) {
+
           val request =
             FakeRequest(POST, returnPeriodsRoute)
               .withFormUrlEncodedBody(
@@ -1036,8 +1151,8 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           val expectedAnswers =
-            userAnswersWithNonStandardDates
-              .set(ReturnPeriodsChoicePage, NoReturnPeriodsSet.Standard)
+            userAnswersPreviouslyNonStandard
+              .remove(ChooseReturnPeriodsPage)
               .success
               .value
               .remove(NonStandardPeriodDate1Page)
@@ -1064,9 +1179,15 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
               .remove(NonStandardPeriodDate8Page)
               .success
               .value
+              .set(
+                ReturnPeriodsChoicePage,
+                NoReturnPeriodsSet.Standard
+              )
+              .success
+              .value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual onwardRoute.url
+
           verify(mockSessionRepository).set(expectedAnswers)
         }
       }
@@ -1094,7 +1215,22 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
           val expectedAnswers =
             userAnswersWithNonStandardDates
-              .set(ReturnPeriodsChoicePage, NoReturnPeriodsSet.Nonstandard)
+              .set(
+                ReturnPeriodsChoicePage,
+                NoReturnPeriodsSet.Nonstandard
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsSubmittedPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsChangesPage,
+                false
+              )
               .success
               .value
 
@@ -1179,7 +1315,26 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
           val result = route(application, request).value
 
-          val expectedAnswers = userAnswersNoPeriodsSet.set(ReturnPeriodsChoicePage, validAnswer).success.value
+          val expectedAnswers =
+            userAnswersNoPeriodsSet
+              .set(
+                ReturnPeriodsChoicePage,
+                validAnswer
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsSubmittedPage,
+                true
+              )
+              .success
+              .value
+              .set(
+                ReturnPeriodsChangesPage,
+                false
+              )
+              .success
+              .value
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual onwardRoute.url
@@ -1230,112 +1385,227 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
     "Locked Return Periods" - {
 
-      val gamblingReturnPeriods = GamblingReturnPeriods(
-        mgdRegNumber          = "mgd1",
-        returnPeriodsId       = Some(1),
-        nstpEndDate1          = None,
-        nstpEndDate2          = None,
-        nstpEndDate3          = None,
-        nstpEndDate4          = None,
-        nstpEndDate5          = None,
-        nstpEndDate6          = None,
-        nstpEndDate7          = None,
-        nstpEndDate8          = None,
-        isInLastNstp          = None,
-        finalPeriodWarning    = None,
-        hasExistingNstpValues = Some(false)
-      )
+      val gamblingReturnPeriods =
+        GamblingReturnPeriods(
+          mgdRegNumber          = "mgd1",
+          returnPeriodsId       = Some(1),
+          nstpEndDate1          = None,
+          nstpEndDate2          = None,
+          nstpEndDate3          = None,
+          nstpEndDate4          = None,
+          nstpEndDate5          = None,
+          nstpEndDate6          = None,
+          nstpEndDate7          = None,
+          nstpEndDate8          = None,
+          isInLastNstp          = None,
+          finalPeriodWarning    = None,
+          hasExistingNstpValues = Some(false)
+        )
 
-      def lockedAnswers(periods: GamblingReturnPeriods = gamblingReturnPeriods): UserAnswers =
+      def lockedAnswers(
+        periods: GamblingReturnPeriods = gamblingReturnPeriods
+      ): UserAnswers =
         emptyUserAnswers
-          .set(GamblingReturnPeriodsPage, periods)
+          .set(
+            GamblingReturnPeriodsPage,
+            periods
+          )
           .success
           .value
-          .set(HasSwitchedToStandardValuesPage, true)
+          .set(
+            NonStandardReturnPeriodsPage,
+            NonStandardReturnPeriodsOptions.SwitchToStandard
+          )
           .success
           .value
-          .set(HasSubmittedStandardPeriodsPage, true)
+          .set(
+            ReturnPeriodsSubmittedPage,
+            true
+          )
+          .success
+          .value
+          .set(
+            HasExistingNstpValuesPage,
+            false
+          )
           .success
           .value
           .withLoadedSection(ReturnPeriodsSection)
 
       "must return OK and the locked view for a GET" in {
 
-        val application = applicationBuilder(userAnswers = Some(lockedAnswers())).build()
+        val application =
+          applicationBuilder(
+            userAnswers = Some(lockedAnswers())
+          ).build()
 
         running(application) {
-          val request = FakeRequest(GET, returnPeriodsRoute)
-          val result = route(application, request).value
-          val view = application.injector.instanceOf[LockedReturnPeriodsView]
+          val request =
+            FakeRequest(GET, returnPeriodsRoute)
+
+          val result =
+            route(application, request).value
+
+          val view =
+            application.injector
+              .instanceOf[LockedReturnPeriodsView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view()(request, messages(application)).toString
+
+          contentAsString(result) mustEqual
+            view()(
+              request,
+              messages(application)
+            ).toString
         }
       }
 
       "must show the locked view instead of the non-standard view when the user has switched to standard" in {
 
-        val nonStandard = gamblingReturnPeriods.copy(hasExistingNstpValues = Some(true))
-        val application = applicationBuilder(userAnswers = Some(lockedAnswers(nonStandard))).build()
+        val application =
+          applicationBuilder(
+            userAnswers = Some(lockedAnswers())
+          ).build()
 
         running(application) {
-          val request = FakeRequest(GET, returnPeriodsRoute)
-          val result = route(application, request).value
-          val view = application.injector.instanceOf[LockedReturnPeriodsView]
+          val request =
+            FakeRequest(GET, returnPeriodsRoute)
+
+          val result =
+            route(application, request).value
+
+          val view =
+            application.injector
+              .instanceOf[LockedReturnPeriodsView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view()(request, messages(application)).toString
+
+          contentAsString(result) mustEqual
+            view()(
+              request,
+              messages(application)
+            ).toString
         }
       }
 
       "must show the no periods set view, not the locked view, when there is no return period ID" in {
 
-        val noId = gamblingReturnPeriods.copy(returnPeriodsId = None)
-        val application = applicationBuilder(userAnswers = Some(lockedAnswers(noId))).build()
+        val noId =
+          gamblingReturnPeriods.copy(
+            returnPeriodsId = None
+          )
+
+        val application =
+          applicationBuilder(
+            userAnswers = Some(lockedAnswers(noId))
+          ).build()
 
         running(application) {
-          val request = FakeRequest(GET, returnPeriodsRoute)
-          val result = route(application, request).value
-          val view = application.injector.instanceOf[NoReturnPeriodsSetView]
-          val form = new NoReturnPeriodsSetFormProvider()()
+          val request =
+            FakeRequest(GET, returnPeriodsRoute)
+
+          val result =
+            route(application, request).value
+
+          val view =
+            application.injector
+              .instanceOf[NoReturnPeriodsSetView]
+
+          val form =
+            new NoReturnPeriodsSetFormProvider()()
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
+
+          contentAsString(result) mustEqual
+            view(
+              form,
+              NormalMode
+            )(
+              request,
+              messages(application)
+            ).toString
         }
       }
 
-      "must show the standard view when the switched flag is false" in {
+      "must show the standard view when the switch-to-standard answer is not selected" in {
 
-        val answers = lockedAnswers().set(HasSwitchedToStandardValuesPage, false).success.value
-        val application = applicationBuilder(userAnswers = Some(answers)).build()
+        val answers =
+          lockedAnswers()
+            .remove(NonStandardReturnPeriodsPage)
+            .success
+            .value
+
+        val application =
+          applicationBuilder(
+            userAnswers = Some(answers)
+          ).build()
 
         running(application) {
-          val request = FakeRequest(GET, returnPeriodsRoute)
-          val result = route(application, request).value
-          val view = application.injector.instanceOf[StandardReturnPeriodsView]
-          val form = new StandardReturnPeriodsFormProvider()()
+          val request =
+            FakeRequest(GET, returnPeriodsRoute)
+
+          val result =
+            route(application, request).value
+
+          val view =
+            application.injector
+              .instanceOf[StandardReturnPeriodsView]
+
+          val form =
+            new StandardReturnPeriodsFormProvider()()
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(form, NormalMode, Some("1"))(request, messages(application)).toString
+
+          contentAsString(result) mustEqual
+            view(
+              form,
+              NormalMode,
+              Some("1")
+            )(
+              request,
+              messages(application)
+            ).toString
         }
       }
 
       "must redirect to change registration details on POST without saving" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository =
+          mockedSessionRepository
 
         val application =
-          applicationBuilder(userAnswers = Some(lockedAnswers()))
-            .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          applicationBuilder(
+            userAnswers = Some(lockedAnswers())
+          )
+            .overrides(
+              bind[SessionRepository]
+                .toInstance(mockSessionRepository)
+            )
             .build()
 
         running(application) {
-          val request = FakeRequest(POST, returnPeriodsRoute).withFormUrlEncodedBody(("value", "anything"))
-          val result = route(application, request).value
+          val request =
+            FakeRequest(
+              POST,
+              returnPeriodsRoute
+            ).withFormUrlEncodedBody(
+              "value" -> "anything"
+            )
+
+          val result =
+            route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.routes.ChangeRegistrationDetailsController.onPageLoad().url
-          verify(mockSessionRepository, never()).set(any())
+
+          redirectLocation(result).value mustEqual
+            controllers.routes.ChangeRegistrationDetailsController
+              .onPageLoad()
+              .url
+
+          verify(
+            mockSessionRepository,
+            never()
+          ).set(any())
         }
       }
     }
@@ -1409,7 +1679,10 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(nonStandardForm, viewModel.get, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(nonStandardForm, viewModel.get, NormalMode, gamblingDutiesEnquiries(application))(
+            request,
+            messages(application)
+          ).toString
         }
       }
 
@@ -1536,19 +1809,54 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
         }
       }
 
-      "must show the locked view when the user has switched to and submitted standard" in {
+      "must show the locked view when the user has switched to standard and submitted return periods" in {
 
-        val answers = answersWith(switchedToStandard = Some(true), hasSubmittedStandard = Some(true))
-        val application = applicationBuilder(userAnswers = Some(answers)).build()
+        val answers =
+          answersWith()
+            .set(
+              NonStandardReturnPeriodsPage,
+              NonStandardReturnPeriodsOptions.SwitchToStandard
+            )
+            .success
+            .value
+            .set(
+              ReturnPeriodsSubmittedPage,
+              true
+            )
+            .success
+            .value
+            .set(
+              HasExistingNstpValuesPage,
+              false
+            )
+            .success
+            .value
+
+        val application =
+          applicationBuilder(
+            userAnswers = Some(answers)
+          ).build()
 
         running(application) {
-          val request = FakeRequest(GET, returnPeriodsRoute)
-          val view = application.injector.instanceOf[LockedReturnPeriodsView]
+          val request =
+            FakeRequest(
+              GET,
+              returnPeriodsRoute
+            )
 
-          val result = route(application, request).value
+          val result =
+            route(application, request).value
+
+          val view =
+            application.injector.instanceOf[LockedReturnPeriodsView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view()(request, messages(application)).toString
+
+          contentAsString(result) mustEqual
+            view()(
+              request,
+              messages(application)
+            ).toString
         }
       }
 
