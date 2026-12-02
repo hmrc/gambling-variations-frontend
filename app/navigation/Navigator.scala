@@ -312,8 +312,8 @@ class Navigator @Inject() () {
     userAnswers.get(NonStandardReturnPeriodsPage) match {
 
       case Some(NonStandardReturnPeriodsOptions.SwitchToStandard) =>
-        controllers.returnperiods.routes.ChooseReturnPeriodsController
-          .onPageLoad(NormalMode)
+        controllers.routes.ChangeRegistrationDetailsController
+          .onPageLoad()
 
       case Some(NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates) =>
         controllers.returnperiods.routes.EnterNonStandardPeriodDateController
@@ -329,8 +329,11 @@ class Navigator @Inject() () {
 
   private def navigateNonStandardNotLastReturnPeriodsYesNoPage(answers: UserAnswers): Call =
     answers.get(NonStandardNotLastReturnPeriodsYesNoPage) match {
-      case Some(true) => controllers.returnperiods.routes.ChooseReturnPeriodsController.onPageLoad(NormalMode)
-      case _          => controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
+      case Some(true) =>
+        controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
+
+      case _ =>
+        controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
     }
 
   private def navigateChooseReturnPeriodsPage(userAnswers: UserAnswers): Call =
