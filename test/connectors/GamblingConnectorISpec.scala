@@ -1314,8 +1314,8 @@ object GamblingConnectorISpec {
       faxNumber              = Some("faxNumber"),
       emailAddr              = Some("emailAddr"),
       typeOfControllingBody  = Some(BusinessType.Soleproprietor),
-      isRepMemSameAsCb       = Some("0"),
-      isUkIncorporated       = Some("0")
+      isRepMemSameAsCb       = Some(false),
+      isUkIncorporated       = Some(false)
     )
 
   val groupMembersResponse: GroupMembers = GroupMembers(

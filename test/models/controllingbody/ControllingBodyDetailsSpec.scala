@@ -64,8 +64,12 @@ class ControllingBodyDetailsSpec extends AnyWordSpec with Matchers {
         "emailAddr"              -> "emailAddr",
         "typeOfControllingBody"  -> 1,
         "isRepMemSameAsCb"       -> "0",
-        "isUkIncorporated"       -> "0"
+        "isUkIncorporated"       -> "1"
       )
+    }
+
+    "read back what it writes" in {
+      Json.toJson(controllingBodyDetailsResponse).as[ControllingBodyDetails] shouldBe controllingBodyDetailsResponse
     }
 
     "deserialize JSON" in {
@@ -103,12 +107,20 @@ class ControllingBodyDetailsSpec extends AnyWordSpec with Matchers {
         "emailAddr"              -> "emailAddr",
         "typeOfControllingBody"  -> 1,
         "isRepMemSameAsCb"       -> "0",
-        "isUkIncorporated"       -> "0"
+        "isUkIncorporated"       -> "1"
       )
 
       val result = json.as[ControllingBodyDetails]
 
       result shouldBe controllingBodyDetailsResponse
+    }
+
+    Seq("isRepMemSameAsCb", "isUkIncorporated").foreach { flag =>
+      s"fail to read $flag with a value other than 1 or 0, also when it is blank" in {
+        Seq("Y", "", " ").foreach { value =>
+          Json.obj("mgdRegNumber" -> "XRM00000000574", flag -> value).validate[ControllingBodyDetails].isError shouldBe true
+        }
+      }
     }
 
     "deserialize missing optional fields as None" in {
@@ -189,7 +201,7 @@ class ControllingBodyDetailsSpec extends AnyWordSpec with Matchers {
       faxNumber              = Some("faxNumber"),
       emailAddr              = Some("emailAddr"),
       typeOfControllingBody  = Some(BusinessType.Soleproprietor),
-      isRepMemSameAsCb       = Some("0"),
-      isUkIncorporated       = Some("0")
+      isRepMemSameAsCb       = Some(false),
+      isUkIncorporated       = Some(true)
     )
 }

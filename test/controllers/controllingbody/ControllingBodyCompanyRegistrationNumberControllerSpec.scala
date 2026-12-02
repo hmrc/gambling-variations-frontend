@@ -51,7 +51,7 @@ class ControllingBodyCompanyRegistrationNumberControllerSpec extends SpecBase wi
       .setOriginal(ControllingBodyBusinessTypePage, Corporatebody)
       .success
       .value
-      .setOriginal(ControllingBodyIsUkIncorporatedPage, "1")
+      .setOriginal(ControllingBodyIsUkIncorporatedPage, true)
       .success
       .value
 
@@ -142,7 +142,7 @@ class ControllingBodyCompanyRegistrationNumberControllerSpec extends SpecBase wi
           .set(ControllingBodyBusinessTypePage, Corporatebody)
           .success
           .value
-          .set(ControllingBodyIsUkIncorporatedPage, "0")
+          .set(ControllingBodyIsUkIncorporatedPage, false)
           .success
           .value
 

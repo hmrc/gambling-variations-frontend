@@ -81,8 +81,8 @@ class ControllingBodyBusinessTypeControllerSpec extends SpecBase with MockitoSug
         "faxNumber"              -> "01111 111111",
         "emailAddr"              -> "a@b.com",
         "typeOfControllingBody"  -> 1,
-        "isRepMemSameAsCb"       -> "1",
-        "isUkIncorporated"       -> "1"
+        "isRepMemSameAsCb"       -> false,
+        "isUkIncorporated"       -> true
       )
     )
   )

@@ -53,7 +53,7 @@ class ControllingBodyForeignCorpRefControllerSpec extends SpecBase with MockitoS
       .setOriginal(ControllingBodyBusinessTypePage, Corporatebody)
       .success
       .value
-      .setOriginal(ControllingBodyIsUkIncorporatedPage, "0")
+      .setOriginal(ControllingBodyIsUkIncorporatedPage, false)
       .success
       .value
 
@@ -122,7 +122,7 @@ class ControllingBodyForeignCorpRefControllerSpec extends SpecBase with MockitoS
           .set(ControllingBodyBusinessTypePage, Corporatebody)
           .success
           .value
-          .set(ControllingBodyIsUkIncorporatedPage, "1")
+          .set(ControllingBodyIsUkIncorporatedPage, true)
           .success
           .value
 

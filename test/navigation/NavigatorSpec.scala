@@ -505,7 +505,7 @@ class NavigatorSpec extends SpecBase {
               .set(ControllingBodyBusinessTypePage, Corporatebody)
               .success
               .value
-              .set(ControllingBodyIsUkIncorporatedPage, "1")
+              .set(ControllingBodyIsUkIncorporatedPage, true)
               .success
               .value
 
@@ -1345,7 +1345,7 @@ class NavigatorSpec extends SpecBase {
                 .setIfDefined(ControllingBodyBusinessTypePage, businessType)
                 .success
                 .value
-                .set(ControllingBodyIsUkIncorporatedPage, "1")
+                .set(ControllingBodyIsUkIncorporatedPage, true)
                 .success
                 .value
 
@@ -1355,8 +1355,8 @@ class NavigatorSpec extends SpecBase {
           }
 
         Seq(
-          "1" -> controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad(),
-          "0" -> controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
+          true  -> controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad(),
+          false -> controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
         ).foreach { case (answer, destination) =>
           s"should route a corporate body's UK incorporation answer $answer to ${destination.url}" in {
             val answers = emptyAnswers
@@ -1378,25 +1378,12 @@ class NavigatorSpec extends SpecBase {
             routes.SystemErrorController.onPageLoad()
         }
 
-        "should route to SystemError when the UK incorporation answer is invalid" in {
-          val answers = emptyAnswers
-            .set(ControllingBodyBusinessTypePage, Corporatebody)
-            .success
-            .value
-            .set(ControllingBodyIsUkIncorporatedPage, "invalid")
-            .success
-            .value
-
-          navigator.nextPage(ControllingBodyIsUkIncorporatedPage, NormalMode, answers) mustBe
-            routes.SystemErrorController.onPageLoad()
-        }
-
         "should route a corporate body's country of incorporation to foreign corporate reference" in {
           val answers = emptyAnswers
             .set(ControllingBodyBusinessTypePage, Corporatebody)
             .success
             .value
-            .set(ControllingBodyIsUkIncorporatedPage, "0")
+            .set(ControllingBodyIsUkIncorporatedPage, false)
             .success
             .value
             .set(ControllingBodyCountryOfIncorporationPage, "France")
@@ -1440,7 +1427,7 @@ class NavigatorSpec extends SpecBase {
             .set(ControllingBodyBusinessTypePage, Corporatebody)
             .success
             .value
-            .set(ControllingBodyIsUkIncorporatedPage, "0")
+            .set(ControllingBodyIsUkIncorporatedPage, false)
             .success
             .value
             .set(ControllingBodyForeignCorpRefPage, "FOREIGN123")
@@ -1452,15 +1439,18 @@ class NavigatorSpec extends SpecBase {
         }
 
         Seq(
-          (ControllingBodyIsUkIncorporatedPage, "1", controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()),
-          (ControllingBodyIsUkIncorporatedPage, "0", controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()),
-          (ControllingBodyCountryOfIncorporationPage, "0", controllers.controllingbody.routes.ControllingBodyForeignCorpRefController.onPageLoad()),
+          (ControllingBodyIsUkIncorporatedPage, true, controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()),
+          (ControllingBodyIsUkIncorporatedPage,
+           false,
+           controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
+          ),
+          (ControllingBodyCountryOfIncorporationPage, false, controllers.controllingbody.routes.ControllingBodyForeignCorpRefController.onPageLoad()),
           (ControllingBodyDateOfIncorporationPage,
-           "1",
+           true,
            controllers.controllingbody.routes.ControllingBodyCompanyRegistrationNumberController.onPageLoad()
           ),
-          (ControllingBodyCrnPage, "1", controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad()),
-          (ControllingBodyForeignCorpRefPage, "0", controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad())
+          (ControllingBodyCrnPage, true, controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad()),
+          (ControllingBodyForeignCorpRefPage, false, controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad())
         ).foreach { case (page, incorporatedInUk, destination) =>
           s"should continue the add flow from $page with UK incorporation $incorporatedInUk even when a partner number exists" in {
             val answers = emptyAnswers

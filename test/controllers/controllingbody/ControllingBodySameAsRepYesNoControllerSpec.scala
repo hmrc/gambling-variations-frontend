@@ -49,7 +49,7 @@ class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoS
                           Json.obj(
                             "controllingBodyDetails" -> Json.obj(
                               "businessName"     -> "abc",
-                              "isRepMemSameAsCb" -> "1"
+                              "isRepMemSameAsCb" -> true
                             )
                           )
                          )
@@ -59,7 +59,7 @@ class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoS
                           Json.obj(
                             "controllingBodyDetails" -> Json.obj(
                               "businessName"     -> "abc",
-                              "isRepMemSameAsCb" -> "0"
+                              "isRepMemSameAsCb" -> false
                             )
                           )
                          )
@@ -176,7 +176,7 @@ class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoS
       }
     }
 
-    "must redirect to ControllingBodyChangeScreenerController if isRepMemSameAsCb is 0" in {
+    "must redirect to ControllingBodyChangeScreenerController if isRepMemSameAsCb is false" in {
 
       val application =
         applicationBuilder(userAnswers = Some(repMemDifferentAnswers)).build()

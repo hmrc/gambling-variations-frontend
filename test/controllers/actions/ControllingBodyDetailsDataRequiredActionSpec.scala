@@ -95,8 +95,8 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
             "businessName"           -> "BRUCE HOPKINS LIMITED",
             "tradingName"            -> "Trading name 1",
             "typeOfControllingBody"  -> 2,
-            "isRepMemSameAsCb"       -> "0",
-            "isUkIncorporated"       -> "0",
+            "isRepMemSameAsCb"       -> false,
+            "isUkIncorporated"       -> false,
             "soleProprietor" -> Json.obj(
               "title"      -> "Mx",
               "firstName"  -> "solePropFirstName",
@@ -280,8 +280,8 @@ object ControllingBodyDetailsDataRequiredActionSpec {
       faxNumber              = Some("faxNumber"),
       emailAddr              = Some("emailAddr"),
       typeOfControllingBody  = Some(models.BusinessType.Corporatebody),
-      isRepMemSameAsCb       = Some("0"),
-      isUkIncorporated       = Some("0")
+      isRepMemSameAsCb       = Some(false),
+      isUkIncorporated       = Some(false)
     )
 
   val contactDetails: ContactDetails =
