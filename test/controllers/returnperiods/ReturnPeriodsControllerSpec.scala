@@ -906,6 +906,9 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
             )
             .success
             .value
+            .set(ReturnPeriodsChangesPage, true)
+            .success
+            .value
             .set(ReturnPeriodsSubmittedPage, true)
             .success
             .value
