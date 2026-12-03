@@ -79,23 +79,6 @@ class SessionRepositorySpec
 
   ".get" - {
   
-// TODO: investigate the need for this requirement
-//    "must migrate legacy controlling body answers and retain edits on the next save" in {
-//      val legacy = UserAnswers(
-//        userAnswers.id,
-//        Json.obj(
-//          "controllingBodyDetailsSection" -> Json.obj("typeOfControllingBody" -> "partnership", "businessName" -> "Original"),
-//          "controllingBodyDetails"        -> Json.obj("businessName" -> "Edited", "loaded" -> true)
-//        )
-//      )
-//      insert(legacy).futureValue
-//
-//      val migrated = repository.get(legacy.id).futureValue.value
-//      migrated.data mustBe Json.obj("controllingBodyDetails" -> Json.obj("typeOfControllingBody" -> 4, "businessName" -> "Edited", "loaded" -> true))
-//      repository.set(migrated).futureValue mustBe true
-//      repository.get(legacy.id).futureValue.value.data mustBe migrated.data
-//    }
-
     "must keep a tombstone, a flag and the time a section was loaded through the round trip" in {
       val answers = UserAnswers("id")
         .withSectionLoaded(BusinessContactDetailsSection, instant)
