@@ -21,7 +21,7 @@ import play.api.libs.json.JsPath
 
 case object IsSeasonalBusinessPage extends QuestionPage[Boolean] {
 
-  override def path: JsPath = JsPath \ toString
+  override def path: JsPath = TradingDetailsSection.path \ toString
 
   override def toString: String = "isBusinessSeasonal"
 }
