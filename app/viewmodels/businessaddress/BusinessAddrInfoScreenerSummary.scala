@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package viewmodels.checkAnswers
+package viewmodels.businessaddress
 
 import models.UserAnswers
 import pages.businessaddress.AddBusinessAddressAdditionalInformationPage
