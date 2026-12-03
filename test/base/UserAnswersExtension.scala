@@ -17,6 +17,8 @@
 package base
 
 import models.{Section, UserAnswers}
+import pages.tradingdetails.TradingDetailsSection
+import models.{Section, UserAnswers}
 
 import java.time.Instant
 
@@ -31,6 +33,12 @@ object UserAnswersExtension {
     def withLoadedSection(section: Section): UserAnswers =
       userAnswers.copy(
         original = userAnswers.original.copy(userAnswers.original.data, userAnswers.original.loaded ++ Map(section.key -> Instant.EPOCH))
+      )
+
+    def withTradingDetailsSectionLoaded: UserAnswers =
+      userAnswers.copy(
+        original =
+          userAnswers.original.copy(userAnswers.original.data, userAnswers.original.loaded ++ Map(TradingDetailsSection.key -> Instant.EPOCH))
       )
 
   }

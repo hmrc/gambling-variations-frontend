@@ -17,6 +17,7 @@
 package controllers.tradingdetails
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import controllers.routes
 import forms.tradingdetails.RemoveAssociatedRegNumberFormProvider
 import models.{NormalMode, UserAnswers}
@@ -28,13 +29,13 @@ import org.scalatestplus.mockito.MockitoSugar
 import pages.tradingdetails.associatedregnumbers.{AssociatedRegNumberSubmittedPage, AssociatedRegistrationNumbersPage, ChosenAssociatedRegNumberPage, RemoveAssociatedRegNumberPage}
 import pages.tradingdetails.{MgdTradeDetailsSectionPage, TradingDetailsChangesPage}
 import play.api.inject.bind
-import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.tradingdetails.RemoveAssociatedRegNumberView
 
+import scala.collection.immutable
 import scala.concurrent.Future
 
 class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar {
@@ -45,20 +46,19 @@ class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar
   val form = formProvider()
 
   lazy val removeAssociatedRegNumberRoute = controllers.tradingdetails.routes.RemoveAssociatedRegNumberController.onPageLoad().url
-  private val assocRegSeq = Some(Seq("XYM00000000", "b", "c"))
+  private val assocRegSeq = Seq("XYM00000000", "b", "c")
   private val baseAnswers =
-    UserAnswers(
-      userAnswersId,
-      Json.obj(
-        "mgdTradeDetailsSection" -> Json.obj(
-          "mgdRegNum" -> userAnswersId,
-          "associatedRegNumbersSection" -> Json.obj(
-            "associatedRegistrationNumbers " -> assocRegSeq,
-            "chosenAssociatedRegNumber"      -> "XYM00000000"
-          )
-        )
-      )
-    )
+    UserAnswers(userAnswersId)
+      .set(MgdTradeDetailsSectionPage, userAnswersId)
+      .success
+      .value
+      .set(AssociatedRegistrationNumbersPage, assocRegSeq)
+      .success
+      .value
+      .set(ChosenAssociatedRegNumberPage, "XYM00000000")
+      .success
+      .value
+      .withTradingDetailsSectionLoaded
 
   private val answersWithChosenAssociatedRegNumber =
     emptyUserAnswers
@@ -71,6 +71,8 @@ class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar
       .set(AssociatedRegistrationNumbersPage, Seq("XYM00000000", "b", "c"))
       .success
       .value
+      .withTradingDetailsSectionLoaded
+
   private val answersWithChosenButNoAssociatedList =
     emptyUserAnswers
       .set(MgdTradeDetailsSectionPage, "MGD999999")
@@ -79,6 +81,7 @@ class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar
       .set(ChosenAssociatedRegNumberPage, "XYM00000000")
       .success
       .value
+      .withTradingDetailsSectionLoaded
 
   "RemoveAssociatedRegNumber Controller" - {
 
@@ -187,6 +190,7 @@ class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar
           .set(MgdTradeDetailsSectionPage, "MGD999999")
           .success
           .value
+          .withTradingDetailsSectionLoaded
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers)).build()
