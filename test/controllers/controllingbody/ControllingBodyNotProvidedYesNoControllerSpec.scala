@@ -18,15 +18,13 @@ package controllers.controllingbody
 
 import base.SpecBase
 import forms.controllingbody.ControllingBodyNotProvidedYesNoFormProvider
-import models.{BusinessType, NormalMode, SoleProprietorName, UserAnswers}
+import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import controllers.actions.ControllingBodyDetailsDataRequiredActionSpec.correspondenceSection
-import pages.BusinessTypePage
-import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage}
 import pages.controllingbody.{ControllingBodyDetailsPages, ControllingBodyIsRepMemSameAsCbPage, ControllingBodyNotProvidedYesNoPage, ControllingBodySection}
 import play.api.inject.bind
 import play.api.libs.json.{JsNull, JsValue, Json}
@@ -36,7 +34,6 @@ import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyNotProvidedYesNoView
 
-import java.time.Instant
 import scala.concurrent.Future
 
 class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with MockitoSugar {
@@ -49,18 +46,7 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
   lazy val controllingBodyNotProvidedYesNoRoute =
     controllers.controllingbody.routes.ControllingBodyNotProvidedYesNoController.onPageLoad().url
 
-  private val representativeMemberName = "Representative Member Ltd"
-
-  // The question names the representative member, whose name is loaded by the Business Name section
-  private def withRepresentativeMember(answers: UserAnswers, businessType: BusinessType = BusinessType.Corporatebody): UserAnswers =
-    (for {
-      answers <- answers.withSectionLoaded(BusinessNameSection, Instant.EPOCH).setOriginal(BusinessTypePage, businessType)
-      answers <- businessType match {
-                   case BusinessType.Soleproprietor =>
-                     answers.setOriginal(SoleProprietorPage, SoleProprietorName("Mrs", "Jane", Some("Mary"), "Smith"))
-                   case _ => answers.setOriginal(BusinessNamePage, representativeMemberName)
-                 }
-    } yield answers).success.value
+  private val representativeMemberName = LoadedGroupMembers.representativeMemberName
 
   private val controllingBody =
     LoadedControllingBody(userAnswersId,
@@ -71,7 +57,8 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
                           )
                          )
 
-  private val baseAnswers = withRepresentativeMember(controllingBody)
+  // The question names the representative member, who is named from the group members
+  private val baseAnswers = LoadedGroupMembers(controllingBody)
 
   "ControllingBodyNotProvidedYesNoController Controller" - {
 
@@ -128,10 +115,10 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
       }
     }
 
-    "must name a representative member that is a sole proprietor by its full name" in {
+    "must name the member flagged as the representative member, also when it has left the group" in {
 
       val application =
-        applicationBuilder(userAnswers = Some(withRepresentativeMember(controllingBody, BusinessType.Soleproprietor))).build()
+        applicationBuilder(userAnswers = Some(LoadedGroupMembers.withOtherMemberFirst(controllingBody))).build()
 
       running(application) {
         val request = FakeRequest(GET, controllingBodyNotProvidedYesNoRoute)
@@ -141,14 +128,14 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
         val view = application.injector.instanceOf[ControllingBodyNotProvidedYesNoView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode, "Mrs Jane Mary Smith")(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form, NormalMode, representativeMemberName)(request, messages(application)).toString
       }
     }
 
     Seq(GET, POST).foreach { method =>
       s"must redirect to the system error page for a $method when the representative member has no name" in {
 
-        val noRepresentativeMemberName = controllingBody.withSectionLoaded(BusinessNameSection, Instant.EPOCH)
+        val noRepresentativeMemberName = LoadedGroupMembers.withoutRepresentativeMember(controllingBody)
         val mockSessionRepository = mock[SessionRepository]
 
         val application =
@@ -229,7 +216,7 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
     "when the representative member is chosen as the controlling body" - {
 
       // A controlling body of its own with every detail the section holds, as loaded from the backend
-      val loadedAnswers = withRepresentativeMember(
+      val loadedAnswers = LoadedGroupMembers(
         LoadedControllingBody(
           userAnswersId,
           Json.obj(
