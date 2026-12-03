@@ -57,6 +57,9 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
   lazy val deleteDateRoute: String =
     controllers.partnerdetails.routes.PartnerDetailsDeleteDateController.onPageLoad().url
 
+  lazy val partnerDetailsControllerRoute: String =
+    controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None).url
+
   val userAnswersExistingPartners: UserAnswers = userAnswersPartnerDetailsExistingPartners
     .set(PartnerDetailsBusinessNamePage(businessNumber1), testBusinessName)
     .success
@@ -205,7 +208,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual onwardRoute.url
+          redirectLocation(result).value mustEqual partnerDetailsControllerRoute
           verify(mockSessionRepository).set(expectedAnswers)
         }
       }
@@ -230,7 +233,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual onwardRoute.url
+          redirectLocation(result).value mustEqual partnerDetailsControllerRoute
           verify(mockSessionRepository, never()).set(any())
         }
       }
@@ -347,7 +350,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual onwardRoute.url
+          redirectLocation(result).value mustEqual partnerDetailsControllerRoute
 
           val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
           verify(mockSessionRepository).set(captor.capture())
@@ -423,7 +426,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual onwardRoute.url
+          redirectLocation(result).value mustEqual partnerDetailsControllerRoute
           verify(mockSessionRepository, never()).set(any())
         }
       }
