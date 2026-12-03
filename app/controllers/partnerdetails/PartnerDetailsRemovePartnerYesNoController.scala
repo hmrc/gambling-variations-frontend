@@ -19,7 +19,6 @@ package controllers.partnerdetails
 import controllers.actions.*
 import forms.partnerdetails.PartnerDetailsRemovePartnerYesNoFormProvider
 import models.{Mode, UserAnswers}
-import navigation.Navigator
 import pages.BusinessNumberOrIndex
 import pages.partnerdetails.{PartnerDetailsBusinessNamePage, PartnerDetailsChosenPartnerToRemovePage, PartnerDetailsRemovePartnerYesNoPage, PartnerDetailsSoleProprietorPage}
 import play.api.data.Form
@@ -39,7 +38,6 @@ import scala.util.{Failure, Try}
 class PartnerDetailsRemovePartnerYesNoController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
-  navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: PartnerDetailsDataRequiredAction,
@@ -88,7 +86,7 @@ class PartnerDetailsRemovePartnerYesNoController @Inject() (
                 else
                   for {
                     updated <- Future.fromTry(removePartner(request.userAnswers, newIndex))
-                    _ <- sessionRepository.set(updated)
+                    _       <- sessionRepository.set(updated)
                   } yield backToList
             )
       }
@@ -97,7 +95,7 @@ class PartnerDetailsRemovePartnerYesNoController @Inject() (
   private def removePartner(userAnswers: UserAnswers, index: String | Int): Try[UserAnswers] =
     index match {
       case businessNumber: String => userAnswers.set(PartnerDetailsChosenPartnerToRemovePage, businessNumber)
-      case newPartnerIndex: Int => removeNewPartner(userAnswers, newPartnerIndex)
+      case newPartnerIndex: Int   => removeNewPartner(userAnswers, newPartnerIndex)
     }
 
   private def removeNewPartner(userAnswers: UserAnswers, index: Int): Try[UserAnswers] = {
@@ -109,7 +107,7 @@ class PartnerDetailsRemovePartnerYesNoController @Inject() (
     else
       for {
         withoutPartner <- userAnswers.set(NewPartnersQuery, removeAt(newPartners, index))
-        withoutFlag <- withoutPartner.set(NewPartnersQueryFlags, removeAt(newFlags, index))
+        withoutFlag    <- withoutPartner.set(NewPartnersQueryFlags, removeAt(newFlags, index))
       } yield withoutFlag
   }
 

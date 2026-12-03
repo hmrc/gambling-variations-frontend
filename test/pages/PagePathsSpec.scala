@@ -48,7 +48,9 @@ class PagePathsSpec extends AnyFreeSpec with Matchers {
     }
 
     "must not share a path between two different pages, apart from the known duplicates" in {
-      val shared = sharingAPath.filterNot(group => knownDuplicates.contains(group.map(_.name).toSet))
+      val shared = sharingAPath
+        .filterNot(group => knownDuplicates.contains(group.map(_.name).toSet))
+        .filterNot(group => duplicateQueries.contains(group.map(_.name).toSet))
 
       shared.map(group => group.map(_.describe).sorted.mkString(" and ")).sorted.foreach(info(_))
       shared mustBe empty
@@ -101,6 +103,9 @@ object PagePathsSpec {
         "pages.partnerdetails.PartnerDetailsNewCorrespondenceDetailsSectionPage"
        )
   )
+
+  // Used to access flags
+  val duplicateQueries = Set(Set("queries.NewPartnersQuery", "queries.NewPartnersQueryFlags"))
 
   // The partner number of an existing partner is a key in the partners object, so it is built with a marker that the
   // path checks treat like a list index
