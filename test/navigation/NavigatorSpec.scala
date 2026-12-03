@@ -60,9 +60,9 @@ class NavigatorSpec extends SpecBase {
           routes.PageNotFoundController.onPageLoad()
       }
 
-      "should route DeclarationPage to the confirmation page (not available yet)" in {
+      "should route DeclarationPage to the confirmation page" in {
         navigator.nextPage(DeclarationPage, NormalMode, emptyAnswers) mustBe
-          controllers.routes.PageNotFoundController.onPageLoad()
+          controllers.routes.ChangesSubmittedController.onPageLoad()
       }
 
       "should route TradingNamePage to CheckBusinessName" in {
