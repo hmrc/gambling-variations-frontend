@@ -22,35 +22,35 @@ import play.api.libs.json.JsPath
 import java.time.LocalDate
 
 case object NonStandardPeriodDate1Page extends QuestionPage[LocalDate] {
-  override def path: JsPath = JsPath \ "nstpEndDate1"
+  override def path: JsPath = ReturnPeriodsSection.path \ "nstpEndDate1"
 }
 
 case object NonStandardPeriodDate2Page extends QuestionPage[LocalDate] {
-  override def path: JsPath = JsPath \ "nstpEndDate2"
+  override def path: JsPath = ReturnPeriodsSection.path \ "nstpEndDate2"
 }
 
 case object NonStandardPeriodDate3Page extends QuestionPage[LocalDate] {
-  override def path: JsPath = JsPath \ "nstpEndDate3"
+  override def path: JsPath = ReturnPeriodsSection.path \ "nstpEndDate3"
 }
 
 case object NonStandardPeriodDate4Page extends QuestionPage[LocalDate] {
-  override def path: JsPath = JsPath \ "nstpEndDate4"
+  override def path: JsPath = ReturnPeriodsSection.path \ "nstpEndDate4"
 }
 
 case object NonStandardPeriodDate5Page extends QuestionPage[LocalDate] {
-  override def path: JsPath = JsPath \ "nstpEndDate5"
+  override def path: JsPath = ReturnPeriodsSection.path \ "nstpEndDate5"
 }
 
 case object NonStandardPeriodDate6Page extends QuestionPage[LocalDate] {
-  override def path: JsPath = JsPath \ "nstpEndDate6"
+  override def path: JsPath = ReturnPeriodsSection.path \ "nstpEndDate6"
 }
 
 case object NonStandardPeriodDate7Page extends QuestionPage[LocalDate] {
-  override def path: JsPath = JsPath \ "nstpEndDate7"
+  override def path: JsPath = ReturnPeriodsSection.path \ "nstpEndDate7"
 }
 
 case object NonStandardPeriodDate8Page extends QuestionPage[LocalDate] {
-  override def path: JsPath = JsPath \ "nstpEndDate8"
+  override def path: JsPath = ReturnPeriodsSection.path \ "nstpEndDate8"
 }
 
 object NonStandardPeriodDatePages {

@@ -17,15 +17,16 @@
 package controllers.businessaddress
 
 import base.SpecBase
+import base.UserAnswersExtension.withLoadedSection
 import forms.businessaddress.BusinessAddrInfoScreenerFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.businessaddress.AddBusinessAddressAdditionalInformationPage
+import pages.businessaddress.{AddBusinessAddressAdditionalInformationPage, BusinessAddressSection}
+import play.api.data.Form
 import play.api.inject.bind
-import play.api.libs.json.Json
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -38,21 +39,18 @@ class BusinessAddrInfoScreenerControllerSpec extends SpecBase with MockitoSugar 
 
   def onwardRoute = Call("GET", "/foo")
 
-  val formProvider = new BusinessAddrInfoScreenerFormProvider()
-  val form = formProvider()
+  val form: Form[Boolean] = (new BusinessAddrInfoScreenerFormProvider())()
 
-  val requiredAnswer = Json.obj(
-    "businessAddressSection" -> Json.obj("mgdRegNum" -> mgdRegNum)
-  )
-
-  lazy val businessAddrInfoScreenerRoute =
+  lazy val businessAddrInfoScreenerRoute: String =
     controllers.businessaddress.routes.BusinessAddrInfoScreenerController.onPageLoad().url
+
+  val userAnswers: UserAnswers = UserAnswers("id")
+    .withLoadedSection(BusinessAddressSection)
 
   "BusinessAddrAdditionalInfoScreener Controller" - {
 
     "must return OK and the correct view for a GET" in {
-
-      val application = applicationBuilder(userAnswers = Some(UserAnswers("id", requiredAnswer))).build()
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
         val request = FakeRequest(GET, businessAddrInfoScreenerRoute)
@@ -68,19 +66,11 @@ class BusinessAddrInfoScreenerControllerSpec extends SpecBase with MockitoSugar 
 
     "must populate the view correctly on a GET when the question has previously been answered" in {
 
-      val userAnswers = Some(
-        UserAnswers(
-          "id",
-          Json.obj(
-            "businessAddressSection" -> Json.obj(
-              "mgdRegNum"                               -> mgdRegNum,
-              "addBusinessAddressAdditionalInformation" -> true
-            )
-          )
-        ).set(AddBusinessAddressAdditionalInformationPage, true).success.value
-      )
-
-      val application = applicationBuilder(userAnswers = userAnswers).build()
+      val application = applicationBuilder(userAnswers =
+        Some(
+          userAnswers.set(AddBusinessAddressAdditionalInformationPage, true).success.value
+        )
+      ).build()
 
       running(application) {
         val request = FakeRequest(GET, businessAddrInfoScreenerRoute)
@@ -103,7 +93,7 @@ class BusinessAddrInfoScreenerControllerSpec extends SpecBase with MockitoSugar 
 
       val application =
         applicationBuilder(
-          userAnswers = Some(UserAnswers("id", requiredAnswer))
+          userAnswers = Some(userAnswers)
         )
           .overrides(
             bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
@@ -128,11 +118,8 @@ class BusinessAddrInfoScreenerControllerSpec extends SpecBase with MockitoSugar 
     }
 
     "must return a Bad Request and errors when invalid data is submitted" in {
-      val requiredAnswer = Json.obj(
-        "businessAddressSection" -> Json.obj("mgdRegNum" -> mgdRegNum)
-      )
 
-      val application = applicationBuilder(userAnswers = Some(UserAnswers("id", requiredAnswer))).build()
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
         val request =
