@@ -38,7 +38,7 @@
     }
 }
 
-@layout(pageTitle = title(form, messages(s"${prefix}DetailsBusinessUKIncorporatedController.title"), Some(messages("changeRegistrationDetails.caption")))) {
+@layout(pageTitle = title(form, messages(s"${prefix}DetailsBusinessUKIncorporated.title"), Some(messages("changeRegistrationDetails.caption")))) {
     @formHelper(action = call, Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
