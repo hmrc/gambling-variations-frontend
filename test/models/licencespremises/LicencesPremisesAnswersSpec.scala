@@ -68,10 +68,10 @@ class LicencesPremisesAnswersSpec extends SpecBase {
 
     "must ignore the no other licences flags and flags set to 0" in {
       val answers = emptyUserAnswers
-        .set(NoOtherLicencesAndPermitsGBPage, "1")
+        .set(NoOtherLicencesAndPermitsGBPage, true)
         .success
         .value
-        .set(NoOtherLicencesAndPermitsNIPage, "1")
+        .set(NoOtherLicencesAndPermitsNIPage, true)
         .success
         .value
         .set(ClubLicencePage, false)

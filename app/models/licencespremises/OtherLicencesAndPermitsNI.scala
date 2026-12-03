@@ -54,7 +54,7 @@ object OtherLicencesAndPermitsNI extends Enumerable.Implicits {
         ua.get(mappedValuesWithPages(value))
           .contains(true)
       )
-      .toSet ++ Option.when(ua.get(NoOtherLicencesAndPermitsNIPage).contains("1"))(noOtherLicencesAndPermits)
+      .toSet ++ Option.when(ua.get(NoOtherLicencesAndPermitsNIPage).contains(true))(noOtherLicencesAndPermits)
     if (setOfLicencesAndPremises.isEmpty) Set(noOtherLicencesAndPermits) else setOfLicencesAndPremises
   }
 

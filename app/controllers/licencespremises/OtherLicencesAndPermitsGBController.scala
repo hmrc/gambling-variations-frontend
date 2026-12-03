@@ -85,7 +85,7 @@ class OtherLicencesAndPermitsGBController @Inject() (
       ua <- ua.set(LicenceLocalAuthorityPage, returnIfSelected(localAuthority))
       ua <- ua.set(LicenceOnPremisesPage, returnIfSelected(onPremises))
       ua <- ua.set(LicencePrizeGamingPage, returnIfSelected(prizeGaming))
-      ua <- ua.set(NoOtherLicencesAndPermitsGBPage, if (returnIfSelected(noOtherLicencesAndPermits)) "1" else "0")
+      ua <- ua.set(NoOtherLicencesAndPermitsGBPage, returnIfSelected(noOtherLicencesAndPermits))
     } yield ua
   }
 }

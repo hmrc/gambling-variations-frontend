@@ -54,7 +54,7 @@ class OtherLicencesAndPermitsGBViewSpec extends SpecBase {
           "localAuthority"                       -> true,
           "onPremises"                           -> false,
           "prizeGaming"                          -> true,
-          "noOtherLicencesAndPremisesGBSelected" -> "0"
+          "noOtherLicencesAndPremisesGBSelected" -> false
         )
       )
     )

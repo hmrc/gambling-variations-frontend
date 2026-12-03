@@ -83,7 +83,7 @@ class OtherLicencesAndPermitsNIController @Inject() (
       ua <- ua.set(LicenceBookmakingPage, returnIfSelected(bookmaking))
       ua <- ua.set(LicenceServeAlcoholPage, returnIfSelected(serveAlcohol))
       ua <- ua.set(LicenceRegCertPage, returnIfSelected(regCert))
-      ua <- ua.set(NoOtherLicencesAndPermitsNIPage, if (returnIfSelected(noOtherLicencesAndPermits)) "1" else "0")
+      ua <- ua.set(NoOtherLicencesAndPermitsNIPage, returnIfSelected(noOtherLicencesAndPermits))
     } yield ua
   }
 }
