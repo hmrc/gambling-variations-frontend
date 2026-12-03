@@ -30,12 +30,12 @@ class NonStandardPeriodDatePagesSpec extends AnyFreeSpec with Matchers {
     }
 
     "must have the correct path" in {
-      NonStandardPeriodDate1Page.path mustBe (JsPath \ "nstpEndDate1")
+      NonStandardPeriodDate1Page.path mustBe (ReturnPeriodsSection.path \ "nstpEndDate1")
     }
 
     "must read and write LocalDate values correctly" in {
       val date = LocalDate.of(2026, 1, 1)
-      val json = Json.obj("nstpEndDate1" -> Json.toJson(date))
+      val json = Json.obj("returnPeriodsSection" -> Json.obj("nstpEndDate1" -> Json.toJson(date)))
 
       NonStandardPeriodDate1Page.path
         .asSingleJson(json)
@@ -50,12 +50,12 @@ class NonStandardPeriodDatePagesSpec extends AnyFreeSpec with Matchers {
     }
 
     "must have the correct path" in {
-      NonStandardPeriodDate2Page.path mustBe (JsPath \ "nstpEndDate2")
+      NonStandardPeriodDate2Page.path mustBe (ReturnPeriodsSection.path \ "nstpEndDate2")
     }
 
     "must read and write LocalDate values correctly" in {
       val date = LocalDate.of(2026, 2, 1)
-      val json = Json.obj("nstpEndDate2" -> Json.toJson(date))
+      val json = Json.obj("returnPeriodsSection" -> Json.obj("nstpEndDate2" -> Json.toJson(date)))
 
       NonStandardPeriodDate2Page.path
         .asSingleJson(json)
@@ -70,12 +70,12 @@ class NonStandardPeriodDatePagesSpec extends AnyFreeSpec with Matchers {
     }
 
     "must have the correct path" in {
-      NonStandardPeriodDate3Page.path mustBe (JsPath \ "nstpEndDate3")
+      NonStandardPeriodDate3Page.path mustBe (ReturnPeriodsSection.path \ "nstpEndDate3")
     }
 
     "must read and write LocalDate values correctly" in {
       val date = LocalDate.of(2026, 3, 1)
-      val json = Json.obj("nstpEndDate3" -> Json.toJson(date))
+      val json = Json.obj("returnPeriodsSection" -> Json.obj("nstpEndDate3" -> Json.toJson(date)))
 
       NonStandardPeriodDate3Page.path
         .asSingleJson(json)
@@ -90,12 +90,12 @@ class NonStandardPeriodDatePagesSpec extends AnyFreeSpec with Matchers {
     }
 
     "must have the correct path" in {
-      NonStandardPeriodDate4Page.path mustBe (JsPath \ "nstpEndDate4")
+      NonStandardPeriodDate4Page.path mustBe (ReturnPeriodsSection.path \ "nstpEndDate4")
     }
 
     "must read and write LocalDate values correctly" in {
       val date = LocalDate.of(2026, 4, 1)
-      val json = Json.obj("nstpEndDate4" -> Json.toJson(date))
+      val json = Json.obj("returnPeriodsSection" -> Json.obj("nstpEndDate4" -> Json.toJson(date)))
 
       NonStandardPeriodDate4Page.path
         .asSingleJson(json)
@@ -110,12 +110,12 @@ class NonStandardPeriodDatePagesSpec extends AnyFreeSpec with Matchers {
     }
 
     "must have the correct path" in {
-      NonStandardPeriodDate5Page.path mustBe (JsPath \ "nstpEndDate5")
+      NonStandardPeriodDate5Page.path mustBe (ReturnPeriodsSection.path \ "nstpEndDate5")
     }
 
     "must read and write LocalDate values correctly" in {
       val date = LocalDate.of(2026, 5, 1)
-      val json = Json.obj("nstpEndDate5" -> Json.toJson(date))
+      val json = Json.obj("returnPeriodsSection" -> Json.obj("nstpEndDate5" -> Json.toJson(date)))
 
       NonStandardPeriodDate5Page.path
         .asSingleJson(json)
@@ -130,12 +130,12 @@ class NonStandardPeriodDatePagesSpec extends AnyFreeSpec with Matchers {
     }
 
     "must have the correct path" in {
-      NonStandardPeriodDate6Page.path mustBe (JsPath \ "nstpEndDate6")
+      NonStandardPeriodDate6Page.path mustBe (ReturnPeriodsSection.path \ "nstpEndDate6")
     }
 
     "must read and write LocalDate values correctly" in {
       val date = LocalDate.of(2026, 6, 1)
-      val json = Json.obj("nstpEndDate6" -> Json.toJson(date))
+      val json = Json.obj("returnPeriodsSection" -> Json.obj("nstpEndDate6" -> Json.toJson(date)))
 
       NonStandardPeriodDate6Page.path
         .asSingleJson(json)
@@ -150,12 +150,12 @@ class NonStandardPeriodDatePagesSpec extends AnyFreeSpec with Matchers {
     }
 
     "must have the correct path" in {
-      NonStandardPeriodDate7Page.path mustBe (JsPath \ "nstpEndDate7")
+      NonStandardPeriodDate7Page.path mustBe (ReturnPeriodsSection.path \ "nstpEndDate7")
     }
 
     "must read and write LocalDate values correctly" in {
       val date = LocalDate.of(2026, 7, 1)
-      val json = Json.obj("nstpEndDate7" -> Json.toJson(date))
+      val json = Json.obj("returnPeriodsSection" -> Json.obj("nstpEndDate7" -> Json.toJson(date)))
 
       NonStandardPeriodDate7Page.path
         .asSingleJson(json)
@@ -170,12 +170,12 @@ class NonStandardPeriodDatePagesSpec extends AnyFreeSpec with Matchers {
     }
 
     "must have the correct path" in {
-      NonStandardPeriodDate8Page.path mustBe (JsPath \ "nstpEndDate8")
+      NonStandardPeriodDate8Page.path mustBe (ReturnPeriodsSection.path \ "nstpEndDate8")
     }
 
     "must read and write LocalDate values correctly" in {
       val date = LocalDate.of(2026, 8, 1)
-      val json = Json.obj("nstpEndDate8" -> Json.toJson(date))
+      val json = Json.obj("returnPeriodsSection" -> Json.obj("nstpEndDate8" -> Json.toJson(date)))
 
       NonStandardPeriodDate8Page.path
         .asSingleJson(json)
