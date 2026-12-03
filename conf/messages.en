@@ -1255,8 +1255,8 @@ premisesAddressEditAddress.heading = Enter the premises address
 premisesAddressEditAddress.addressLine1 = Address line 1
 premisesAddressEditAddress.addressLine2 = Address line 2
 premisesAddressEditAddress.townOrCity = Town or city
-premisesAddressEditAddress.county = 	County (optional)
-premisesAddressEditAddress.postcode = 	Postcode (optional)
+premisesAddressEditAddress.county = 	County
+premisesAddressEditAddress.postcode = 	Postcode
 
 premisesAddressConfirmPage.title = 	Review and confirm the premises address
 premisesAddressConfirmPage.heading = 	Review and confirm the premises address
