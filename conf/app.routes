@@ -11,6 +11,7 @@
 ->         /trading-details                             tradingdetails.Routes
 ->         /controlling-body-details                    controllingbodydetails.Routes
 ->         /return-periods                              returnperiods.Routes
+->         /group-member-details                        groupmemberdetails.Routes
 ->         /                                            cancellation.Routes
 
 GET        /                                            controllers.ChangeRegistrationDetailsController.onPageLoad()
