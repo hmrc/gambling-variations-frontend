@@ -160,7 +160,7 @@ class OtherLicencesAndPermitsGBControllerSpec extends SpecBase with MockitoSugar
         savedAnswersCaptor.getValue.get(LicenceLocalAuthorityPage).value mustEqual false
         savedAnswersCaptor.getValue.get(LicenceOnPremisesPage).value mustEqual true
         savedAnswersCaptor.getValue.get(LicencePrizeGamingPage).value mustEqual false
-        savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsGBPage).value mustEqual "0"
+        savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsGBPage).value mustEqual false
       }
     }
 
@@ -196,7 +196,7 @@ class OtherLicencesAndPermitsGBControllerSpec extends SpecBase with MockitoSugar
         savedAnswersCaptor.getValue.get(LicenceLocalAuthorityPage).value mustEqual false
         savedAnswersCaptor.getValue.get(LicenceOnPremisesPage).value mustEqual false
         savedAnswersCaptor.getValue.get(LicencePrizeGamingPage).value mustEqual false
-        savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsGBPage).value mustEqual "1"
+        savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsGBPage).value mustEqual true
       }
     }
 

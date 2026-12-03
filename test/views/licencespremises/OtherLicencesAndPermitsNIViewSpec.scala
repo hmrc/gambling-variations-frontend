@@ -52,7 +52,7 @@ class OtherLicencesAndPermitsNIViewSpec extends SpecBase {
           "bookmaking"                           -> true,
           "serveAlcohol"                         -> false,
           "regCert"                              -> true,
-          "noOtherLicencesAndPremisesNISelected" -> "0"
+          "noOtherLicencesAndPremisesNISelected" -> false
         )
       )
     )

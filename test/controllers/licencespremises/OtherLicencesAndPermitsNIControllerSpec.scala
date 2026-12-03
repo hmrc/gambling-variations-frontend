@@ -156,7 +156,7 @@ class OtherLicencesAndPermitsNIControllerSpec extends SpecBase with MockitoSugar
         savedAnswersCaptor.getValue.get(LicenceBookmakingPage).value mustEqual false
         savedAnswersCaptor.getValue.get(LicenceServeAlcoholPage).value mustEqual true
         savedAnswersCaptor.getValue.get(LicenceRegCertPage).value mustEqual false
-        savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsNIPage).value mustEqual "0"
+        savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsNIPage).value mustEqual false
       }
     }
 
@@ -190,7 +190,7 @@ class OtherLicencesAndPermitsNIControllerSpec extends SpecBase with MockitoSugar
         savedAnswersCaptor.getValue.get(LicenceBookmakingPage).value mustEqual false
         savedAnswersCaptor.getValue.get(LicenceServeAlcoholPage).value mustEqual false
         savedAnswersCaptor.getValue.get(LicenceRegCertPage).value mustEqual false
-        savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsNIPage).value mustEqual "1"
+        savedAnswersCaptor.getValue.get(NoOtherLicencesAndPermitsNIPage).value mustEqual true
       }
     }
 
