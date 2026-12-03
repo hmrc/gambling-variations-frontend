@@ -107,6 +107,14 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
           "Address line 1 must be 27 characters or less"
         config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.town mustBe
           "County must be 18 characters or less"
+
+        config.options.manualAddressEntryConfig.mandatoryFields mustBe Map(
+          "addressLine1" -> true,
+          "addressLine2" -> true,
+          "addressLine3" -> false,
+          "town"         -> false,
+          "postcode"     -> false
+        )
       }
     }
   }
@@ -199,6 +207,14 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
           "Address line 1 must be 27 characters or less"
         config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.town mustBe
           "County must be 18 characters or less"
+
+        config.options.manualAddressEntryConfig.mandatoryFields mustBe Map(
+          "addressLine1" -> true,
+          "addressLine2" -> true,
+          "addressLine3" -> false,
+          "town"         -> false,
+          "postcode"     -> false
+        )
 
       }
     }

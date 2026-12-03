@@ -71,9 +71,9 @@ class AddressLookupService @Inject() (
           mandatoryFields = Map(
             "addressLine1" -> true,
             "addressLine2" -> true,
-            "addressLine3" -> true,
+            "addressLine3" -> false,
             "town"         -> false,
-            "postcode"     -> true
+            "postcode"     -> false
           ),
           maxLengthErrorMessages = MaxLengthErrorMessages(
             en = ManualAddressEntryLineContent().messages,
