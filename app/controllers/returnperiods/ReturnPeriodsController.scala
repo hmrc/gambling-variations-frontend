@@ -308,10 +308,11 @@ class ReturnPeriodsController @Inject() (
 
     val hasChangedNonStandardDates =
       userAnswers
-        .get(NonStandardReturnPeriodsPage)
-        .contains(
-          NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates
-        )
+        .get(ReturnPeriodsChangesPage)
+        .contains(true) &&
+        userAnswers
+          .get(NonStandardPeriodDate1Page)
+          .isDefined
 
     val hasSubmitted =
       userAnswers
@@ -473,12 +474,13 @@ class ReturnPeriodsController @Inject() (
                       true
                     )
                   )
-                  .flatMap(
-                    _.set(
-                      ReturnPeriodsChangesPage,
-                      false
-                    )
-                  )
+                  .flatMap { answers =>
+                    if (answers.get(ReturnPeriodsChangesPage).isDefined) {
+                      scala.util.Success(answers)
+                    } else {
+                      answers.set(ReturnPeriodsChangesPage, false)
+                    }
+                  }
             }
 
           for {
