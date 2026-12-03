@@ -26,7 +26,7 @@ import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.libs.json.JsArray
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import queries.NewPartnersQuery
+import queries.{NewPartnersQuery, NewPartnersQueryFlags}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.PartnerUtils
@@ -83,20 +83,20 @@ class PartnerDetailsRemovePartnerYesNoController @Inject() (
             formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode, name))),
             wantToRemove =>
               if (!wantToRemove)
-                Future.successful(Redirect(navigator.nextPage(PartnerDetailsRemovePartnerYesNoPage(newIndex), mode, request.userAnswers)))
+                Future.successful(Redirect(controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None)))
               else
                 newIndex match {
                   case businessNumber: String =>
                     for {
                       updated <- Future.fromTry(request.userAnswers.set(PartnerDetailsChosenPartnerToRemovePage, businessNumber))
                       _       <- sessionRepository.set(updated)
-                    } yield Redirect(navigator.nextPage(PartnerDetailsRemovePartnerYesNoPage(newIndex), mode, updated))
+                    } yield Redirect(controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None))
 
                   case newPartnerIndex: Int =>
                     for {
                       updated <- Future.fromTry(removeNewPartner(request.userAnswers, newPartnerIndex))
                       _       <- sessionRepository.set(updated)
-                    } yield Redirect(navigator.nextPage(PartnerDetailsRemovePartnerYesNoPage(newPartnerIndex), mode, updated))
+                    } yield Redirect(controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None))
                 }
           )
     }
@@ -104,10 +104,16 @@ class PartnerDetailsRemovePartnerYesNoController @Inject() (
 
   private def removeNewPartner(userAnswers: UserAnswers, index: Int): Try[UserAnswers] = {
     val newPartners = userAnswers.get(NewPartnersQuery).getOrElse(JsArray())
+    val newPartnersFlags = userAnswers.get(NewPartnersQueryFlags).getOrElse(JsArray())
 
     if (index < 0 || index >= newPartners.value.size)
       Failure(new IndexOutOfBoundsException(s"No new partner at index $index"))
-    else
-      userAnswers.set(NewPartnersQuery, JsArray(newPartners.value.patch(index, Nil, 1)))
+    else {
+      for {
+        ua <- userAnswers.set(NewPartnersQuery, JsArray(newPartners.value.patch(index, Nil, 1)))
+        ua <- ua.set(NewPartnersQueryFlags, JsArray(newPartnersFlags.value.patch(index, Nil, 1)))
+      } yield ua
+    }
+
   }
 }
