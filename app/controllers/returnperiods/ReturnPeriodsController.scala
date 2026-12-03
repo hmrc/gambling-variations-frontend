@@ -441,7 +441,7 @@ class ReturnPeriodsController @Inject() (
                       .flatMap(
                         _.set(
                           ReturnPeriodsSubmittedPage,
-                          false
+                          true
                         )
                       )
                       .flatMap(
