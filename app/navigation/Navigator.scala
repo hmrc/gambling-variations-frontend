@@ -468,7 +468,7 @@ class Navigator @Inject() () {
 
   // Once a licence or permit brings the premises not covered question into scope, it is asked until it has been answered
   private def navigateLicenceChange(userAnswers: UserAnswers): Call =
-    if (userAnswers.hasLicencesOrPermits && userAnswers.backendFlagOption(LicencePremisesNotCoveredPage).isEmpty) {
+    if (userAnswers.hasLicencesOrPermits && userAnswers.get(LicencePremisesNotCoveredPage).isEmpty) {
       controllers.licencespremises.routes.PremisesNotCoveredYesNoController.onPageLoad()
     } else {
       controllers.licencespremises.routes.CheckLicencesAndPremisesController.onPageLoad()
@@ -651,9 +651,9 @@ class Navigator @Inject() () {
 
   private def navigateControllingBodyIsUkIncorporatedPage(userAnswers: UserAnswers): Call =
     (userAnswers.get(ControllingBodyBusinessTypePage), userAnswers.get(ControllingBodyIsUkIncorporatedPage)) match {
-      case (Some(Corporatebody), Some("1")) => controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()
-      case (Some(Corporatebody), Some("0")) => controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
-      case _                                => routes.SystemErrorController.onPageLoad()
+      case (Some(Corporatebody), Some(true))  => controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()
+      case (Some(Corporatebody), Some(false)) => controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
+      case _                                  => routes.SystemErrorController.onPageLoad()
     }
 }
 

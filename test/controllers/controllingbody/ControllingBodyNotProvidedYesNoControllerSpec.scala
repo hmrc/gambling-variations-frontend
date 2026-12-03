@@ -20,12 +20,14 @@ import base.SpecBase
 import forms.controllingbody.ControllingBodyNotProvidedYesNoFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
+import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
+import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.ControllingBodyNotProvidedYesNoPage
+import controllers.actions.ControllingBodyDetailsDataRequiredActionSpec.correspondenceSection
+import pages.controllingbody.{ControllingBodyDetailsPages, ControllingBodyIsRepMemSameAsCbPage, ControllingBodyNotProvidedYesNoPage, ControllingBodySection}
 import play.api.inject.bind
-import play.api.libs.json.Json
+import play.api.libs.json.{JsNull, JsValue, Json}
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -44,15 +46,19 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
   lazy val controllingBodyNotProvidedYesNoRoute =
     controllers.controllingbody.routes.ControllingBodyNotProvidedYesNoController.onPageLoad().url
 
-  private val baseAnswers =
-    UserAnswers(userAnswersId,
-                Json.obj(
-                  "controllingBodyDetails" -> Json.obj(
-                    "mgdRegNum"    -> userAnswersId,
-                    "businessName" -> "abc"
-                  )
-                )
-               )
+  private val representativeMemberName = LoadedGroupMembers.representativeMemberName
+
+  private val controllingBody =
+    LoadedControllingBody(userAnswersId,
+                          Json.obj(
+                            "controllingBodyDetails" -> Json.obj(
+                              "businessName" -> "abc"
+                            )
+                          )
+                         )
+
+  // The question names the representative member, who is named from the group members
+  private val baseAnswers = LoadedGroupMembers(controllingBody)
 
   "ControllingBodyNotProvidedYesNoController Controller" - {
 
@@ -76,7 +82,7 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
           view(
             form,
             NormalMode,
-            "abc"
+            representativeMemberName
           )(request, messages(application)).toString
       }
     }
@@ -104,8 +110,48 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
           view(
             form.fill(true),
             NormalMode,
-            "abc"
+            representativeMemberName
           )(request, messages(application)).toString
+      }
+    }
+
+    "must name the member flagged as the representative member, also when it has left the group" in {
+
+      val application =
+        applicationBuilder(userAnswers = Some(LoadedGroupMembers.withOtherMemberFirst(controllingBody))).build()
+
+      running(application) {
+        val request = FakeRequest(GET, controllingBodyNotProvidedYesNoRoute)
+
+        val result = route(application, request).value
+
+        val view = application.injector.instanceOf[ControllingBodyNotProvidedYesNoView]
+
+        status(result) mustEqual OK
+        contentAsString(result) mustEqual view(form, NormalMode, representativeMemberName)(request, messages(application)).toString
+      }
+    }
+
+    Seq(GET, POST).foreach { method =>
+      s"must redirect to the system error page for a $method when the representative member has no name" in {
+
+        val noRepresentativeMemberName = LoadedGroupMembers.withoutRepresentativeMember(controllingBody)
+        val mockSessionRepository = mock[SessionRepository]
+
+        val application =
+          applicationBuilder(userAnswers = Some(noRepresentativeMemberName))
+            .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+            .build()
+
+        running(application) {
+          val request = FakeRequest(method, controllingBodyNotProvidedYesNoRoute).withFormUrlEncodedBody(("value", "true"))
+
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+          verify(mockSessionRepository, never()).set(any())
+        }
       }
     }
 
@@ -167,6 +213,85 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
       }
     }
 
+    "when the representative member is chosen as the controlling body" - {
+
+      // A controlling body of its own with every detail the section holds, as loaded from the backend
+      val loadedAnswers = LoadedGroupMembers(
+        LoadedControllingBody(
+          userAnswersId,
+          Json.obj(
+            "controllingBodyDetails" -> (Json.obj(
+              "isRepMemSameAsCb"       -> false,
+              "typeOfControllingBody"  -> 1,
+              "businessPartnerNumber"  -> "0100053091",
+              "dateOfJoining"          -> "2013-02-01",
+              "dateOfLeaving"          -> "2023-03-01",
+              "soleProprietor"         -> Json.obj("title" -> "Mx", "firstName" -> "First", "lastName" -> "Last"),
+              "businessName"           -> "abc",
+              "tradingName"            -> "Trading name",
+              "dateOfBirth"            -> "1998-06-24",
+              "nino"                   -> "AB123456C",
+              "isUkIncorporated"       -> false,
+              "dateOfIncorporation"    -> "2020-02-15",
+              "crn"                    -> "12345678",
+              "countryOfIncorporation" -> "Spain",
+              "foreignCorporateRef"    -> "foreignCorporateRef",
+              "utr"                    -> "5202020208",
+              "vrn"                    -> "127207785"
+            ) ++ correspondenceSection)
+          )
+        )
+      )
+
+      def submit(value: Boolean): UserAnswers = {
+        val mockSessionRepository = mock[SessionRepository]
+        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+
+        val application =
+          applicationBuilder(userAnswers = Some(loadedAnswers))
+            .overrides(
+              bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+              bind[SessionRepository].toInstance(mockSessionRepository)
+            )
+            .build()
+
+        running(application) {
+          val result =
+            route(application, FakeRequest(POST, controllingBodyNotProvidedYesNoRoute).withFormUrlEncodedBody(("value", value.toString))).value
+
+          status(result) mustEqual SEE_OTHER
+          val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
+          verify(mockSessionRepository).set(captor.capture())
+          captor.getValue
+        }
+      }
+
+      "must have every page of the details loaded in the fixture" in {
+        ControllingBodyDetailsPages.all.filterNot(page => loadedAnswers.original.get[JsValue](page.path).isDefined) mustBe empty
+      }
+
+      "must record the representative member as the controlling body and remove the details of the current one on yes" in {
+        val savedAnswers = submit(true)
+
+        savedAnswers.get(ControllingBodyIsRepMemSameAsCbPage).value mustBe true
+        ControllingBodyDetailsPages.all.filter(page => page.path.asSingleJson(savedAnswers.data).isDefined) mustBe empty
+
+        // The details loaded from the backend stay in the original answers, and each removal is asserted over them
+        val changes = savedAnswers.changes(ControllingBodySection)
+        ControllingBodyDetailsPages.all.foreach { page =>
+          savedAnswers.original.get[JsValue](page.path) mustBe defined
+          page.path.asSingleJson(changes).toOption.value mustBe JsNull
+        }
+      }
+
+      "must keep the current controlling body and its details on no" in {
+        val savedAnswers = submit(false)
+
+        savedAnswers.get(ControllingBodyIsRepMemSameAsCbPage).value mustBe false
+        savedAnswers.changes(ControllingBodySection) mustBe Json.obj()
+      }
+    }
+
     "must return a Bad Request and errors when invalid data is submitted" in {
 
       val application =
@@ -191,7 +316,7 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
           view(
             boundForm,
             NormalMode,
-            "abc"
+            representativeMemberName
           )(request, messages(application)).toString
       }
     }

@@ -282,14 +282,14 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
           Json.obj(
             "licencesPremisesSection" -> Json.obj(
               "mgdRegNum"             -> mgdRegNum,
-              "haveGamblingLicenceNo" -> "1",
+              "haveGamblingLicenceNo" -> true,
               "gamblingLicenceNo"     -> licenceNumber,
-              "heldByLandlord"        -> "1",
-              "clubLicence"           -> "1",
-              "clubPremises"          -> "1",
-              "prizeGaming"           -> "0",
-              "bingo"                 -> "1",
-              "premisesNotCovered"    -> "1",
+              "heldByLandlord"        -> true,
+              "clubLicence"           -> true,
+              "clubPremises"          -> true,
+              "prizeGaming"           -> false,
+              "bingo"                 -> true,
+              "premisesNotCovered"    -> true,
               "premisesDetails"       -> Json.toJson(PremisesDetailsResponse(Some(2), Seq(premises, premises)))
             )
           )
@@ -310,10 +310,10 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
 
       "must read the yes/no answers from the backend flags" in {
         val answers = emptyUserAnswers
-          .set(LicenceHeldByLandlordPage, "0")
+          .set(LicenceHeldByLandlordPage, false)
           .success
           .value
-          .set(LicencePremisesNotCoveredPage, "1")
+          .set(LicencePremisesNotCoveredPage, true)
           .success
           .value
           .set(LicencesPremisesPage, ByPost)
@@ -351,30 +351,15 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
           userAnswersId,
           Json.obj(
             "licencesPremisesSection" -> Json.obj(
-              "heldByLandlord"     -> "0",
-              "clubLicence"        -> "0",
-              "bingo"              -> "0",
-              "premisesNotCovered" -> "0"
+              "heldByLandlord"     -> false,
+              "clubLicence"        -> false,
+              "bingo"              -> false,
+              "premisesNotCovered" -> false
             )
           )
         )
 
         CheckLicencesAndPremisesViewModel.from(answers) mustEqual viewModel()
-      }
-
-      "must throw an exception when a backend flag is neither 1 nor 0" in {
-        Seq(
-          LicenceHeldByLandlordPage,
-          LicencePremisesNotCoveredPage,
-          OtherLicencesAndPermitsGB.mappedValuesWithPages(clubMachine),
-          OtherLicencesAndPermitsNI.mappedValuesWithPages(bingo)
-        ).foreach { page =>
-          val answers = emptyUserAnswers.set(page, "Yes").success.value
-
-          an[IllegalArgumentException] mustBe thrownBy {
-            CheckLicencesAndPremisesViewModel.from(answers)
-          }
-        }
       }
 
       "must default to no answers when the section is empty" in {

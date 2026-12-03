@@ -18,7 +18,7 @@ package controllers.controllingbody
 
 import base.SpecBase
 import forms.controllingbody.RemoveControllingBodyFaxNumberFormProvider
-import models.{ContactDetails, NormalMode, UserAnswers}
+import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
@@ -26,6 +26,7 @@ import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.inject.bind
+import play.api.libs.json.JsNull
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -51,14 +52,11 @@ class RemoveControllingBodyFaxNumberControllerSpec extends SpecBase with Mockito
     routes.RemoveControllingBodyFaxNumberController.onSubmit().url
 
   private val userAnswersWithoutFaxNumber: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
+    LoadedControllingBody(userAnswersId)
 
   private val userAnswersWithFaxNumber: UserAnswers =
     userAnswersWithoutFaxNumber
-      .set(ControllingBodyFaxNumberPage, faxNumber)
+      .setOriginal(ControllingBodyFaxNumberPage, faxNumber)
       .success
       .value
 
@@ -104,42 +102,6 @@ class RemoveControllingBodyFaxNumberControllerSpec extends SpecBase with Mockito
         status(result) mustEqual OK
         contentAsString(result) mustEqual
           view(form.fill(false), NormalMode, faxNumber)(request, messages(application)).toString
-      }
-    }
-
-    "must show the fax number as stored by the controlling body details loader" in {
-
-      // The loader stores the whole correspondence section as one object, and the page must find the fax number in it
-      val correspondenceDetails = ContactDetails(
-        mgdRegNumber          = userAnswersId,
-        nameLine1             = None,
-        nameLine2             = None,
-        correspondenceAddress = None,
-        additionalInformation = None,
-        iomOrCiFlag           = None,
-        contactNumber         = None,
-        faxNumber             = Some(faxNumber),
-        emailAddr             = Some(emailAddress)
-      )
-
-      val userAnswers =
-        userAnswersWithoutFaxNumber
-          .set(ControllingBodyCorrespondenceSectionPage, correspondenceDetails)
-          .success
-          .value
-
-      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
-
-      running(application) {
-        val request = FakeRequest(GET, removeControllingBodyFaxNumberRoute)
-
-        val result = route(application, request).value
-
-        val view = application.injector.instanceOf[RemoveControllingBodyFaxNumberView]
-
-        status(result) mustEqual OK
-        contentAsString(result) mustEqual
-          view(form, NormalMode, faxNumber)(request, messages(application)).toString
       }
     }
 
@@ -265,6 +227,9 @@ class RemoveControllingBodyFaxNumberControllerSpec extends SpecBase with Mockito
         savedAnswers.get(ControllingBodySubmittedPage).value mustEqual true
         savedAnswers.get(ControllingBodyChangesPage).value mustEqual true
         savedAnswers.get(ControllingBodyFaxNumberPage) mustEqual None
+        // The value loaded from the backend stays in the original answers, and the removal is asserted over it
+        savedAnswers.original.get[String](ControllingBodyFaxNumberPage.path).value mustEqual faxNumber
+        (savedAnswers.changes(ControllingBodySection) \ "controllingBodyDetails" \ "correspondenceSection" \ "faxNumber").get mustBe JsNull
         savedAnswers.get(ControllingBodyEmailPage).value mustEqual emailAddress
       }
     }

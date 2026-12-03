@@ -19,7 +19,7 @@ package viewmodels.checkAnswers.controllingbody
 import base.SpecBase
 import controllers.controllingbody.routes
 import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership, Partnership, Soleproprietor, Unincorporatedbody}
-import models.{Address, ContactDetails, ContactNumber, SoleProprietorName}
+import models.{Address, ContactNumber, SoleProprietorName}
 import org.jsoup.Jsoup
 import pages.ControllingBodyVATScreenerPage
 import pages.controllingbody.*
@@ -617,21 +617,8 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
     "from user answers" - {
 
       "must read the controlling body details as stored by the data required action and the screens" in {
-        val correspondence = ContactDetails(
-          mgdRegNumber          = mgdRegNum,
-          nameLine1             = None,
-          nameLine2             = None,
-          correspondenceAddress = Some(address),
-          additionalInformation = Some("4th floor, CMC Building"),
-          iomOrCiFlag           = None,
-          contactNumber         = Some(ContactNumber(Some("0191 202 2500"), Some("07890 123 456"))),
-          faxNumber             = Some("020 7844 4444"),
-          emailAddr             = Some("abc.def@gmail.com")
-        )
-
         val answers = (for {
-          answers <- emptyUserAnswers.set(ControllingBodySectionPage, mgdRegNum)
-          answers <- answers.set(ControllingBodyBusinessTypePage, Corporatebody)
+          answers <- emptyUserAnswers.set(ControllingBodyBusinessTypePage, Corporatebody)
           answers <- answers.set(ControllingBodyBusinessNamePage, "Corporate Body CB Inc")
           answers <- answers.set(ControllingBodySoleProprietorPage, SoleProprietorName("Mr", "Allan", None, "Warren"))
           answers <- answers.set(ControllingBodyDateOfBirthPage, LocalDate.of(1980, 4, 1))
@@ -639,7 +626,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
           answers <- answers.set(ControllingBodyTradingNamePage, "Controlling Traders")
           answers <- answers.set(ControllingBodyAddNINumberYesNoPage, true)
           answers <- answers.set(ControllingBodyNinoPage, "QQ123456C")
-          answers <- answers.set(ControllingBodyIsUkIncorporatedPage, "0")
+          answers <- answers.set(ControllingBodyIsUkIncorporatedPage, false)
           answers <- answers.set(ControllingBodyCountryOfIncorporationPage, "Spain")
           answers <- answers.set(ControllingBodyForeignCorpRefPage, "ES123")
           answers <- answers.set(ControllingBodyDateOfIncorporationPage, LocalDate.of(2000, 1, 1))
@@ -647,7 +634,11 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
           answers <- answers.set(ControllingBodyUtrPage, "1234567890")
           answers <- answers.set(ControllingBodyVATScreenerPage, true)
           answers <- answers.set(ControllingBodyVrnPage, "123456789")
-          answers <- answers.set(ControllingBodyCorrespondenceSectionPage, correspondence)
+          answers <- answers.set(ControllingBodyAddressPage, address)
+          answers <- answers.set(ControllingBodyAdditionalInfoPage, "4th floor, CMC Building")
+          answers <- answers.set(ControllingBodyContactDetailsPage, ContactNumber(Some("0191 202 2500"), Some("07890 123 456")))
+          answers <- answers.set(ControllingBodyFaxNumberPage, "020 7844 4444")
+          answers <- answers.set(ControllingBodyEmailPage, "abc.def@gmail.com")
           answers <- answers.set(ControllingBodyAdditionalAddressInformationYesNoPage, true)
           answers <- answers.set(ControllingBodyAddFaxNumberYesNoPage, false)
           answers <- answers.set(ControllingBodyAddEmailAddressYesNoPage, true)
@@ -665,25 +656,13 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         )
       }
 
-      "must read a UK incorporated flag of 1 as yes and treat blank values as missing" in {
+      "must read the UK incorporated flag and treat blank values as missing" in {
         val answers = (for {
-          answers <- emptyUserAnswers.set(ControllingBodyIsUkIncorporatedPage, "1")
+          answers <- emptyUserAnswers.set(ControllingBodyIsUkIncorporatedPage, true)
           answers <- answers.set(ControllingBodyUtrPage, " ")
           answers <- answers.set(ControllingBodyTradingNamePage, "")
-          answers <- answers.set(
-                       ControllingBodyCorrespondenceSectionPage,
-                       ContactDetails(
-                         mgdRegNum,
-                         None,
-                         None,
-                         Some(address.copy(address1 = " ")),
-                         None,
-                         None,
-                         Some(ContactNumber(Some(" "), None)),
-                         None,
-                         None
-                       )
-                     )
+          answers <- answers.set(ControllingBodyAddressPage, address.copy(address1 = " "))
+          answers <- answers.set(ControllingBodyContactDetailsPage, ContactNumber(Some(" "), None))
         } yield answers).success.value
 
         val viewModel = CheckControllingBodyDetailsViewModel.from(answers)

@@ -23,21 +23,8 @@ import javax.inject.Inject
 
 class ControllingBodyBusinessUKIncorporatedFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[String] =
+  def apply(): Form[Boolean] =
     Form(
-      "value" -> text("controllingBodyBusinessUKIncorporated.error.required")
-        .transform[String](
-          {
-            case "true"  => "1"
-            case "false" => "0"
-            case other   => other
-          },
-          {
-            case "1"   => "true"
-            case "0"   => "false"
-            case other => other
-          }
-        )
-        .verifying("error.boolean", value => Set("1", "0").contains(value))
+      "value" -> boolean("controllingBodyBusinessUKIncorporated.error.required")
     )
 }

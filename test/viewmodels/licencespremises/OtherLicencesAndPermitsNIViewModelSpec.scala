@@ -40,11 +40,11 @@ class OtherLicencesAndPermitsNIViewModelSpec extends SpecBase {
       Json.obj(
         "licencesPremisesSection" -> Json.obj(
           "mgdRegNum"    -> "XGM000001761",
-          "amusement"    -> "1",
-          "bingo"        -> "0",
-          "bookmaking"   -> "0",
-          "serveAlcohol" -> "1",
-          "regCert"      -> "0"
+          "amusement"    -> true,
+          "bingo"        -> false,
+          "bookmaking"   -> false,
+          "serveAlcohol" -> true,
+          "regCert"      -> false
         )
       )
     )

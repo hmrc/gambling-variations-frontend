@@ -19,9 +19,9 @@ package controllers.controllingbody
 import controllers.actions.*
 import controllers.routes
 import forms.controllingbody.ControllingBodyNotProvidedYesNoFormProvider
-import models.Mode
+import models.{Mode, UserAnswers}
 import navigation.Navigator
-import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyChangesPage, ControllingBodyNotProvidedYesNoPage}
+import pages.controllingbody.{ControllingBodyChangesPage, ControllingBodyDetailsPages, ControllingBodyIsRepMemSameAsCbPage, ControllingBodyNotProvidedYesNoPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -31,6 +31,7 @@ import views.html.controllingbody.ControllingBodyNotProvidedYesNoView
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
+import scala.util.{Success, Try}
 
 class ControllingBodyNotProvidedYesNoController @Inject() (
   override val messagesApi: MessagesApi,
@@ -38,6 +39,8 @@ class ControllingBodyNotProvidedYesNoController @Inject() (
   navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
+  requireGroupMembers: GroupMembersDataRequiredAction,
+  loadedAnswers: LoadedAnswersAction,
   requireData: ControllingBodyDetailsDataRequiredAction,
   formProvider: ControllingBodyNotProvidedYesNoFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -48,21 +51,26 @@ class ControllingBodyNotProvidedYesNoController @Inject() (
 
   val form: Form[Boolean] = formProvider()
 
+  // The question names the representative member, whose name is loaded by the Group Members section
+  private val loadData = authorise andThen getData andThen requireGroupMembers andThen loadedAnswers andThen requireData
+
   def onPageLoad(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen requireData) { implicit request =>
-
-      val businessName = request.userAnswers.get(ControllingBodyBusinessNamePage).getOrElse("")
-      val preparedForm = request.userAnswers.get(ControllingBodyNotProvidedYesNoPage) match {
-        case None        => form
-        case Some(value) => form.fill(value)
-      }
-
-      Ok(view(preparedForm, mode, businessName))
+    loadData { implicit request =>
+      RepresentativeMember
+        .name(request.userAnswers)
+        .map { businessName =>
+          val preparedForm = request.userAnswers.get(ControllingBodyNotProvidedYesNoPage) match {
+            case None        => form
+            case Some(value) => form.fill(value)
+          }
+          Ok(view(preparedForm, mode, businessName))
+        }
+        .getOrElse(Redirect(routes.SystemErrorController.onPageLoad()))
     }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
-    request.userAnswers
-      .get(ControllingBodyBusinessNamePage)
+  def onSubmit(mode: Mode): Action[AnyContent] = loadData.async { implicit request =>
+    RepresentativeMember
+      .name(request.userAnswers)
       .map { businessName =>
         form
           .bindFromRequest()
@@ -71,7 +79,8 @@ class ControllingBodyNotProvidedYesNoController @Inject() (
             value =>
               for {
                 updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyNotProvidedYesNoPage, value))
-                finalAnswer    <- Future.fromTry(updatedAnswers.set(ControllingBodyChangesPage, value))
+                changedAnswers <- Future.fromTry(updatedAnswers.set(ControllingBodyChangesPage, value))
+                finalAnswer    <- Future.fromTry(if (value) withRepresentativeMemberAsControllingBody(changedAnswers) else Success(changedAnswers))
                 _              <- sessionRepository.set(finalAnswer)
               } yield Redirect(navigator.nextPage(ControllingBodyNotProvidedYesNoPage, mode, finalAnswer))
           )
@@ -80,4 +89,10 @@ class ControllingBodyNotProvidedYesNoController @Inject() (
         Future.successful(Redirect(routes.SystemErrorController.onPageLoad()))
       }
   }
+
+  // Yes makes the representative member the controlling body, so the details of the current controlling body are removed
+  private def withRepresentativeMemberAsControllingBody(answers: UserAnswers): Try[UserAnswers] =
+    ControllingBodyDetailsPages.all.foldLeft(answers.set(ControllingBodyIsRepMemSameAsCbPage, true)) { (updatedAnswers, page) =>
+      updatedAnswers.flatMap(_.remove(page))
+    }
 }
