@@ -885,6 +885,180 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
         }
       }
 
+      "must display modified non-standard dates after changes are submitted" in {
+
+        val modifiedDates = Seq(
+          LocalDate.of(2027, 5, 31),
+          LocalDate.of(2027, 8, 31),
+          LocalDate.of(2027, 11, 30),
+          LocalDate.of(2028, 2, 29),
+          LocalDate.of(2028, 5, 31),
+          LocalDate.of(2028, 8, 31),
+          LocalDate.of(2028, 11, 30),
+          LocalDate.of(2029, 2, 28)
+        )
+
+        val answers =
+          userAnswersNonStandardReturnPeriods
+            .set(
+              NonStandardReturnPeriodsPage,
+              NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates
+            )
+            .success
+            .value
+            .set(ReturnPeriodsChangesPage, true)
+            .success
+            .value
+            .set(ReturnPeriodsSubmittedPage, true)
+            .success
+            .value
+            .set(NonStandardPeriodDate1Page, modifiedDates(0))
+            .success
+            .value
+            .set(NonStandardPeriodDate2Page, modifiedDates(1))
+            .success
+            .value
+            .set(NonStandardPeriodDate3Page, modifiedDates(2))
+            .success
+            .value
+            .set(NonStandardPeriodDate4Page, modifiedDates(3))
+            .success
+            .value
+            .set(NonStandardPeriodDate5Page, modifiedDates(4))
+            .success
+            .value
+            .set(NonStandardPeriodDate6Page, modifiedDates(5))
+            .success
+            .value
+            .set(NonStandardPeriodDate7Page, modifiedDates(6))
+            .success
+            .value
+            .set(NonStandardPeriodDate8Page, modifiedDates(7))
+            .success
+            .value
+
+        val application =
+          applicationBuilder(
+            userAnswers = Some(answers)
+          ).build()
+
+        running(application) {
+
+          val request =
+            FakeRequest(GET, returnPeriodsRoute)
+
+          val result =
+            route(application, request).value
+
+          val expectedPeriods =
+            gamblingReturnPeriods.copy(
+              nstpEndDate1 = Some(modifiedDates(0)),
+              nstpEndDate2 = Some(modifiedDates(1)),
+              nstpEndDate3 = Some(modifiedDates(2)),
+              nstpEndDate4 = Some(modifiedDates(3)),
+              nstpEndDate5 = Some(modifiedDates(4)),
+              nstpEndDate6 = Some(modifiedDates(5)),
+              nstpEndDate7 = Some(modifiedDates(6)),
+              nstpEndDate8 = Some(modifiedDates(7))
+            )
+
+          val viewModel =
+            NonStandardReturnPeriodsViewModel
+              .from(expectedPeriods)(messages(application))
+              .value
+
+          val view =
+            application.injector
+              .instanceOf[NonStandardReturnPeriodsView]
+
+          val form =
+            nonStandardForm.fill(
+              NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates
+            )
+
+          status(result) mustEqual OK
+
+          contentAsString(result) mustEqual
+            view(
+              form,
+              viewModel,
+              NormalMode,
+              gamblingDutiesEnquiries(application)
+            )(
+              request,
+              messages(application)
+            ).toString
+        }
+      }
+
+      "must display original non-standard dates when changes have not been submitted" in {
+
+        val modifiedDate =
+          LocalDate.of(2027, 5, 31)
+
+        val answers =
+          userAnswersNonStandardReturnPeriods
+            .set(
+              NonStandardReturnPeriodsPage,
+              NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates
+            )
+            .success
+            .value
+            .set(
+              ReturnPeriodsSubmittedPage,
+              false
+            )
+            .success
+            .value
+            .set(
+              NonStandardPeriodDate1Page,
+              modifiedDate
+            )
+            .success
+            .value
+
+        val application =
+          applicationBuilder(
+            userAnswers = Some(answers)
+          ).build()
+
+        running(application) {
+
+          val request =
+            FakeRequest(GET, returnPeriodsRoute)
+
+          val result =
+            route(application, request).value
+
+          val viewModel =
+            NonStandardReturnPeriodsViewModel
+              .from(gamblingReturnPeriods)(messages(application))
+              .value
+
+          val view =
+            application.injector
+              .instanceOf[NonStandardReturnPeriodsView]
+
+          val form =
+            nonStandardForm.fill(
+              NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates
+            )
+
+          status(result) mustEqual OK
+
+          contentAsString(result) mustEqual
+            view(
+              form,
+              viewModel,
+              NormalMode,
+              gamblingDutiesEnquiries(application)
+            )(
+              request,
+              messages(application)
+            ).toString
+        }
+      }
+
       "must save the answer and redirect to the next page when valid data is submitted" in {
 
         val mockSessionRepository = mockedSessionRepository
