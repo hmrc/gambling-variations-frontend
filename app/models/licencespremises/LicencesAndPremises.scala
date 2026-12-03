@@ -16,8 +16,8 @@
 
 package models.licencespremises
 
-import models.BackendFlag.flagFormat
-import play.api.libs.json.{Json, OWrites, Reads}
+import models.BackendFlag
+import play.api.libs.json.{Format, Json, OWrites, Reads}
 
 case class LicencesAndPremises(mgdRegNumber: String,
                                haveGamblingLicenceNo: Option[Boolean],
@@ -40,7 +40,9 @@ case class LicencesAndPremises(mgdRegNumber: String,
                               )
 
 object LicencesAndPremises {
-  // The backend sends the flags as "1" or "0", and they are written back the same way
+  // The backend represents booleans using "1" or "0"
+  implicit val backendFlagFormat: Format[Boolean] = BackendFlag.flagFormat
+
   implicit val reads: Reads[LicencesAndPremises] = Json.reads[LicencesAndPremises]
   implicit val writes: OWrites[LicencesAndPremises] = Json.writes[LicencesAndPremises]
 }
