@@ -17,7 +17,7 @@
 package pages
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
-import pages.returnperiods.GamblingReturnPeriodsPage
+import pages.returnperiods.{GamblingReturnPeriodsPage, ReturnPeriodsSection}
 import play.api.libs.json.JsPath
 
 class GamblingReturnPeriodsPageSpec extends AnyFreeSpec with Matchers {
@@ -29,8 +29,7 @@ class GamblingReturnPeriodsPageSpec extends AnyFreeSpec with Matchers {
     }
 
     "must have a path corresponding to its name" in {
-      val expectedPath: JsPath =
-        JsPath \ "gamblingReturnPeriods"
+      val expectedPath: JsPath = ReturnPeriodsSection.path \ "gamblingReturnPeriods"
 
       GamblingReturnPeriodsPage.path mustBe expectedPath
     }

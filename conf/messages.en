@@ -152,6 +152,12 @@ declaration.group.link = You can view Excise Notice 452 for more information on 
 declaration.group.p2 = I confirm that all the group members and the controlling body, if appropriate, meet the conditions for a Machine Games Duty group.
 declaration.submit = Declare and submit
 
+changesSubmitted.panel.title = Changes submitted
+changesSubmitted.panel.p1 = Your reference is
+changesSubmitted.heading = What happens next
+changesSubmitted.p1 = We are reviewing your changes and will notify you if there are any issues.
+changesSubmitted.p2 = It may take up to 48 hours for HMRC to approve your changes.
+
 soleProprietorName.title = 	What is the sole proprietor’s name?
 soleProprietorName.heading = What is the sole proprietor’s name?
 soleProprietorName.title.label = Title
@@ -1516,6 +1522,7 @@ returnPeriods.nonStandard.column2 = End date
 returnPeriods.nonStandard.pastTable.caption = Past non-standard return periods
 returnPeriods.nonStandard.upcomingTable.caption = Upcoming non-standard return periods
 returnPeriods.nonStandard.switchToStandard.hint = The end dates will be the last day of {0}, {1}, {2} and {3}
+returnPeriods.nonStandard.switchToStandard.youDoNot.p1 = You do not have any upcoming non-standard return periods.
 
 returnPeriods.nonStandard.checkYourAnswersLabel = Your non-standard return periods
 returnPeriods.nonStandard.error.required = Select what you want to do when your last non-standard return period ends

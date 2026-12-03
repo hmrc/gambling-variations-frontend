@@ -17,6 +17,7 @@
 package controllers.businessaddress
 
 import base.SpecBase
+import base.UserAnswersExtension.withLoadedSection
 import controllers.routes
 import forms.businessaddress.BusinessAddressAdditionalInfoFormProvider
 import models.{NormalMode, UserAnswers}
@@ -24,9 +25,9 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import pages.businessaddress.BusinessAddressAdditionalInformationPage
+import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressSection}
+import play.api.data.Form
 import play.api.inject.bind
-import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -37,23 +38,10 @@ import scala.concurrent.Future
 
 class BusinessAddressAdditionalInfoControllerSpec extends SpecBase with MockitoSugar {
 
-  def onwardRoute = Call("GET", "/foo")
-
-  val formProvider = new BusinessAddressAdditionalInfoFormProvider()
-  val form = formProvider()
-
-  val noAnswers =
-    UserAnswers(
-      userAnswersId,
-      Json.obj("businessAddressSection" -> Json.obj("mgdRegNum" -> userAnswersId))
-    )
-
-  val data: JsObject = Json.obj(
-    "businessAddressSection" -> Json.obj(
-      "mgdRegNum"                                       -> userAnswersId,
-      BusinessAddressAdditionalInformationPage.toString -> "jlkjfdlkjsls"
-    )
-  )
+  private def onwardRoute = Call("GET", "/foo")
+  private val form: Form[String] = (new BusinessAddressAdditionalInfoFormProvider())()
+  private val noAnswers: UserAnswers = UserAnswers(userAnswersId).withLoadedSection(BusinessAddressSection)
+  private val additionalInfo = "additionalInfo"
 
   lazy val busAddRoute: String =
     controllers.businessaddress.routes.BusinessAddressAdditionalInfoController.onPageLoad().url
@@ -79,7 +67,12 @@ class BusinessAddressAdditionalInfoControllerSpec extends SpecBase with MockitoS
 
     "must populate the view on a GET when the question has previously been answered" in {
 
-      val userAnswers = UserAnswers(userAnswersId, data)
+      val userAnswers =
+        UserAnswers(userAnswersId)
+          .set(BusinessAddressAdditionalInformationPage, additionalInfo)
+          .success
+          .value
+          .withLoadedSection(BusinessAddressSection)
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -92,7 +85,7 @@ class BusinessAddressAdditionalInfoControllerSpec extends SpecBase with MockitoS
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual
-          view(form.fill("jlkjfdlkjsls"), NormalMode)(request, messages(application)).toString
+          view(form.fill(additionalInfo), NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -115,7 +108,7 @@ class BusinessAddressAdditionalInfoControllerSpec extends SpecBase with MockitoS
 
         val request =
           FakeRequest(POST, busAddRoute)
-            .withFormUrlEncodedBody("businessAddressAdditionalInfo" -> "jlkjfdlkjsls")
+            .withFormUrlEncodedBody("businessAddressAdditionalInfo" -> additionalInfo)
 
         val result = route(application, request).value
 
@@ -146,7 +139,7 @@ class BusinessAddressAdditionalInfoControllerSpec extends SpecBase with MockitoS
       running(application) {
         val request =
           FakeRequest(POST, busAddRoute)
-            .withFormUrlEncodedBody(("businessAddressAdditionalInfo", "jlkjfdlkjsls"))
+            .withFormUrlEncodedBody(("businessAddressAdditionalInfo", additionalInfo))
 
         val result = route(application, request).value
 

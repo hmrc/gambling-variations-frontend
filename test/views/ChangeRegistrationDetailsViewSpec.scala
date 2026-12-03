@@ -44,7 +44,7 @@ class ChangeRegistrationDetailsViewSpec extends SpecBase {
     ChangeRegistrationDetailsViewModel(
       mgdRegNumber      = mgdRegNum,
       managementHomeUrl = managementHomeUrl,
-      submitUrl         = routes.DeclarationController.onPageLoad().url,
+      submitUrl         = routes.DeclareAndSubmitController.onPageLoad().url,
       sections          = sections
     )
 
@@ -180,7 +180,7 @@ class ChangeRegistrationDetailsViewSpec extends SpecBase {
 
         button.size mustEqual 1
         button.text mustEqual "Submit changes"
-        button.attr("href") mustEqual routes.DeclarationController.onPageLoad().url
+        button.attr("href") mustEqual routes.DeclareAndSubmitController.onPageLoad().url
       }
     }
 
