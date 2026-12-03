@@ -90,7 +90,7 @@ class MgdTradeDetailsDataRequiredActionImpl @Inject() (
   private def setMgdTradeDetails(mgdTradeDetails: MgdTradeDetails, answers: UserAnswers): Try[UserAnswers] = {
     logger.info("Setting User Answers for Mgd Trade Details")
 
-    val loadedAnswers = answers.withSectionLoaded(ExistingPartnerDetailsSection, Instant.now(clock))
+    val loadedAnswers = answers.withSectionLoaded(TradingDetailsSection, Instant.now(clock))
 
     val previousRegs =
       mgdTradeDetails.previousMgdRegistrationNumbers
