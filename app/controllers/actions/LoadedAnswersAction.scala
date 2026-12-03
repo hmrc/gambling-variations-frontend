@@ -23,7 +23,7 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 // Hands the answers that one section loader has loaded on to the loader of another section, for a screen that shows
-// data from both: `requireBusinessName andThen loadedAnswers andThen requireData`
+// data from both: `requireGroupMembers andThen loadedAnswers andThen requireData`
 class LoadedAnswersAction @Inject() (implicit val executionContext: ExecutionContext) extends ActionTransformer[DataRequest, OptionalDataRequest] {
 
   override protected def transform[A](request: DataRequest[A]): Future[OptionalDataRequest[A]] =

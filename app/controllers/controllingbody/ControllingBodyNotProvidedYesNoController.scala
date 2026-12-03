@@ -39,7 +39,7 @@ class ControllingBodyNotProvidedYesNoController @Inject() (
   navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
-  requireBusinessName: BusinessNameDataRequiredAction,
+  requireGroupMembers: GroupMembersDataRequiredAction,
   loadedAnswers: LoadedAnswersAction,
   requireData: ControllingBodyDetailsDataRequiredAction,
   formProvider: ControllingBodyNotProvidedYesNoFormProvider,
@@ -51,8 +51,8 @@ class ControllingBodyNotProvidedYesNoController @Inject() (
 
   val form: Form[Boolean] = formProvider()
 
-  // The question names the representative member, whose name is loaded by the Business Name section
-  private val loadData = authorise andThen getData andThen requireBusinessName andThen loadedAnswers andThen requireData
+  // The question names the representative member, whose name is loaded by the Group Members section
+  private val loadData = authorise andThen getData andThen requireGroupMembers andThen loadedAnswers andThen requireData
 
   def onPageLoad(mode: Mode): Action[AnyContent] =
     loadData { implicit request =>
