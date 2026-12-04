@@ -24,7 +24,7 @@ import models.{OriginalAnswers, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
-import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsBusinessNamePage}
+import pages.groupmemberdetails.{ExistingMemberDetailsSection, MemberDetailsBusinessNamePage}
 import play.api.http.Status.INTERNAL_SERVER_ERROR
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.Results.*
@@ -44,9 +44,10 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
   class Harness(sessionRepository: SessionRepository, gamblingConnector: GamblingConnector)
       extends GroupMemberDetailsDataRequiredActionImpl(sessionRepository, gamblingConnector, clock) {
     def callRefine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = load(businessPartnerNumber, request)
+    def callNewMember[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = loadNewMember(request)
   }
 
-  private val section = GroupMemberDetailsSection(businessPartnerNumber)
+  private val section = ExistingMemberDetailsSection(businessPartnerNumber)
 
   "GroupMemberDetails DataRequiredAction" - {
 
@@ -160,7 +161,7 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
         when(gamblingConnector.getMemberDetails(any(), any())(any())) thenReturn Future(memberDetails)
         val action = new Harness(sessionRepository, gamblingConnector)
 
-        val otherSection = GroupMemberDetailsSection("0200053091")
+        val otherSection = ExistingMemberDetailsSection("0200053091")
         val otherData = Json.obj(
           "faxNumber"                 -> "01632 960001",
           "groupMemberDetailsSection" -> Json.obj("0200053091" -> Json.obj("businessName" -> "Other Member Ltd"))
@@ -202,10 +203,131 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
         result.map { req =>
           req.userAnswers.get(MemberDetailsBusinessNamePage(businessPartnerNumber)) mustBe Some("Renamed Ltd")
           req.userAnswers.hasChanges(section) mustBe true
-          req.userAnswers.isLoaded(GroupMemberDetailsSection("0200053091")) mustBe true
+          req.userAnswers.isLoaded(ExistingMemberDetailsSection("0200053091")) mustBe true
         }
       }
+
+      "redirect to SystemError when existing member details cannot be saved" in {
+
+        val request = FakeRequest()
+        val sessionRepository = mock[SessionRepository]
+        val gamblingConnector = mock[GamblingConnector]
+
+        when(sessionRepository.set(any())) thenReturn Future(false)
+        when(gamblingConnector.getMemberDetails(any(), any())(any())) thenReturn Future(memberDetails)
+
+        val action = new Harness(sessionRepository, gamblingConnector)
+
+        val result: Either[Result, DataRequest[AnyContent]] =
+          action
+            .callRefine(
+              OptionalDataRequest(request, mgdRegNum, None)
+            )
+            .futureValue
+
+        result mustBe Left(
+          Redirect(controllers.routes.SystemErrorController.onPageLoad())
+        )
+
+        verify(gamblingConnector, times(1))
+          .getMemberDetails(eqTo(mgdRegNum), eqTo(businessPartnerNumber))(any())
+
+        verify(sessionRepository, times(1)).set(any())
+      }
     }
+
+    "when adding a new group member" - {
+
+      "initialise and save empty UserAnswers when no UserAnswers exist" in {
+
+        val request = FakeRequest()
+        val sessionRepository = mock[SessionRepository]
+        val gamblingConnector = mock[GamblingConnector]
+
+        when(sessionRepository.set(any())) thenReturn Future(true)
+
+        val action = new Harness(sessionRepository, gamblingConnector)
+
+        val result: Either[Result, DataRequest[AnyContent]] =
+          action
+            .callNewMember(
+              OptionalDataRequest(request, mgdRegNum, None)
+            )
+            .futureValue
+
+        result.isRight mustBe true
+
+        result.map { req =>
+          req.request mustBe request
+          req.userAnswers.id mustBe mgdRegNum
+          req.userAnswers.original.data mustBe Json.obj()
+          req.userAnswers.modified.data mustBe Json.obj()
+        }
+
+        verify(sessionRepository, times(1)).set(any())
+        verify(gamblingConnector, never).getMemberDetails(any(), any())(any())
+      }
+
+      "reuse existing UserAnswers without making a backend call" in {
+
+        val request = FakeRequest()
+        val sessionRepository = mock[SessionRepository]
+        val gamblingConnector = mock[GamblingConnector]
+
+        val existingAnswers = UserAnswers(mgdRegNum)
+          .set(
+            MemberDetailsBusinessNamePage(0),
+            "New Member Ltd"
+          )
+          .success
+          .value
+
+        val action = new Harness(sessionRepository, gamblingConnector)
+
+        val result: Either[Result, DataRequest[AnyContent]] =
+          action
+            .callNewMember(
+              OptionalDataRequest(request, mgdRegNum, Some(existingAnswers))
+            )
+            .futureValue
+
+        result mustBe Right(DataRequest(request, mgdRegNum, existingAnswers))
+
+        result.map { req =>
+          req.userAnswers.get(MemberDetailsBusinessNamePage(0)) mustBe
+            Some("New Member Ltd")
+        }
+
+        verify(sessionRepository, never).set(any())
+        verify(gamblingConnector, never).getMemberDetails(any(), any())(any())
+      }
+
+      "redirect to SystemError when empty UserAnswers cannot be saved" in {
+
+        val request = FakeRequest()
+        val sessionRepository = mock[SessionRepository]
+        val gamblingConnector = mock[GamblingConnector]
+
+        when(sessionRepository.set(any())) thenReturn Future(false)
+
+        val action = new Harness(sessionRepository, gamblingConnector)
+
+        val result: Either[Result, DataRequest[AnyContent]] =
+          action
+            .callNewMember(
+              OptionalDataRequest(request, mgdRegNum, None)
+            )
+            .futureValue
+
+        result mustBe Left(
+          Redirect(controllers.routes.SystemErrorController.onPageLoad())
+        )
+
+        verify(sessionRepository, times(1)).set(any())
+        verify(gamblingConnector, never).getMemberDetails(any(), any())(any())
+      }
+    }
+
   }
 }
 

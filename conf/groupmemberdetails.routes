@@ -1,0 +1,5 @@
+GET     /business-name/:index       controllers.groupmemberdetails.GroupMemberBusinessNameController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /business-name/:index       controllers.groupmemberdetails.GroupMemberBusinessNameController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-business-name/:index        controllers.groupmemberdetails.GroupMemberBusinessNameController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-business-name/:index        controllers.groupmemberdetails.GroupMemberBusinessNameController.onSubmit(index: String, mode: Mode = CheckMode)

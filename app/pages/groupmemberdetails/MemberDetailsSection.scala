@@ -19,12 +19,15 @@ package pages.groupmemberdetails
 import models.Section
 import play.api.libs.json.JsPath
 
-// The details of one existing member of the group, under the member's business partner number. The backend returns the
-// details of one member at a time, and they are loaded when a screen of the member is first opened, so each member is
-// a section of its own. The group members section (DTR-9627) holds the list of the members.
-final case class GroupMemberDetailsSection(businessPartnerNumber: String) extends Section {
+trait MemberDetailsSection extends Section
 
-  val key: String = s"groupMemberDetails/$businessPartnerNumber"
+case object NewMemberDetailsSection extends MemberDetailsSection {
+  override def key: String = "newGroupMemberDetails"
+}
+
+final case class ExistingMemberDetailsSection(businessPartnerNumber: String) extends MemberDetailsSection {
+
+  override def key: String = s"groupMemberDetails/$businessPartnerNumber"
 
   override def path: JsPath = JsPath \ "groupMemberDetailsSection" \ businessPartnerNumber
 }
