@@ -668,3 +668,11 @@ controllingBodyForeignCorpRef.change.hidden = cy: What is the controlling body�
 controllingBodyRemoveVATRegistrationNumber.title = cy: Are you sure you want to remove this controlling body’s VAT registration number?
 controllingBodyRemoveVATRegistrationNumber.heading = cy: Are you sure you want to remove {0} as this controlling body’s VAT registration number?
 controllingBodyRemoveVATRegistrationNumber.error.required = cy: Select yes if you want to remove this controlling body’s VAT registration number
+
+memberTradingName.title = Beth yw enw masnachu aelod y grŵp?
+memberTradingName.heading = Beth yw enw masnachu aelod y grŵp?
+memberTradingName.checkYourAnswersLabel = Enw masnachu
+memberTradingName.error.required = Nodwch enw masnachu aelod y grŵp
+memberTradingName.error.invalid = Mae’n rhaid i enw masnachu aelod y grŵp gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau, blaenslaesau neu fylchau yn unig
+memberTradingName.error.length = Mae’n rhaid i enw masnachu aelod y grŵp fod yn 100 o gymeriadau neu lai
+memberTradingName.change.hidden = enw masnachu aelod y grŵp
