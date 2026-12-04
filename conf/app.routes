@@ -10,6 +10,7 @@
 ->         /correspondence-details                      correspondencedetails.Routes
 ->         /trading-details                             tradingdetails.Routes
 ->         /controlling-body-details                    controllingbodydetails.Routes
+->         /group-member-details                        groupmemberdetails.Routes
 ->         /return-periods                              returnperiods.Routes
 ->         /                                            cancellation.Routes
 

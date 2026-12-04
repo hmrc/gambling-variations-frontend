@@ -1,0 +1,5 @@
+GET        /:businessPartnerNumber/trading-name-yes-no     controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(businessPartnerNumber: String, remove: Boolean = false)
+POST       /:businessPartnerNumber/trading-name-yes-no     controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(businessPartnerNumber: String, remove: Boolean = false)
+
+GET        /:businessPartnerNumber/remove-trading-name     controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(businessPartnerNumber: String, remove: Boolean = true)
+POST       /:businessPartnerNumber/remove-trading-name     controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(businessPartnerNumber: String, remove: Boolean = true)
