@@ -24,7 +24,6 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.correspondencedetails.CorrespondenceAddressIsleMOrChannelFlagPage
 import pages.licencespremises.*
 import play.api.i18n.Messages
 import play.api.inject.bind
@@ -126,7 +125,7 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
 
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
         savedAnswersCaptor.getValue.get(PremisesPage).get.premises.head mustBe address
-        savedAnswersCaptor.getValue.get(CorrespondenceAddressIsleMOrChannelFlagPage).value mustBe true
+        savedAnswersCaptor.getValue.get(PremisesAddressIsleMOrChannelFlagPage).value mustBe true
         savedAnswersCaptor.getValue.get(LicencesPremisesDetailsChangesPage).value mustBe true
         savedAnswersCaptor.getValue.get(LicencesPremisesDetailsSubmittedPage).value mustBe true
         savedAnswersCaptor.getValue.get(PremisesAddressIndexPage) mustBe None

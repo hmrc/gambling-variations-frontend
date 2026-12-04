@@ -116,11 +116,12 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
 
       "must show the no licences message and continue to find premises address when online is selected without any premises" in {
         val vm = viewModel(provideAddressesAnswer = Some(Online))
-
+        val continueUrl = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index = None).url
         vm.premisesDetailsRequiredMessage mustBe Some("checkLicenceAndPremises.noLicences.p1")
-        vm.continueUrl mustEqual "#"
+        vm.continueUrl mustEqual continueUrl
         valueText(rowFor(vm, "checkLicenceAndPremises.addressesOnline")) mustEqual "0 premises"
-        hrefs(rowFor(vm, "checkLicenceAndPremises.addressesOnline")) mustEqual Seq("#")
+        hrefs(rowFor(vm, "checkLicenceAndPremises.addressesOnline")) mustEqual
+          Seq(continueUrl)
       }
 
       "must show the premises count and continue to change registration details when premises have been provided" in {
@@ -203,7 +204,7 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
         val vm = viewModel(licencesAndPermitsNI = Seq(regCert), hasPremisesNotCovered = true, provideAddressesAnswer = Some(Online))
 
         vm.premisesDetailsRequiredMessage mustBe Some("checkLicenceAndPremises.premisesNotCovered.p1")
-        vm.continueUrl mustEqual "#"
+        vm.continueUrl mustEqual  controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index = None).url
       }
 
       "must not show a message when premises are not covered and have been provided online" in {
