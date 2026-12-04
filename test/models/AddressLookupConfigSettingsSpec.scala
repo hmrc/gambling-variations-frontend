@@ -17,6 +17,7 @@
 package models
 
 import models.addresslookup.*
+import models.addresslookup.labels.AddressLookupSectionLabels
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.{JsSuccess, JsValue, Json}
@@ -33,10 +34,10 @@ class AddressLookupConfigSettingsSpec extends AnyWordSpec with Matchers {
     )
 
     val manualAddressEntryConfig = ManualAddressEntryConfig(
-      line1MaxLength = 35,
-      line2MaxLength = 35,
-      line3MaxLength = 35,
-      townMaxLength  = 35,
+      line1MaxLength = 27,
+      line2MaxLength = 27,
+      line3MaxLength = 27,
+      townMaxLength  = 18,
       mandatoryFields = Map(
         "addressLine1" -> true,
         "addressLine2" -> true,
@@ -79,12 +80,12 @@ class AddressLookupConfigSettingsSpec extends AnyWordSpec with Matchers {
     )
 
     val editPageLabels = EditPageLabels(
-      title         = "Enter the correspondence address",
-      heading       = "Enter the correspondence address",
-      line1Label    = "Address line 1",
-      line2Label    = "Address line 2",
-      line3Label    = "Town or city",
-      townLabel     = "County (optional)",
+      title         = Some("Enter the correspondence address"),
+      heading       = Some("Enter the correspondence address"),
+      line1Label    = Some("Address line 1"),
+      line2Label    = Some("Address line 2"),
+      line3Label    = Some("Town or city"),
+      townLabel     = Some("County (optional)"),
       postcodeLabel = Some("Postcode"),
       countryLabel  = None,
       submitLabel   = Some("Continue")
@@ -92,34 +93,40 @@ class AddressLookupConfigSettingsSpec extends AnyWordSpec with Matchers {
 
     val labelContent = AddressLookupLabelContent(
       appLevelLabels = AppLevelLabels(navTitle = "Manage your gambling variation"),
-      selectPageLabels = SelectPageLabels(
-        title               = "Select the correspondence address",
-        heading             = "Select the correspondence address",
-        headingWithPostcode = "Select the correspondence address",
-        proposalListLabel   = "Select an address",
-        submitLabel         = "Continue",
-        searchAgainLinkText = "Search again",
-        editAddressLinkText = "Enter the address manually"
+      selectPageLabels = Some(
+        SelectPageLabels(
+          title               = Some("Select the correspondence address"),
+          heading             = Some("Select the correspondence address"),
+          headingWithPostcode = Some("Select the correspondence address"),
+          proposalListLabel   = Some("Select an address"),
+          submitLabel         = Some("Continue"),
+          searchAgainLinkText = Some("Search again"),
+          editAddressLinkText = Some("Enter the address manually")
+        )
       ),
-      lookupPageLabels = LookupPageLabels(
-        title                      = "Enter the correspondence address",
-        heading                    = "Enter the correspondence address",
-        filterLabel                = "Property name or number (optional)",
-        postcodeLabel              = "Postcode",
-        submitLabel                = "Find address",
-        noResultsFoundMessage      = "No addresses found",
-        resultLimitExceededMessage = "Too many addresses found",
-        manualAddressLinkText      = "Enter the address manually"
+      lookupPageLabels = Some(
+        LookupPageLabels(
+          title                      = Some("Enter the correspondence address"),
+          heading                    = Some("Enter the correspondence address"),
+          filterLabel                = Some("Property name or number (optional)"),
+          postcodeLabel              = Some("Postcode"),
+          submitLabel                = Some("Find address"),
+          noResultsFoundMessage      = Some("No addresses found"),
+          resultLimitExceededMessage = Some("Too many addresses found"),
+          manualAddressLinkText      = Some("Enter the address manually")
+        )
       ),
-      confirmPageLabels = ConfirmPageLabels(
-        title               = "Confirm the correspondence address",
-        heading             = "Review and confirm",
-        submitLabel         = "Confirm address",
-        searchAgainLinkText = "Search again",
-        changeLinkText      = "Change"
+      confirmPageLabels = Some(
+        ConfirmPageLabels(
+          title               = Some("Confirm the correspondence address"),
+          heading             = Some("Review and confirm"),
+          submitLabel         = Some("Confirm address"),
+          searchAgainLinkText = Some("Search again"),
+          changeLinkText      = Some("Change")
+        )
       ),
-      editPageLabels = editPageLabels,
-      international  = International(editPageLabels = editPageLabels)
+      editPageLabels = Some(editPageLabels),
+      international  = Some(International(editPageLabels = editPageLabels))
     )
 
     val labels = AddressLookupLabels(en = labelContent, cy = labelContent)

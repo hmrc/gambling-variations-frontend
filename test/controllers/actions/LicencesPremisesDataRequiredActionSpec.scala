@@ -18,9 +18,9 @@ package controllers.actions
 
 import base.SpecBase
 import connectors.GamblingConnector
-import models.licencespremises.{LicencesAndPremises, PremisesDetails, PremisesDetailsResponse}
+import models.licencespremises.{LicencesAndPremises, Premises}
 import models.requests.{DataRequest, OptionalDataRequest}
-import models.{OriginalAnswers, UserAnswers}
+import models.{Address, OriginalAnswers, UserAnswers}
 import org.mockito.ArgumentMatchers.*
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
@@ -181,14 +181,13 @@ object LicencesPremisesDataRequiredActionSpec {
   val now: Instant = Instant.parse("2026-11-10T09:00:00Z")
   val clock: Clock = Clock.fixed(now, ZoneOffset.UTC)
 
-  private val premises = PremisesDetails(
-    mgdRegNumber = "XGM000001761",
-    address1     = Some("1 Test Street"),
-    address2     = Some("Testville"),
-    address3     = None,
-    address4     = None,
-    postcode     = Some("AA1 1AA"),
-    systemDate   = Some(LocalDate.of(2026, 9, 21))
+  private val address = Address(
+    address1 = "1 Test Street",
+    address2 = Some("Testville"),
+    address3 = None,
+    address4 = None,
+    postcode = Some("AA1 1AA"),
+    country  = None
   )
 
   val licencesAndPremises: LicencesAndPremises = LicencesAndPremises(
@@ -209,7 +208,7 @@ object LicencesPremisesDataRequiredActionSpec {
     amusement             = Some("1"),
     serveAlcohol          = Some("0"),
     premisesNotCovered    = Some("1"),
-    premisesDetails       = Some(PremisesDetailsResponse(totalRows = Some(1), premises = Seq(premises)))
+    premisesDetails       = Some(Premises(Seq(address)))
   )
 
   // Every item is optional apart from the registration number
@@ -235,8 +234,7 @@ object LicencesPremisesDataRequiredActionSpec {
       "serveAlcohol"          -> "0",
       "premisesNotCovered"    -> "1",
       "premisesDetails" -> Json.obj(
-        "totalRows" -> 1,
-        "premises"  -> Json.arr(Json.toJson(premises))
+        "premises" -> Json.arr(Json.toJson(address))
       )
     )
   )

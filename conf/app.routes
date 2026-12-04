@@ -39,6 +39,3 @@ GET        /declaration                                 controllers.DeclareAndSu
 POST       /declaration                                 controllers.DeclareAndSubmitController.onSubmit()
 
 GET        /changes-submitted                           controllers.ChangesSubmittedController.onPageLoad()
-
-GET        /address-lookup                              controllers.AddressLookupController.initialise()
-GET        /address-lookup/callback                     controllers.AddressLookupController.callback(id: String)

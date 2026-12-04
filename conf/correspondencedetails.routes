@@ -8,6 +8,9 @@ POST       /email-address                                    controllers.corresp
 GET        /name                             controllers.correspondencedetails.CorrespondenceNameController.onPageLoad(mode: Mode = NormalMode)
 POST       /name                             controllers.correspondencedetails.CorrespondenceNameController.onSubmit(mode: Mode = NormalMode)
 
+GET        /address-lookup                          controllers.correspondencedetails.CorrespondenceAddressLookupController.initialise()
+GET        /address-lookup/callback                 controllers.correspondencedetails.CorrespondenceAddressLookupController.callback(id: String)
+
 GET        /additional-name                             controllers.correspondencedetails.CorrespondenceAdditionalNameController.onPageLoad(mode: Mode = NormalMode)
 POST       /additional-name                             controllers.correspondencedetails.CorrespondenceAdditionalNameController.onSubmit(mode: Mode = NormalMode)
 

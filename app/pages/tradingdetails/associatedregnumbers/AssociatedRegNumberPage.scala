@@ -17,7 +17,7 @@
 package pages.tradingdetails.associatedregnumbers
 
 import pages.tradingdetails.TradingDetailsSection
-import pages.{FlagPage, QuestionPage}
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
 case object AssociatedRegNumberPage extends FlagPage[String] {

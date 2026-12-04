@@ -20,7 +20,7 @@ import play.api.libs.json.JsPath
 import org.scalatestplus.play.PlaySpec
 import pages.businessaddress.BusinessAddressIsleMOrChannelFlagPage
 
-class BusinessAddressIsleMOrChannelFlagPageSpec extends PlaySpec {
+class BusinessAddressCorrespondenceAddressIsleMOrChannelFlagPageSpec extends PlaySpec {
 
   "BusinessAddressIsleMOrChannelFlagPage" must {
 
