@@ -668,3 +668,45 @@ controllingBodyForeignCorpRef.change.hidden = cy: What is the controlling body�
 controllingBodyRemoveVATRegistrationNumber.title = cy: Are you sure you want to remove this controlling body’s VAT registration number?
 controllingBodyRemoveVATRegistrationNumber.heading = cy: Are you sure you want to remove {0} as this controlling body’s VAT registration number?
 controllingBodyRemoveVATRegistrationNumber.error.required = cy: Select yes if you want to remove this controlling body’s VAT registration number
+
+changeRegistrationDetails.caption = Newid manylion cofrestru
+changeBusinessName.title.corporatebody = Beth yw enw''r corff corfforaethol?
+changeBusinessName.error.required.corporatebody = Nodwch enw''r corff corfforaethol
+changeBusinessName.error.invalid.corporatebody = Mae''n rhaid i enw''r corff corfforaethol gynnwys y llythrennau a i z, y rhifau 0 i 9, bylchau, cysylltnodau a chollnodau yn unig
+changeBusinessName.error.length.corporatebody = Mae''n rhaid i enw''r corff corfforaethol fod yn 160 o gymeriadau neu lai
+
+changeBusinessName.title.soleproprietor = Beth yw enw''r berchnogaeth unigol?
+soleProprietorName.title.label = Teitl
+soleProprietorName.firstName.label = Enw cyntaf
+soleProprietorName.middleName.label = Enwau canol (dewisol)
+soleProprietorName.lastName.label = Enw olaf
+
+soleProprietorName.error.title.required = Nodwch deitl y berchnogaeth unigol
+soleProprietorName.error.title.invalid = Mae''n rhaid i deitl y berchnogaeth unigol gynnwys y llythrennau a i z, collnodau, cysylltnodau neu fylchau yn unig
+soleProprietorName.error.title.length = Mae''n rhaid i deitl y berchnogaeth unigol fod yn 20 o gymeriadau neu lai
+soleProprietorName.error.firstName.required = Nodwch enw cyntaf y berchnogaeth unigol
+soleProprietorName.error.firstName.invalid = Rhaid i enw cyntaf y berchnogaeth unigol gynnwys dim ond y llythrennau a i z, rhifau 0 i 9, bylchau, cysylltnodau a chollnodau
+soleProprietorName.error.firstName.length = Rhaid i enw cyntaf y berchnogaeth unigol fod yn 100 o gymeriadau neu lai
+soleProprietorName.error.middleName.invalid = Rhaid i enwau canol y berchnogaeth unigol gynnwys dim ond y llythrennau a i z, rhifau 0 i 9, bylchau, cysylltnodau a chollnodau
+soleProprietorName.error.middleName.length = Mae''n rhaid i enwau canol y berchnogaeth unigol fod yn 100 o gymeriadau neu lai
+soleProprietorName.error.lastName.required = Nodwch enw olaf y berchnogaeth unigol
+soleProprietorName.error.lastName.invalid = Rhaid i enw olaf y berchnogaeth unigol gynnwys dim ond y llythrennau a i z, rhifau 0 i 9, bylchau, cysylltnodau a chollnodau
+soleProprietorName.error.lastName.length = Rhaid i enw olaf y berchnogaeth unigol fod yn 100 o gymeriadau neu lai
+
+changeBusinessName.title.llp = Beth yw enw''r bartneriaeth atebolrwydd cyfyngedig?
+changeBusinessName.heading.llp = Beth yw enw''r bartneriaeth atebolrwydd cyfyngedig?
+changeBusinessName.error.required.llp = Nodwch enw''r bartneriaeth atebolrwydd cyfyngedig
+changeBusinessName.error.invalid.llp = Mae''n rhaid i enw''r bartneriaeth atebolrwydd cyfyngedig gynnwys y llythrennau a i z, y rhifau 0 i 9, ampersandau (&), collnodau, cromfachau, comas, ebychnodau, cysylltnodau, blaenslaesau a bylchau yn unig
+changeBusinessName.error.length.llp = Mae''n rhaid i enw''r bartneriaeth atebolrwydd cyfyngedig fod yn 160 o gymeriadau neu lai
+
+changeBusinessName.title.unincorporatedbody = Beth yw enw''r corff anghorfforedig?
+changeBusinessName.error.required.unincorporatedbody = Nodwch enw''r corff anghorfforedig
+changeBusinessName.error.invalid.unincorporatedbody = Mae''n rhaid i enw''r corff anghorfforedig gynnwys y llythrennau a i z, y rhifau 0 i 9, bylchau, cysylltnodau a chollnodau yn unig
+changeBusinessName.error.length.unincorporatedbody = Mae''n rhaid i enw''r corff anghorfforedig fod yn 160 o gymeriadau neu lai
+
+changeBusinessName.title.partnership = Beth yw enw''r bartneriaeth?
+changeBusinessName.error.required.partnership = Nodwch enw''r bartneriaeth
+changeBusinessName.error.invalid.partnership = Mae''n rhaid i enw''r bartneriaeth gynnwys y llythrennau a i z, y rhifau 0 i 9, ampersandau (&), collnodau, cromfachau, comas, ebychnodau, cysylltnodau, blaenslaesau a bylchau yn unig
+changeBusinessName.error.length.partnership = Mae''n rhaid i enw''r bartneriaeth fod yn 34 o gymeriadau neu lai
+
+
