@@ -214,10 +214,19 @@
         }
         }
 
-        @govukButton(
-            ButtonViewModel(
+        @if(viewModel.addAnotherPartner){
+            @govukButton(
+                ButtonViewModel(
                 messages("site.continue")
             )
         )
+        } else {
+            <a href="@controllers.routes.ChangeRegistrationDetailsController.onPageLoad()"
+               class="govuk-button" data-module="govuk-button" data-govuk-button-init="">
+                Continue
+            </a>
+        }
+
+
     }
 }
