@@ -325,7 +325,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
         ExistingPartnerDetailsSection,
         NewPartnerDetailsSection
       )
-    
+
     "PartnerDetailsRemovePartnerYesNo Controller" - {
 
       "must return OK and the correct view for a GET" in {

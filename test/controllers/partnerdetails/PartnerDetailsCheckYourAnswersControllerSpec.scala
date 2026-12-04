@@ -20,12 +20,13 @@ import base.SpecBase
 import controllers.businesscontactdetails.LoadedPartnerDetails
 import controllers.routes
 import models.BusinessType.Soleproprietor
-import models.{NormalMode, UserAnswers}
+import models.{ModifiedAnswers, NormalMode, UserAnswers}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{ExistingPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
+import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
 import play.api.inject.bind
+import play.api.libs.json.{JsObject, Json}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
@@ -68,6 +69,30 @@ class PartnerDetailsCheckYourAnswersControllerSpec extends SpecBase with Mockito
 
           status(result) mustEqual OK
           contentAsString(result) mustEqual view(expectedViewModel)(request, messages(application)).toString
+        }
+      }
+
+      "must redirect to PartnerDetailsController when all mandatory fields have been filled" in {
+        val repository = mock[SessionRepository]
+        when(repository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+
+        val completeAnswers =
+          LoadedPartnerDetails.apply(mgdRegNumber, cleanedDataExistingPartners(partnerDetailsBusinessType = 4), ExistingPartnerDetailsSection)
+        val application = applicationBuilder(userAnswers = Some(completeAnswers))
+          .overrides(bind[SessionRepository].toInstance(repository))
+          .build()
+
+        running(application) {
+          val request = FakeRequest(POST,
+                                    controllers.partnerdetails.routes.PartnerDetailsCheckYourAnswersController
+                                      .onContinue(businessNumber1)
+                                      .url
+                                   )
+
+          val result = route(application, request).value
+
+          redirectLocation(result).value mustEqual controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None).url
+
         }
       }
 
@@ -169,6 +194,32 @@ class PartnerDetailsCheckYourAnswersControllerSpec extends SpecBase with Mockito
         }
       }
 
+      "must redirect to PartnerDetailsController when all mandatory fields have been filled" in {
+        val repository = mock[SessionRepository]
+        when(repository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+
+        val completeAnswers = LoadedPartnerDetails
+          .apply(mgdRegNumber, cleanedDataNewPartners(businessType = 4), ExistingPartnerDetailsSection)
+          .copy(modified = ModifiedAnswers(cleanedDataNewPartners(businessType = 4)))
+
+        val application = applicationBuilder(userAnswers = Some(completeAnswers))
+          .overrides(bind[SessionRepository].toInstance(repository))
+          .build()
+
+        running(application) {
+          val request = FakeRequest(POST,
+                                    controllers.partnerdetails.routes.PartnerDetailsCheckYourAnswersController
+                                      .onContinue(newPartnersIndex1.toString)
+                                      .url
+                                   )
+
+          val result = route(application, request).value
+
+          redirectLocation(result).value mustEqual controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None).url
+
+        }
+      }
+
       "must redirect to SystemError for a GET if no existing data is found" in {
 
         val application = applicationBuilder(userAnswers = None).build()
@@ -185,6 +236,30 @@ class PartnerDetailsCheckYourAnswersControllerSpec extends SpecBase with Mockito
     }
 
     "invalid index" - {
+
+      "must redirect to SystemError for an invalid index" in {
+
+        val repository = mock[SessionRepository]
+        when(repository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+
+        val completeAnswers = LoadedPartnerDetails.apply(mgdRegNumber, cleanedDataNewPartnersRouting(businessType = 1), ExistingPartnerDetailsSection)
+        val application = applicationBuilder(userAnswers = Some(completeAnswers))
+          .overrides(bind[SessionRepository].toInstance(repository))
+          .build()
+
+        running(application) {
+          val request = FakeRequest(POST,
+                                    controllers.partnerdetails.routes.PartnerDetailsCheckYourAnswersController
+                                      .onContinue("100")
+                                      .url
+                                   )
+
+          val result = route(application, request).value
+
+          redirectLocation(result).value mustEqual routes.SystemErrorController.onPageLoad().url
+
+        }
+      }
 
       "must redirect to SystemError for a negative index" in {
 

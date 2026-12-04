@@ -2147,6 +2147,7 @@ class NavigatorSpec extends SpecBase {
         // Date of joining
 
         "should route PartnerDetailsDateOfJoiningPage to PartnerDetailsAddNationalInsuranceNumberYesNoController when the business type is Soleproprietor" in {
+
           navigator.nextPage(PartnerDetailsDateOfJoiningPage(newPartnersIndex1),
                              NormalMode,
                              UserAnswers(mgdRegNumber, cleanedDataNewPartnersRouting(businessType = 1))
