@@ -284,11 +284,18 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
         }
       }
 
-      "must keep the current controlling body and its details on no" in {
+      "must remove the details of the current controlling body on no, so that the new one is added from empty screens" in {
         val savedAnswers = submit(false)
 
+        // The flag is only changed on the check page, and here it stays false as loaded
         savedAnswers.get(ControllingBodyIsRepMemSameAsCbPage).value mustBe false
-        savedAnswers.changes(ControllingBodySection) mustBe Json.obj()
+        ControllingBodyDetailsPages.all.filter(page => page.path.asSingleJson(savedAnswers.data).isDefined) mustBe empty
+
+        val changes = savedAnswers.changes(ControllingBodySection)
+        ControllingBodyDetailsPages.all.foreach { page =>
+          savedAnswers.original.get[JsValue](page.path) mustBe defined
+          page.path.asSingleJson(changes).toOption.value mustBe JsNull
+        }
       }
     }
 

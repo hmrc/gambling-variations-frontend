@@ -80,7 +80,7 @@ class ControllingBodyNotProvidedYesNoController @Inject() (
               for {
                 updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyNotProvidedYesNoPage, value))
                 changedAnswers <- Future.fromTry(updatedAnswers.set(ControllingBodyChangesPage, value))
-                finalAnswer    <- Future.fromTry(if (value) withRepresentativeMemberAsControllingBody(changedAnswers) else Success(changedAnswers))
+                finalAnswer    <- Future.fromTry(withoutCurrentControllingBody(changedAnswers, value))
                 _              <- sessionRepository.set(finalAnswer)
               } yield Redirect(navigator.nextPage(ControllingBodyNotProvidedYesNoPage, mode, finalAnswer))
           )
@@ -90,9 +90,13 @@ class ControllingBodyNotProvidedYesNoController @Inject() (
       }
   }
 
-  // Yes makes the representative member the controlling body, so the details of the current controlling body are removed
-  private def withRepresentativeMemberAsControllingBody(answers: UserAnswers): Try[UserAnswers] =
-    ControllingBodyDetailsPages.all.foldLeft(answers.set(ControllingBodyIsRepMemSameAsCbPage, true)) { (updatedAnswers, page) =>
+  // The details of the current controlling body are removed on both answers. Yes makes the representative member the
+  // controlling body. No starts the journey to add a new controlling body, whose screens must not show the details of
+  // the current one, and the flag stays false until the new details are complete on the check page.
+  private def withoutCurrentControllingBody(answers: UserAnswers, representativeMemberIsControllingBody: Boolean): Try[UserAnswers] = {
+    val flagged = if (representativeMemberIsControllingBody) answers.set(ControllingBodyIsRepMemSameAsCbPage, true) else Success(answers)
+    ControllingBodyDetailsPages.all.foldLeft(flagged) { (updatedAnswers, page) =>
       updatedAnswers.flatMap(_.remove(page))
     }
+  }
 }
