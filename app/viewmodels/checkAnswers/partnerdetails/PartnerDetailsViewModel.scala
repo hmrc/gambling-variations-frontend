@@ -74,8 +74,9 @@ object PartnerDetailsViewModel {
     val completedNewPartners =
       PartnerUtils.getCompletedNewPartners(userAnswers)
 
-    val activePartnerCount =
-      allPartnerNumbers.count { partnerNumber =>
+    // TODO I can kinda leave it for now, but I should remove the filter part afterwards
+    val activePartnerCount = allPartnerNumbers.size
+    /*allPartnerNumbers.count { partnerNumber =>
 
         val dateOfLeaving =
           userAnswers.get(
@@ -89,7 +90,7 @@ object PartnerDetailsViewModel {
           case _ =>
             true
         }
-      }
+      }*/
 
     /*
      * Only create rows for the current page.
@@ -210,12 +211,14 @@ object PartnerDetailsViewModel {
         }
         .sortBy(_.name.toLowerCase)
 
-    val partnerCountForMaximumLimit =
-      allPartnerNumbers.count { partnerNumber =>
+    // TODO I don't think this count makes sense, investigate
+    // TODO even if it makes sense, it should not be here
+    val partnerCountForMaximumLimit = allPartnerNumbers.size
+    /*allPartnerNumbers.count { partnerNumber =>
         userAnswers
           .get(PartnerDetailsDateOfLeavingPage(partnerNumber))
           .isEmpty
-      }
+      }*/
 
     val hasPartners =
       allPartnerNumbers.nonEmpty

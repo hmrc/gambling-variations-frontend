@@ -17,7 +17,7 @@
 package viewmodels.checkAnswers.partnerdetails
 
 import controllers.partnerdetails.routes
-import models.UserAnswers
+import models.{BusinessType, UserAnswers}
 import pages.partnerdetails.*
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.*
@@ -44,24 +44,50 @@ object PartnerDetailsCheckConfirmRemoveDateViewModel {
           )
         )
 
-    val partnerName =
-      userAnswers
-        .get(PartnerDetailsTradingNamePage(partnerIndex))
-        .orElse(
-          userAnswers.get(
-            PartnerDetailsBusinessNamePage(partnerIndex)
-          )
+    // TODO improve later
+    val partnerName: String = userAnswers
+      .get(PartnerDetailsBusinessTypePage(partnerIndex))
+      .fold(
+        messages(
+          "partnerCheckConfirmRemoveDate.notProvided"
         )
-        .orElse(
-          userAnswers.get(
-            PartnerDetailsMgdRegNumberPage(partnerIndex)
-          )
-        )
-        .getOrElse(
-          messages(
-            "partnerCheckConfirmRemoveDate.notProvided"
-          )
-        )
+      ) {
+        case BusinessType.Soleproprietor =>
+          userAnswers
+            .get(PartnerDetailsSoleProprietorPage(partnerIndex))
+            .map(_.fullName)
+            .orElse(
+              userAnswers
+                .get(PartnerDetailsTradingNamePage(partnerIndex))
+            )
+            .orElse(
+              userAnswers.get(
+                PartnerDetailsMgdRegNumberPage(partnerIndex)
+              )
+            )
+            .getOrElse(
+              messages(
+                "partnerCheckConfirmRemoveDate.notProvided"
+              )
+            )
+        case _ =>
+          userAnswers
+            .get(PartnerDetailsBusinessNamePage(partnerIndex))
+            .orElse(
+              userAnswers
+                .get(PartnerDetailsTradingNamePage(partnerIndex))
+            )
+            .orElse(
+              userAnswers.get(
+                PartnerDetailsMgdRegNumberPage(partnerIndex)
+              )
+            )
+            .getOrElse(
+              messages(
+                "partnerCheckConfirmRemoveDate.notProvided"
+              )
+            )
+      }
 
     val dateToRemove =
       userAnswers.get(
