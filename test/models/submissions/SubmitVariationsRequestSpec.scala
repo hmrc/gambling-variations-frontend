@@ -145,7 +145,7 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
     "be true when no section is set" in {
       SubmitVariationsRequest().isEmpty mustBe true
     }
-    
+
     "be false when business name is set" in {
       SubmitVariationsRequest(businessName = Some(SubmittedBusinessName(BusinessType.Corporatebody))).isEmpty mustBe false
     }
