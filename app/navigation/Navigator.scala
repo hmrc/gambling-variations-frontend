@@ -447,7 +447,7 @@ class Navigator @Inject() () {
     answers.get(CorrespondenceUKAddrScreenerPage) match {
       case Some(true) if previouslyUk     => controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad()
       case Some(false) if previouslyNonUk => controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad()
-      case Some(true)                     => routes.AddressLookupController.initialise()
+      case Some(true)                     => controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
       case Some(false)                    => controllers.correspondencedetails.routes.CorrespondenceNonUKAddressController.onPageLoad()
       case None                           => routes.SystemErrorController.onPageLoad()
     }
@@ -489,9 +489,9 @@ class Navigator @Inject() () {
     userAnswers
       .get(CorrespondenceChangeAddrScreenerPage)
       .map {
-        case DifferentUkAddress                => routes.AddressLookupController.initialise()
+        case DifferentUkAddress                => controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
         case ChangeToNonUkAddress              => controllers.correspondencedetails.routes.CorrespondenceNonUKAddressController.onPageLoad()
-        case ChangeToUkAddress                 => routes.AddressLookupController.initialise()
+        case ChangeToUkAddress                 => controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
         case EditCurrentAddress if isUkAddress => controllers.correspondencedetails.routes.CorrespondenceUKAddressController.onPageLoad()
         case EditCurrentAddress                => controllers.correspondencedetails.routes.CorrespondenceNonUKAddressController.onPageLoad()
       }

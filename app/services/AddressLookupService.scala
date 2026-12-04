@@ -18,7 +18,6 @@ package services
 
 import config.FrontendAppConfig
 import connectors.AddressLookupConnector
-import controllers.routes
 import models.Address
 import models.addresslookup.*
 import play.api.i18n.Messages
@@ -32,16 +31,16 @@ class AddressLookupService @Inject() (
   appConfig: FrontendAppConfig
 )(implicit ec: ExecutionContext) {
 
-  def initJourney()(implicit hc: HeaderCarrier, messages: Messages): Future[String] =
-    connector.initJourney(configureAddressLookup(ukMode = true))
+  def initJourney(sectionConfig: SectionConfig)(implicit hc: HeaderCarrier, messages: Messages): Future[String] =
+    connector.initJourney(configureAddressLookup(sectionConfig))
 
   def retrieveAddress(id: String)(implicit hc: HeaderCarrier): Future[Address] =
     connector.retrieveAddress(id)
 
-  def configureAddressLookup(ukMode: Boolean)(implicit hc: HeaderCarrier, messages: Messages): AddressLookupConfigSettings =
+  private def configureAddressLookup(sectionConfig: SectionConfig)(implicit messages: Messages): AddressLookupConfigSettings =
     AddressLookupConfigSettings(
       options = AddressLookupConfigOptions(
-        continueUrl                  = appConfig.host + routes.AddressLookupController.callback("").url.stripSuffix("?id="),
+        continueUrl                  = sectionConfig.callback,
         homeNavHref                  = appConfig.addressLookupHomeNavHref,
         signOutHref                  = appConfig.signOutUrl,
         useNewGovUkServiceNavigation = true,
@@ -54,56 +53,35 @@ class AddressLookupService @Inject() (
         ),
         showBackButtons     = true,
         includeHMRCBranding = false,
-        ukMode              = ukMode,
+        ukMode              = sectionConfig.booleans.ukMode,
         pageHeadingStyle    = "govuk-heading-l",
         selectPageConfig = SelectPageConfig(
           proposalListLimit     = 100,
-          showSearchAgainLink   = true,
+          showSearchAgainLink   = sectionConfig.booleans.showSearchAgain,
           showNoneOfTheseOption = true
         ),
         confirmPageConfig = ConfirmPageConfig(
           showConfirmChangeText = false
         ),
         manualAddressEntryConfig = ManualAddressEntryConfig(
-          line1MaxLength = 35,
-          line2MaxLength = 35,
-          line3MaxLength = 35,
-          townMaxLength  = 35,
+          line1MaxLength = 27,
+          line2MaxLength = 27,
+          line3MaxLength = 27,
+          townMaxLength  = 18,
           mandatoryFields = Map(
             "addressLine1" -> true,
             "addressLine2" -> true,
-            "addressLine3" -> true,
+            "addressLine3" -> false,
             "town"         -> false,
-            "postcode"     -> true
+            "postcode"     -> false
           ),
           maxLengthErrorMessages = MaxLengthErrorMessages(
             en = ManualAddressEntryLineContent().messages,
             cy = ManualAddressEntryLineContent().messages
           ),
-          showOrganisationName = false
+          showOrganisationName = sectionConfig.booleans.showOrganisation
         )
       ),
-      labels = AddressLookupLabels(
-        en = AddressLookupLabelContent(
-          appLevelLabels = AppLevelLabels(
-            navTitle = messages("service.name")
-          ),
-          selectPageLabels  = SelectPageLabels().messages,
-          lookupPageLabels  = LookupPageLabels().messages,
-          confirmPageLabels = ConfirmPageLabels().messages,
-          editPageLabels    = EditPageLabels().messages,
-          international     = International.messages
-        ),
-        cy = AddressLookupLabelContent(
-          appLevelLabels = AppLevelLabels(
-            navTitle = messages("service.name")
-          ),
-          selectPageLabels  = SelectPageLabels().messages,
-          lookupPageLabels  = LookupPageLabels().messages,
-          confirmPageLabels = ConfirmPageLabels().messages,
-          editPageLabels    = EditPageLabels().messages,
-          international     = International.messages
-        )
-      )
+      labels = sectionConfig.labels
     )
 }

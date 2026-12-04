@@ -17,21 +17,25 @@
 package controllers.actions
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import connectors.GamblingConnector
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{BusinessTradeClass, MgdTradeDetails, UserAnswers}
 import org.mockito.ArgumentMatchers.*
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
+import pages.businessname.BusinessNamePage
+import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
+import pages.tradingdetails.previousregnumbers.PreviousRegistrationNumbersListPage
+import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, MgdTradeDetailsSectionPage, OtherTradeClassPage}
 import play.api.http.Status.INTERNAL_SERVER_ERROR
-import play.api.libs.json.Json
-import play.api.mvc.Results.*
 import play.api.mvc.Result
+import play.api.mvc.Results.*
 import play.api.test.FakeRequest
 import repositories.SessionRepository
 import uk.gov.hmrc.http.UpstreamErrorResponse
 
-import java.time.LocalDate
+import java.time.{Clock, LocalDate, ZoneOffset}
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
@@ -39,8 +43,19 @@ class MgdTradeDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
 
   import MgdTradeDetailsDataRequiredActionSpec.*
 
-  class Harness(sessionRepository: SessionRepository, gamblingConnector: GamblingConnector)
-      extends MgdTradeDetailsDataRequiredActionImpl(sessionRepository, gamblingConnector) {
+  private val today: LocalDate =
+    LocalDate.of(2026, 9, 5)
+
+  private val clock: Clock =
+    Clock.fixed(
+      today
+        .atStartOfDay(ZoneOffset.UTC)
+        .toInstant,
+      ZoneOffset.UTC
+    )
+
+  class Harness(sessionRepository: SessionRepository, gamblingConnector: GamblingConnector, clock: Clock)
+      extends MgdTradeDetailsDataRequiredActionImpl(sessionRepository, gamblingConnector, clock) {
     def callRefine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] =
       refine(request)
   }
@@ -58,29 +73,33 @@ class MgdTradeDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
         when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getMgdTradeDetails(any())(any())) thenReturn Future(mgdTradeDetails)
 
-        val action = new Harness(sessionRepository, gamblingConnector)
+        val action = new Harness(sessionRepository, gamblingConnector, clock)
 
-        val data = Json.obj(
-          "mgdTradeDetailsSection" -> Json.obj(
-            "mgdRegNum" -> "XRM00000000574",
-            "previousRegNumbersSection" -> Json.obj(
-              "previousRegistrationNumbers" ->
-                Json.arr("XWM00000001774", "XDM00000001309")
-            ),
-            "associatedRegNumbersSection" -> Json.obj(
-              "associatedRegistrationNumbers" ->
-                Json.arr("XXM00000000723", "XQM00000001196")
-            )
-          ),
-          "isBusinessSeasonal" -> true,
-          "businessTradeClass" -> 6,
-          "otherTradeClass"    -> "Description"
-        )
+        val userAnswers = UserAnswers(mgdRegNum)
+          .set(MgdTradeDetailsSectionPage, "XRM00000000574")
+          .success
+          .value
+          .set(PreviousRegistrationNumbersListPage, Seq("XWM00000001774", "XDM00000001309"))
+          .success
+          .value
+          .set(AssociatedRegistrationNumbersPage, Seq("XXM00000000723", "XQM00000001196"))
+          .success
+          .value
+          .set(IsSeasonalBusinessPage, true)
+          .success
+          .value
+          .set(BusinessTradeClassPage, BusinessTradeClass.Casino)
+          .success
+          .value
+          .set(OtherTradeClassPage, "Description")
+          .success
+          .value
+          .withTradingDetailsSectionLoaded
 
         val result =
           action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
 
-        val expected = DataRequest(request, mgdRegNum, UserAnswers(mgdRegNum, data))
+        val expected = DataRequest(request, mgdRegNum, userAnswers)
 
         result.map { req =>
           req.request mustBe expected.request
@@ -101,7 +120,7 @@ class MgdTradeDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
         when(sessionRepository.set(any())) thenReturn Future(false)
         when(gamblingConnector.getMgdTradeDetails(any())(any())) thenReturn Future(mgdTradeDetails)
 
-        val action = new Harness(sessionRepository, gamblingConnector)
+        val action = new Harness(sessionRepository, gamblingConnector, clock)
 
         val result =
           action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
@@ -123,7 +142,7 @@ class MgdTradeDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
           UpstreamErrorResponse("Fail", INTERNAL_SERVER_ERROR)
         )
 
-        val action = new Harness(sessionRepository, gamblingConnector)
+        val action = new Harness(sessionRepository, gamblingConnector, clock)
 
         val result =
           action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
@@ -142,22 +161,22 @@ class MgdTradeDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
           val sessionRepository = mock[SessionRepository]
           val gamblingConnector = mock[GamblingConnector]
 
-          val action = new Harness(sessionRepository, gamblingConnector)
+          val action = new Harness(sessionRepository, gamblingConnector, clock)
 
-          val data = Json.obj(
-            "mgdTradeDetailsSection" -> Json.obj(
-              "mgdRegNum" -> "ABC12345678901"
-            )
-          )
+          val userAnswers = UserAnswers(mgdRegNum)
+            .set(MgdTradeDetailsSectionPage, "XRM00000000574")
+            .success
+            .value
+            .withTradingDetailsSectionLoaded
 
           val result =
             action
               .callRefine(
-                OptionalDataRequest(request, mgdRegNum, Some(UserAnswers(mgdRegNum, data)))
+                OptionalDataRequest(request, mgdRegNum, Some(userAnswers))
               )
               .futureValue
 
-          val expected = DataRequest(request, mgdRegNum, UserAnswers(mgdRegNum, data))
+          val expected = DataRequest(request, mgdRegNum, userAnswers)
 
           result.map { req =>
             req.request mustBe expected.request
@@ -178,36 +197,38 @@ class MgdTradeDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
           when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getMgdTradeDetails(any())(any())) thenReturn Future(mgdTradeDetails)
 
-          val action = new Harness(sessionRepository, gamblingConnector)
+          val action = new Harness(sessionRepository, gamblingConnector, clock)
 
-          val updatedSessionData = Json.obj(
-            "businessNameSection" -> Json.obj(
-              "mgdRegNum" -> "ABC12345678901"
-            ),
-            "mgdTradeDetailsSection" -> Json.obj(
-              "mgdRegNum" -> "XRM00000000574",
-              "previousRegNumbersSection" -> Json.obj(
-                "previousRegistrationNumbers" ->
-                  Json.arr("XWM00000001774", "XDM00000001309")
-              ),
-              "associatedRegNumbersSection" -> Json.obj(
-                "associatedRegistrationNumbers" ->
-                  Json.arr("XXM00000000723", "XQM00000001196")
-              )
-            ),
-            "isBusinessSeasonal" -> true,
-            "businessTradeClass" -> 6,
-            "otherTradeClass"    -> "Description"
-          )
+          val updatedUserAnswers = UserAnswers(mgdRegNum)
+            .set(BusinessNamePage, "ABC12345678901")
+            .success
+            .value
+            .set(MgdTradeDetailsSectionPage, "XRM00000000574")
+            .success
+            .value
+            .set(PreviousRegistrationNumbersListPage, Seq("XWM00000001774", "XDM00000001309"))
+            .success
+            .value
+            .set(AssociatedRegistrationNumbersPage, Seq("XXM00000000723", "XQM00000001196"))
+            .success
+            .value
+            .set(IsSeasonalBusinessPage, true)
+            .success
+            .value
+            .set(BusinessTradeClassPage, BusinessTradeClass.Casino)
+            .success
+            .value
+            .set(OtherTradeClassPage, "Description")
+            .success
+            .value
+            .withTradingDetailsSectionLoaded
 
           val existingUserAnswers = UserAnswers(
-            mgdRegNum,
-            Json.obj(
-              "businessNameSection" -> Json.obj(
-                "mgdRegNum" -> "ABC12345678901"
-              )
-            )
+            mgdRegNum
           )
+            .set(BusinessNamePage, "ABC12345678901")
+            .success
+            .value
 
           val result =
             action
@@ -217,7 +238,7 @@ class MgdTradeDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
               .futureValue
 
           val expected =
-            DataRequest(request, mgdRegNum, UserAnswers(mgdRegNum, updatedSessionData))
+            DataRequest(request, mgdRegNum, updatedUserAnswers)
 
           result.map { req =>
             req.request mustBe expected.request

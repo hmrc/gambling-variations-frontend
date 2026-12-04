@@ -169,7 +169,7 @@ class CheckCorrespondenceDetailsControllerSpec extends SpecBase {
 
       val userAnswers =
         baseAnswers
-          .set(IsleMOrChannelFlagPage, true)
+          .set(CorrespondenceAddressIsleMOrChannelFlagPage, true)
           .success
           .value
 

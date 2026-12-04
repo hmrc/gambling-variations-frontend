@@ -15,7 +15,7 @@
  *@
 
 @import views.html.components.*
-@import models.licencespremises.PremisesDetails
+@import models.licencespremises.Premises
 @import viewmodels.licencespremises.PremisesAddressListViewModel
 
 
@@ -31,7 +31,7 @@
         caption: Caption
 )
 
-@(form: Form[_], mode: Mode, addressList: Seq[PremisesDetails], maxPremisesAddresses: Int, isSubmitted: Boolean)(implicit request: Request[_], messages: Messages)
+@(form: Form[_], mode: Mode, addressList: Seq[Address], maxPremisesAddresses: Int, isSubmitted: Boolean)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = titleNoForm(messages("premisesAddressList.title"), Some(messages("changeRegistrationDetails.caption")))) {
 

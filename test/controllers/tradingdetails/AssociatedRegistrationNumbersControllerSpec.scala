@@ -17,6 +17,7 @@
 package controllers.tradingdetails
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import controllers.routes
 import forms.tradingdetails.AssociatedRegistrationNumbersFormProvider
 import models.{NormalMode, UserAnswers}
@@ -24,7 +25,9 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.tradingdetails.associatedregnumbers.{AddAssociatedRegistrationNumberPage, AssociatedRegNumberPage, AssociatedRegNumberSubmittedPage, ChosenAssociatedRegNumberPage}
+import pages.tradingdetails.MgdTradeDetailsSectionPage
+import pages.tradingdetails.associatedregnumbers.{AddAssociatedRegistrationNumberPage, AssociatedRegNumberPage, AssociatedRegNumberSubmittedPage, AssociatedRegistrationNumbersPage, ChosenAssociatedRegNumberPage}
+import pages.tradingdetails.previousregnumbers.{PreviousRegNumbersUpdatedPage, PreviousRegistrationNumbersListPage}
 import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
@@ -39,22 +42,18 @@ class AssociatedRegistrationNumbersControllerSpec extends SpecBase with MockitoS
   val formProvider = new AssociatedRegistrationNumbersFormProvider()
   val form = formProvider()
 
-  val data = Json.obj(
-    "mgdTradeDetailsSection" -> Json.obj(
-      "mgdRegNum" -> mgdRegNum,
-      "associatedRegNumbersSection" -> Json.obj(
-        "associatedRegistrationNumbers" -> Json.arr(
-          "XHM00000199",
-          "ZIU00001218",
-          "GTT28881666"
-        ),
-        "updated" -> true
-      )
-    )
-  )
-
   private val baseUserAnswers =
-    UserAnswers(userAnswersId, data)
+    UserAnswers(userAnswersId)
+      .set(MgdTradeDetailsSectionPage, mgdRegNum)
+      .success
+      .value
+      .set(AssociatedRegistrationNumbersPage, Seq("XHM00000199", "ZIU00001218", "GTT28881666"))
+      .success
+      .value
+      .set(PreviousRegNumbersUpdatedPage, true)
+      .success
+      .value
+      .withTradingDetailsSectionLoaded
 
   lazy val associatedRegistrationNumbersRoute =
     controllers.tradingdetails.routes.AssociatedRegistrationNumbersListController.onPageLoad().url
@@ -165,20 +164,15 @@ class AssociatedRegistrationNumbersControllerSpec extends SpecBase with MockitoS
 
     "must return a Bad Request and errors when invalid data is submitted and there are fewer than 3 associated registration numbers" in {
 
-      val twoNumbers = Json.obj(
-        "mgdTradeDetailsSection" -> Json.obj(
-          "mgdRegNum" -> mgdRegNum,
-          "associatedRegNumbersSection" -> Json.obj(
-            "associatedRegistrationNumbers" -> Json.arr(
-              "XHM00000199",
-              "ZIU00001218"
-            )
-          )
-        )
-      )
-
       val twoAnswers =
-        UserAnswers(userAnswersId, twoNumbers)
+        UserAnswers(userAnswersId)
+          .set(MgdTradeDetailsSectionPage, mgdRegNum)
+          .success
+          .value
+          .set(PreviousRegistrationNumbersListPage, Seq("XHM00000199", "ZIU00001218"))
+          .success
+          .value
+          .withTradingDetailsSectionLoaded
 
       val application = applicationBuilder(userAnswers = Some(twoAnswers)).build()
 
@@ -236,11 +230,11 @@ class AssociatedRegistrationNumbersControllerSpec extends SpecBase with MockitoS
 
     "must return OK and show count as 0 for a GET when there are no associated registration numbers" in {
 
-      val dataWithoutAssociatedNumbers = Json.obj(
-        "mgdTradeDetailsSection" -> Json.obj("mgdRegNum" -> mgdRegNum)
-      )
-
-      val userAnswers = UserAnswers(userAnswersId, dataWithoutAssociatedNumbers)
+      val userAnswers = UserAnswers(userAnswersId)
+        .set(MgdTradeDetailsSectionPage, mgdRegNum)
+        .success
+        .value
+        .withTradingDetailsSectionLoaded
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -350,23 +344,21 @@ class AssociatedRegistrationNumbersControllerSpec extends SpecBase with MockitoS
       val mockSessionRepository = mock[SessionRepository]
 
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-
-      val twoNumbers = Json.obj(
-        "mgdTradeDetailsSection" -> Json.obj("mgdRegNum" -> mgdRegNum),
-        "associatedRegistrationNumbers" -> Json.arr(
-          "XHM00000199",
-          "ZIU00001218"
-        )
-      )
-
       val userAnswers =
-        UserAnswers(userAnswersId, twoNumbers)
+        UserAnswers(userAnswersId)
+          .set(MgdTradeDetailsSectionPage, mgdRegNum)
+          .success
+          .value
+          .set(AssociatedRegistrationNumbersPage, Seq("XHM00000199", "ZIU00001218"))
+          .success
+          .value
           .set(AssociatedRegNumberPage, "XHM00000199")
           .success
           .value
           .set(ChosenAssociatedRegNumberPage, "ZIU00001218")
           .success
           .value
+          .withTradingDetailsSectionLoaded
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))

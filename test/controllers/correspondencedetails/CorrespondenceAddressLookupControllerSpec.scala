@@ -14,50 +14,52 @@
  * limitations under the License.
  */
 
-package controllers
+package controllers.correspondencedetails
 
 import base.{LoadedSectionDetails, SpecBase}
+import models.addresslookup.labels.AddressLookupSectionLabels
+import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.{Address, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.correspondencedetails.*
-import pages.IsleMOrChannelFlagPage
-import play.api.inject.bind
 import play.api.i18n.Messages
+import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.http.HeaderCarrier
+import config.FrontendAppConfig
 
 import scala.concurrent.Future
 
-class AddressLookupControllerSpec extends SpecBase with MockitoSugar {
+class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSugar {
 
-  private val addressLookupUrl = "/address-lookup/on-ramp"
+  private val addressLookupUrl = "/change-registration-details/correspondence-details/address-lookup/on-ramp"
 
   private val userAnswers =
     LoadedSectionDetails(userAnswersId, Json.obj(), CorrespondenceDetailsSection)
+
+  private val mockAddressLookupService = mock[AddressLookupService]
+
+  private val application =
+    applicationBuilder(userAnswers = Some(userAnswers))
+      .overrides(bind[AddressLookupService].toInstance(mockAddressLookupService))
+      .build()
 
   "AddressLookup Controller" - {
 
     "must redirect to the Address Lookup on-ramp URL when initialising a journey" in {
 
-      val mockAddressLookupService = mock[AddressLookupService]
-
-      when(mockAddressLookupService.initJourney()(any[HeaderCarrier], any[Messages]))
+      when(mockAddressLookupService.initJourney(any[SectionConfig])(any[HeaderCarrier], any[Messages]))
         .thenReturn(Future.successful(addressLookupUrl))
 
-      val application =
-        applicationBuilder(userAnswers = Some(userAnswers))
-          .overrides(bind[AddressLookupService].toInstance(mockAddressLookupService))
-          .build()
-
       running(application) {
-        val request = FakeRequest(GET, routes.AddressLookupController.initialise().url)
+        val request = FakeRequest(GET, controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise().url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -90,7 +92,7 @@ class AddressLookupControllerSpec extends SpecBase with MockitoSugar {
           .build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.AddressLookupController.callback("journey-id").url)
+        val request = FakeRequest(GET, controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.callback("journey-id").url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -99,7 +101,7 @@ class AddressLookupControllerSpec extends SpecBase with MockitoSugar {
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
         savedAnswersCaptor.getValue.get(CorrespondenceAddressUkPage).value mustBe address
         savedAnswersCaptor.getValue.get(CorrespondenceAddressNonUkPage) mustBe None
-        savedAnswersCaptor.getValue.get(IsleMOrChannelFlagPage).value mustBe true
+        savedAnswersCaptor.getValue.get(CorrespondenceAddressIsleMOrChannelFlagPage).value mustBe true
         savedAnswersCaptor.getValue.get(CorrespondenceDetailsSubmittedPage).value mustBe true
         savedAnswersCaptor.getValue.get(CorrespondenceDetailsChangesPage).value mustBe true
       }

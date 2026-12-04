@@ -17,9 +17,11 @@
 package viewmodels.tradingdetails
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import models.UserAnswers
 import org.scalatest.matchers.must.Matchers
-import pages.tradingdetails.previousregnumbers.UnsubmittedPreviousRegNumbersPage
+import pages.tradingdetails.MgdTradeDetailsSectionPage
+import pages.tradingdetails.previousregnumbers.{PreviousRegNumbersUpdatedPage, PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
 import play.api.i18n.{Messages, MessagesApi}
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
@@ -30,23 +32,21 @@ class UnsubmittedPrevRegNumbersViewModelSpec extends SpecBase with Matchers {
   "UnsubmittedRegNumberViewModel" - {
 
     "must populate correct view" in {
-      val data = Json.obj(
-        "mgdTradeDetailsSection" -> Json.obj(
-          "mgdRegNum" -> mgdRegNum,
-          "previousRegNumbersSection" -> Json.obj(
-            "previousRegistrationNumbers" -> Json.arr(
-              "XHM00000199",
-              "ZIU00001218"
-            ),
-            "unsubmittedPreviousRegNumbers" -> Json.arr(
-              "GTT28881666"
-            ),
-            "updated" -> true
-          )
-        )
-      )
       val baseUserAnswers =
-        UserAnswers(userAnswersId, data)
+        UserAnswers(userAnswersId)
+          .set(MgdTradeDetailsSectionPage, mgdRegNum)
+          .success
+          .value
+          .set(PreviousRegistrationNumbersListPage, Seq("XHM00000199", "ZIU00001218"))
+          .success
+          .value
+          .set(UnsubmittedPreviousRegNumbersPage, Seq("GTT28881666"))
+          .success
+          .value
+          .set(PreviousRegNumbersUpdatedPage, true)
+          .success
+          .value
+          .withTradingDetailsSectionLoaded
 
       val unsubmittedPreviousRegNumbers = baseUserAnswers.get(UnsubmittedPreviousRegNumbersPage)
 

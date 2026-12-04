@@ -18,7 +18,7 @@ package pages
 
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
-import pages.tradingdetails.IsSeasonalBusinessPage
+import pages.tradingdetails.{IsSeasonalBusinessPage, TradingDetailsSection}
 import play.api.libs.json.JsPath
 
 class IsSeasonalBusinessPageSpec extends AnyFreeSpec with Matchers {
@@ -30,7 +30,7 @@ class IsSeasonalBusinessPageSpec extends AnyFreeSpec with Matchers {
     }
 
     "must have a path corresponding to its name" in {
-      val expectedPath: JsPath = JsPath \ "isBusinessSeasonal"
+      val expectedPath: JsPath = TradingDetailsSection.path \ "isBusinessSeasonal"
       IsSeasonalBusinessPage.path mustBe expectedPath
     }
   }
