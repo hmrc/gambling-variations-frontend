@@ -258,18 +258,16 @@ object GroupMemberDetailsDataRequiredActionSpec {
         "premisesDetails" -> Json.obj(
           "premises" -> Json.arr(
             Json.obj(
-              "mgdRegNumber" -> "XCM00000001236",
-              "address1"     -> "1.Dalford court",
-              "address2"     -> "TeLford",
-              "address3"     -> "Shropshire",
-              "postcode"     -> "TF3 2BP"
+              "address1" -> "1.Dalford court",
+              "address2" -> "TeLford",
+              "address3" -> "Shropshire",
+              "postcode" -> "TF3 2BP"
             ),
             Json.obj(
-              "mgdRegNumber" -> "XCM00000001236",
-              "address1"     -> "2.Dalford court",
-              "address2"     -> "TeLford",
-              "address3"     -> "Shropshire",
-              "postcode"     -> "TF3 2BP"
+              "address1" -> "2.Dalford court",
+              "address2" -> "TeLford",
+              "address3" -> "Shropshire",
+              "postcode" -> "TF3 2BP"
             )
           )
         )
