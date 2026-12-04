@@ -24,7 +24,6 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.IsleMOrChannelFlagPage
 import pages.correspondencedetails.*
 import play.api.i18n.Messages
 import play.api.inject.bind
@@ -102,7 +101,7 @@ class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSug
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
         savedAnswersCaptor.getValue.get(CorrespondenceAddressUkPage).value mustBe address
         savedAnswersCaptor.getValue.get(CorrespondenceAddressNonUkPage) mustBe None
-        savedAnswersCaptor.getValue.get(IsleMOrChannelFlagPage).value mustBe true
+        savedAnswersCaptor.getValue.get(CorrespondenceAddressIsleMOrChannelFlagPage).value mustBe true
         savedAnswersCaptor.getValue.get(CorrespondenceDetailsSubmittedPage).value mustBe true
         savedAnswersCaptor.getValue.get(CorrespondenceDetailsChangesPage).value mustBe true
       }

@@ -14,24 +14,14 @@
  * limitations under the License.
  */
 
-package pages
+package pages.correspondencedetails
 
+import pages.QuestionPage
 import play.api.libs.json.JsPath
-import org.scalatestplus.play.PlaySpec
-import pages.businessaddress.BusinessAddressIsleMOrChannelFlagPage
 
-class BusinessAddressIsleMOrChannelFlagPageSpec extends PlaySpec {
+case object CorrespondenceAddressIsleMOrChannelFlagPage extends QuestionPage[Boolean] {
 
-  "BusinessAddressIsleMOrChannelFlagPage" must {
+  override def path: JsPath = CorrespondenceDetailsSection.path \ toString
 
-    "have the correct path" in {
-
-      BusinessAddressIsleMOrChannelFlagPage.path mustEqual (JsPath \ "businessAddressSection" \ "businessAddressIomOrCiFlag")
-    }
-
-    "have the correct toString value" in {
-
-      BusinessAddressIsleMOrChannelFlagPage.toString mustEqual "businessAddressIomOrCiFlag"
-    }
-  }
+  override def toString: String = "iomOrCiFlag"
 }

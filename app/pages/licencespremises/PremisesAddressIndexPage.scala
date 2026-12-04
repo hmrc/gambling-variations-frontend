@@ -16,10 +16,10 @@
 
 package pages.licencespremises
 
-import pages.QuestionPage
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object PremisesAddressIndexPage extends QuestionPage[Int] {
+case object PremisesAddressIndexPage extends FlagPage[Int] {
 
   override def path: JsPath = LicencesPremisesSection.path \ toString
 

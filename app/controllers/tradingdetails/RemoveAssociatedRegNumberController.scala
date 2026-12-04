@@ -24,7 +24,6 @@ import navigation.Navigator
 import pages.tradingdetails.TradingDetailsChangesPage
 import pages.tradingdetails.associatedregnumbers.*
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.libs.json.Json
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController

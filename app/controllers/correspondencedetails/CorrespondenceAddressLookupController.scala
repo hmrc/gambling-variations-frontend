@@ -21,8 +21,7 @@ import controllers.actions.*
 import models.Address
 import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
-import pages.IsleMOrChannelFlagPage
-import pages.correspondencedetails.{CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSubmittedPage}
+import pages.correspondencedetails.{CorrespondenceAddressIsleMOrChannelFlagPage, CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSubmittedPage}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -74,7 +73,7 @@ class CorrespondenceAddressLookupController @Inject() (
                                     request.userAnswers
                                       .set(CorrespondenceAddressUkPage, address)
                                       .flatMap(_.remove(CorrespondenceAddressNonUkPage))
-                                      .flatMap(_.set(IsleMOrChannelFlagPage, isIomOrCiAddress(address)))
+                                      .flatMap(_.set(CorrespondenceAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
                                       .flatMap(_.set(CorrespondenceDetailsSubmittedPage, true))
                                       .flatMap(_.set(CorrespondenceDetailsChangesPage, isChanged))
                                   )
