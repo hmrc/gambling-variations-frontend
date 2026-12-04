@@ -668,3 +668,14 @@ controllingBodyForeignCorpRef.change.hidden = cy: What is the controlling body�
 controllingBodyRemoveVATRegistrationNumber.title = cy: Are you sure you want to remove this controlling body’s VAT registration number?
 controllingBodyRemoveVATRegistrationNumber.heading = cy: Are you sure you want to remove {0} as this controlling body’s VAT registration number?
 controllingBodyRemoveVATRegistrationNumber.error.required = cy: Select yes if you want to remove this controlling body’s VAT registration number
+
+
+partnerDetailsCompanyRegistrationNumber.title = Rhoi gwybod i ni am rif cofrestru cwmni’r partner
+partnerDetailsCompanyRegistrationNumber.heading = Rhoi gwybod i ni am rif cofrestru cwmni’r partner
+partnerDetailsCompanyRegistrationNumber.paragraph = Beth yw rhif cofrestru’r cwmni?
+partnerDetailsCompanyRegistrationNumber.hint = Gall gynnwys hyd at 8 rhif, neu gall ddechrau â 2 lythyren ac yna hyd at 6 llythyren neu rif, er enghraifft AC123456, IPCFGEDT neu 000123
+partnerDetailsCompanyRegistrationNumber.error.required = Nodwch rif cofrestru cwmni’r partner
+partnerDetailsCompanyRegistrationNumber.error.invalid.characters = Mae’n rhaid i rif cofrestru cwmni’r parner gynnwys y llythrennau a i z a’r rhifau 0 i 9 yn unig
+partnerDetailsCompanyRegistrationNumber.error.invalid.format = Mae’n rhaid i rif cofrestru cwmni’r partner fod yn y fformat cywir
+partnerDetailsCompanyRegistrationNumber.p1 = Gallwch ddod o hyd i hyn drwy
+partnerDetailsCompanyRegistrationNumber.link = chwilio am y cwmni ar gofrestr Tŷ’r Cwmnïau (yn agor tab newydd)
