@@ -669,7 +669,6 @@ controllingBodyRemoveVATRegistrationNumber.title = cy: Are you sure you want to 
 controllingBodyRemoveVATRegistrationNumber.heading = cy: Are you sure you want to remove {0} as this controlling body’s VAT registration number?
 controllingBodyRemoveVATRegistrationNumber.error.required = cy: Select yes if you want to remove this controlling body’s VAT registration number
 
-changeRegistrationDetails.caption = Newid manylion cofrestru
 changeBusinessName.title.corporatebody = Beth yw enw''r corff corfforaethol?
 changeBusinessName.error.required.corporatebody = Nodwch enw''r corff corfforaethol
 changeBusinessName.error.invalid.corporatebody = Mae''n rhaid i enw''r corff corfforaethol gynnwys y llythrennau a i z, y rhifau 0 i 9, bylchau, cysylltnodau a chollnodau yn unig
@@ -709,4 +708,12 @@ changeBusinessName.error.required.partnership = Nodwch enw''r bartneriaeth
 changeBusinessName.error.invalid.partnership = Mae''n rhaid i enw''r bartneriaeth gynnwys y llythrennau a i z, y rhifau 0 i 9, ampersandau (&), collnodau, cromfachau, comas, ebychnodau, cysylltnodau, blaenslaesau a bylchau yn unig
 changeBusinessName.error.length.partnership = Mae''n rhaid i enw''r bartneriaeth fod yn 34 o gymeriadau neu lai
 
-
+partnerContactDetails.title = Pa rifau cyswllt y dylem eu defnyddio ar gyfer y partner?
+partnerContactDetails.paragraph = Mae’n rhaid i chi roi o leiaf un rhif cyswllt.
+partnerContactDetails.phoneNumber = Rhif ffôn
+partnerContactDetails.mobilePhoneNumber = Rhif ffôn symudol
+partnerContactDetails.error.phoneNumber.missing = Nodwch y rhif ffôn ar gyfer y partner
+partnerContactDetails.error.phoneNumber.invalid = Mae’n rhaid i’r rhif ffôn gynnwys rhifau 0 i 9 a bylchau yn unig
+partnerContactDetails.error.phoneNumber.length = Mae’n rhaid i’r rhif ffôn gynnwys rhifau 0 i 9 a bylchau yn unig
+partnerContactDetails.error.mobileNumber.invalid = Mae’n rhaid i’r rhif ffôn symudol gynnwys rhifau 0 i 9 a bylchau yn unig
+partnerContactDetails.error.mobileNumber.length = Mae’n rhaid i'r rhif ffôn symudol fod yn 20 o gymeriadau neu lai
