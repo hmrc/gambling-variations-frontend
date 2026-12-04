@@ -26,12 +26,13 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsBusinessNamePage, PartnerDetailsChosenPartnerToRemovePage, PartnerDetailsRemovePartnerYesNoPage, PartnerDetailsSoleProprietorPage}
+import pages.partnerdetails.*
 import play.api.data.Form
 import play.api.inject.bind
-import play.api.libs.json.{JsArray, JsObject, Json}
+import play.api.libs.json.{JsArray, JsBoolean, JsObject, Json}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
+import queries.NewPartnersQueryFlags
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsRemovePartnerYesNoView
 
@@ -56,6 +57,8 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
 
   lazy val deleteDateRoute: String =
     controllers.partnerdetails.routes.PartnerDetailsDeleteDateController.onPageLoad().url
+
+  private def systemErrorUrl: String = routes.SystemErrorController.onPageLoad().url
 
   lazy val partnerDetailsControllerRoute: String =
     controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None).url
@@ -177,7 +180,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual routes.SystemErrorController.onPageLoad().url
+          redirectLocation(result).value mustEqual systemErrorUrl
         }
       }
 
@@ -273,7 +276,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual routes.SystemErrorController.onPageLoad().url
+          redirectLocation(result).value mustEqual systemErrorUrl
         }
       }
 
@@ -287,7 +290,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual routes.SystemErrorController.onPageLoad().url
+          redirectLocation(result).value mustEqual systemErrorUrl
         }
       }
 
@@ -303,13 +306,26 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual routes.SystemErrorController.onPageLoad().url
+          redirectLocation(result).value mustEqual systemErrorUrl
         }
       }
     }
   }
 
   "newPartners" - {
+    val twoNewPartners: UserAnswers =
+      LoadedPartnerDetails(
+        mgdRegNumber,
+        cleanedDataNewPartners() ++ Json.obj(
+          "newPartnersSection" -> Json.arr(
+            Json.obj("partnerDetailsBusinessName" -> "First Partner Ltd"),
+            Json.obj("partnerDetailsBusinessName" -> "Second Partner Ltd")
+          )
+        ),
+        ExistingPartnerDetailsSection,
+        NewPartnerDetailsSection
+      )
+    
     "PartnerDetailsRemovePartnerYesNo Controller" - {
 
       "must return OK and the correct view for a GET" in {
@@ -362,19 +378,6 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
       }
 
       "must shift later new partners down when an earlier one is deleted" in {
-
-        val twoNewPartners: UserAnswers =
-          LoadedPartnerDetails(
-            mgdRegNumber,
-            cleanedDataNewPartners() ++ Json.obj(
-              "newPartnersSection" -> Json.arr(
-                Json.obj("partnerDetailsBusinessName" -> "First Partner Ltd"),
-                Json.obj("partnerDetailsBusinessName" -> "Second Partner Ltd")
-              )
-            ),
-            ExistingPartnerDetailsSection,
-            NewPartnerDetailsSection
-          )
 
         val mockSessionRepository = mockedSessionRepository
 
@@ -445,9 +448,128 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual routes.SystemErrorController.onPageLoad().url
+          redirectLocation(result).value mustEqual systemErrorUrl
         }
       }
+
+      "must populate the view correctly when the question has previously been answered" in {
+
+        val answered =
+          userAnswersNewPartners.set(PartnerDetailsRemovePartnerYesNoPage(newPartnersIndex1), true).success.value
+
+        val application = applicationBuilder(userAnswers = Some(answered)).build()
+
+        running(application) {
+          val request = FakeRequest(GET, removePartnerYesNoRouteNewPartners)
+          val view = application.injector.instanceOf[PartnerDetailsRemovePartnerYesNoView]
+          val result = route(application, request).value
+
+          status(result) mustEqual OK
+          contentAsString(result) mustEqual
+            view(form.fill(true), newPartnersIndex1.toString, NormalMode, testBusinessName)(request, messages(application)).toString
+        }
+      }
+
+      "must use the sole proprietor's name when there is no business name" in {
+
+        val soleProp: UserAnswers =
+          LoadedPartnerDetails(
+            mgdRegNumber,
+            cleanedDataNewPartners() ++ Json.obj(
+              "newPartnersSection" -> Json.arr(
+                Json.obj(
+                  "partnerDetailsSoleProprietor" -> Json.obj(
+                    "title"     -> "Ms",
+                    "firstName" -> "NewFirst",
+                    "lastName"  -> "NewLast"
+                  )
+                )
+              )
+            ),
+            ExistingPartnerDetailsSection,
+            NewPartnerDetailsSection
+          )
+
+        val expectedName = soleProp.get(PartnerDetailsSoleProprietorPage(0)).value.fullName
+        val application = applicationBuilder(userAnswers = Some(soleProp)).build()
+
+        running(application) {
+          val request = FakeRequest(GET, controllers.partnerdetails.routes.PartnerDetailsRemovePartnerYesNoController.onPageLoad("0", NormalMode).url)
+          val view = application.injector.instanceOf[PartnerDetailsRemovePartnerYesNoView]
+          val result = route(application, request).value
+
+          status(result) mustEqual OK
+          contentAsString(result) mustEqual view(form, "0", NormalMode, expectedName)(request, messages(application)).toString
+        }
+      }
+
+      "must redirect to SystemError for a GET when the new partner does not exist" in {
+
+        val application = applicationBuilder(userAnswers = Some(userAnswersNewPartners)).build()
+
+        running(application) {
+          val request = FakeRequest(
+            GET,
+            controllers.partnerdetails.routes.PartnerDetailsRemovePartnerYesNoController.onPageLoad("99", NormalMode).url
+          )
+
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual systemErrorUrl
+        }
+      }
+
+      "must return a Bad Request and errors when invalid data is submitted" in {
+
+        val application = applicationBuilder(userAnswers = Some(userAnswersNewPartners)).build()
+
+        running(application) {
+          val request =
+            FakeRequest(POST, removePartnerYesNoRouteNewPartners)
+              .withFormUrlEncodedBody(("value", ""))
+
+          val boundForm = form.bind(Map("value" -> ""))
+          val view = application.injector.instanceOf[PartnerDetailsRemovePartnerYesNoView]
+          val result = route(application, request).value
+
+          status(result) mustEqual BAD_REQUEST
+          contentAsString(result) mustEqual
+            view(boundForm, newPartnersIndex1.toString, NormalMode, testBusinessName)(request, messages(application)).toString
+        }
+      }
+
+      "must remove the matching flag when a new partner is deleted" in {
+
+        val withFlags =
+          twoNewPartners
+            .set(NewPartnersQueryFlags, JsArray(Seq(JsBoolean(true), JsBoolean(false))))
+            .success
+            .value
+
+        val mockSessionRepository = mockedSessionRepository
+
+        val application =
+          applicationBuilder(userAnswers = Some(withFlags))
+            .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+            .build()
+
+        running(application) {
+          val request =
+            FakeRequest(
+              POST,
+              controllers.partnerdetails.routes.PartnerDetailsRemovePartnerYesNoController.onPageLoad("0", NormalMode).url
+            ).withFormUrlEncodedBody(("value", "true"))
+
+          status(route(application, request).value) mustEqual SEE_OTHER
+
+          val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
+          verify(mockSessionRepository).set(captor.capture())
+
+          captor.getValue.get(NewPartnersQueryFlags).value mustEqual JsArray(Seq(JsBoolean(false)))
+        }
+      }
+
     }
   }
 }

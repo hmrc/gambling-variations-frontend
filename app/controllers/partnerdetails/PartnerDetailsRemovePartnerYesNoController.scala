@@ -49,12 +49,7 @@ class PartnerDetailsRemovePartnerYesNoController @Inject() (
     with I18nSupport {
 
   val form: Form[Boolean] = formProvider()
-
-  private def partnerName(userAnswers: UserAnswers, index: BusinessNumberOrIndex): Option[String] =
-    userAnswers
-      .get(PartnerDetailsBusinessNamePage(index))
-      .orElse(userAnswers.get(PartnerDetailsSoleProprietorPage(index)).map(_.fullName))
-
+  
   def onPageLoad(index: String, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
     val newIndex = PartnerUtils.parseIndex(index, mode)
 
@@ -92,6 +87,11 @@ class PartnerDetailsRemovePartnerYesNoController @Inject() (
       }
     }
 
+  private def partnerName(userAnswers: UserAnswers, index: BusinessNumberOrIndex): Option[String] =
+    userAnswers
+      .get(PartnerDetailsBusinessNamePage(index))
+      .orElse(userAnswers.get(PartnerDetailsSoleProprietorPage(index)).map(_.fullName))
+      
   private def removePartner(userAnswers: UserAnswers, index: String | Int): Try[UserAnswers] =
     index match {
       case businessNumber: String => userAnswers.set(PartnerDetailsChosenPartnerToRemovePage, businessNumber)
