@@ -67,7 +67,7 @@ class GroupMemberDetailsDataRequiredActionImpl @Inject() (
     }
 
   private[actions] def load[A](businessPartnerNumber: String, request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = {
-    val loadedSection = ExistingMemberDetailsSection(businessPartnerNumber)
+    val loadedSection = GroupMemberDetailsSection(businessPartnerNumber)
     request.userAnswers match {
       case Some(userAnswers) if userAnswers.isLoaded(loadedSection) =>
         logger.info(s"Member details already loaded for $businessPartnerNumber")
@@ -100,7 +100,7 @@ class GroupMemberDetailsDataRequiredActionImpl @Inject() (
     }
 
   private def saveUserAnswersToSession[A](businessPartnerNumber: String,
-                                          loadedSection: ExistingMemberDetailsSection,
+                                          loadedSection: GroupMemberDetailsSection,
                                           answers: UserAnswers,
                                           request: OptionalDataRequest[A]
                                          )(using HeaderCarrier): Future[Either[Result, DataRequest[A]]] = {
@@ -140,7 +140,7 @@ class GroupMemberDetailsDataRequiredActionImpl @Inject() (
   // Every item the backend returns is carried into the original answers, also those no screen shows yet, so that none
   // of them looks removed when the member is submitted. A response with no member data still marks the member loaded.
   private def setMemberDetails(businessPartnerNumber: String,
-                               loadedSection: ExistingMemberDetailsSection,
+                               loadedSection: GroupMemberDetailsSection,
                                memberDetails: MemberDetails,
                                answers: UserAnswers
                               ): Try[UserAnswers] = {
