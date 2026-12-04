@@ -22,7 +22,7 @@ import models.Mode
 import models.licencespremises.LicencesPremisesAnswers.*
 import navigation.Navigator
 import models.licencespremises.LicencesAndPremisesRadioOptions.{ByPost, Online}
-import pages.licencespremises.{LicencesPremisesPage, PremisesDetailsPage, RemovePremisesDetailsYesNoPage}
+import pages.licencespremises.{LicencesPremisesPage, PremisesPage, RemovePremisesDetailsYesNoPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -68,7 +68,7 @@ class RemovePremisesDetailsYesNoController @Inject() (
           // Confirming switches the method to by post and removes the premises, declining keeps the premises and the online method
           for {
             updatedAnswers <- if (value) {
-                                Future.fromTry(request.userAnswers.remove(PremisesDetailsPage).flatMap(_.set(LicencesPremisesPage, ByPost)))
+                                Future.fromTry(request.userAnswers.remove(PremisesPage).flatMap(_.set(LicencesPremisesPage, ByPost)))
                               } else {
                                 Future.fromTry(request.userAnswers.set(LicencesPremisesPage, Online))
                               }

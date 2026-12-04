@@ -35,6 +35,9 @@
     @p("returnPeriods.locked.p1")
     @p("returnPeriods.locked.p2")
 
-    @govukButton(ButtonViewModel(messages("site.continue")))
+    @govukButton(
+        ButtonViewModel(messages("site.continue"))
+        .asLink(controllers.routes.ChangeRegistrationDetailsController.onPageLoad().url)
+    )
 
 }

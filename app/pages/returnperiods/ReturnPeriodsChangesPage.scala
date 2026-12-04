@@ -14,24 +14,12 @@
  * limitations under the License.
  */
 
-package pages
+package pages.returnperiods
 
+import pages.FlagPage
 import play.api.libs.json.JsPath
-import org.scalatestplus.play.PlaySpec
-import pages.businessaddress.BusinessAddressIsleMOrChannelFlagPage
 
-class BusinessAddressIsleMOrChannelFlagPageSpec extends PlaySpec {
-
-  "BusinessAddressIsleMOrChannelFlagPage" must {
-
-    "have the correct path" in {
-
-      BusinessAddressIsleMOrChannelFlagPage.path mustEqual (JsPath \ "businessAddressSection" \ "businessAddressIomOrCiFlag")
-    }
-
-    "have the correct toString value" in {
-
-      BusinessAddressIsleMOrChannelFlagPage.toString mustEqual "businessAddressIomOrCiFlag"
-    }
-  }
+case object ReturnPeriodsChangesPage extends FlagPage[Boolean] {
+  override def path: JsPath = ReturnPeriodsSection.path \ toString
+  override def toString: String = "returnPeriodsChanged"
 }

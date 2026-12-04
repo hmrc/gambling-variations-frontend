@@ -33,7 +33,7 @@ import pages.contactdetails.*
 import pages.controllingbody.*
 import pages.correspondencedetails.*
 import pages.licencespremises.*
-import pages.returnperiods.*
+import pages.returnperiods.{NonStandardNotLastReturnPeriodsYesNoPage, *}
 import pages.tradingdetails.*
 import pages.tradingdetails.associatedregnumbers.*
 import pages.tradingdetails.previousregnumbers.*
@@ -188,9 +188,8 @@ class Navigator @Inject() () {
     case BusinessAddressAdditionalInformationPage =>
       _ => controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad()
 
-    // Return Periods
-    //    case NonStandardReturnPeriodsPage =>
-    //      userAnswers => controllers.returnperiods.routes.ReturnPeriodsController.onPageLoad(NormalMode) // change it
+    case NonStandardReturnPeriodsPage =>
+      userAnswers => navigateNonStandardReturnPeriodsPage(userAnswers)
 
     case ReturnPeriodsChoicePage =>
       userAnswers => controllers.returnperiods.routes.ChooseReturnPeriodsController.onPageLoad(NormalMode)
@@ -242,6 +241,8 @@ class Navigator @Inject() () {
     // Return Periods
     case ChooseReturnPeriodsPage =>
       userAnswers => navigateChooseReturnPeriodsPage(userAnswers)
+    case NonStandardNotLastReturnPeriodsYesNoPage =>
+      userAnswers => navigateNonStandardNotLastReturnPeriodsYesNoPage(userAnswers)
     case NonStandardPeriodDate1Page =>
       _ => controllers.returnperiods.routes.EnterNonStandardPeriodDateController.onPageLoad(2, NormalMode)
     case NonStandardPeriodDate2Page =>
@@ -272,7 +273,7 @@ class Navigator @Inject() () {
     case RegistrationCancellationDeclarationPage =>
       userAnswers => navigateRegistrationCancellationDeclarationPage(userAnswers)
     case DeclarationPage =>
-      _ => routes.PageNotFoundController.onPageLoad() // TODO: CH-REG-CNF - Confirmation page
+      _ => routes.ChangesSubmittedController.onPageLoad()
 
     case _ =>
       _ => routes.PageNotFoundController.onPageLoad()
@@ -306,6 +307,36 @@ class Navigator @Inject() () {
         typeChangeRoutes(userAnswers).applyOrElse(page, combinedNormalRoutes(_)(userAnswers))
       case CheckMode =>
         combinedCheckRouteMap(page)(userAnswers)
+    }
+
+  private def navigateNonStandardReturnPeriodsPage(
+    userAnswers: UserAnswers
+  ): Call =
+    userAnswers.get(NonStandardReturnPeriodsPage) match {
+
+      case Some(NonStandardReturnPeriodsOptions.SwitchToStandard) =>
+        controllers.routes.ChangeRegistrationDetailsController
+          .onPageLoad()
+
+      case Some(NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates) =>
+        controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+          .onPageLoad(1, NormalMode)
+
+      case Some(NonStandardReturnPeriodsOptions.KeepNonStandard) =>
+        controllers.routes.ChangeRegistrationDetailsController
+          .onPageLoad()
+
+      case None =>
+        routes.SystemErrorController.onPageLoad()
+    }
+
+  private def navigateNonStandardNotLastReturnPeriodsYesNoPage(answers: UserAnswers): Call =
+    answers.get(NonStandardNotLastReturnPeriodsYesNoPage) match {
+      case Some(true) =>
+        controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
+
+      case _ =>
+        controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
     }
 
   private def navigateChooseReturnPeriodsPage(userAnswers: UserAnswers): Call =
@@ -416,7 +447,7 @@ class Navigator @Inject() () {
     answers.get(CorrespondenceUKAddrScreenerPage) match {
       case Some(true) if previouslyUk     => controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad()
       case Some(false) if previouslyNonUk => controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad()
-      case Some(true)                     => routes.AddressLookupController.initialise()
+      case Some(true)                     => controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
       case Some(false)                    => controllers.correspondencedetails.routes.CorrespondenceNonUKAddressController.onPageLoad()
       case None                           => routes.SystemErrorController.onPageLoad()
     }
@@ -458,9 +489,9 @@ class Navigator @Inject() () {
     userAnswers
       .get(CorrespondenceChangeAddrScreenerPage)
       .map {
-        case DifferentUkAddress                => routes.AddressLookupController.initialise()
+        case DifferentUkAddress                => controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
         case ChangeToNonUkAddress              => controllers.correspondencedetails.routes.CorrespondenceNonUKAddressController.onPageLoad()
-        case ChangeToUkAddress                 => routes.AddressLookupController.initialise()
+        case ChangeToUkAddress                 => controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
         case EditCurrentAddress if isUkAddress => controllers.correspondencedetails.routes.CorrespondenceUKAddressController.onPageLoad()
         case EditCurrentAddress                => controllers.correspondencedetails.routes.CorrespondenceNonUKAddressController.onPageLoad()
       }

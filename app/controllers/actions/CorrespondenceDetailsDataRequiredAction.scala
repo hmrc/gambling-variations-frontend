@@ -21,7 +21,7 @@ import controllers.routes
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{ContactDetails, UserAnswers}
 import pages.*
-import pages.correspondencedetails.{CorrespondenceAdditionalInformationPage, CorrespondenceAdditionalNamePage, CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceContactNumberPage, CorrespondenceDetailsSection, CorrespondenceEmailPage, CorrespondenceFaxNumberPage, CorrespondenceNamePage}
+import pages.correspondencedetails.{CorrespondenceAdditionalInformationPage, CorrespondenceAdditionalNamePage, CorrespondenceAddressIsleMOrChannelFlagPage, CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceContactNumberPage, CorrespondenceDetailsSection, CorrespondenceEmailPage, CorrespondenceFaxNumberPage, CorrespondenceNamePage}
 import play.api.Logging
 import play.api.mvc.Results.Redirect
 import play.api.mvc.{ActionRefiner, Result}
@@ -102,7 +102,7 @@ class CorrespondenceDetailsDataRequiredActionImpl @Inject() (
         }
       }
       updatedAnswers <- updatedAnswers.setOriginalIfDefined(CorrespondenceAdditionalInformationPage, correspondenceDetails.additionalInformation)
-      updatedAnswers <- updatedAnswers.setOriginalIfDefined(IsleMOrChannelFlagPage, correspondenceDetails.iomOrCiFlag)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(CorrespondenceAddressIsleMOrChannelFlagPage, correspondenceDetails.iomOrCiFlag)
       updatedAnswers <- updatedAnswers.setOriginalIfDefined(CorrespondenceContactNumberPage, correspondenceDetails.contactNumber)
       updatedAnswers <- updatedAnswers.setOriginalIfDefined(CorrespondenceFaxNumberPage, correspondenceDetails.faxNumber)
       updatedAnswers <- updatedAnswers.setOriginalIfDefined(CorrespondenceEmailPage, correspondenceDetails.emailAddr)
