@@ -204,7 +204,7 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
         val vm = viewModel(licencesAndPermitsNI = Seq(regCert), hasPremisesNotCovered = true, provideAddressesAnswer = Some(Online))
 
         vm.premisesDetailsRequiredMessage mustBe Some("checkLicenceAndPremises.premisesNotCovered.p1")
-        vm.continueUrl mustEqual  controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index = None).url
+        vm.continueUrl mustEqual controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index = None).url
       }
 
       "must not show a message when premises are not covered and have been provided online" in {

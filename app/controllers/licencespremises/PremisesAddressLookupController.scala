@@ -62,9 +62,11 @@ class PremisesAddressLookupController @Inject() (
       if (premisesAddressIndex.isDefined && premisesAddressIndex.get >= 0) {
         for {
           // we use .get here since we have already established the index exists above
-          answersWithIndex <- Future.fromTry(request.userAnswers.set(PremisesAddressIndexPage, premisesAddressIndex.get))
-          _                <- sessionRepository.set(answersWithIndex)
-          redirect         <- addressLookupUrl.map(Redirect(_))
+          // we remove any previous index from the session in case users attempt to initialise without following this journey
+          answers             <- Future.fromTry(request.userAnswers.remove(PremisesAddressIndexPage))
+          answersWithNewIndex <- Future.fromTry(answers.set(PremisesAddressIndexPage, premisesAddressIndex.get))
+          _                   <- sessionRepository.set(answersWithNewIndex)
+          redirect            <- addressLookupUrl.map(Redirect(_))
         } yield redirect
       } else {
         addressLookupUrl.map(Redirect(_))

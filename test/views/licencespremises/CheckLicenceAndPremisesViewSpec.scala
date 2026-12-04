@@ -76,7 +76,9 @@ class CheckLicenceAndPremisesViewSpec extends SpecBase {
       document.select("main h2").isEmpty mustBe true
       document.select("main").text() must not include msgs("checkLicenceAndPremises.byPost.heading")
       document.select("main").text() must not include msgs("changeRegistrationDetails.readyToSubmit")
-      document.select(".govuk-button").attr("href") mustEqual controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index = None).url
+      document.select(".govuk-button").attr("href") mustEqual controllers.licencespremises.routes.PremisesAddressLookupController
+        .initialise(index = None)
+        .url
 
     }
 
