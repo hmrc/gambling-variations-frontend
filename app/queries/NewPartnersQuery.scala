@@ -16,10 +16,15 @@
 
 package queries
 
+import pages.{FlagPage, QuestionPage}
 import play.api.libs.json.{JsArray, JsPath}
 
-// The partners added in this session, as a whole list
-case object NewPartnersQuery extends Gettable[JsArray] with Settable[JsArray] {
+case object NewPartnersQuery extends QuestionPage[JsArray] {
+
+  override def path: JsPath = JsPath \ "newPartnersSection"
+}
+
+case object NewPartnersQueryFlags extends FlagPage[JsArray] {
 
   override def path: JsPath = JsPath \ "newPartnersSection"
 }
