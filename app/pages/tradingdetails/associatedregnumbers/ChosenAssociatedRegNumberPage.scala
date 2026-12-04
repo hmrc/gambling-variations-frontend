@@ -16,10 +16,11 @@
 
 package pages.tradingdetails.associatedregnumbers
 
-import pages.QuestionPage
+import pages.tradingdetails.TradingDetailsSection
+import pages.{FlagPage, QuestionPage}
 import play.api.libs.json.JsPath
 
-case object ChosenAssociatedRegNumberPage extends QuestionPage[String] {
-  override def path: JsPath = JsPath \ "mgdTradeDetailsSection" \ "associatedRegNumbersSection" \ toString
+case object ChosenAssociatedRegNumberPage extends FlagPage[String] {
+  override def path: JsPath = TradingDetailsSection.path \ "associatedRegNumbersSection" \ toString
   override def toString: String = "chosenAssociatedRegNumber"
 }

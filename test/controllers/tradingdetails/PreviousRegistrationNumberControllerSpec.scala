@@ -17,6 +17,7 @@
 package controllers.tradingdetails
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import connectors.GamblingConnector
 import controllers.routes
 import forms.tradingdetails.PreviousRegistrationNumberFormProvider
@@ -41,7 +42,7 @@ class PreviousRegistrationNumberControllerSpec extends SpecBase with MockitoSuga
   val formProvider = new PreviousRegistrationNumberFormProvider()
   val form = formProvider()
   val fieldName = "previousRegistrationNumber"
-  val requiredUserAnswers = emptyUserAnswers.set(MgdTradeDetailsSectionPage, mgdRegNum).success.value
+  val requiredUserAnswers = emptyUserAnswers.set(MgdTradeDetailsSectionPage, mgdRegNum).success.value.withTradingDetailsSectionLoaded
 
   lazy val previousRegistrationNumberRoute = controllers.tradingdetails.routes.PreviousRegistrationNumberController.onPageLoad().url
   lazy val previousRegistrationNumbersRoute = controllers.tradingdetails.routes.PreviousRegistrationNumbersListController.onPageLoad().url
@@ -74,6 +75,7 @@ class PreviousRegistrationNumberControllerSpec extends SpecBase with MockitoSuga
           .set(PreviousRegNumberPage, "answer")
           .success
           .value
+          .withTradingDetailsSectionLoaded
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 

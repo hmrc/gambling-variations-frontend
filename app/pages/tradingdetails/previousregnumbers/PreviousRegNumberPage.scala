@@ -16,12 +16,13 @@
 
 package pages.tradingdetails.previousregnumbers
 
-import pages.QuestionPage
+import pages.tradingdetails.TradingDetailsSection
+import pages.{FlagPage, QuestionPage}
 import play.api.libs.json.JsPath
 
-case object PreviousRegNumberPage extends QuestionPage[String] {
+case object PreviousRegNumberPage extends FlagPage[String] {
 
-  override def path: JsPath = JsPath \ toString
+  override def path: JsPath = TradingDetailsSection.path \ toString
 
   override def toString: String = "previousRegNumber"
 }
