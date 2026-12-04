@@ -83,10 +83,10 @@ class GroupMemberBusinessNameFormProviderSpec extends StringFieldBehaviours {
 
     "replace multiple consecutive whitespace characters between characters with a single space" in {
       Seq(
-        "ABC    123    Trading" -> "ABC 123 Trading",
-        "ABC\t\t123\t\tTrading" -> "ABC 123 Trading",
+        "ABC    123    Trading"   -> "ABC 123 Trading",
+        "ABC\t\t123\t\tTrading"   -> "ABC 123 Trading",
         "ABC\t\n123\n\n\tTrading" -> "ABC 123 Trading",
-        "AB\t\n123" -> "AB 123"
+        "AB\t\n123"               -> "AB 123"
       ).foreach { case (input, expected) =>
         val result = form.bind(Map(fieldName -> input))
 

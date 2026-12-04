@@ -23,7 +23,7 @@ import java.time.LocalDate
 
 final case class MemberDetailsDateOfIncorporationPage(businessPartnerNumber: String) extends QuestionPage[LocalDate] {
 
-  override def path: JsPath = GroupMemberDetailsSection(businessPartnerNumber).path \ toString
+  override def path: JsPath = ExistingMemberDetailsSection(businessPartnerNumber).path \ toString
 
   override def toString: String = "dateOfIncorporation"
 }

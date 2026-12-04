@@ -677,12 +677,3 @@ groupMemberBusinessName.error.required = cy: Enter the group member’s business
 groupMemberBusinessName.error.length = cy: The group member’s business name must be 160 characters or less
 groupMemberBusinessName.error.invalid = cy: The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = cy: What is the group member’s business name?
-
-groupMemberBusinessName.title = cy: What is the group member’s business name?
-groupMemberBusinessName.heading = cy: What is the group member’s business name?
-groupMemberBusinessName.checkYourAnswersLabel = cy: What is the group member’s business name?
-groupMemberBusinessName.hint = cy: The controlling body’s trading name should not include ’Ltd’, ’Limited’, ’PLC’ or ’LLP’. These terms are legally protected, which could cause investigation and delays.
-groupMemberBusinessName.error.required = cy: Enter the group member’s business name
-groupMemberBusinessName.error.length = cy: The group member’s business name must be 160 characters or less
-groupMemberBusinessName.error.invalid = cy: The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
-groupMemberBusinessName.change.hidden = cy: What is the group member’s business name?

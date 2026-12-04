@@ -25,7 +25,7 @@ class MemberDetailsSectionSpec extends PlaySpec with GroupMemberDetailsHelper {
   "NewMemberDetailsSection" must {
 
     "have the correct key" in {
-      NewMemberDetailsSection.key mustBe "newMemberDetails"
+      NewMemberDetailsSection.key mustBe "newGroupMemberDetails"
     }
   }
 

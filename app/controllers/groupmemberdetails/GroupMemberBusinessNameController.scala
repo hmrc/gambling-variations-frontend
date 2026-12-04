@@ -20,7 +20,7 @@ import controllers.actions.*
 import controllers.routes
 import forms.groupmemberdetails.GroupMemberBusinessNameFormProvider
 import models.Mode
-import navigation.Navigator
+import navigation.GroupMemberDetailsNavigator
 import pages.groupmemberdetails.MemberDetailsBusinessNamePage
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -36,7 +36,7 @@ import scala.concurrent.{ExecutionContext, Future}
 class GroupMemberBusinessNameController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
-  navigator: Navigator,
+  navigator: GroupMemberDetailsNavigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: GroupMemberDetailsDataRequiredAction,

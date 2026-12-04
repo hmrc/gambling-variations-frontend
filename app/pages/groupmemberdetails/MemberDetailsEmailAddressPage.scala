@@ -21,7 +21,7 @@ import play.api.libs.json.JsPath
 
 final case class MemberDetailsEmailAddressPage(businessPartnerNumber: String) extends QuestionPage[String] {
 
-  override def path: JsPath = GroupMemberDetailsSection(businessPartnerNumber).path \ "correspondenceSection" \ toString
+  override def path: JsPath = ExistingMemberDetailsSection(businessPartnerNumber).path \ "correspondenceSection" \ toString
 
   override def toString: String = "emailAddr"
 }

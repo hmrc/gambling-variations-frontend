@@ -20,7 +20,7 @@ import base.SpecBase
 import controllers.groupmemberdetails.routes.GroupMemberBusinessNameController
 import forms.groupmemberdetails.GroupMemberBusinessNameFormProvider
 import models.{CheckMode, NormalMode, UserAnswers}
-import navigation.{FakeNavigator, Navigator}
+import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
@@ -125,7 +125,7 @@ class GroupMemberBusinessNameControllerSpec extends SpecBase with MockitoSugar w
           val application =
             applicationBuilder(userAnswers = Some(userAnswersOfNewGroupMemberDetails))
               .overrides(
-                bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+                bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
                 bind[SessionRepository].toInstance(mockSessionRepository)
               )
               .build()
@@ -203,7 +203,6 @@ class GroupMemberBusinessNameControllerSpec extends SpecBase with MockitoSugar w
           }
         }
 
-
         "must redirect to System Error Page for a POST if saving new user answers fails" in {
 
           val mockSessionRepository = mock[SessionRepository]
@@ -239,15 +238,96 @@ class GroupMemberBusinessNameControllerSpec extends SpecBase with MockitoSugar w
             verify(mockSessionRepository).set(any())
           }
         }
-      } }
+      }
+    }
 
     "existingMembers" - {
 
-        "onPageLoad" - {
+      "onPageLoad" - {
 
-          "must populate the view correctly on a GET when the question has previously been answered" in {
+        "must populate the view correctly on a GET when the question has previously been answered" in {
 
-            val userAnswers =
+          val userAnswers =
+            userAnswersOfExistingGroupMemberDetails
+              .set(
+                MemberDetailsBusinessNamePage(businessPartnerNumber1),
+                businessName2
+              )
+              .success
+              .value
+
+          val application =
+            applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+          running(application) {
+            val request =
+              FakeRequest(GET, groupMemberBusinessNameRouteExistingMembers)
+
+            val result = route(application, request).value
+
+            val view =
+              application.injector.instanceOf[GroupMemberBusinessNameView]
+
+            status(result) mustBe OK
+
+            contentAsString(result) mustBe
+              view(
+                form.fill(businessName2),
+                CheckMode,
+                businessPartnerNumber1
+              )(request, messages(application)).toString
+          }
+        }
+
+        "must redirect to System Error Page for a GET if no existing data is found" in {
+
+          val application =
+            applicationBuilder(userAnswers = None).build()
+
+          running(application) {
+            val request =
+              FakeRequest(GET, groupMemberBusinessNameRouteExistingMembers)
+
+            val result = route(application, request).value
+
+            status(result) mustBe SEE_OTHER
+
+            redirectLocation(result).value mustBe
+              controllers.routes.SystemErrorController.onPageLoad().url
+          }
+        }
+      }
+
+      "onSubmit" - {
+
+        "must update UserAnswers and redirect to the next page when valid data is submitted" in {
+
+          val mockSessionRepository = mock[SessionRepository]
+
+          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+
+          val application =
+            applicationBuilder(userAnswers = Some(userAnswersOfExistingGroupMemberDetails))
+              .overrides(
+                bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
+                bind[SessionRepository].toInstance(mockSessionRepository)
+              )
+              .build()
+
+          running(application) {
+            val request =
+              FakeRequest(
+                POST,
+                GroupMemberBusinessNameController
+                  .onSubmit(businessPartnerNumber1, CheckMode)
+                  .url
+              ).withFormUrlEncodedBody(
+                "groupMemberBusinessName" -> businessName2
+              )
+
+            val result = route(application, request).value
+
+            val expectedAnswers =
               userAnswersOfExistingGroupMemberDetails
                 .set(
                   MemberDetailsBusinessNamePage(businessPartnerNumber1),
@@ -256,162 +336,82 @@ class GroupMemberBusinessNameControllerSpec extends SpecBase with MockitoSugar w
                 .success
                 .value
 
-            val application =
-              applicationBuilder(userAnswers = Some(userAnswers)).build()
+            status(result) mustBe SEE_OTHER
 
-            running(application) {
-              val request =
-                FakeRequest(GET, groupMemberBusinessNameRouteExistingMembers)
+            redirectLocation(result).value mustBe onwardRoute.url
 
-              val result = route(application, request).value
-
-              val view =
-                application.injector.instanceOf[GroupMemberBusinessNameView]
-
-              status(result) mustBe OK
-
-              contentAsString(result) mustBe
-                view(
-                  form.fill(businessName2),
-                  CheckMode,
-                  businessPartnerNumber1
-                )(request, messages(application)).toString
-            }
-          }
-
-          "must redirect to System Error Page for a GET if no existing data is found" in {
-
-            val application =
-              applicationBuilder(userAnswers = None).build()
-
-            running(application) {
-              val request =
-                FakeRequest(GET, groupMemberBusinessNameRouteExistingMembers)
-
-              val result = route(application, request).value
-
-              status(result) mustBe SEE_OTHER
-
-              redirectLocation(result).value mustBe
-                controllers.routes.SystemErrorController.onPageLoad().url
-            }
+            verify(mockSessionRepository).set(expectedAnswers)
           }
         }
 
-        "onSubmit" - {
+        "must return a Bad Request and errors when invalid data is submitted" in {
 
-          "must update UserAnswers and redirect to the next page when valid data is submitted" in {
+          val mockSessionRepository = mock[SessionRepository]
 
-            val mockSessionRepository = mock[SessionRepository]
+          val application =
+            applicationBuilder(userAnswers = Some(userAnswersOfExistingGroupMemberDetails))
+              .overrides(
+                bind[SessionRepository].toInstance(mockSessionRepository)
+              )
+              .build()
 
-            when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          running(application) {
+            val request =
+              FakeRequest(
+                POST,
+                GroupMemberBusinessNameController
+                  .onSubmit(businessPartnerNumber1, CheckMode)
+                  .url
+              ).withFormUrlEncodedBody(
+                "groupMemberBusinessName" -> ""
+              )
 
-            val application =
-              applicationBuilder(userAnswers = Some(userAnswersOfExistingGroupMemberDetails))
-                .overrides(
-                  bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
-                  bind[SessionRepository].toInstance(mockSessionRepository)
-                )
-                .build()
+            val boundForm =
+              form.bind(Map("groupMemberBusinessName" -> ""))
 
-            running(application) {
-              val request =
-                FakeRequest(
-                  POST,
-                  GroupMemberBusinessNameController
-                    .onSubmit(businessPartnerNumber1, CheckMode)
-                    .url
-                ).withFormUrlEncodedBody(
-                  "groupMemberBusinessName" -> businessName2
-                )
+            val view =
+              application.injector.instanceOf[GroupMemberBusinessNameView]
 
-              val result = route(application, request).value
+            val result = route(application, request).value
 
-              val expectedAnswers =
-                userAnswersOfExistingGroupMemberDetails
-                  .set(
-                    MemberDetailsBusinessNamePage(businessPartnerNumber1),
-                    businessName2
-                  )
-                  .success
-                  .value
+            status(result) mustBe BAD_REQUEST
 
-              status(result) mustBe SEE_OTHER
+            contentAsString(result) mustBe
+              view(
+                boundForm,
+                CheckMode,
+                businessPartnerNumber1
+              )(request, messages(application)).toString
 
-              redirectLocation(result).value mustBe onwardRoute.url
-
-              verify(mockSessionRepository).set(expectedAnswers)
-            }
+            verify(mockSessionRepository, never()).set(any())
           }
+        }
 
-          "must return a Bad Request and errors when invalid data is submitted" in {
+        "must redirect to System Error Page for a POST if no existing data is found" in {
 
-            val mockSessionRepository = mock[SessionRepository]
+          val application =
+            applicationBuilder(userAnswers = None).build()
 
-            val application =
-              applicationBuilder(userAnswers = Some(userAnswersOfExistingGroupMemberDetails))
-                .overrides(
-                  bind[SessionRepository].toInstance(mockSessionRepository)
-                )
-                .build()
+          running(application) {
+            val request =
+              FakeRequest(
+                POST,
+                GroupMemberBusinessNameController
+                  .onSubmit(businessPartnerNumber1, CheckMode)
+                  .url
+              ).withFormUrlEncodedBody(
+                "groupMemberBusinessName" -> businessName2
+              )
 
-            running(application) {
-              val request =
-                FakeRequest(
-                  POST,
-                  GroupMemberBusinessNameController
-                    .onSubmit(businessPartnerNumber1, CheckMode)
-                    .url
-                ).withFormUrlEncodedBody(
-                  "groupMemberBusinessName" -> ""
-                )
+            val result = route(application, request).value
 
-              val boundForm =
-                form.bind(Map("groupMemberBusinessName" -> ""))
+            status(result) mustBe SEE_OTHER
 
-              val view =
-                application.injector.instanceOf[GroupMemberBusinessNameView]
-
-              val result = route(application, request).value
-
-              status(result) mustBe BAD_REQUEST
-
-              contentAsString(result) mustBe
-                view(
-                  boundForm,
-                  CheckMode,
-                  businessPartnerNumber1
-                )(request, messages(application)).toString
-
-              verify(mockSessionRepository, never()).set(any())
-            }
-          }
-
-          "must redirect to System Error Page for a POST if no existing data is found" in {
-
-            val application =
-              applicationBuilder(userAnswers = None).build()
-
-            running(application) {
-              val request =
-                FakeRequest(
-                  POST,
-                  GroupMemberBusinessNameController
-                    .onSubmit(businessPartnerNumber1, CheckMode)
-                    .url
-                ).withFormUrlEncodedBody(
-                  "groupMemberBusinessName" -> businessName2
-                )
-
-              val result = route(application, request).value
-
-              status(result) mustBe SEE_OTHER
-
-              redirectLocation(result).value mustBe
-                controllers.routes.SystemErrorController.onPageLoad().url
-            }
+            redirectLocation(result).value mustBe
+              controllers.routes.SystemErrorController.onPageLoad().url
           }
         }
       }
     }
   }
+}

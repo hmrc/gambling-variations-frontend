@@ -50,7 +50,7 @@ class MemberDetailsBusinessNamePageSpec extends PlaySpec with GroupMemberDetails
 
     "have the correct path" in {
       MemberDetailsBusinessNamePage(newMemberIndex1).path mustEqual
-        (JsPath \ "newMemberDetailsSection" \ newMemberIndex1 \ "businessName")
+        (JsPath \ "newGroupMemberDetailsSection" \ newMemberIndex1 \ "businessName")
     }
 
     "have the correct toString value" in {

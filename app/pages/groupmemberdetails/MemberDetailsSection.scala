@@ -22,7 +22,7 @@ import play.api.libs.json.JsPath
 trait MemberDetailsSection extends Section
 
 case object NewMemberDetailsSection extends MemberDetailsSection {
-  override def key: String = "newMemberDetails"
+  override def key: String = "newGroupMemberDetails"
 }
 
 final case class ExistingMemberDetailsSection(businessPartnerNumber: String) extends MemberDetailsSection {

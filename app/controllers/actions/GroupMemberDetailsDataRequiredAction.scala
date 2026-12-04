@@ -137,9 +137,8 @@ class GroupMemberDetailsDataRequiredActionImpl @Inject() (
       }
   }
 
-  // Populates UserAnswers with the existing group member details returned by the backend.
-  // Stores the details in the original answers across entity, contact, trading, licences and premises sections, preserving all backend data.
-  // including fields not currently displayed on any screen. Marks the member details section as loaded to prevent repeated backend API calls.
+  // Every item the backend returns is carried into the original answers, also those no screen shows yet, so that none
+  // of them looks removed when the member is submitted. A response with no member data still marks the member loaded.
   private def setMemberDetails(businessPartnerNumber: String,
                                loadedSection: ExistingMemberDetailsSection,
                                memberDetails: MemberDetails,
@@ -242,6 +241,7 @@ class GroupMemberDetailsDataRequiredActionImpl @Inject() (
   }
 }
 
+// Loads the details for a group member, whether an existing member identified by their business partner number or a newly added member identified by their index.
 trait GroupMemberDetailsDataRequiredAction {
   def apply(businessNumberOrIndex: BusinessNumberOrIndex): ActionRefiner[OptionalDataRequest, DataRequest]
 }
