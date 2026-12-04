@@ -24,9 +24,8 @@ import models.{ModifiedAnswers, NormalMode, UserAnswers}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
+import pages.partnerdetails.{ExistingPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
 import play.api.inject.bind
-import play.api.libs.json.{JsObject, Json}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository

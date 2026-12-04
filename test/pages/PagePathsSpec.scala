@@ -92,20 +92,15 @@ object PagePathsSpec {
   // among them go with that migration.
   val knownComposites: Set[String] = Set(
     "pages.controllingbody.ControllingBodyCorrespondenceSectionPage",
-    "pages.partnerdetails.PartnerDetailsCorrespondenceDetailsSectionPage",
-    "pages.partnerdetails.PartnerDetailsNewCorrespondenceDetailsSectionPage"
+    "pages.partnerdetails.PartnerDetailsCorrespondenceDetailsSectionPage"
   )
 
   // Different page classes that write to the same path. Two names for one page are a maintenance risk, so this list
   // is here to be emptied, not extended.
-  val knownDuplicates: Set[Set[String]] = Set(
-    Set("pages.partnerdetails.PartnerDetailsCorrespondenceDetailsSectionPage",
-        "pages.partnerdetails.PartnerDetailsNewCorrespondenceDetailsSectionPage"
-       )
-  )
+  val knownDuplicates: Set[Set[String]] = Set()
 
   // Used to access flags
-  val duplicateQueries = Set(Set("queries.NewPartnersQuery", "queries.NewPartnersQueryFlags"))
+  val duplicateQueries: Set[Set[String]] = Set(Set("queries.NewPartnersQuery", "queries.NewPartnersQueryFlags"))
 
   // The partner number of an existing partner is a key in the partners object, so it is built with a marker that the
   // path checks treat like a list index
