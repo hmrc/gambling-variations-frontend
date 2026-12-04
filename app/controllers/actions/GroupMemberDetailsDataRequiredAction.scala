@@ -19,7 +19,7 @@ package controllers.actions
 import connectors.GamblingConnector
 import controllers.routes
 import models.groupmemberdetails.MemberDetails
-import models.licencespremises.PremisesDetailsResponse
+import models.licencespremises.Premises
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{Address, ContactNumber, UserAnswers}
 import pages.groupmemberdetails.*
@@ -105,7 +105,7 @@ class GroupMemberDetailsDataRequiredActionImpl @Inject() (
       updatedAnswers <- setLicences(businessPartnerNumber, memberDetails, updatedAnswers)
       updatedAnswers <- updatedAnswers.setOriginalIfDefined(
                           MemberDetailsPremisesPage(businessPartnerNumber),
-                          Option.when(memberDetails.premises.nonEmpty)(PremisesDetailsResponse(totalRows = None, premises = memberDetails.premises))
+                          Option.when(memberDetails.premises.nonEmpty)(Premises(premises = memberDetails.premises))
                         )
     } yield updatedAnswers
   }

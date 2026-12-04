@@ -16,7 +16,7 @@
 
 package pages.tradingdetails
 
-import pages.{FlagPage, QuestionPage}
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
 case object TradingDetailsSubmittedPage extends FlagPage[Boolean] {

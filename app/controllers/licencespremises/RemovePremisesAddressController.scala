@@ -94,13 +94,13 @@ class RemovePremisesAddressController @Inject() (
         } else {
 
           val chosenAddress = userAnswers.get(ChosenPremisesAddressPage)
-          val premisesDetails = userAnswers.get(PremisesDetailsPage)
+          val premisesDetails = userAnswers.get(PremisesPage)
 
           (chosenAddress, premisesDetails) match {
 
             case (Some(address), Some(details)) =>
               val updatedPremises = details.premises.filterNot { premises =>
-                premises.address1.contains(address.address1) &&
+                premises.address1 == address.address1 &&
                 premises.address2 == address.address2 &&
                 premises.address3 == address.address3 &&
                 premises.address4 == address.address4 &&
@@ -111,7 +111,7 @@ class RemovePremisesAddressController @Inject() (
                 Failure(new RuntimeException("Chosen premises address was not found in premises details"))
               } else {
                 val updatedDetails = details.copy(premises = updatedPremises)
-                updatedAnswers.set(PremisesDetailsPage, updatedDetails)
+                updatedAnswers.set(PremisesPage, updatedDetails)
               }
             case _ =>
               Failure(new RuntimeException("Chosen premises address or premises details are missing"))

@@ -17,7 +17,7 @@
 package pages.tradingdetails.previousregnumbers
 
 import pages.tradingdetails.TradingDetailsSection
-import pages.{FlagPage, QuestionPage}
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
 case object AddPreviousRegistrationNumberPage extends FlagPage[Boolean] {

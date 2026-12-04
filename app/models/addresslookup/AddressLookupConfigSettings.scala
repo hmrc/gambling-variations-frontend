@@ -102,11 +102,11 @@ object AddressLookupLabels {
 
 case class AddressLookupLabelContent(
   appLevelLabels: AppLevelLabels,
-  selectPageLabels: SelectPageLabels,
-  lookupPageLabels: LookupPageLabels,
-  confirmPageLabels: ConfirmPageLabels,
-  editPageLabels: EditPageLabels,
-  international: International
+  selectPageLabels: Option[SelectPageLabels] = None,
+  lookupPageLabels: Option[LookupPageLabels] = None,
+  confirmPageLabels: Option[ConfirmPageLabels] = None,
+  editPageLabels: Option[EditPageLabels] = None,
+  international: Option[International] = None
 )
 
 object AddressLookupLabelContent {
@@ -120,22 +120,22 @@ object AppLevelLabels {
 }
 
 case class SelectPageLabels(
-  title: String = "correspondenceAddressSelectAddress.title",
-  heading: String = "correspondenceAddressSelectAddress.heading",
-  headingWithPostcode: String = "correspondenceAddressSelectAddress.headingWithPostcode",
-  proposalListLabel: String = "correspondenceAddressSelectAddress.proposalListLabel",
-  submitLabel: String = "correspondenceAddressSelectAddress.submit",
-  searchAgainLinkText: String = "correspondenceAddressSelectAddress.searchAgain",
-  editAddressLinkText: String = "correspondenceAddressSelectAddress.manualAddress"
+  title: Option[String],
+  heading: Option[String],
+  headingWithPostcode: Option[String],
+  proposalListLabel: Option[String],
+  submitLabel: Option[String],
+  searchAgainLinkText: Option[String],
+  editAddressLinkText: Option[String]
 ) {
   def messages(implicit messages: Messages) = SelectPageLabels(
-    title               = messages(title),
-    heading             = messages(heading),
-    headingWithPostcode = messages(headingWithPostcode),
-    proposalListLabel   = messages(proposalListLabel),
-    submitLabel         = messages(submitLabel),
-    searchAgainLinkText = messages(searchAgainLinkText),
-    editAddressLinkText = messages(editAddressLinkText)
+    title               = title.map(messages(_)),
+    heading             = heading.map(messages(_)),
+    headingWithPostcode = headingWithPostcode.map(messages(_)),
+    proposalListLabel   = proposalListLabel.map(messages(_)),
+    submitLabel         = submitLabel.map(messages(_)),
+    searchAgainLinkText = searchAgainLinkText.map(messages(_)),
+    editAddressLinkText = editAddressLinkText.map(messages(_))
   )
 }
 
@@ -144,24 +144,24 @@ object SelectPageLabels {
 }
 
 case class LookupPageLabels(
-  title: String = "correspondenceAddressLookupAddress.title",
-  heading: String = "correspondenceAddressLookupAddress.heading",
-  filterLabel: String = "correspondenceAddressLookupAddress.filter",
-  postcodeLabel: String = "correspondenceAddressLookupAddress.postcode",
-  submitLabel: String = "correspondenceAddressLookupAddress.submit",
-  noResultsFoundMessage: String = "correspondenceAddressLookupAddress.noResults",
-  resultLimitExceededMessage: String = "correspondenceAddressLookupAddress.tooManyResults",
-  manualAddressLinkText: String = "correspondenceAddressLookupAddress.manualAddress"
+  title: Option[String],
+  heading: Option[String],
+  filterLabel: Option[String],
+  postcodeLabel: Option[String],
+  submitLabel: Option[String],
+  noResultsFoundMessage: Option[String],
+  resultLimitExceededMessage: Option[String],
+  manualAddressLinkText: Option[String]
 ) {
   def messages(implicit messages: Messages) = LookupPageLabels(
-    title                      = messages(title),
-    heading                    = messages(heading),
-    filterLabel                = messages(filterLabel),
-    postcodeLabel              = messages(postcodeLabel),
-    submitLabel                = messages(submitLabel),
-    noResultsFoundMessage      = messages(noResultsFoundMessage),
-    resultLimitExceededMessage = messages(resultLimitExceededMessage),
-    manualAddressLinkText      = messages(manualAddressLinkText)
+    title                      = title.map(messages(_)),
+    heading                    = heading.map(messages(_)),
+    filterLabel                = filterLabel.map(messages(_)),
+    postcodeLabel              = postcodeLabel.map(messages(_)),
+    submitLabel                = submitLabel.map(messages(_)),
+    noResultsFoundMessage      = noResultsFoundMessage.map(messages(_)),
+    resultLimitExceededMessage = resultLimitExceededMessage.map(messages(_)),
+    manualAddressLinkText      = manualAddressLinkText.map(messages(_))
   )
 }
 
@@ -170,18 +170,18 @@ object LookupPageLabels {
 }
 
 case class ConfirmPageLabels(
-  title: String = "correspondenceAddressConfirmAddress.title",
-  heading: String = "correspondenceAddressConfirmAddress.heading",
-  submitLabel: String = "correspondenceAddressConfirmAddress.submit",
-  searchAgainLinkText: String = "correspondenceAddressConfirmAddress.searchAgain",
-  changeLinkText: String = "correspondenceAddressConfirmAddress.change"
+  title: Option[String],
+  heading: Option[String],
+  submitLabel: Option[String],
+  searchAgainLinkText: Option[String],
+  changeLinkText: Option[String]
 ) {
   def messages(implicit messages: Messages) = ConfirmPageLabels(
-    title               = messages(title),
-    heading             = messages(heading),
-    submitLabel         = messages(submitLabel),
-    searchAgainLinkText = messages(searchAgainLinkText),
-    changeLinkText      = messages(changeLinkText)
+    title               = title.map(messages(_)),
+    heading             = heading.map(messages(_)),
+    submitLabel         = submitLabel.map(messages(_)),
+    searchAgainLinkText = searchAgainLinkText.map(messages(_)),
+    changeLinkText      = changeLinkText.map(messages(_))
   )
 }
 
@@ -190,25 +190,25 @@ object ConfirmPageLabels {
 }
 
 case class EditPageLabels(
-  title: String = "correspondenceAddressManualAddressUk.title",
-  heading: String = "correspondenceUKAddress.heading",
-  line1Label: String = "correspondenceUKAddress.addressLine1",
-  line2Label: String = "correspondenceUKAddress.addressLine2",
-  line3Label: String = "correspondenceUKAddress.County",
-  townLabel: String = "correspondenceUKAddress.townOrCity",
-  postcodeLabel: Option[String] = Some("correspondenceUKAddress.Postcode"),
-  countryLabel: Option[String] = None,
-  submitLabel: Option[String] = Some("site.continue")
+  title: Option[String],
+  heading: Option[String],
+  line1Label: Option[String],
+  line2Label: Option[String],
+  line3Label: Option[String],
+  townLabel: Option[String],
+  postcodeLabel: Option[String],
+  countryLabel: Option[String],
+  submitLabel: Option[String]
 ) {
 
   def messages(implicit messages: Messages): EditPageLabels =
     copy(
-      title         = messages(title),
-      heading       = messages(heading),
-      line1Label    = messages(line1Label),
-      line2Label    = messages(line2Label),
-      line3Label    = messages(line3Label),
-      townLabel     = messages(townLabel),
+      title         = title.map(messages(_)),
+      heading       = heading.map(messages(_)),
+      line1Label    = line1Label.map(messages(_)),
+      line2Label    = line2Label.map(messages(_)),
+      line3Label    = line3Label.map(messages(_)),
+      townLabel     = townLabel.map(messages(_)),
       postcodeLabel = postcodeLabel.map(messages(_)),
       countryLabel  = countryLabel.map(messages(_)),
       submitLabel   = submitLabel.map(messages(_))
@@ -226,19 +226,9 @@ object International {
   implicit val fmt: Format[International] =
     Json.format[International]
 
-  def messages(implicit messages: Messages): International =
+  def messages(editPageLabels: EditPageLabels)(implicit messages: Messages): International =
     International(
-      editPageLabels = EditPageLabels(
-        title         = "correspondenceNonUKAddress.title",
-        heading       = "correspondenceNonUKAddress.heading",
-        line1Label    = "correspondenceNonUKAddress.addressLine1",
-        line2Label    = "correspondenceNonUKAddress.addressLine2",
-        line3Label    = "correspondenceNonUKAddress.Region",
-        townLabel     = "correspondenceNonUKAddress.townOrCity",
-        postcodeLabel = None,
-        countryLabel  = Some("correspondenceNonUKAddress.Country"),
-        submitLabel   = Some("site.continue")
-      ).messages
+      editPageLabels = editPageLabels
     )
 }
 case class SelectPageConfig(proposalListLimit: Int, showSearchAgainLink: Boolean, showNoneOfTheseOption: Boolean)
@@ -251,4 +241,20 @@ case class ConfirmPageConfig(showConfirmChangeText: Boolean)
 
 object ConfirmPageConfig {
   implicit val fmt: Format[ConfirmPageConfig] = Json.format[ConfirmPageConfig]
+}
+
+case class SectionConfig(
+  callback: String,
+  labels: AddressLookupLabels,
+  booleans: ConfigBooleanValues
+)
+
+object SectionConfig {
+  implicit val fmt: Format[SectionConfig] = Json.format[SectionConfig]
+}
+
+case class ConfigBooleanValues(ukMode: Boolean, showOrganisation: Boolean, showSearchAgain: Boolean)
+
+object ConfigBooleanValues {
+  implicit val fmt: Format[ConfigBooleanValues] = Json.format[ConfigBooleanValues]
 }

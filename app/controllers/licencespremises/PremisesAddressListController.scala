@@ -19,7 +19,7 @@ package controllers.licencespremises
 import controllers.actions.*
 import controllers.routes
 import models.{Mode, NormalMode}
-import pages.licencespremises.{AddPremisesAddressPage, LicencesPremisesDetailsChangesPage, LicencesPremisesDetailsSubmittedPage, PremisesDetailsPage}
+import pages.licencespremises.{AddPremisesAddressPage, LicencesPremisesDetailsChangesPage, LicencesPremisesDetailsSubmittedPage, PremisesPage}
 import forms.licencespremises.PremisesAddressListFormProvider
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -55,7 +55,7 @@ class PremisesAddressListController @Inject() (
         .fold(form)(form.fill)
 
     request.userAnswers
-      .get(PremisesDetailsPage)
+      .get(PremisesPage)
       .fold(
         Redirect(routes.AccessDeniedController.onPageLoad())
       )(premisesList =>
@@ -72,7 +72,7 @@ class PremisesAddressListController @Inject() (
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
     val isSubmitted = checkFlag(request.userAnswers, LicencesPremisesDetailsChangesPage, LicencesPremisesDetailsSubmittedPage)
     request.userAnswers
-      .get(PremisesDetailsPage)
+      .get(PremisesPage)
       .fold(
         Future.successful(Redirect(routes.AccessDeniedController.onPageLoad()))
       )(premisesList =>
@@ -92,7 +92,7 @@ class PremisesAddressListController @Inject() (
                 _                           <- sessionRepository.set(finalAnswers)
               } yield {
                 if (value) {
-                  Redirect(routes.PageNotFoundController.onPageLoad().url)
+                  Redirect(controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index = None))
                 } else {
                   Redirect(controllers.licencespremises.routes.CheckLicencesAndPremisesController.onPageLoad().url)
                 }

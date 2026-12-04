@@ -16,6 +16,7 @@
 
 package models.licencespremises
 
+import models.Address
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.{JsError, Json}
@@ -24,14 +25,13 @@ import java.time.LocalDate
 
 class LicencesAndPremisesSpec extends AnyWordSpec with Matchers {
 
-  private val premisesDetails = PremisesDetails(
-    mgdRegNumber = "MGD123456",
-    address1     = Some("123 High Street"),
-    address2     = Some("Town Centre"),
-    address3     = Some("London"),
-    address4     = None,
-    postcode     = Some("AB1 2CD"),
-    systemDate   = Some(LocalDate.of(2026, 8, 26))
+  private val address = Address(
+    address1 = "123 High Street",
+    address2 = Some("Town Centre"),
+    address3 = Some("London"),
+    address4 = None,
+    postcode = Some("AB1 2CD"),
+    country  = None
   )
 
   private val licencesAndPremises = LicencesAndPremises(
@@ -53,10 +53,7 @@ class LicencesAndPremisesSpec extends AnyWordSpec with Matchers {
     serveAlcohol          = Some("No"),
     premisesNotCovered    = Some("Yes"),
     premisesDetails = Some(
-      PremisesDetailsResponse(
-        totalRows = Some(1),
-        premises  = Seq(premisesDetails)
-      )
+      Premises(premises = Seq(address))
     )
   )
 
