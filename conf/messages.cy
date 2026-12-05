@@ -677,3 +677,12 @@ groupMemberBusinessName.error.required = cy: Enter the group member’s business
 groupMemberBusinessName.error.length = cy: The group member’s business name must be 160 characters or less
 groupMemberBusinessName.error.invalid = cy: The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = cy: What is the group member’s business name?
+
+groupMemberVatRegNumber.title = cy: What is the group member’s VAT registration number?
+groupMemberVatRegNumber.heading = cy: What is the group member’s VAT registration number?
+groupMemberVatRegNumber.paragraph = cy: You can find it on their VAT registration certificate.
+groupMemberVatRegNumber.hint = cy: It must be 9 digits long, for example 123456789
+groupMemberVatRegNumber.error.required = cy: Enter the group member’s VAT registration number
+groupMemberVatRegNumber.error.invalid.characters = cy: The VAT registration number must only include numbers 0 to 9
+groupMemberVatRegNumber.error.length = cy: The VAT registration number must be 9 characters
+groupMemberVatRegNumber.error.invalid = cy: Enter a real VAT registration number
