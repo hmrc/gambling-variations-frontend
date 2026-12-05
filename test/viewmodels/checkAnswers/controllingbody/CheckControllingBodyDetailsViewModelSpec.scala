@@ -17,7 +17,7 @@
 package viewmodels.checkAnswers.controllingbody
 
 import base.SpecBase
-import controllers.controllingbody.routes
+import controllers.controllingbody.{LoadedControllingBody, routes}
 import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership, Partnership, Soleproprietor, Unincorporatedbody}
 import models.{Address, ContactNumber, SoleProprietorName}
 import org.jsoup.Jsoup
@@ -503,7 +503,11 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
 
     "when there is a business partner number" - {
 
-      val withBpn = corporateBody.copy(hasBusinessPartnerNumber = true)
+      val withBpn =
+        corporateBody.copy(
+          hasBusinessPartnerNumber = true,
+          lockedPages              = Set(ControllingBodyIsUkIncorporatedPage, ControllingBodyDateOfIncorporationPage, ControllingBodyCrnPage)
+        )
 
       "must show the incorporation details of a corporate body without any actions" in {
         Seq("isIncorporated", "dateOfInc", "companyRegNumber").foreach { name =>
@@ -518,7 +522,8 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       }
 
       "must show the date of birth and National Insurance number of a sole proprietor without any actions" in {
-        val locked = soleProprietor.copy(hasBusinessPartnerNumber = true)
+        val locked =
+          soleProprietor.copy(hasBusinessPartnerNumber = true, lockedPages = Set(ControllingBodyDateOfBirthPage, ControllingBodyNinoPage))
 
         Seq("soleProprietorDOB", "nino").foreach { name =>
           rowFor(locked.businessDetails, name).actions mustBe None
@@ -526,11 +531,21 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       }
 
       "must show the VAT number of a partnership without any actions" in {
-        rowFor(corporateBody.copy(businessType = Some(Partnership), hasBusinessPartnerNumber = true).businessDetails, "vat").actions mustBe None
+        val locked =
+          corporateBody.copy(businessType = Some(Partnership), hasBusinessPartnerNumber = true, lockedPages = Set(ControllingBodyVrnPage))
+
+        rowFor(locked.businessDetails, "vat").actions mustBe None
       }
 
       "must still let a business that is not a partnership change and remove its VAT number" in {
         actionTexts(rowFor(withBpn.businessDetails, "vat")) mustEqual Seq(change, remove)
+      }
+
+      "must let a detail that is not locked be changed" in {
+        val addedInSession = soleProprietor.copy(hasBusinessPartnerNumber = true, lockedPages = Set(ControllingBodyDateOfBirthPage))
+
+        rowFor(addedInSession.businessDetails, "soleProprietorDOB").actions mustBe None
+        actionTexts(rowFor(addedInSession.businessDetails, "nino")) mustEqual Seq(change)
       }
 
       "must still let the other details be changed, and the removable ones be removed" in {
@@ -681,6 +696,21 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         ninoFrom("qq 12 34 56 c") mustBe Some("QQ 12 34 56 C")
         ninoFrom("QQ123456 ") mustBe Some("QQ 12 34 56")
         ninoFrom("NOT A NINO") mustBe Some("NOT A NINO")
+      }
+
+      "must lock the details of an existing controlling body that the backend returned, but not those added in this session" in {
+        val answers = (for {
+          answers <- LoadedControllingBody(userAnswersId).setOriginal(ControllingBodyBusinessPartnerNumberPage, "0123456789")
+          answers <- answers.setOriginal(ControllingBodyBusinessTypePage, Soleproprietor)
+          answers <- answers.setOriginal(ControllingBodyDateOfBirthPage, LocalDate.of(1980, 4, 1))
+          answers <- answers.set(ControllingBodyNinoPage, "QQ123456C")
+        } yield answers).success.value
+
+        val viewModel = CheckControllingBodyDetailsViewModel.from(answers)
+
+        viewModel.lockedPages mustEqual Set(ControllingBodyDateOfBirthPage)
+        rowFor(viewModel.businessDetails, "soleProprietorDOB").actions mustBe None
+        actionTexts(rowFor(viewModel.businessDetails, "nino")) mustEqual Seq(change)
       }
 
       "must treat a business partner number as present when it holds a value" in {
