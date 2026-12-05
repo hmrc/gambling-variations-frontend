@@ -53,8 +53,6 @@ case class CheckControllingBodyDetailsViewModel(
   addVrn: Option[Boolean] = None,
   vrn: Option[String] = None,
   address: Option[Address] = None,
-  addAdditionalInfo: Option[Boolean] = None,
-  additionalInfo: Option[String] = None,
   phoneNumber: Option[String] = None,
   mobilePhoneNumber: Option[String] = None,
   addFaxNumber: Option[Boolean] = None,
@@ -72,6 +70,9 @@ case class CheckControllingBodyDetailsViewModel(
   private val isPartnership: Boolean = businessType.contains(Partnership)
 
   private val isLocked: Boolean = hasBusinessPartnerNumber
+
+  // The change flow is for an existing controlling body, or for a new one whose details the user has completed
+  private val isChangeFlow: Boolean = hasBusinessPartnerNumber || hasContinued
 
   private val isVrnLocked: Boolean = isPartnership && hasBusinessPartnerNumber
 
@@ -161,7 +162,7 @@ case class CheckControllingBodyDetailsViewModel(
   def businessDetails(implicit messages: Messages): SummaryList =
     SummaryListViewModel(
       rows = Seq(
-        Option.unless(hasContinued)(typeOfBusinessDetail.row),
+        Option.unless(isChangeFlow)(typeOfBusinessDetail.row),
         nameDetail.map(_.row),
         dateOfBirthDetail.map(_.row),
         screenerRow("addTradingName", addTradingName, addTradingNameUrl),
@@ -180,13 +181,7 @@ case class CheckControllingBodyDetailsViewModel(
     )
 
   def addressDetails(implicit messages: Messages): SummaryList =
-    SummaryListViewModel(
-      rows = Seq(
-        Some(addressDetail.row),
-        screenerRow("addAddrInfo", addAdditionalInfo, addAdditionalInfoUrl),
-        optionalRow("addAdditionalInfo", addAdditionalInfo, additionalInfo, additionalInfoUrl)
-      ).flatten
-    )
+    SummaryListViewModel(rows = Seq(addressDetail.row))
 
   def contactDetails(implicit messages: Messages): SummaryList =
     SummaryListViewModel(
@@ -248,7 +243,6 @@ object CheckControllingBodyDetailsViewModel {
   private def crnUrl: String = routes.ControllingBodyCompanyRegistrationNumberController.onPageLoad().url
   private def addVrnUrl: String = routes.ControllingBodyVATScreenerController.onPageLoad().url
   private def vrnUrl: String = routes.ControllingBodyVatRegistrationNumberController.onPageLoad().url
-  private def addAdditionalInfoUrl: String = routes.ControllingBodyAdditionalAddressInformationYesNoController.onPageLoad().url
   private def addFaxNumberUrl: String = routes.ControllingBodyAddFaxNumberYesNoController.onPageLoad().url
   private def faxNumberUrl: String = routes.ControllingBodyFaxNumberController.onPageLoad().url
   private def addEmailAddressUrl: String = routes.ControllingBodyAddEmailAddressYesNoController.onPageLoad().url
@@ -260,7 +254,6 @@ object CheckControllingBodyDetailsViewModel {
   private val foreignCorporateRefUrl = "#" // CB-FOR
   private val utrUrl = "#" // CB-UTR
   private val addressUrl = "#" // CB-ADLK-S
-  private val additionalInfoUrl = "#" // CB-AI
   private val contactNumbersUrl = "#" // CB-CN
 
   private val removeTradingNameUrl = "#"
@@ -315,6 +308,15 @@ object CheckControllingBodyDetailsViewModel {
   private def yesNo(answer: Boolean)(implicit messages: Messages): String =
     if (answer) messages("site.yes") else messages("site.no")
 
+  private val ninoPattern = "([A-Z]{2})([0-9]{2})([0-9]{2})([0-9]{2})([A-Z]?)".r
+
+  // A National Insurance number is shown in the standard format, such as QQ 12 34 56 A. The suffix letter may be missing.
+  private def formatNino(nino: String): String =
+    nino.filterNot(_.isWhitespace).toUpperCase match {
+      case ninoPattern(letters, first, second, third, suffix) => Seq(letters, first, second, third, suffix).filter(_.nonEmpty).mkString(" ")
+      case _                                                  => nino
+    }
+
   def from(answers: UserAnswers): CheckControllingBodyDetailsViewModel = {
 
     def text(page: QuestionPage[String]): Option[String] =
@@ -330,7 +332,7 @@ object CheckControllingBodyDetailsViewModel {
       addTradingName           = answers.get(ControllingBodyAddTradingNameYesNoPage),
       tradingName              = text(ControllingBodyTradingNamePage),
       addNino                  = answers.get(ControllingBodyAddNINumberYesNoPage),
-      nino                     = text(ControllingBodyNinoPage),
+      nino                     = text(ControllingBodyNinoPage).map(formatNino),
       isUkIncorporated         = answers.get(ControllingBodyIsUkIncorporatedPage),
       countryOfIncorporation   = text(ControllingBodyCountryOfIncorporationPage),
       foreignCorporateRef      = text(ControllingBodyForeignCorpRefPage),
@@ -340,8 +342,6 @@ object CheckControllingBodyDetailsViewModel {
       addVrn                   = answers.get(ControllingBodyVATScreenerPage),
       vrn                      = text(ControllingBodyVrnPage),
       address                  = answers.get(ControllingBodyAddressPage).filter(_.address1.trim.nonEmpty),
-      addAdditionalInfo        = answers.get(ControllingBodyAdditionalAddressInformationYesNoPage),
-      additionalInfo           = text(ControllingBodyAdditionalInfoPage),
       phoneNumber              = contactNumber.flatMap(_.phoneNumber).map(_.trim).filter(_.nonEmpty),
       mobilePhoneNumber        = contactNumber.flatMap(_.mobilePhoneNumber).map(_.trim).filter(_.nonEmpty),
       addFaxNumber             = answers.get(ControllingBodyAddFaxNumberYesNoPage),
