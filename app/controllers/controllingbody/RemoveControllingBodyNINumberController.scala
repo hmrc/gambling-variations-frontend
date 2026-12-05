@@ -46,9 +46,11 @@ class RemoveControllingBodyNINumberController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
+  private val checkCanChange = LockablePageFilter(ControllingBodyNinoPage)
+
   val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange) { implicit request =>
 
     val preparedForm = request.userAnswers.get(RemoveControllingBodyNINumberPage) match {
       case None        => form
@@ -65,7 +67,7 @@ class RemoveControllingBodyNINumberController @Inject() (
       )
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
+  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange).async { implicit request =>
     request.userAnswers
       .get(ControllingBodyNinoPage)
       .fold(Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad().url)))(nino =>
