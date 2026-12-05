@@ -31,6 +31,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsBusinessNamePage(_) =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
 
+    // TODO: Yes goes to GR-VAT. No goes to the group member address screen in the add journey and to GR-CYA in the change journey.
+    case GroupMemberVatScreenerPage(_) =>
+      _ => Call("GET", "#")
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }
