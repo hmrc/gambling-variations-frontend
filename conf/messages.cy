@@ -677,3 +677,12 @@ groupMemberBusinessName.error.required = cy: Enter the group member’s business
 groupMemberBusinessName.error.length = cy: The group member’s business name must be 160 characters or less
 groupMemberBusinessName.error.invalid = cy: The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = cy: What is the group member’s business name?
+
+groupMemberDateOfJoining.title = cy: When is the group member’s date of joining?
+groupMemberDateOfJoining.heading = cy: When is the group member’s date of joining?
+groupMemberDateOfJoining.hint = cy: The date of joining must be before {0}
+groupMemberDateOfJoining.error.required.all = cy: Enter a date of joining for the group member
+groupMemberDateOfJoining.error.required.two = cy: Date of joining must include a {0} and a {1}
+groupMemberDateOfJoining.error.required = cy: Date of joining must include a {0}
+groupMemberDateOfJoining.error.invalid = cy: Date of joining must be a real date
+groupMemberDateOfJoining.error.afterLatestDate = cy: Date of joining must be before {0}

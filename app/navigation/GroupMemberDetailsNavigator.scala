@@ -31,6 +31,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsBusinessNamePage(_) =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
 
+    // TODO: Go to GR-IN in the add journey and back to GR-CYA in the change journey, when those screens exist.
+    case MemberDetailsDateOfJoiningPage(_) =>
+      _ => Call("GET", "#")
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }
