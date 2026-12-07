@@ -186,7 +186,13 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
         }
 
         "must redirect to gambling Management Home when the user does not want to cancel again" in {
-          val answers = emptyUserAnswers.set(RegistrationCancellationDeclarationPage, LocalDate.now()).success.value.set(RegistrationCancellationCancelAgainYesNoPage, true).success.value
+          val answers = emptyUserAnswers
+            .set(RegistrationCancellationDeclarationPage, LocalDate.now())
+            .success
+            .value
+            .set(RegistrationCancellationCancelAgainYesNoPage, true)
+            .success
+            .value
           val application = applicationBuilder(userAnswers = Some(answers)).build()
 
           running(application) {

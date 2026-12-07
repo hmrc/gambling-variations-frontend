@@ -54,68 +54,30 @@ class RegistrationCancellationWarningController @Inject() (
   private val nonGroupKey = "cancelRegistrationWarning"
   private val form: Form[Boolean] = formProvider()
 
-  def onPageLoad(): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    checkScreen(request.userAnswers, CurrentScreen.Warning, isGroupRoute = false) {
-      request.userAnswers
-        .get(RegistrationCancellationDeclarationPage)
-        .fold(Redirect(routes.SystemErrorController.onPageLoad())) { cancellationDate =>
-          val form = request.userAnswers
-            .get(RegistrationCancellationCancelAgainYesNoPage)
-            .fold(formProvider())(formProvider().fill)
+  def onPageLoad(): Action[AnyContent] = onPageLoadShared(isGroupRoute = false, nonGroupKey)
 
-          Ok(view(form, dateFormatter.format(cancellationDate), nonGroupKey))
-        }
-    }
-  }
+  def onSubmit(): Action[AnyContent] = onSubmitShared(nonGroupKey)
 
-  def onSubmit(): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
+  def onPageLoadGroup(): Action[AnyContent] = onPageLoadShared(isGroupRoute = true, groupKey)
 
-    request.userAnswers
-      .get(RegistrationCancellationDeclarationPage)
-      .fold(Future.successful(Redirect(routes.SystemErrorController.onPageLoad().url))) { cancellationDate =>
-        form
-          .bindFromRequest()
-          .fold(
-            formWithErrors =>
-              Future.successful(
-                BadRequest(
-                  view(formWithErrors, dateFormatter.format(cancellationDate), nonGroupKey)
-                )
-              ),
-            wantToCancelAgain =>
-              if (wantToCancelAgain) {
-                for {
-                  updatedAnswers <- Future.fromTry(
-                                      request.userAnswers.set(RegistrationCancellationCancelAgainYesNoPage, wantToCancelAgain)
-                                    )
+  def onSubmitGroup(): Action[AnyContent] = onSubmitShared(groupKey)
 
-                  updatedAnswers <- Future.fromTry(
-                                      request.userAnswers.remove(RegistrationCancellationDeclarationPage)
-                                    )
-                  _ <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(
-                  navigator.nextPage(RegistrationCancellationCancelAgainYesNoPage, NormalMode, updatedAnswers)
-                )
-              } else Future.successful(Redirect(appConfig.gamblingManagementHomeUrl))
-          )
+  private def onPageLoadShared(isGroupRoute: Boolean, key: String): Action[AnyContent] = (authorise andThen getData andThen requireData) {
+    implicit request =>
+      checkScreen(request.userAnswers, CurrentScreen.Warning, isGroupRoute) {
+        request.userAnswers
+          .get(RegistrationCancellationDeclarationPage)
+          .fold(Redirect(routes.SystemErrorController.onPageLoad())) { cancellationDate =>
+            val form = request.userAnswers
+              .get(RegistrationCancellationCancelAgainYesNoPage)
+              .fold(formProvider())(formProvider().fill)
+
+            Ok(view(form, dateFormatter.format(cancellationDate), key))
+          }
       }
   }
 
-  def onPageLoadGroup(): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    checkScreen(request.userAnswers, CurrentScreen.Warning, true) {
-      request.userAnswers
-        .get(RegistrationCancellationDeclarationPage)
-        .fold(Redirect(routes.SystemErrorController.onPageLoad())) { cancellationDate =>
-          val form = request.userAnswers
-            .get(RegistrationCancellationCancelAgainYesNoPage)
-            .fold(formProvider())(formProvider().fill)
-
-          Ok(view(form, dateFormatter.format(cancellationDate), groupKey))
-        }
-    }
-  }
-
-  def onSubmitGroup(): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
+  private def onSubmitShared(key: String): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
 
     request.userAnswers
       .get(RegistrationCancellationDeclarationPage)
@@ -127,7 +89,7 @@ class RegistrationCancellationWarningController @Inject() (
             formWithErrors =>
               Future.successful(
                 BadRequest(
-                  view(formWithErrors, dateFormatter.format(cancellationDate), groupKey)
+                  view(formWithErrors, dateFormatter.format(cancellationDate), key)
                 )
               ),
             wantToCancelAgain =>
