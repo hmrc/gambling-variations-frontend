@@ -27,6 +27,7 @@ import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.DateTimeFormats.*
+import utils.FlagsUtil.checkIfChanged
 import utils.PartnerUtils
 import views.html.partnerdetails.PartnerDetailsDeleteDateView
 
@@ -85,6 +86,7 @@ class PartnerDetailsDeleteDateController @Inject() (
         }
     }
 
+  // TODO this might need it
   def onSubmit(mode: Mode): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
 

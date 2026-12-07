@@ -20,12 +20,13 @@ import controllers.actions.*
 import forms.partnerdetails.PartnerTradingNameFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.partnerdetails.PartnerDetailsTradingNamePage
+import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsDateOfBirthPage, PartnerDetailsTradingNamePage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import utils.FlagsUtil.checkIfChanged
 import utils.PartnerUtils
 import views.html.partnerdetails.PartnerDetailsTradingNameView
 
@@ -76,6 +77,8 @@ class PartnerDetailsTradingNameController @Inject() (
               BadRequest(view(formWithErrors, index, mode))
             ),
           value =>
+            val isChanged =
+              checkIfChanged(value, request.userAnswers, PartnerDetailsTradingNamePage(newIndex), PartnerDetailsChangedPage) // TODO added
             for {
               updatedAnswers <- Future.fromTry(
                                   request.userAnswers.set(
@@ -83,7 +86,8 @@ class PartnerDetailsTradingNameController @Inject() (
                                     value
                                   )
                                 )
-              _ <- sessionRepository.set(updatedAnswers)
+              updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added, its a flag page tho
+              _              <- sessionRepository.set(updatedAnswers)
             } yield Redirect(
               navigator.nextPage(
                 PartnerDetailsTradingNamePage(newIndex),

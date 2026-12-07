@@ -39,6 +39,7 @@ class GamblingConnector @Inject() (config: ServicesConfig, http: HttpClientV2)(i
     with Logging {
 
   private val baseUrl: String = config.baseUrl("gambling") + "/gambling"
+//  private val baseUrl: String = config.baseUrl("gambling") + "/rds-datacache-proxy/gambling"
 
   def startClientListRetrieval(regime: String)(implicit hc: HeaderCarrier): Future[ClientListStatus] =
     http
@@ -133,6 +134,7 @@ class GamblingConnector @Inject() (config: ServicesConfig, http: HttpClientV2)(i
   def getBusinessDetails(mgdRegNumber: String)(implicit hc: HeaderCarrier): Future[BusinessDetails] = {
     http
       .get(url"$baseUrl/business-details/mgd/$mgdRegNumber")
+//      .get(url"$baseUrl/business-details/$mgdRegNumber")
       .execute[HttpResponse]
       .map { response =>
         response.status match {

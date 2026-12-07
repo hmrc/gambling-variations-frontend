@@ -27,6 +27,7 @@ import pages.correspondencedetails.CorrespondenceDetailsChangesPage
 import pages.licencespremises.LicencesPremisesDetailsChangesPage
 import pages.tradingdetails.TradingDetailsChangesPage
 import pages.controllingbody.*
+import pages.partnerdetails.PartnerDetailsChangedPage
 import play.api.i18n.Messages
 
 final case class ChangeRegistrationDetailsViewModel(
@@ -108,14 +109,14 @@ object ChangeRegistrationDetailsViewModel {
           RegistrationSectionRow(
             messages("changeRegistrationDetails.partnerDetails"),
             controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None).url,
-            NoDetailsChanged
+            status(PartnerDetailsChangedPage) // TODO this needs to be changed
           )
         ),
         Some(
           RegistrationSectionRow(
             messages("changeRegistrationDetails.tradingDetails"),
             controllers.tradingdetails.routes.CheckTradingDetailsController.onPageLoad().url,
-            status(TradingDetailsChangesPage)
+            status(TradingDetailsChangesPage) // TODO based on this, check how it is used, is it in every controller of that section?
           )
         ),
         optional(!isGroupMember)(

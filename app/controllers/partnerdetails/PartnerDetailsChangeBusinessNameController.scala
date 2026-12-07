@@ -23,12 +23,13 @@ import models.BusinessType.Soleproprietor
 import models.{BusinessType, Mode}
 import navigation.Navigator
 import pages.*
-import pages.partnerdetails.{PartnerDetailsBusinessNamePage, PartnerDetailsBusinessTypePage, PartnerDetailsSoleProprietorPage}
+import pages.partnerdetails.{PartnerDetailsBusinessNamePage, PartnerDetailsBusinessTypePage, PartnerDetailsChangedPage, PartnerDetailsSoleProprietorPage}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.libs.json.Reads
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import utils.FlagsUtil.checkIfChanged
 import utils.{BusinessTypeKeyBuilder, PartnerUtils}
 import views.html.partnerdetails.{PartnerDetailsChangeBusinessNameView, PartnerDetailsChangeSoleProprietorNameView}
 
@@ -100,8 +101,11 @@ class PartnerDetailsChangeBusinessNameController @Inject() (
               formWithErrors =>
                 Future.successful(BadRequest(changeBusinessNameView(formWithErrors, index, mode, businessType, headingKey, titleKey))),
               value =>
+                val isChanged =
+                  checkIfChanged(value, request.userAnswers, PartnerDetailsBusinessNamePage(newIndex), PartnerDetailsChangedPage) // TODO added
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsBusinessNamePage(newIndex), value))
+                  updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
                   _              <- sessionRepository.set(updatedAnswers)
                 } yield Redirect(navigator.nextPage(PartnerDetailsBusinessNamePage(newIndex), mode, updatedAnswers))
             )

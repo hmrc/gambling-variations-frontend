@@ -20,12 +20,13 @@ import controllers.actions.*
 import forms.partnerdetails.VatRegistrationNumberYesNoFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.partnerdetails.PartnerDetailsVatRegistrationNumberYesNoPage
+import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsVatRegistrationNumberYesNoPage, PartnerDetailsVrnPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import utils.FlagsUtil.checkIfChanged
 import utils.PartnerUtils
 import views.html.partnerdetails.PartnerDetailsVatRegistrationNumberYesNoView
 
@@ -74,6 +75,11 @@ class PartnerDetailsVatRegistrationNumberYesNoController @Inject() (
               BadRequest(view(formWithErrors, index, mode))
             ),
           value =>
+            val isChanged = checkIfChanged(value,
+                                           request.userAnswers,
+                                           PartnerDetailsVatRegistrationNumberYesNoPage(newIndex),
+                                           PartnerDetailsChangedPage
+                                          ) // TODO added
             for {
               updatedAnswers <- Future.fromTry(
                                   request.userAnswers.set(
@@ -81,8 +87,8 @@ class PartnerDetailsVatRegistrationNumberYesNoController @Inject() (
                                     value
                                   )
                                 )
-
-              _ <- sessionRepository.set(updatedAnswers)
+              updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added, its a flag page tho
+              _              <- sessionRepository.set(updatedAnswers)
             } yield Redirect(
               navigator.nextPage(
                 PartnerDetailsVatRegistrationNumberYesNoPage(newIndex),

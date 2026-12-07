@@ -20,12 +20,13 @@ import controllers.actions.*
 import forms.businesscontactdetails.BusinessContactNumberFormProvider
 import models.{ContactNumber, Mode}
 import navigation.Navigator
-import pages.partnerdetails.PartnerDetailsContactNumberPage
+import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsContactNumberPage, PartnerDetailsCrnPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import utils.FlagsUtil.checkIfChanged
 import utils.PartnerUtils
 import views.html.partnerdetails.PartnerDetailsContactDetailsView
 
@@ -81,8 +82,10 @@ class PartnerDetailsContactDetailsController @Inject() (
         Future.successful(BadRequest(view(formWithErrors, index, mode)))
       },
       value =>
+        val isChanged = checkIfChanged(value, request.userAnswers, PartnerDetailsContactNumberPage(newIndex), PartnerDetailsChangedPage) // TODO added
         for {
           updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsContactNumberPage(newIndex), value))
+          updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
           _              <- sessionRepository.set(updatedAnswers)
         } yield Redirect(navigator.nextPage(PartnerDetailsContactNumberPage(newIndex), mode, updatedAnswers))
     )

@@ -17,6 +17,7 @@
 package viewmodels.checkAnswers.partnerdetails
 
 import controllers.partnerdetails.routes
+import models.BusinessType.Soleproprietor
 import models.{BusinessType, UserAnswers}
 import pages.partnerdetails.*
 import play.api.i18n.Messages
@@ -44,50 +45,17 @@ object PartnerDetailsCheckConfirmRemoveDateViewModel {
           )
         )
 
-    // TODO improve later
     val partnerName: String = userAnswers
       .get(PartnerDetailsBusinessTypePage(partnerIndex))
-      .fold(
+      .flatMap {
+        case Soleproprietor => userAnswers.get(PartnerDetailsSoleProprietorPage(partnerIndex)).map(_.fullName)
+        case _              => userAnswers.get(PartnerDetailsBusinessNamePage(partnerIndex))
+      }
+      .getOrElse(
         messages(
           "partnerCheckConfirmRemoveDate.notProvided"
         )
-      ) {
-        case BusinessType.Soleproprietor =>
-          userAnswers
-            .get(PartnerDetailsSoleProprietorPage(partnerIndex))
-            .map(_.fullName)
-            .orElse(
-              userAnswers
-                .get(PartnerDetailsTradingNamePage(partnerIndex))
-            )
-            .orElse(
-              userAnswers.get(
-                PartnerDetailsMgdRegNumberPage(partnerIndex)
-              )
-            )
-            .getOrElse(
-              messages(
-                "partnerCheckConfirmRemoveDate.notProvided"
-              )
-            )
-        case _ =>
-          userAnswers
-            .get(PartnerDetailsBusinessNamePage(partnerIndex))
-            .orElse(
-              userAnswers
-                .get(PartnerDetailsTradingNamePage(partnerIndex))
-            )
-            .orElse(
-              userAnswers.get(
-                PartnerDetailsMgdRegNumberPage(partnerIndex)
-              )
-            )
-            .getOrElse(
-              messages(
-                "partnerCheckConfirmRemoveDate.notProvided"
-              )
-            )
-      }
+      )
 
     val dateToRemove =
       userAnswers.get(

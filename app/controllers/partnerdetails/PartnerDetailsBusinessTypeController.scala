@@ -21,7 +21,8 @@ import forms.partnerdetails.PartnerDetailsBusinessTypeFormProvider
 import models.{BusinessType, Mode, UserAnswers}
 import navigation.Navigator
 import pages.BusinessNumberOrIndex
-import pages.partnerdetails.{PartnerDetailsBusinessNamePage, PartnerDetailsBusinessTypePage, PartnerDetailsDateOfBirthPage, PartnerDetailsSoleProprietorPage}
+import pages.partnerdetails.{PartnerDetailsBusinessNamePage, PartnerDetailsBusinessTypePage, PartnerDetailsChangedPage, PartnerDetailsDateOfBirthPage, PartnerDetailsSoleProprietorPage}
+import utils.FlagsUtil.checkIfChanged
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -78,6 +79,9 @@ class PartnerDetailsBusinessTypeController @Inject() (
             val existingBusinessType =
               request.userAnswers.get(businessTypePage)
 
+            // TODO think about it
+            val isChanged = checkIfChanged(selectedBusinessType, request.userAnswers, businessTypePage, PartnerDetailsChangedPage) // TODO added
+
             for {
               answersWithUpdatedType <-
                 Future.fromTry(
@@ -102,7 +106,8 @@ class PartnerDetailsBusinessTypeController @Inject() (
                   Future.successful(answersWithUpdatedType)
                 }
 
-              _ <- sessionRepository.set(updatedAnswers)
+              updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
+              _              <- sessionRepository.set(updatedAnswers)
 
             } yield Redirect(
               navigator.nextPage(

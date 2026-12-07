@@ -22,12 +22,13 @@ import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership}
 import models.{Mode, UserAnswers}
 import navigation.Navigator
 import pages.BusinessNumberOrIndex
-import pages.partnerdetails.{PartnerDetailsBusinessTypePage, PartnerDetailsCrnPage, PartnerDetailsIsBusinessIncorporatedUkPage}
+import pages.partnerdetails.{PartnerDetailsBusinessNamePage, PartnerDetailsBusinessTypePage, PartnerDetailsChangedPage, PartnerDetailsCrnPage, PartnerDetailsIsBusinessIncorporatedUkPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import utils.FlagsUtil.checkIfChanged
 import utils.PartnerUtils
 import views.html.partnerdetails.PartnerDetailsCompanyRegistrationNumberView
 
@@ -72,8 +73,11 @@ class PartnerDetailsCompanyRegistrationNumberController @Inject() (
         .fold(
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
           value =>
+
+            val isChanged = checkIfChanged(value, request.userAnswers, PartnerDetailsCrnPage(newIndex), PartnerDetailsChangedPage) // TODO added
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsCrnPage(newIndex), value))
+              updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
               _              <- sessionRepository.set(updatedAnswers)
             } yield Redirect(navigator.nextPage(PartnerDetailsCrnPage(newIndex), mode, updatedAnswers))
         )

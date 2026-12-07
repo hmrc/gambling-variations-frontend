@@ -21,11 +21,12 @@ import forms.partnerdetails.PartnerDetailsForeignCorporateReferenceFormProvider
 import models.BusinessType.Corporatebody
 import models.{BusinessType, Mode}
 import navigation.Navigator
-import pages.partnerdetails.{PartnerDetailsBusinessTypePage, PartnerDetailsForeignCorporateReferencePage, PartnerDetailsIsBusinessIncorporatedUkPage}
+import pages.partnerdetails.{PartnerDetailsBusinessTypePage, PartnerDetailsChangedPage, PartnerDetailsCorrespondenceEmailAddressPage, PartnerDetailsForeignCorporateReferencePage, PartnerDetailsIsBusinessIncorporatedUkPage}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import utils.FlagsUtil.checkIfChanged
 import utils.PartnerUtils
 import views.html.partnerdetails.PartnerDetailsForeignCorporateReferenceView
 
@@ -76,8 +77,14 @@ class PartnerDetailsForeignCorporateReferenceController @Inject() (
       .fold(
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
         value =>
+          val isChanged = checkIfChanged(value,
+                                         request.userAnswers,
+                                         PartnerDetailsCorrespondenceEmailAddressPage(newIndex),
+                                         PartnerDetailsChangedPage
+                                        ) // TODO added
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsForeignCorporateReferencePage(newIndex), value))
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsForeignCorporateReferencePage(newIndex), mode, updatedAnswers))
       )

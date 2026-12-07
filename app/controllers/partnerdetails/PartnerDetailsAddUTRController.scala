@@ -20,12 +20,13 @@ import controllers.actions.*
 import forms.partnerdetails.PartnerDetailsAddUTRFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.partnerdetails.PartnerDetailsUtrPage
+import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsNinoPage, PartnerDetailsUtrPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import utils.FlagsUtil.checkIfChanged
 import utils.PartnerUtils
 import views.html.partnerdetails.PartnerDetailsAddUTRView
 
@@ -67,8 +68,10 @@ class PartnerDetailsAddUTRController @Inject() (
       .fold(
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
         value =>
+          val isChanged = checkIfChanged(value, request.userAnswers, PartnerDetailsUtrPage(newIndex), PartnerDetailsChangedPage) // TODO added
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsUtrPage(newIndex), value))
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsUtrPage(newIndex), mode, updatedAnswers))
       )

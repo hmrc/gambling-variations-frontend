@@ -59,6 +59,7 @@ class PartnerDetailsAdditionalAddressInfoYesNoController @Inject() (
     Ok(view(preparedForm, index, mode))
   }
 
+  // TODO flag only
   def onSubmit(index: String, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
     val newIndex = PartnerUtils.parseIndex(index, mode)
 

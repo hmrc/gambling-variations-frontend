@@ -21,7 +21,7 @@ import controllers.routes
 import forms.partnerdetails.PartnerDetailsRemoveVatRegNumberYesNoFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.partnerdetails.{PartnerDetailsRemoveVatRegNumberYesNoPage, PartnerDetailsVrnPage}
+import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsRemoveVatRegNumberYesNoPage, PartnerDetailsVrnPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -91,6 +91,7 @@ class PartnerDetailsRemoveVatRegNumberYesNoController @Inject() (
                               } else {
                                 Future.apply(request.userAnswers)
                               }
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, value)) // TODO added, its a flag page tho
             updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsRemoveVatRegNumberYesNoPage(newIndex), value))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsRemoveVatRegNumberYesNoPage(newIndex), mode, updatedAnswers))

@@ -20,7 +20,7 @@ import controllers.actions.*
 import forms.partnerdetails.RemoveAdditionalInfoForPartnerAddressYesNoFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.partnerdetails.{PartnerDetailsAdditionalAddressInfoPage, PartnerDetailsRemoveAdditionalInfoForPartnerAddressYesNoPage}
+import pages.partnerdetails.{PartnerDetailsAdditionalAddressInfoPage, PartnerDetailsChangedPage, PartnerDetailsRemoveAdditionalInfoForPartnerAddressYesNoPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -72,6 +72,7 @@ class PartnerDetailsRemoveAdditionalInfoForPartnerAddressYesNoController @Inject
       }
     }
 
+  // TODO maybe not cause its a flag page?
   def onSubmit(index: String, mode: Mode): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       val newIndex = PartnerUtils.parseIndex(index, mode)

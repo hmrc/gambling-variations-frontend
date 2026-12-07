@@ -21,11 +21,12 @@ import utils.PartnerUtils
 import forms.partnerdetails.PartnerDetailsVatRegistrationNumberFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.partnerdetails.PartnerDetailsVrnPage
+import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsVrnPage}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import utils.FlagsUtil.checkIfChanged
 import views.html.partnerdetails.PartnerDetailsVatRegistrationNumberView
 
 import javax.inject.Inject
@@ -66,8 +67,10 @@ class PartnerDetailsVatRegistrationNumberController @Inject() (
       .fold(
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
         vrn =>
+          val isChanged = checkIfChanged(vrn, request.userAnswers, PartnerDetailsVrnPage(newIndex), PartnerDetailsChangedPage) // TODO added
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsVrnPage(newIndex), vrn))
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added, its a flag page tho
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsVrnPage(newIndex), mode, updatedAnswers))
       )
