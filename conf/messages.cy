@@ -722,3 +722,12 @@ partnerDetailsAddCountryOfIncorporation.title = Ym mha wlad y mae busnes y partn
 partnerDetailsAddCountryOfIncorporation.error.required = Nodwch y wlad mae busnes y partner wedi’i ymgorffori
 partnerDetailsAddCountryOfIncorporation.error.invalid = Mae’n rhaid i’r wlad gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau a bylchau yn unig
 partnerDetailsAddCountryOfIncorporation.error.length = Mae’n rhaid i’r wlad fod yn 100 o gymeriadau neu lai
+
+partnerDateOfJoining.title = Beth yw dyddiad ymuno’r partner?
+partnerDateOfJoining.heading = Beth yw dyddiad ymuno’r partner?
+partnerDateOfJoining.checkYourAnswersLabel = Beth yw dyddiad ymuno’r partner?
+partnerDateOfJoining.hint = Mae’n rhaid i’r dyddiad ymuno fod cyn 28 10 2026
+partnerDateOfJoining.error.required.all = Nodwch dyddiad ymuno ar gyfer y partner
+partnerDateOfJoining.error.required = Mae’n rhaid i’r dyddiad ymuno gynnwys {0}
+partnerDateOfJoining.error.required.two = Mae’n rhaid i’r dyddiad ymuno gynnwys {0} a {1}
+partnerDateOfJoining.hint = Mae’n rhaid i’r dyddiad ymuno fod cyn {0}
