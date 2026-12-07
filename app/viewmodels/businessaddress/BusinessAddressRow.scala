@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package viewmodels.checkAnswers.businessaddress
+package viewmodels.businessaddress
 
 import models.{Address, UserAnswers}
 import play.api.i18n.Messages
