@@ -17,7 +17,6 @@
 package pages.controllingbody
 
 import base.SpecBase
-import models.{Address, ContactDetails, ContactNumber}
 import play.api.libs.json.JsPath
 
 class CheckControllingBodyDetailsPagesSpec extends SpecBase {
@@ -27,44 +26,6 @@ class CheckControllingBodyDetailsPagesSpec extends SpecBase {
     "must be held with the controlling body details" in {
       ControllingBodyAddFaxNumberYesNoPage.path mustEqual JsPath \ "controllingBodyDetails" \ "addFaxNumber"
       ControllingBodyAddEmailAddressYesNoPage.path mustEqual JsPath \ "controllingBodyDetails" \ "addEmailAddress"
-    }
-  }
-
-  "the controlling body correspondence pages" - {
-
-    "must read the details that the data required action stores in the correspondence section" in {
-      val address = Address("Address 1", Some("Address 2"), None, None, Some("AA1 1AA"), Some("Spain"))
-      val details = ContactDetails(
-        mgdRegNumber          = mgdRegNum,
-        nameLine1             = None,
-        nameLine2             = None,
-        correspondenceAddress = Some(address),
-        additionalInformation = Some("adi"),
-        iomOrCiFlag           = Some(false),
-        contactNumber         = Some(ContactNumber(Some("phoneNumber"), Some("mobilePhoneNumber"))),
-        faxNumber             = Some("faxNumber"),
-        emailAddr             = Some("emailAddr")
-      )
-
-      val answers = emptyUserAnswers.set(ControllingBodyCorrespondenceSectionPage, details).success.value
-
-      answers.get(ControllingBodyAddressPage).value mustEqual address
-      answers.get(ControllingBodyAdditionalInfoPage).value mustEqual "adi"
-      answers.get(ControllingBodyContactDetailsPage).value mustEqual ContactNumber(Some("phoneNumber"), Some("mobilePhoneNumber"))
-      answers.get(ControllingBodyFaxNumberPage).value mustEqual "faxNumber"
-      answers.get(ControllingBodyEmailPage).value mustEqual "emailAddr"
-    }
-
-    "must be absent when the correspondence section has no such details" in {
-      val details = ContactDetails(mgdRegNum, None, None, None, None, None, None, None, None)
-
-      val answers = emptyUserAnswers.set(ControllingBodyCorrespondenceSectionPage, details).success.value
-
-      answers.get(ControllingBodyAddressPage) mustBe None
-      answers.get(ControllingBodyAdditionalInfoPage) mustBe None
-      answers.get(ControllingBodyContactDetailsPage) mustBe None
-      answers.get(ControllingBodyFaxNumberPage) mustBe None
-      answers.get(ControllingBodyEmailPage) mustBe None
     }
   }
 }

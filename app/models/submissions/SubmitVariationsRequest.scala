@@ -20,10 +20,15 @@ import play.api.libs.json.{JsObject, Json, OWrites}
 
 // The variations posted to the backend: one field per section, None when the user has not changed it.
 final case class SubmitVariationsRequest(
+  businessName: Option[SubmittedBusinessName] = None,
+  tradingName: Option[SubmittedTradingName] = None,
   contactDetails: Option[SubmittedContactDetails] = None
 ) {
   // Each section's JSON at the key the backend reads.
+  // deep-merge as business name and trading name end up in businessNameSection
   private[submissions] def sections: Seq[Option[JsObject]] = Seq(
+    businessName.map(Json.toJsObject(_)),
+    tradingName.map(Json.toJsObject(_)),
     contactDetails.map(details => Json.obj("businessContactDetailsSection" -> details))
   )
 

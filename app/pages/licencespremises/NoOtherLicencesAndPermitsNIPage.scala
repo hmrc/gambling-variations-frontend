@@ -19,7 +19,7 @@ package pages.licencespremises
 import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object NoOtherLicencesAndPermitsNIPage extends FlagPage[String] {
+case object NoOtherLicencesAndPermitsNIPage extends FlagPage[Boolean] {
 
   override def path: JsPath = LicencesPremisesSection.path \ toString
 

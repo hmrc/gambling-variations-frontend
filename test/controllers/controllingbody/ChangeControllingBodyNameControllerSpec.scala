@@ -25,7 +25,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessTypePage, ControllingBodySectionPage, ControllingBodySoleProprietorPage}
+import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessTypePage, ControllingBodySoleProprietorPage}
 import play.api.Application
 import play.api.inject.bind
 import play.api.libs.json.Json
@@ -48,11 +48,8 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
   )
 
   private def answers(businessType: BusinessType): UserAnswers =
-    UserAnswers(userAnswersId, unrelatedData)
-      .set(ControllingBodyBusinessTypePage, businessType)
-      .success
-      .value
-      .set(ControllingBodySectionPage, mgdRegNum)
+    LoadedControllingBody(userAnswersId, unrelatedData)
+      .setOriginal(ControllingBodyBusinessTypePage, businessType)
       .success
       .value
 
@@ -233,10 +230,10 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
     Seq(GET, POST).foreach { method =>
       Seq(
         "missing session"                    -> None,
-        "missing business type"              -> Some(emptyUserAnswers.set(ControllingBodySectionPage, mgdRegNum).success.value),
+        "missing business type"              -> Some(LoadedControllingBody(userAnswersId)),
         "different business type in the URL" -> Some(answers(BusinessType.Soleproprietor)),
         "invalid cached business type" -> Some(
-          UserAnswers(userAnswersId, Json.obj("controllingBodyDetails" -> Json.obj("mgdRegNum" -> mgdRegNum, "typeOfControllingBody" -> 99)))
+          LoadedControllingBody(userAnswersId, Json.obj("controllingBodyDetails" -> Json.obj("typeOfControllingBody" -> 99)))
         )
       ).foreach { case (scenario, userAnswers) =>
         s"redirect $method to the service error without saving when there is $scenario" in {
