@@ -46,13 +46,16 @@ class PremisesAddressLookupController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
+  private val callbackUrl = appConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id=")
+  private val continueUrl = controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
+
   def initialise(premisesAddressIndex: Option[Int]): Action[AnyContent] = {
     (authorise andThen getData andThen requireData).async { implicit request =>
       // we save the url to use within the flatmap, so we can gracefully save the premises address list index then yield a redirect
       val addressLookupUrl: Future[String] = addressLookupService
         .initJourney(
           SectionConfig(
-            callback = appConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id="),
+            callback = callbackUrl,
             labels   = AddressLookupSectionLabels.premisesAddress,
             booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
           )
@@ -78,37 +81,61 @@ class PremisesAddressLookupController @Inject() (
     (authorise andThen getData andThen requireData).async { implicit request =>
       val ua = request.userAnswers
       val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
-
-      for {
-        address <- addressLookupService.retrieveAddress(id)
-        // update the address list with the individual address
-        newAddressList <- appendNewAddress(ua, premisesAddressList, address)
-        isChanged      <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
-        userAnswersWithAddress <- Future.fromTry(
-                                    ua.set(PremisesPage, Premises(newAddressList))
-                                      .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
-                                      .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
-                                      .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
-                                  )
-        finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
-        _            <- sessionRepository.set(finalAnswers)
-      } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad())
+      addressLookupService
+        .retrieveAddress(id)
+        .flatMap(address =>
+          if (isAddressSuspectedFormatted(address)) {
+            Future.successful(Redirect(routes.CheckPremisesAddressFormatController.onPageLoad(id, callbackUrl, continueUrl).url))
+          } else {
+            for {
+              // update the address list with the individual address
+              newAddressList <- appendNewAddress(ua, premisesAddressList, address)
+              isChanged      <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
+              userAnswersWithAddress <- Future.fromTry(
+                                          ua.set(PremisesPage, Premises(newAddressList))
+                                            .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
+                                            .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
+                                            .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
+                                        )
+              finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
+              _            <- sessionRepository.set(finalAnswers)
+            } yield Redirect(continueUrl)
+          }
+        )
+        .recover { case _ =>
+          Redirect(controllers.routes.SystemErrorController.onPageLoad())
+        }
     }
+}
 
-  private def isIomOrCiAddress(address: Address): Boolean =
-    address.postcode.exists { postcode =>
-      val normalised = postcode.trim.toUpperCase
+private def isIomOrCiAddress(address: Address): Boolean =
+  address.postcode.exists { postcode =>
+    val normalised = postcode.trim.toUpperCase
 
-      normalised.startsWith("IM") ||
-      normalised.startsWith("JE") ||
-      normalised.startsWith("GY")
-    }
+    normalised.startsWith("IM") ||
+    normalised.startsWith("JE") ||
+    normalised.startsWith("GY")
+  }
 
-  /** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
-    */
-  private def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Future[Seq[Address]] =
-    ua.get(PremisesAddressIndexPage)
-      .fold(
-        Future.successful(addressList :+ address)
-      )(index => Future.successful(addressList.updated(index, address)))
+/** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
+  */
+private def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Future[Seq[Address]] =
+  ua.get(PremisesAddressIndexPage)
+    .fold(
+      Future.successful(addressList :+ address)
+    )(index => Future.successful(addressList.updated(index, address)))
+
+private def isAddressSuspectedFormatted(address: Address): Boolean = {
+  val anyLineIsMaxLength: Boolean = address.address1.length == 27 ||
+    address.address2.get.length == 27 ||
+    address.address3.get.length == 27 ||
+    address.address4.get.length == 18
+
+  val anyLineIsMissing: Boolean = address.address2.isEmpty ||
+    address.address3.isEmpty ||
+    address.address4.isEmpty ||
+    address.postcode.isEmpty
+
+  anyLineIsMaxLength || anyLineIsMissing
+
 }
