@@ -1881,3 +1881,11 @@ groupMemberBusinessName.error.required = Enter the group member’s business nam
 groupMemberBusinessName.error.length = The group member’s business name must be 160 characters or less
 groupMemberBusinessName.error.invalid = The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = What is the group member’s business name?
+
+groupMemberAddCountryOfIncorporation.title = Which country is the group member's business incorporated in?
+groupMemberAddCountryOfIncorporation.heading = Which country is the group member's business incorporated in?
+groupMemberAddCountryOfIncorporation.checkYourAnswersLabel = Which country is the group member's business incorporated in?
+groupMemberAddCountryOfIncorporation.error.required = Enter the country the group member's business is incorporated in
+groupMemberAddCountryOfIncorporation.error.invalid = The country must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
+groupMemberAddCountryOfIncorporation.error.length = The country must be 100 characters or less
+groupMemberAddCountryOfIncorporation.change.hidden = Which country is the group member's business incorporated in?

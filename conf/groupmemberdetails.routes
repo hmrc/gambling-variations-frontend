@@ -3,3 +3,6 @@ POST    /business-name/:index       controllers.groupmemberdetails.GroupMemberBu
 
 GET     /change-business-name/:index        controllers.groupmemberdetails.GroupMemberBusinessNameController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-business-name/:index        controllers.groupmemberdetails.GroupMemberBusinessNameController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET     /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMembersAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMembersAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = CheckMode)
