@@ -16,12 +16,12 @@
 
 package pages.controllingbody
 
-import pages.QuestionPage
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object RemoveControllingBodyFaxNumberPage extends QuestionPage[Boolean] {
+case object RemoveControllingBodyFaxNumberPage extends FlagPage[Boolean] {
 
-  override def path: JsPath = JsPath \ "controllingBodyDetails" \ toString
+  override def path: JsPath = ControllingBodySection.path \ toString
 
   override def toString: String = "removeFaxNumber"
 }

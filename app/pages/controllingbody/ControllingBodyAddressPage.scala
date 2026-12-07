@@ -23,7 +23,7 @@ import play.api.libs.json.JsPath
 // The address is held in the correspondence section, as stored by ControllingBodyDetailsDataRequiredAction
 case object ControllingBodyAddressPage extends QuestionPage[Address] {
 
-  override def path: JsPath = JsPath \ "controllingBodyDetails" \ "correspondenceSection" \ toString
+  override def path: JsPath = ControllingBodySection.path \ "correspondenceSection" \ toString
 
   override def toString: String = "correspondenceAddress"
 }
