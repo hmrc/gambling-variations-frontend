@@ -21,7 +21,7 @@ import controllers.routes
 import forms.groupmemberdetails.GroupMemberAddCountryOfIncorporationFormProvider
 import models.BusinessType.Corporatebody
 import models.{BusinessType, Mode}
-import navigation.Navigator
+import navigation.{GroupMemberDetailsNavigator, Navigator}
 import pages.groupmemberdetails.{MemberDetailsBusinessNamePage, MemberDetailsCountryOfIncorporationPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -34,10 +34,10 @@ import views.html.groupmemberdetails.GroupMemberAddCountryOfIncorporationView
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class GroupMembersAddCountryOfIncorporationController @Inject()(
+class GroupMembersAddCountryOfIncorporationController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
-  navigator: Navigator,
+  navigator: GroupMemberDetailsNavigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: GroupMemberDetailsDataRequiredAction,
@@ -47,8 +47,6 @@ class GroupMembersAddCountryOfIncorporationController @Inject()(
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
-
-  val form: Form[String] = formProvider()
 
   def onPageLoad(index: String, mode: Mode): Action[AnyContent] = {
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
