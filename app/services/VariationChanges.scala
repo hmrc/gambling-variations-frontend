@@ -18,6 +18,7 @@ package services
 
 import models.{Section, UserAnswers}
 import pages.contactdetails.BusinessContactDetailsSection
+import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import queries.Gettable
 
 /** Determines which sections the user has changed, and needs to be submitted to the backend, by comparing user answers with what was loaded.
@@ -26,6 +27,10 @@ import queries.Gettable
   * be sent.
   */
 object VariationChanges {
+
+  def businessName(answers: UserAnswers): Boolean = parts(answers, BusinessNameSection, SoleProprietorPage, BusinessNamePage)
+
+  def tradingName(answers: UserAnswers): Boolean = parts(answers, BusinessNameSection, TradingNamePage)
 
   def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
 
