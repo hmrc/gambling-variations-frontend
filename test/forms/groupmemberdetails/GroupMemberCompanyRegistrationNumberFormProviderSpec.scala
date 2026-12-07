@@ -20,6 +20,7 @@ import forms.behaviours.StringFieldBehaviours
 import forms.groupmemberdetails.GroupMemberCompanyRegistrationNumberFormProvider.*
 import org.scalacheck.Gen
 import play.api.data.FormError
+import utils.CompanyRegistrationNumber.{charactersRegex, formatRegex}
 
 class GroupMemberCompanyRegistrationNumberFormProviderSpec extends StringFieldBehaviours {
 
@@ -51,8 +52,8 @@ class GroupMemberCompanyRegistrationNumberFormProviderSpec extends StringFieldBe
     val fieldName = "value"
 
     val requiredError = FormError(fieldName, requiredKey)
-    val invalidCharactersError = FormError(fieldName, invalidCharactersKey, Seq(allowedCharsRegex))
-    val invalidFormatError = FormError(fieldName, invalidFormatKey, Seq(crnRegex))
+    val invalidCharactersError = FormError(fieldName, invalidCharactersKey, Seq(charactersRegex))
+    val invalidFormatError = FormError(fieldName, invalidFormatKey, Seq(formatRegex))
 
     def errorsFor(value: String): Seq[FormError] = form.bind(Map(fieldName -> value)).errors
 

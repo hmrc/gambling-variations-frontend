@@ -19,6 +19,7 @@ package forms.groupmemberdetails
 import forms.groupmemberdetails.GroupMemberCompanyRegistrationNumberFormProvider.*
 import forms.mappings.Mappings
 import play.api.data.Form
+import utils.CompanyRegistrationNumber.{charactersRegex, formatRegex}
 
 import javax.inject.Inject
 
@@ -34,21 +35,14 @@ class GroupMemberCompanyRegistrationNumberFormProvider @Inject() extends Mapping
           .transform[String](_.filterNot(_.isWhitespace), identity)
           .verifying(
             firstError(
-              regexp(allowedCharsRegex, invalidCharactersKey),
-              regexp(crnRegex, invalidFormatKey)
+              regexp(charactersRegex, invalidCharactersKey),
+              regexp(formatRegex, invalidFormatKey)
             )
           )
     )
 }
 
 object GroupMemberCompanyRegistrationNumberFormProvider {
-
-  private[forms] val allowedCharsRegex = """^[A-Za-z0-9]+$"""
-
-  // Up to 8 digits, or a two-letter Companies House prefix followed by up to 6 characters: only digits after some
-  // prefixes, letters or digits after the others. The regex is the one given in the screen specification.
-  private[forms] val crnRegex =
-    "^(\\d{1,8}|([AaFfIiOoRrSsZz][Cc]|[Cc][Uu]|[Ss][AaEeFfIiRrZz]|[Ee][Ss])\\d{1,6}|([IiSs][Pp]|[Nn][AaFfIiOoPpRrVvZz]|[Rr][Oo])[\\da-zA-Z]{1,6})$"
 
   private[forms] val requiredKey = "groupMemberCrn.error.required"
   private[forms] val invalidCharactersKey = "groupMemberCrn.error.invalid.characters"
