@@ -130,11 +130,11 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
 
           val expected = DataRequest(request, mgdRegNum, UserAnswers(mgdRegNum, data))
 
-          result.map { req =>
-            req.request mustBe expected.request
-            req.userAnswers.data mustBe expected.userAnswers.data
-            req.userAnswers.id mustBe expected.userAnswers.id
-          }
+          val req = result.toOption.value
+          req.request mustBe expected.request
+          req.userAnswers.data mustBe expected.userAnswers.data
+          req.userAnswers.id mustBe expected.userAnswers.id
+
           verify(sessionRepository, times(1)).set(any())
           verify(gamblingConnector, times(1)).getBusinessAddress(any())(any())
         }

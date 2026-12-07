@@ -80,6 +80,28 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
       )
     }
 
+    "write the business address under the businessAddressSection" in {
+      val submission = SubmitVariationsRequest(
+        businessAddress = Some(
+          SubmittedBusinessAddress(businessAddressUk =
+            Some(Address("1 High Street", Some("Long Benton"), Some("Newcastle"), Some("Tyneside"), Some("NE1 1AA"), None))
+          )
+        )
+      )
+
+      Json.toJson(submission) mustBe Json.obj(
+        "businessAddressSection" -> Json.obj(
+          "businessAddressUk" -> Json.obj(
+            "address1" -> "1 High Street",
+            "address2" -> "Long Benton",
+            "address3" -> "Newcastle",
+            "address4" -> "Tyneside",
+            "postcode" -> "NE1 1AA"
+          )
+        )
+      )
+    }
+
     "write the contact details under businessContactDetailsSection, the key the backend reads" in {
 
       val submission = SubmitVariationsRequest(
@@ -152,6 +174,10 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
     "be false when trading name is set" in {
       SubmitVariationsRequest(tradingName = Some(SubmittedTradingName(None))).isEmpty mustBe false
+    }
+
+    "be false when business address is set" in {
+      SubmitVariationsRequest(businessAddress = Some(SubmittedBusinessAddress(None))).isEmpty mustBe false
     }
 
     "be false when contact details are set" in {

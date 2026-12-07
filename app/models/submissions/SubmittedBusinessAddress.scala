@@ -19,9 +19,11 @@ package models.submissions
 import models.Address
 import play.api.libs.json.{Json, OFormat}
 
+/** The business address as the backend reads it.
+  */
 final case class SubmittedBusinessAddress(
-  businessAddressUK: Option[Address] = None,
-  businessAddressNonUK: Option[Address] = None,
+  businessAddressUk: Option[Address] = None,
+  businessAddressNonUk: Option[Address] = None,
   businessAddressIomOrCiFlag: Option[String] = None,
   businessAddressAdditionalInformation: Option[String] = None
 )

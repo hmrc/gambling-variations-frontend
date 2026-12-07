@@ -56,7 +56,7 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
     mgdRegNumber,
     Json.obj(
       "businessAddressSection" -> Json.obj(
-        "mdgRegNum"                            -> mgdRegNumber,
+        "mgdRegNum"                            -> mgdRegNumber,
         "businessAddressUk"                    -> loadedUKAddress,
         "businessAddressIomOrCiFlag"           -> "false",
         "businessAddressAdditionalInformation" -> "Third floor"
@@ -122,7 +122,7 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
       VariationChanges.businessAddress(loadedBusinessAddress.remove(BusinessAddressAdditionalInformationPage).success.value) mustBe true
     }
 
-    "must be false when only tje UK/non-UK screener views have been answered" in {
+    "must be false when only the UK/non-UK screener views have been answered" in {
       VariationChanges.businessAddress(loadedBusinessAddress.set(BusinessUKAddrScreenerPage, true).success.value) mustBe false
     }
 
