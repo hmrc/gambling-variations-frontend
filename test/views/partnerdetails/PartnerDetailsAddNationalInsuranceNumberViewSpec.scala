@@ -65,12 +65,16 @@ class PartnerDetailsAddNationalInsuranceNumberViewSpec extends SpecBase {
         .text() mustEqual messages("changeRegistrationDetails.caption")
 
       doc
-        .select(".govuk-fieldset__legend--l")
+        .select("h1 label[for=value]")
         .text mustBe messages("partnerDetailsAddNino.heading")
 
       doc
+        .select("label.govuk-visually-hidden")
+        .size() mustEqual 0
+
+      doc
         .select(".govuk-hint")
-        .text mustBe messages("partnerDetailsAddNino.hint")
+        .text mustBe s"${messages("partnerDetailsAddNino.paragraph")} ${messages("partnerDetailsAddNino.hint")}"
 
       doc
         .select("input[name=value]")
