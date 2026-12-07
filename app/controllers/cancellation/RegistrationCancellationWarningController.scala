@@ -16,6 +16,7 @@
 
 package controllers.cancellation
 
+import config.FrontendAppConfig
 import controllers.actions.{AuthorisedAction, BusinessDetailsDataRequiredAction, DataRetrievalAction}
 import controllers.routes
 import forms.cancellation.RegistrationCancellationWarningFormProvider
@@ -35,6 +36,7 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class RegistrationCancellationWarningController @Inject() (
   override val messagesApi: MessagesApi,
+  appConfig: FrontendAppConfig,
   sessionRepository: SessionRepository,
   navigator: Navigator,
   authorise: AuthorisedAction,
@@ -66,25 +68,25 @@ class RegistrationCancellationWarningController @Inject() (
     }
   }
 
-  def onSubmit(): Action[AnyContent] = {
-    (authorise andThen getData andThen requireData).async { implicit request =>
+  def onSubmit(): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
 
-      request.userAnswers
-        .get(RegistrationCancellationDeclarationPage)
-        .fold(Future.successful(Redirect(routes.SystemErrorController.onPageLoad().url))) { cancellationDate =>
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors =>
-                Future.successful(
-                  BadRequest(
-                    view(formWithErrors, dateFormatter.format(cancellationDate), nonGroupKey)
-                  )
-                ),
-              value =>
+    request.userAnswers
+      .get(RegistrationCancellationDeclarationPage)
+      .fold(Future.successful(Redirect(routes.SystemErrorController.onPageLoad().url))) { cancellationDate =>
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors =>
+              Future.successful(
+                BadRequest(
+                  view(formWithErrors, dateFormatter.format(cancellationDate), nonGroupKey)
+                )
+              ),
+            wantToCancelAgain =>
+              if (wantToCancelAgain) {
                 for {
                   updatedAnswers <- Future.fromTry(
-                                      request.userAnswers.set(RegistrationCancellationCancelAgainYesNoPage, value)
+                                      request.userAnswers.set(RegistrationCancellationCancelAgainYesNoPage, wantToCancelAgain)
                                     )
 
                   updatedAnswers <- Future.fromTry(
@@ -94,9 +96,9 @@ class RegistrationCancellationWarningController @Inject() (
                 } yield Redirect(
                   navigator.nextPage(RegistrationCancellationCancelAgainYesNoPage, NormalMode, updatedAnswers)
                 )
-            )
-        }
-    }
+              } else Future.successful(Redirect(appConfig.gamblingManagementHomeUrl))
+          )
+      }
   }
 
   def onPageLoadGroup(): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
@@ -113,26 +115,26 @@ class RegistrationCancellationWarningController @Inject() (
     }
   }
 
-  def onSubmitGroup(): Action[AnyContent] = {
-    (authorise andThen getData andThen requireData).async { implicit request =>
+  def onSubmitGroup(): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
 
-      request.userAnswers
-        .get(RegistrationCancellationDeclarationPage)
-        .fold(Future.successful(Redirect(routes.SystemErrorController.onPageLoad().url))) { cancellationDate =>
+    request.userAnswers
+      .get(RegistrationCancellationDeclarationPage)
+      .fold(Future.successful(Redirect(routes.SystemErrorController.onPageLoad().url))) { cancellationDate =>
 
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors =>
-                Future.successful(
-                  BadRequest(
-                    view(formWithErrors, dateFormatter.format(cancellationDate), groupKey)
-                  )
-                ),
-              value =>
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors =>
+              Future.successful(
+                BadRequest(
+                  view(formWithErrors, dateFormatter.format(cancellationDate), groupKey)
+                )
+              ),
+            wantToCancelAgain =>
+              if (wantToCancelAgain) {
                 for {
                   updatedAnswers <- Future.fromTry(
-                                      request.userAnswers.set(RegistrationCancellationCancelAgainYesNoPage, value)
+                                      request.userAnswers.set(RegistrationCancellationCancelAgainYesNoPage, wantToCancelAgain)
                                     )
 
                   updatedAnswers <- Future.fromTry(
@@ -142,9 +144,10 @@ class RegistrationCancellationWarningController @Inject() (
                 } yield Redirect(
                   navigator.nextPage(RegistrationCancellationCancelAgainYesNoPage, NormalMode, updatedAnswers)
                 )
-            )
-        }
-    }
+
+              } else Future.successful(Redirect(appConfig.gamblingManagementHomeUrl))
+          )
+      }
   }
 
   private val dateFormatter =
