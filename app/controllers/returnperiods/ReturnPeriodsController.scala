@@ -274,9 +274,21 @@ class ReturnPeriodsController @Inject() (
         periods.hasExistingNstpValues.flatMap {
 
           case false =>
+            val returnPeriodsIdForDisplay =
+              if (
+                hasSubmittedReturnPeriods &&
+                userAnswers.get(ReturnPeriodsChangesPage).contains(true)
+              ) {
+                userAnswers
+                  .get(ChooseReturnPeriodsPage)
+                  .orElse(periods.returnPeriodsId)
+              } else {
+                periods.returnPeriodsId
+              }
+
             Some(
               Standard(
-                periods.returnPeriodsId.map(_.toString)
+                returnPeriodsIdForDisplay.map(_.toString)
               )
             )
 
