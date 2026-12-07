@@ -18,12 +18,12 @@ package connectors
 
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock.*
-import models.*
 import models.BusinessType.Unincorporatedbody
-import models.controllingbody.ControllingBodyDetails
+import models.controllingbody.{ControllingBody, ControllingBodyDetails, RepresentativeMemberIsControllingBody, SoleProprietorControllingBodyDetails}
 import models.groupmemberdetails.MemberDetailsFixtures
 import models.groupmembers.{GroupMember, GroupMembers}
-import models.licencespremises.{LicencesAndPremises, PremisesDetails, PremisesDetailsResponse}
+import models.licencespremises.{LicencesAndPremises, Premises}
+import models.*
 import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedContactDetails, SubmittedContactNumber}
 import org.mockito.Mockito
 import org.scalatest.BeforeAndAfterAll
@@ -100,12 +100,24 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
     "read the I1.36 response from the controlling body endpoint" in {
       wireMockServer.stubFor(
         get(urlEqualTo(s"/gambling/controlling-body-details/mgd/$mgdRegNumber"))
-          .willReturn(okJson(s"""{"mgdRegNumber":"$mgdRegNumber","typeOfControllingBody":4,"businessName":"Test Partnership"}"""))
+          .willReturn(
+            okJson(s"""{"mgdRegNumber":"$mgdRegNumber","isRepMemSameAsCb":"0","typeOfControllingBody":4,"businessName":"Test Partnership"}""")
+          )
       )
-      connector.getControllingBodyDetails(mgdRegNumber).map { result =>
-        result.typeOfControllingBody mustBe Some(models.BusinessType.Partnership)
-        result.businessName mustBe Some("Test Partnership")
+      connector.getControllingBodyDetails(mgdRegNumber).map {
+        case result: ControllingBodyDetails =>
+          result.businessType mustBe models.BusinessType.Partnership
+          result.businessName mustBe Some("Test Partnership")
+        case other => fail(s"Expected the details of a controlling body, got $other")
       }
+    }
+
+    "read a representative member that is the controlling body" in {
+      wireMockServer.stubFor(
+        get(urlEqualTo(s"/gambling/controlling-body-details/mgd/$mgdRegNumber"))
+          .willReturn(okJson(s"""{"mgdRegNumber":"$mgdRegNumber","isRepMemSameAsCb":"1","typeOfControllingBody":2,"businessName":"Ignored"}"""))
+      )
+      connector.getControllingBodyDetails(mgdRegNumber).map(_ mustBe RepresentativeMemberIsControllingBody)
     }
 
     Seq(404, 500).foreach { status =>
@@ -119,8 +131,9 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
     }
 
     Seq(
-      "missing registration number" -> """{"typeOfControllingBody":4}""",
-      "invalid business type"       -> s"""{"mgdRegNumber":"$mgdRegNumber","typeOfControllingBody":99}"""
+      "missing flag"          -> s"""{"mgdRegNumber":"$mgdRegNumber","typeOfControllingBody":4}""",
+      "missing business type" -> s"""{"mgdRegNumber":"$mgdRegNumber","isRepMemSameAsCb":"0"}""",
+      "invalid business type" -> s"""{"mgdRegNumber":"$mgdRegNumber","isRepMemSameAsCb":"0","typeOfControllingBody":99}"""
     ).foreach { case (scenario, payload) =>
       s"fail when the backend returns a $scenario" in {
         wireMockServer.stubFor(
@@ -642,10 +655,8 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
            |  "serveAlcohol": "0",
            |  "premisesNotCovered": "0",
            |  "premisesDetails": {
-           |    "totalRows": 2,
            |    "premises": [
            |      {
-           |        "mgdRegNumber": "XGM00000001762",
            |        "address1": "123 Road",
            |        "address2": "Somewhere",
            |        "address3": "A Place",
@@ -654,7 +665,6 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
            |        "systemDate": "2023-04-01"
            |      },
            |      {
-           |        "mgdRegNumber": "XGM00000001763",
            |        "address1": "345 Road",
            |        "address2": "SomewhereElse",
            |        "address3": "ANOTHERPlace",
@@ -702,7 +712,7 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
 
   "GamblingConnector.getControllingBodyDetails" should {
 
-    "return ControllingBodyDetails when backend returns 200" in {
+    "return the controlling body when backend returns 200" in {
 
       val jsonAsString: String =
         s"""{
@@ -1242,88 +1252,71 @@ object GamblingConnectorISpec {
 //    systemDate = Some(LocalDate.of(2026, 7, 30))
   )
 
-  val premisesDetails: Seq[PremisesDetails] = Seq(
-    PremisesDetails(
-      mgdRegNumber = "XGM00000001762",
-      address1     = Some("123 Road"),
-      address2     = Some("Somewhere"),
-      address3     = Some("A Place"),
-      address4     = Some("Earth"),
-      postcode     = Some("SM12 0NL"),
-      systemDate   = Some(LocalDate.of(2023, 4, 1))
-    ),
-    PremisesDetails(
-      mgdRegNumber = "XGM00000001763",
-      address1     = Some("345 Road"),
-      address2     = Some("SomewhereElse"),
-      address3     = Some("ANOTHERPlace"),
-      address4     = Some("Earth II"),
-      postcode     = Some("SM12 1MO"),
-      systemDate   = Some(LocalDate.of(2023, 4, 1))
+  val premises: Premises = Premises(premises =
+    Seq(
+      Address(
+        address1 = "123 Road",
+        address2 = Some("Somewhere"),
+        address3 = Some("A Place"),
+        address4 = Some("Earth"),
+        postcode = Some("SM12 0NL"),
+        country  = None
+      ),
+      Address(
+        address1 = "345 Road",
+        address2 = Some("SomewhereElse"),
+        address3 = Some("ANOTHERPlace"),
+        address4 = Some("Earth II"),
+        postcode = Some("SM12 1MO"),
+        country  = None
+      )
     )
-  )
-
-  val premisesDetailsResponse: PremisesDetailsResponse = PremisesDetailsResponse(
-    totalRows = Some(2),
-    premises  = premisesDetails
   )
 
   val licencesAndPremisesResponse: LicencesAndPremises = LicencesAndPremises(
     mgdRegNumber          = mgdRegNumber,
-    haveGamblingLicenceNo = Some("1"),
+    haveGamblingLicenceNo = Some(true),
     gamblingLicenceNo     = Some("123-456789-A-123456-789"),
-    heldByLandlord        = Some("1"),
-    localAuthority        = Some("1"),
-    familyEntertainment   = Some("1"),
-    clubGaming            = Some("0"),
-    clubLicence           = Some("1"),
-    prizeGaming           = Some("0"),
-    onPremises            = Some("1"),
-    clubPremises          = Some("0"),
-    regCert               = Some("0"),
-    bookmaking            = Some("0"),
-    bingo                 = Some("0"),
-    amusement             = Some("0"),
-    serveAlcohol          = Some("0"),
-    premisesNotCovered    = Some("0"),
-    premisesDetails       = Some(premisesDetailsResponse)
+    heldByLandlord        = Some(true),
+    localAuthority        = Some(true),
+    familyEntertainment   = Some(true),
+    clubGaming            = Some(false),
+    clubLicence           = Some(true),
+    prizeGaming           = Some(false),
+    onPremises            = Some(true),
+    clubPremises          = Some(false),
+    regCert               = Some(false),
+    bookmaking            = Some(false),
+    bingo                 = Some(false),
+    amusement             = Some(false),
+    serveAlcohol          = Some(false),
+    premisesNotCovered    = Some(false),
+    premisesDetails       = Some(premises)
   )
 
-  val controlBodyResponse: ControllingBodyDetails =
-    ControllingBodyDetails(
-      mgdRegNumber           = mgdRegNumber,
-      businessPartnerNumber  = Some("0100053091"),
-      dateOfJoining          = Some(LocalDate.of(2013, 2, 1)),
-      dateOfLeaving          = Some(LocalDate.of(2023, 3, 1)),
-      solePropTitle          = Some("Mx"),
-      solePropFirstName      = Some("solePropFirstName"),
-      solePropMiddleName     = Some("solePropMiddleName"),
-      solePropLastName       = Some("solePropLastName"),
-      businessName           = Some("BRUCE HOPKINS LIMITED"),
-      tradingName            = Some("Trading name 1"),
-      dateOfBirth            = Some(LocalDate.of(1998, 6, 24)),
-      nino                   = Some("AB123456C"),
-      utr                    = Some(5202020208L),
-      vrn                    = Some(127207785L),
-      crn                    = Some("12345678"),
-      dateOfIncorporation    = Some(LocalDate.of(2020, 2, 15)),
-      countryOfIncorporation = Some("Spain"),
-      foreignCorporateRef    = Some("foreignCorporateRef"),
-      address1               = Some("Address 1"),
-      address2               = Some("Address 2"),
-      address3               = Some("Address 3"),
-      address4               = Some("Address 4"),
-      postcode               = Some("postcode"),
-      country                = Some("Spain"),
-      adi                    = Some("adi"),
-      isIomOrCiFlag          = Some("0"),
-      phoneNumber            = Some("phoneNumber"),
-      mobilePhoneNumber      = Some("mobilePhoneNumber"),
-      faxNumber              = Some("faxNumber"),
-      emailAddr              = Some("emailAddr"),
-      typeOfControllingBody  = Some(BusinessType.Soleproprietor),
-      isRepMemSameAsCb       = Some("0"),
-      isUkIncorporated       = Some("0")
+  val controlBodyResponse: ControllingBody =
+    SoleProprietorControllingBodyDetails(
+      businessPartnerNumber = Some("0100053091"),
+      dateOfJoining         = Some(LocalDate.of(2013, 2, 1)),
+      dateOfLeaving         = Some(LocalDate.of(2023, 3, 1)),
+      soleProprietorName    = Some(SoleProprietorName("Mx", "solePropFirstName", Some("solePropMiddleName"), "solePropLastName")),
+      businessName          = Some("BRUCE HOPKINS LIMITED"),
+      tradingName           = Some("Trading name 1"),
+      dateOfBirth           = Some(LocalDate.of(1998, 6, 24)),
+      nino                  = Some("AB123456C"),
+      utr                   = Some("5202020208"),
+      vrn                   = Some("127207785"),
+      contactDetails = ContactDetails(
+        mgdRegNumber          = mgdRegNumber,
+        nameLine1             = None,
+        nameLine2             = None,
+        correspondenceAddress = Some(Address("Address 1", Some("Address 2"), Some("Address 3"), Some("Address 4"), Some("postcode"), Some("Spain"))),
+        additionalInformation = Some("adi"),
+        iomOrCiFlag           = Some(false),
+        contactNumber         = Some(ContactNumber(Some("phoneNumber"), Some("mobilePhoneNumber"))),
+        faxNumber             = Some("faxNumber"),
+        emailAddr             = Some("emailAddr")
+      )
     )
 
   val groupMembersResponse: GroupMembers = GroupMembers(

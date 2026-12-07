@@ -18,7 +18,7 @@ package viewmodels.licencespremises
 
 import base.SpecBase
 import controllers.licencespremises.routes
-import models.UserAnswers
+import models.{Address, UserAnswers}
 import models.licencespremises.*
 import models.licencespremises.LicencesAndPremisesRadioOptions.{ByPost, Online}
 import models.licencespremises.OtherLicencesAndPermitsGB.{clubMachine, clubPremises, familyEntertainment, prizeGaming}
@@ -38,7 +38,8 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
 
   private val licenceNumber = "123-456789-A-123456-789"
 
-  private val premises = PremisesDetails(mgdRegNum, Some("1 Street"), None, None, None, Some("AA1 1AA"), None)
+  private val premises =
+    Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None), Address("1 Street", None, None, None, Some("AA1 1AA"), None))
 
   private def viewModel(
     licenceNumber: Option[String] = None,
@@ -115,11 +116,12 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
 
       "must show the no licences message and continue to find premises address when online is selected without any premises" in {
         val vm = viewModel(provideAddressesAnswer = Some(Online))
-
+        val continueUrl = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index = None).url
         vm.premisesDetailsRequiredMessage mustBe Some("checkLicenceAndPremises.noLicences.p1")
-        vm.continueUrl mustEqual "#"
+        vm.continueUrl mustEqual continueUrl
         valueText(rowFor(vm, "checkLicenceAndPremises.addressesOnline")) mustEqual "0 premises"
-        hrefs(rowFor(vm, "checkLicenceAndPremises.addressesOnline")) mustEqual Seq("#")
+        hrefs(rowFor(vm, "checkLicenceAndPremises.addressesOnline")) mustEqual
+          Seq(continueUrl)
       }
 
       "must show the premises count and continue to change registration details when premises have been provided" in {
@@ -202,7 +204,7 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
         val vm = viewModel(licencesAndPermitsNI = Seq(regCert), hasPremisesNotCovered = true, provideAddressesAnswer = Some(Online))
 
         vm.premisesDetailsRequiredMessage mustBe Some("checkLicenceAndPremises.premisesNotCovered.p1")
-        vm.continueUrl mustEqual "#"
+        vm.continueUrl mustEqual controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index = None).url
       }
 
       "must not show a message when premises are not covered and have been provided online" in {
@@ -282,15 +284,15 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
           Json.obj(
             "licencesPremisesSection" -> Json.obj(
               "mgdRegNum"             -> mgdRegNum,
-              "haveGamblingLicenceNo" -> "1",
+              "haveGamblingLicenceNo" -> true,
               "gamblingLicenceNo"     -> licenceNumber,
-              "heldByLandlord"        -> "1",
-              "clubLicence"           -> "1",
-              "clubPremises"          -> "1",
-              "prizeGaming"           -> "0",
-              "bingo"                 -> "1",
-              "premisesNotCovered"    -> "1",
-              "premisesDetails"       -> Json.toJson(PremisesDetailsResponse(Some(2), Seq(premises, premises)))
+              "heldByLandlord"        -> true,
+              "clubLicence"           -> true,
+              "clubPremises"          -> true,
+              "prizeGaming"           -> false,
+              "bingo"                 -> true,
+              "premisesNotCovered"    -> true,
+              "premisesDetails"       -> Json.toJson(Premises(premises))
             )
           )
         )
@@ -310,10 +312,10 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
 
       "must read the yes/no answers from the backend flags" in {
         val answers = emptyUserAnswers
-          .set(LicenceHeldByLandlordPage, "0")
+          .set(LicenceHeldByLandlordPage, false)
           .success
           .value
-          .set(LicencePremisesNotCoveredPage, "1")
+          .set(LicencePremisesNotCoveredPage, true)
           .success
           .value
           .set(LicencesPremisesPage, ByPost)
@@ -333,7 +335,7 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
 
       "must count the premises regardless of the total and treat a blank licence number as not provided" in {
         val answers = emptyUserAnswers
-          .set(PremisesDetailsPage, PremisesDetailsResponse(Some(1000), Seq(premises, premises)))
+          .set(PremisesPage, Premises(premises))
           .success
           .value
           .set(LicenceNumberPage, " ")
@@ -351,30 +353,15 @@ class CheckLicencesAndPremisesViewModelSpec extends SpecBase {
           userAnswersId,
           Json.obj(
             "licencesPremisesSection" -> Json.obj(
-              "heldByLandlord"     -> "0",
-              "clubLicence"        -> "0",
-              "bingo"              -> "0",
-              "premisesNotCovered" -> "0"
+              "heldByLandlord"     -> false,
+              "clubLicence"        -> false,
+              "bingo"              -> false,
+              "premisesNotCovered" -> false
             )
           )
         )
 
         CheckLicencesAndPremisesViewModel.from(answers) mustEqual viewModel()
-      }
-
-      "must throw an exception when a backend flag is neither 1 nor 0" in {
-        Seq(
-          LicenceHeldByLandlordPage,
-          LicencePremisesNotCoveredPage,
-          OtherLicencesAndPermitsGB.mappedValuesWithPages(clubMachine),
-          OtherLicencesAndPermitsNI.mappedValuesWithPages(bingo)
-        ).foreach { page =>
-          val answers = emptyUserAnswers.set(page, "Yes").success.value
-
-          an[IllegalArgumentException] mustBe thrownBy {
-            CheckLicencesAndPremisesViewModel.from(answers)
-          }
-        }
       }
 
       "must default to no answers when the section is empty" in {

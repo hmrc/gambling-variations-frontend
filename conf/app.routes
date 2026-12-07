@@ -12,6 +12,7 @@
 ->         /controlling-body-details                    controllingbodydetails.Routes
 ->         /return-periods                              returnperiods.Routes
 ->         /                                            cancellation.Routes
+->         /group-member-details                        groupmemberdetails.Routes
 
 GET        /                                            controllers.ChangeRegistrationDetailsController.onPageLoad()
 
@@ -39,6 +40,3 @@ GET        /declaration                                 controllers.DeclareAndSu
 POST       /declaration                                 controllers.DeclareAndSubmitController.onSubmit()
 
 GET        /changes-submitted                           controllers.ChangesSubmittedController.onPageLoad()
-
-GET        /address-lookup                              controllers.AddressLookupController.initialise()
-GET        /address-lookup/callback                     controllers.AddressLookupController.callback(id: String)

@@ -450,7 +450,7 @@ class Navigator @Inject() () {
     answers.get(CorrespondenceUKAddrScreenerPage) match {
       case Some(true) if previouslyUk     => controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad()
       case Some(false) if previouslyNonUk => controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad()
-      case Some(true)                     => routes.AddressLookupController.initialise()
+      case Some(true)                     => controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
       case Some(false)                    => controllers.correspondencedetails.routes.CorrespondenceNonUKAddressController.onPageLoad()
       case None                           => routes.SystemErrorController.onPageLoad()
     }
@@ -471,7 +471,7 @@ class Navigator @Inject() () {
 
   // Once a licence or permit brings the premises not covered question into scope, it is asked until it has been answered
   private def navigateLicenceChange(userAnswers: UserAnswers): Call =
-    if (userAnswers.hasLicencesOrPermits && userAnswers.backendFlagOption(LicencePremisesNotCoveredPage).isEmpty) {
+    if (userAnswers.hasLicencesOrPermits && userAnswers.get(LicencePremisesNotCoveredPage).isEmpty) {
       controllers.licencespremises.routes.PremisesNotCoveredYesNoController.onPageLoad()
     } else {
       controllers.licencespremises.routes.CheckLicencesAndPremisesController.onPageLoad()
@@ -492,9 +492,9 @@ class Navigator @Inject() () {
     userAnswers
       .get(CorrespondenceChangeAddrScreenerPage)
       .map {
-        case DifferentUkAddress                => routes.AddressLookupController.initialise()
+        case DifferentUkAddress                => controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
         case ChangeToNonUkAddress              => controllers.correspondencedetails.routes.CorrespondenceNonUKAddressController.onPageLoad()
-        case ChangeToUkAddress                 => routes.AddressLookupController.initialise()
+        case ChangeToUkAddress                 => controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
         case EditCurrentAddress if isUkAddress => controllers.correspondencedetails.routes.CorrespondenceUKAddressController.onPageLoad()
         case EditCurrentAddress                => controllers.correspondencedetails.routes.CorrespondenceNonUKAddressController.onPageLoad()
       }
@@ -654,9 +654,9 @@ class Navigator @Inject() () {
 
   private def navigateControllingBodyIsUkIncorporatedPage(userAnswers: UserAnswers): Call =
     (userAnswers.get(ControllingBodyBusinessTypePage), userAnswers.get(ControllingBodyIsUkIncorporatedPage)) match {
-      case (Some(Corporatebody), Some("1")) => controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()
-      case (Some(Corporatebody), Some("0")) => controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
-      case _                                => routes.SystemErrorController.onPageLoad()
+      case (Some(Corporatebody), Some(true))  => controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()
+      case (Some(Corporatebody), Some(false)) => controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
+      case _                                  => routes.SystemErrorController.onPageLoad()
     }
 }
 

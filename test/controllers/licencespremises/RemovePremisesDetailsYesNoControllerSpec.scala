@@ -19,14 +19,14 @@ package controllers.licencespremises
 import base.SpecBase
 import forms.licencespremises.RemovePremisesDetailsYesNoFormProvider
 import models.licencespremises.LicencesAndPremisesRadioOptions.{ByPost, Online}
-import models.licencespremises.{PremisesDetails, PremisesDetailsResponse}
-import models.{NormalMode, UserAnswers}
+import models.licencespremises.Premises
+import models.{Address, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.licencespremises.{LicencesPremisesDetailsChangesPage, LicencesPremisesPage, LicencesPremisesSection, PremisesDetailsPage, RemovePremisesDetailsYesNoPage}
+import pages.licencespremises.{LicencesPremisesDetailsChangesPage, LicencesPremisesPage, LicencesPremisesSection, PremisesPage, RemovePremisesDetailsYesNoPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.libs.json.{JsNull, Json}
@@ -45,24 +45,22 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
   val formProvider = new RemovePremisesDetailsYesNoFormProvider()
   val form: Form[Boolean] = formProvider()
 
-  private val premisesDetails = PremisesDetailsResponse(
-    totalRows = Some(1),
-    premises = Seq(
-      PremisesDetails(
-        mgdRegNumber = userAnswersId,
-        address1     = Some("1 Test Street"),
-        address2     = None,
-        address3     = None,
-        address4     = None,
-        postcode     = Some("AA1 1AA"),
-        systemDate   = None
+  private val premisesDetails = Premises(premises =
+    Seq(
+      Address(
+        address1 = "1 Test Street",
+        address2 = None,
+        address3 = None,
+        address4 = None,
+        postcode = Some("AA1 1AA"),
+        country  = None
       )
     )
   )
 
   val userAnswersWithPremisesDetails: UserAnswers =
     LoadedLicencesPremises(userAnswersId, Json.obj())
-      .setOriginal(PremisesDetailsPage, premisesDetails)
+      .setOriginal(PremisesPage, premisesDetails)
       .success
       .value
 
@@ -162,7 +160,7 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
         savedAnswersCaptor.getValue.get(RemovePremisesDetailsYesNoPage).value mustEqual true
         savedAnswersCaptor.getValue.get(LicencesPremisesDetailsChangesPage).value mustEqual true
-        savedAnswersCaptor.getValue.get(PremisesDetailsPage) mustBe None
+        savedAnswersCaptor.getValue.get(PremisesPage) mustBe None
         savedAnswersCaptor.getValue.get(LicencesPremisesPage).value mustEqual ByPost
       }
     }
@@ -191,8 +189,8 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
 
         val savedAnswers = savedAnswersCaptor.getValue
-        savedAnswers.get(PremisesDetailsPage) mustBe None
-        savedAnswers.original.get[PremisesDetailsResponse](PremisesDetailsPage.path).value mustEqual premisesDetails
+        savedAnswers.get(PremisesPage) mustBe None
+        savedAnswers.original.get[Premises](PremisesPage.path).value mustEqual premisesDetails
         savedAnswers.changes(LicencesPremisesSection) mustBe Json.obj(
           "licencesPremisesSection" -> Json.obj("premisesDetails" -> JsNull)
         )
@@ -225,7 +223,7 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
         savedAnswersCaptor.getValue.get(RemovePremisesDetailsYesNoPage).value mustEqual false
         savedAnswersCaptor.getValue.get(LicencesPremisesDetailsChangesPage).value mustEqual false
-        savedAnswersCaptor.getValue.get(PremisesDetailsPage).value mustEqual premisesDetails
+        savedAnswersCaptor.getValue.get(PremisesPage).value mustEqual premisesDetails
         savedAnswersCaptor.getValue.get(LicencesPremisesPage).value mustEqual Online
       }
     }

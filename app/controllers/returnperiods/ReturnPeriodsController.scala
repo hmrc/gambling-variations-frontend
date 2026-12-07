@@ -187,12 +187,6 @@ class ReturnPeriodsController @Inject() (
 
       case Some(Standard(returnPeriodsId)) =>
         submit(standardForm, StandardReturnPeriodsPage, mode)(errors => standardReturnPeriodsView(errors, mode, returnPeriodsId))
-
-//      case Some(NonStandard(viewModel)) =>
-//        submit(nonStandardLastForm, NonStandardReturnPeriodsPage, mode)(errors =>
-//          nonStandardReturnPeriodsView(errors, viewModel, mode, appConfig.gamblingDutiesEnquiries)
-//        )
-
       case Some(NonStandard(viewModel)) =>
         submitNonStandard(
           viewModel,
@@ -220,6 +214,9 @@ class ReturnPeriodsController @Inject() (
     userAnswers: UserAnswers
   )(implicit messages: Messages): Option[ReturnPeriodsScreen] =
     userAnswers.get(GamblingReturnPeriodsPage).flatMap { periods =>
+
+      val displayPeriods =
+        periodsForDisplay(userAnswers, periods)
 
       val hasSwitchedToNonStandard =
         userAnswers
@@ -290,12 +287,12 @@ class ReturnPeriodsController @Inject() (
 
           case true if isInLastNstp =>
             NonStandardReturnPeriodsViewModel
-              .from(periods)
+              .from(displayPeriods)
               .map(NonStandard(_))
 
           case true =>
             NonStandardReturnPeriodsViewModel
-              .from(periods)
+              .from(displayPeriods)
               .map(NonStandardNotLast(_))
         }
       }
@@ -303,6 +300,40 @@ class ReturnPeriodsController @Inject() (
 
   private def prepare[A: Reads](form: Form[A], page: QuestionPage[A])(implicit request: DataRequest[?]): Form[A] =
     request.userAnswers.get(page).fold(form)(form.fill)
+
+  private def periodsForDisplay(
+    userAnswers: UserAnswers,
+    periods: models.GamblingReturnPeriods
+  ): models.GamblingReturnPeriods = {
+
+    val hasChangedNonStandardDates =
+      userAnswers
+        .get(ReturnPeriodsChangesPage)
+        .contains(true) &&
+        userAnswers
+          .get(NonStandardPeriodDate1Page)
+          .isDefined
+
+    val hasSubmitted =
+      userAnswers
+        .get(ReturnPeriodsSubmittedPage)
+        .contains(true)
+
+    if (hasChangedNonStandardDates && hasSubmitted) {
+      periods.copy(
+        nstpEndDate1 = userAnswers.get(NonStandardPeriodDate1Page).orElse(periods.nstpEndDate1),
+        nstpEndDate2 = userAnswers.get(NonStandardPeriodDate2Page).orElse(periods.nstpEndDate2),
+        nstpEndDate3 = userAnswers.get(NonStandardPeriodDate3Page).orElse(periods.nstpEndDate3),
+        nstpEndDate4 = userAnswers.get(NonStandardPeriodDate4Page).orElse(periods.nstpEndDate4),
+        nstpEndDate5 = userAnswers.get(NonStandardPeriodDate5Page).orElse(periods.nstpEndDate5),
+        nstpEndDate6 = userAnswers.get(NonStandardPeriodDate6Page).orElse(periods.nstpEndDate6),
+        nstpEndDate7 = userAnswers.get(NonStandardPeriodDate7Page).orElse(periods.nstpEndDate7),
+        nstpEndDate8 = userAnswers.get(NonStandardPeriodDate8Page).orElse(periods.nstpEndDate8)
+      )
+    } else {
+      periods
+    }
+  }
 
   private def clearNonStandardDates(
     userAnswers: UserAnswers
@@ -411,7 +442,7 @@ class ReturnPeriodsController @Inject() (
                       .flatMap(
                         _.set(
                           ReturnPeriodsSubmittedPage,
-                          false
+                          true
                         )
                       )
                       .flatMap(
@@ -443,12 +474,13 @@ class ReturnPeriodsController @Inject() (
                       true
                     )
                   )
-                  .flatMap(
-                    _.set(
-                      ReturnPeriodsChangesPage,
-                      false
-                    )
-                  )
+                  .flatMap { answers =>
+                    if (answers.get(ReturnPeriodsChangesPage).isDefined) {
+                      scala.util.Success(answers)
+                    } else {
+                      answers.set(ReturnPeriodsChangesPage, false)
+                    }
+                  }
             }
 
           for {

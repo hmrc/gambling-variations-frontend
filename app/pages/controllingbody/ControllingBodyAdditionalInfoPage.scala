@@ -22,7 +22,7 @@ import play.api.libs.json.JsPath
 // The additional address information is held in the correspondence section, as stored by ControllingBodyDetailsDataRequiredAction
 case object ControllingBodyAdditionalInfoPage extends QuestionPage[String] {
 
-  override def path: JsPath = JsPath \ "controllingBodyDetails" \ "correspondenceSection" \ toString
+  override def path: JsPath = ControllingBodySection.path \ "correspondenceSection" \ toString
 
   override def toString: String = "additionalInformation"
 }

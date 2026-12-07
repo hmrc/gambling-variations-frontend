@@ -83,10 +83,10 @@ pageNotFound.p3 = If the web address is correct or you selected a link or button
 pageNotFound.p3.link = HMRC Online Services Helpdesk (opens in new tab)
 pageNotFound.p3.after = if you need to speak to someone.
 
-addressLookup.manualAddressLine1 = Address line 1 must be 35 characters or less
-addressLookup.manualAddressLine2 = Address line 2 must be 35 characters or less
-addressLookup.manualAddressLine3 = Town or city must be 35 characters or less
-addressLookup.manualAddressLine4 = County must be 35 characters or less
+addressLookup.manualAddressLine1 = Address line 1 must be 27 characters or less
+addressLookup.manualAddressLine2 = Address line 2 must be 27 characters or less
+addressLookup.manualAddressLine3 = Town or city must be 27 characters or less
+addressLookup.manualAddressLine4 = County must be 18 characters or less
 
 
 businessType.soleproprietor = Sole proprietor
@@ -1236,6 +1236,33 @@ premisesAddressList.records = Showing {0} to {1} of {2} records
 premisesAddressList.noLabel = No, return to check your licence and premises details
 premisesAddressList.error.required = Select yes if you want to add another address
 
+#premises addresses - address lookup messages
+
+premisesAddressSelectAddress.title = Select the premises address
+premisesAddressSelectAddress.heading = Select the premises address
+premisesAddressSelectAddress.proposalListLabel = Select an address
+premisesAddressSelectAddress.searchAgain = Search again
+
+premisesAddressLookupAddress.title = Find the premises address
+premisesAddressLookupAddress.heading = Find the premises address
+premisesAddressLookupAddress.postcode = Postcode
+premisesAddressLookupAddress.noResults = We could not find any results to match that postcode
+premisesAddressLookupAddress.tooManyResults = There were too many results, add additional details to limit the number of results
+premisesAddressLookupAddress.manualAddress = Enter the address manually
+
+premisesAddressEditAddress.title = Enter the premises address
+premisesAddressEditAddress.heading = Enter the premises address
+premisesAddressEditAddress.addressLine1 = Address line 1
+premisesAddressEditAddress.addressLine2 = Address line 2
+premisesAddressEditAddress.townOrCity = Town or city
+premisesAddressEditAddress.county = 	County
+premisesAddressEditAddress.postcode = 	Postcode
+
+premisesAddressConfirmPage.title = 	Review and confirm the premises address
+premisesAddressConfirmPage.heading = 	Review and confirm the premises address
+premisesAddressConfirmPage.changeLinkText = 	Edit address
+premisesAddressConfirmPage.submit = 	Confirm
+
 controllingBodyBusinessType.title = What type of business is the controlling body?
 controllingBodyBusinessType.heading = What type of business is the controlling body?
 controllingBodyBusinessType.error.required = Select the type of business for the controlling body
@@ -1845,3 +1872,12 @@ groupRegistrationCancellationLocked.heading = This registration has already been
 groupRegistrationCancellationLocked.caption = Cancel group registration
 groupRegistrationCancellationLocked.p1 = You cannot submit a new cancellation request for this group.
 groupRegistrationCancellationLocked.link = Return to your manage your Machine Games Duty
+
+groupMemberBusinessName.title = What is the group member’s business name?
+groupMemberBusinessName.heading = What is the group member’s business name?
+groupMemberBusinessName.checkYourAnswersLabel = What is the group member’s business name?
+groupMemberBusinessName.hint = The controlling body’s trading name should not include ’Ltd’, ’Limited’, ’PLC’ or ’LLP’. These terms are legally protected, which could cause investigation and delays.
+groupMemberBusinessName.error.required = Enter the group member’s business name
+groupMemberBusinessName.error.length = The group member’s business name must be 160 characters or less
+groupMemberBusinessName.error.invalid = The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
+groupMemberBusinessName.change.hidden = What is the group member’s business name?

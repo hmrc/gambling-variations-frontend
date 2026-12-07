@@ -16,7 +16,7 @@
 
 package connectors
 
-import models.controllingbody.ControllingBodyDetails
+import models.controllingbody.ControllingBody
 import models.groupmemberdetails.MemberDetails
 import models.groupmembers.GroupMembers
 import models.licencespremises.LicencesAndPremises
@@ -274,7 +274,7 @@ class GamblingConnector @Inject() (config: ServicesConfig, http: HttpClientV2)(i
       }
   }
 
-  def getControllingBodyDetails(mgdRegNumber: String)(implicit hc: HeaderCarrier): Future[ControllingBodyDetails] = {
+  def getControllingBodyDetails(mgdRegNumber: String)(implicit hc: HeaderCarrier): Future[ControllingBody] = {
     http
       .get(url"$baseUrl/controlling-body-details/mgd/$mgdRegNumber")
       .execute[HttpResponse]
@@ -283,7 +283,7 @@ class GamblingConnector @Inject() (config: ServicesConfig, http: HttpClientV2)(i
 
           case OK =>
             response.json
-              .validate[ControllingBodyDetails]
+              .validate[ControllingBody]
               .fold(
                 errors => throw new RuntimeException(s"Invalid JSON Details: $errors"),
                 details => details

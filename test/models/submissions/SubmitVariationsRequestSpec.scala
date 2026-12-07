@@ -16,13 +16,69 @@
 
 package models.submissions
 
+import models.BusinessType.Corporatebody
+import models.{BusinessType, SoleProprietorName}
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
-import play.api.libs.json.Json
+import play.api.libs.json.Json.*
+import play.api.libs.json.{JsNull, Json}
 
 class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
   "SubmitVariationsRequest.writes" - {
+
+    "write the business type as its code at the root and business name under businessNameSection" in {
+      val submission =
+        SubmitVariationsRequest(businessName =
+          Some(SubmittedBusinessName(BusinessType.Corporatebody, businessName = Some("New Duff Beer Ltd"), soleProprietor = None))
+        )
+
+      Json.toJson(submission) mustBe Json.obj("businessType" -> 2, "businessNameSection" -> Json.obj("businessName" -> "New Duff Beer Ltd"))
+    }
+
+    "write a sole proprietor's name, without a middle name" in {
+      val name = SoleProprietorName("Mr", "Homer", None, "Simpson")
+      val submission = SubmitVariationsRequest(businessName = Some(SubmittedBusinessName(BusinessType.Soleproprietor, Some(name))))
+
+      Json.toJson(submission) mustBe Json.obj(
+        "businessType"        -> 1,
+        "businessNameSection" -> Json.obj("soleProprietor" -> Json.obj("title" -> "Mr", "firstName" -> "Homer", "lastName" -> "Simpson"))
+      )
+    }
+
+    "write the business name and contact details side by side" in {
+      SubmitVariationsRequest(
+        businessName   = Some(SubmittedBusinessName(BusinessType.Partnership, businessName = Some("Duff Beer Partners"))),
+        contactDetails = Some(SubmittedContactDetails(businessEmailAddress = Some("homer@duffbeer.com")))
+      )
+    }
+
+    "write a changed trading name on its own, without a business type" in {
+      val submission = SubmitVariationsRequest(tradingName = Some(SubmittedTradingName(Some("New Trading Name"))))
+
+      Json.toJson(submission) mustBe Json.obj("businessNameSection" -> Json.obj("tradingName" -> "New Trading Name"))
+    }
+
+    "write a removed trading name as null, which the backend reads as a deletion" in {
+      val submission = SubmitVariationsRequest(tradingName = Some(SubmittedTradingName(None)))
+
+      Json.toJson(submission) mustBe Json.obj("businessNameSection" -> Json.obj("tradingName" -> JsNull))
+    }
+
+    "write the business name and trading name under the businessNameSection" in {
+      val submission = SubmitVariationsRequest(
+        businessName = Some(SubmittedBusinessName(Corporatebody, None, Some("New Co Ltd"))),
+        tradingName  = Some(SubmittedTradingName(Some("New Trading Name")))
+      )
+
+      Json.toJson(submission) mustBe Json.obj(
+        "businessType" -> 2,
+        "businessNameSection" -> Json.obj(
+          "businessName" -> "New Co Ltd",
+          "tradingName"  -> "New Trading Name"
+        )
+      )
+    }
 
     "write the contact details under businessContactDetailsSection, the key the backend reads" in {
 
@@ -88,6 +144,14 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
     "be true when no section is set" in {
       SubmitVariationsRequest().isEmpty mustBe true
+    }
+
+    "be false when business name is set" in {
+      SubmitVariationsRequest(businessName = Some(SubmittedBusinessName(BusinessType.Corporatebody))).isEmpty mustBe false
+    }
+
+    "be false when trading name is set" in {
+      SubmitVariationsRequest(tradingName = Some(SubmittedTradingName(None))).isEmpty mustBe false
     }
 
     "be false when contact details are set" in {
