@@ -14,15 +14,17 @@
  * limitations under the License.
  */
 
-package pages.controllingbody
+package controllers.controllingbody
 
-import models.ContactDetails
-import pages.QuestionPage
-import play.api.libs.json.JsPath
+import models.{OriginalAnswers, UserAnswers}
+import pages.controllingbody.ControllingBodySection
+import play.api.libs.json.{JsObject, Json}
 
-case object ControllingBodyCorrespondenceSectionPage extends QuestionPage[ContactDetails] {
+import java.time.Instant
 
-  override def path: JsPath = JsPath \ "controllingBodyDetails" \ toString
+// Answers in which the controlling body has already been loaded from the backend, with the given original data
+object LoadedControllingBody {
 
-  override def toString: String = "correspondenceSection"
+  def apply(id: String, data: JsObject = Json.obj()): UserAnswers =
+    UserAnswers(id, OriginalAnswers(data, Map(ControllingBodySection.key -> Instant.EPOCH)))
 }

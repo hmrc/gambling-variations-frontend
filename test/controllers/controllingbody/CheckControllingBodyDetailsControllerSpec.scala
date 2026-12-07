@@ -19,12 +19,13 @@ package controllers.controllingbody
 import base.SpecBase
 import connectors.GamblingConnector
 import models.BusinessType.Corporatebody
-import models.UserAnswers
-import models.controllingbody.ControllingBodyDetails
+import models.{Address, ContactNumber, UserAnswers}
+import models.controllingbody.ControllingBody
+import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
+import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessTypePage, ControllingBodySectionPage}
+import pages.controllingbody.*
 import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
@@ -33,6 +34,7 @@ import repositories.SessionRepository
 import viewmodels.checkAnswers.controllingbody.CheckControllingBodyDetailsViewModel
 import views.html.controllingbody.CheckControllingBodyDetailsView
 
+import java.time.LocalDate
 import scala.concurrent.Future
 
 class CheckControllingBodyDetailsControllerSpec extends SpecBase with MockitoSugar {
@@ -41,13 +43,14 @@ class CheckControllingBodyDetailsControllerSpec extends SpecBase with MockitoSug
 
   private val userAnswers: UserAnswers =
     (for {
-      answers <- emptyUserAnswers.set(ControllingBodySectionPage, mgdRegNum)
-      answers <- answers.set(ControllingBodyBusinessTypePage, Corporatebody)
-      answers <- answers.set(ControllingBodyBusinessNamePage, "BRUCE HOPKINS LIMITED")
+      answers <- LoadedControllingBody(userAnswersId).setOriginal(ControllingBodyBusinessTypePage, Corporatebody)
+      answers <- answers.setOriginal(ControllingBodyBusinessNamePage, "BRUCE HOPKINS LIMITED")
     } yield answers).success.value
 
-  private val controllingBodyDetails: ControllingBodyDetails =
-    Json.obj("mgdRegNumber" -> mgdRegNum, "businessName" -> "BRUCE HOPKINS LIMITED", "typeOfControllingBody" -> 2).as[ControllingBodyDetails]
+  private val controllingBodyDetails: ControllingBody =
+    Json
+      .obj("mgdRegNumber" -> mgdRegNum, "isRepMemSameAsCb" -> "0", "businessName" -> "BRUCE HOPKINS LIMITED", "typeOfControllingBody" -> 2)
+      .as[ControllingBody]
 
   "CheckControllingBodyDetails Controller" - {
 
@@ -111,6 +114,64 @@ class CheckControllingBodyDetailsControllerSpec extends SpecBase with MockitoSug
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+      }
+    }
+
+    "onSubmit, when a new controlling body is added in place of the representative member" - {
+
+      val representativeMember = LoadedControllingBody(userAnswersId).setOriginal(ControllingBodyIsRepMemSameAsCbPage, true).success.value
+
+      // A corporate body incorporated in the UK with every mandatory detail
+      val newControllingBody: UserAnswers =
+        (for {
+          answers <- representativeMember.set(ControllingBodyBusinessTypePage, Corporatebody)
+          answers <- answers.set(ControllingBodyBusinessNamePage, "New Controlling Body Ltd")
+          answers <- answers.set(ControllingBodyIsUkIncorporatedPage, true)
+          answers <- answers.set(ControllingBodyDateOfIncorporationPage, LocalDate.of(2020, 2, 15))
+          answers <- answers.set(ControllingBodyCrnPage, "12345678")
+          answers <- answers.set(ControllingBodyUtrPage, "1121766916")
+          answers <- answers.set(ControllingBodyAddressPage, Address("1 Street", None, None, None, Some("AA1 1AA"), None))
+          answers <- answers.set(ControllingBodyContactDetailsPage, ContactNumber(Some("0191 202 2500"), None))
+        } yield answers).success.value
+
+      "must record that the representative member is no longer the controlling body when the details are complete" in {
+        val mockSessionRepository = mock[SessionRepository]
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+        val application =
+          applicationBuilder(userAnswers = Some(newControllingBody))
+            .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+            .build()
+
+        running(application) {
+          val result = route(application, FakeRequest(POST, routes.CheckControllingBodyDetailsController.onSubmit().url)).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.ChangeRegistrationDetailsController.onPageLoad().url
+
+          val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
+          verify(mockSessionRepository).set(captor.capture())
+          captor.getValue.get(ControllingBodyIsRepMemSameAsCbPage).value mustBe false
+          captor.getValue.get(ControllingBodyContinuePage).value mustBe true
+        }
+      }
+
+      "must leave the representative member as the controlling body while a mandatory detail is missing" in {
+        val mockSessionRepository = mock[SessionRepository]
+        val incomplete = newControllingBody.remove(ControllingBodyCrnPage).success.value
+
+        val application =
+          applicationBuilder(userAnswers = Some(incomplete))
+            .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+            .build()
+
+        running(application) {
+          val result = route(application, FakeRequest(POST, routes.CheckControllingBodyDetailsController.onSubmit().url)).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual routes.ControllingBodyCompanyRegistrationNumberController.onPageLoad().url
+          verify(mockSessionRepository, never()).set(any())
+        }
       }
     }
   }

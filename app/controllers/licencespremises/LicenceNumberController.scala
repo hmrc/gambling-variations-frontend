@@ -68,7 +68,7 @@ class LicenceNumberController @Inject() (
 
           for {
             answersWithLicenceNumber <- Future.fromTry(request.userAnswers.set(LicenceNumberPage, value))
-            answersWithLicenceFlag   <- Future.fromTry(answersWithLicenceNumber.set(HaveGamblingLicenceNoPage, "1"))
+            answersWithLicenceFlag   <- Future.fromTry(answersWithLicenceNumber.set(HaveGamblingLicenceNoPage, true))
             answersWithSubmitted     <- Future.fromTry(answersWithLicenceFlag.set(LicencesPremisesDetailsSubmittedPage, true))
             updatedAnswers           <- Future.fromTry(answersWithSubmitted.set(LicencesPremisesDetailsChangesPage, isChanged))
             _                        <- sessionRepository.set(updatedAnswers)
