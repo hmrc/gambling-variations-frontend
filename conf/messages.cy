@@ -288,11 +288,11 @@ partnerDetailsRemoveVRNYesNo.checkYourAnswersLabel = cy: Are you sure you want t
 partnerDetailsRemoveVRNYesNo.error.required = cy: Select yes if you want to remove this partner’ VAT registration number
 partnerDetailsRemoveVRNYesNo.change.hidden = cy: Are you sure you want to remove this partner’ VAT registration number?
 
-partnerDetailsBusinessType.title = cy: What type of business is the partner?
-partnerDetailsBusinessType.heading = cy: What type of business is the partner?
-partnerDetailsBusinessType.checkYourAnswersLabel = cy: What type of business is the partner?
-partnerDetailsBusinessType.error.required = cy: Select the type of business for the partner
-partnerDetailsBusinessType.change.hidden = cy: What type of business is the partner?
+partnerDetailsBusinessType.title = Pa fath o fusnes yw’r partner?
+partnerDetailsBusinessType.heading = Pa fath o fusnes yw’r partner?
+partnerDetailsBusinessType.checkYourAnswersLabel = Pa fath o fusnes yw’r partner?
+partnerDetailsBusinessType.error.required = Dewiswch y math o fusnes ar gyfer y partner
+partnerDetailsBusinessType.change.hidden = Pa fath o fusnes yw’r partner?
 
 # Licences & Premises
 licenceNumber.title = cy: What is the Gambling Commission operating or personal licence number?
@@ -747,3 +747,9 @@ partnerDateOfIncorporation.error.required.all = Nodwch dyddiad ymgorffori ar gyf
 partnerDateOfIncorporation.error.required = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0}
 partnerDateOfIncorporation.error.required.two = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0} a {1}
 partnerDateOfIncorporation.error.invalid = Mae’n rhaid i’r dyddiad ymgorffori fod yn ddyddiad go iawn
+
+businessType.corporatebody = Corff corfforaethol
+businessType.llp = Partneriaeth atebolrwydd cyfyngedig
+businessType.partnership = Partneriaeth
+businessType.soleproprietor = Unig berchennog
+businessType.unincorporatedbody = Corff anghorfforedig
