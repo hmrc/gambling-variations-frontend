@@ -17,10 +17,11 @@
 package services
 
 import base.LoadedSectionDetails
-import models.{ContactNumber, UserAnswers}
+import models.{Address, ContactNumber, UserAnswers}
 import org.scalatest.TryValues
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
+import pages.businessaddress.*
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.*
 import play.api.libs.json.{JsObject, Json}
@@ -47,6 +48,22 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
   // The business name section as loaded from the backend
   private def loadedBusinessName: UserAnswers =
     LoadedSectionDetails(mgdRegNumber, Json.obj("businessNameSection" -> originalBusinessName), BusinessNameSection)
+
+  private val loadedUKAddress =
+    Address("1 High Street", Some("Newcastle"), None, None, Some("NE1 1AA"), None)
+
+  private def loadedBusinessAddress: UserAnswers = LoadedSectionDetails(
+    mgdRegNumber,
+    Json.obj(
+      "businessAddressSection" -> Json.obj(
+        "mdgRegNum"                            -> mgdRegNumber,
+        "businessAddressUk"                    -> loadedUKAddress,
+        "businessAddressIomOrCiFlag"           -> "false",
+        "businessAddressAdditionalInformation" -> "Third floor"
+      )
+    ),
+    BusinessAddressSection
+  )
 
   "VariationChanges.businessName" - {
 
@@ -83,6 +100,42 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
 
     "must be false when only the business name changed" in {
       VariationChanges.tradingName(loadedBusinessName.set(BusinessNamePage, "New Co Ltd").success.value) mustBe false
+    }
+  }
+
+  "VariationChanges.businessAddress" - {
+
+    "must be true when the address has changed" in {
+      val answers = loadedBusinessAddress
+        .set(BusinessAddressUkPage,
+             loadedUKAddress.copy(
+               address1 = "2 Main Street"
+             )
+            )
+        .success
+        .value
+
+      VariationChanges.businessAddress(answers) mustBe true
+    }
+
+    "must be true when existing additional information has been removed" in {
+      VariationChanges.businessAddress(loadedBusinessAddress.remove(BusinessAddressAdditionalInformationPage).success.value) mustBe true
+    }
+
+    "must be false when only tje UK/non-UK screener views have been answered" in {
+      VariationChanges.businessAddress(loadedBusinessAddress.set(BusinessUKAddrScreenerPage, true).success.value) mustBe false
+    }
+
+    "must be false when the address is changed back to originally loaded value" in {
+      val answers = loadedBusinessAddress
+        .set(BusinessAddressUkPage, loadedUKAddress.copy(address1 = "2 Main Street"))
+        .success
+        .value
+        .set(BusinessAddressUkPage, loadedUKAddress)
+        .success
+        .value
+
+      VariationChanges.businessAddress(answers) mustBe false
     }
   }
 
