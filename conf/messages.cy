@@ -463,14 +463,6 @@ controllingBodyChangeScreener.provideNew = cy: Provide a new controlling body
 controllingBodyChangeScreener.keepSame = cy: Keep controlling body the same
 controllingBodyChangeScreener.error.required = cy: Select what you want to do with your controlling body
 
-partnerDetailsAddCountryOfIncorporation.title = cy: Which country is the partner’s business incorporated in?
-partnerDetailsAddCountryOfIncorporation.heading = cy: Which country is the partner’s business incorporated in?
-partnerDetailsAddCountryOfIncorporation.checkYourAnswersLabel = cy: Which country is the partner’s business incorporated in?
-partnerDetailsAddCountryOfIncorporation.error.required = cy: Enter the country the partner’s business is incorporated in
-partnerDetailsAddCountryOfIncorporation.error.invalid = cy: The country must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
-partnerDetailsAddCountryOfIncorporation.error.length = cy: The country must be 100 characters or less
-partnerDetailsAddCountryOfIncorporation.change.hidden = cy: Which country is the partner’s business incorporated in?
-
 controllingBodyAddTradingNameYesNo.title = cy: Do you want to add a trading name for the controlling body?
 controllingBodyAddTradingNameYesNo.heading = cy: Do you want to add a trading name for the controlling body?
 controllingBodyAddTradingNameYesNo.error.required = cy: Select yes if you want to add a trading name for the controlling body
@@ -717,6 +709,7 @@ changeBusinessName.error.invalid.partnership = Mae''n rhaid i enw''r bartneriaet
 changeBusinessName.error.length.partnership = Mae''n rhaid i enw''r bartneriaeth fod yn 34 o gymeriadau neu lai
 
 partnerContactDetails.title = Pa rifau cyswllt y dylem eu defnyddio ar gyfer y partner?
+partnerContactDetails.heading = Pa rifau cyswllt y dylem eu defnyddio ar gyfer y partner?
 partnerContactDetails.paragraph = Mae’n rhaid i chi roi o leiaf un rhif cyswllt.
 partnerContactDetails.phoneNumber = Rhif ffôn
 partnerContactDetails.mobilePhoneNumber = Rhif ffôn symudol
@@ -727,9 +720,14 @@ partnerContactDetails.error.mobileNumber.invalid = Mae’n rhaid i’r rhif ffô
 partnerContactDetails.error.mobileNumber.length = Mae’n rhaid i'r rhif ffôn symudol fod yn 20 o gymeriadau neu lai
 
 partnerDetailsAddCountryOfIncorporation.title = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
+partnerDetailsAddCountryOfIncorporation.heading = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
+partnerDetailsAddCountryOfIncorporation.checkYourAnswersLabel = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
+partnerDetailsAddCountryOfIncorporation.change.hidden = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
 partnerDetailsAddCountryOfIncorporation.error.required = Nodwch y wlad mae busnes y partner wedi’i ymgorffori
 partnerDetailsAddCountryOfIncorporation.error.invalid = Mae’n rhaid i’r wlad gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau a bylchau yn unig
 partnerDetailsAddCountryOfIncorporation.error.length = Mae’n rhaid i’r wlad fod yn 100 o gymeriadau neu lai
+
+partnerDateOfJoining.error.invalid = Mae’n rhaid i’r dyddiad ymuno fod yn ddyddiad go iawn
 
 partnerDateOfJoining.title = Beth yw dyddiad ymuno’r partner?
 partnerDateOfJoining.heading = Beth yw dyddiad ymuno’r partner?
