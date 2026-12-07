@@ -86,7 +86,7 @@ class RemoveLicenceNumberController @Inject() (
     for {
       ua1 <- userAnswers.set(RemoveLicenceNumberPage, value)
       ua2 <- if (value) ua1.remove(LicenceNumberPage) else Try(ua1)
-      ua3 <- if (value) ua2.set(HaveGamblingLicenceNoPage, "0") else Try(ua2)
+      ua3 <- if (value) ua2.set(HaveGamblingLicenceNoPage, false) else Try(ua2)
     } yield ua3
   }
 }

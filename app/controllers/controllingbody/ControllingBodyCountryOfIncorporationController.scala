@@ -52,7 +52,7 @@ class ControllingBodyCountryOfIncorporationController @Inject() (
     request.userAnswers.get(ControllingBodyBusinessTypePage) match {
       case Some(Corporatebody) =>
         request.userAnswers.get(ControllingBodyIsUkIncorporatedPage) match {
-          case Some("0") =>
+          case Some(false) =>
             val preparedForm = request.userAnswers
               .get(ControllingBodyCountryOfIncorporationPage)
               .fold(form)(form.fill)

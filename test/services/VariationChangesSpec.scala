@@ -48,6 +48,44 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
   private def loadedBusinessName: UserAnswers =
     LoadedSectionDetails(mgdRegNumber, Json.obj("businessNameSection" -> originalBusinessName), BusinessNameSection)
 
+  "VariationChanges.businessName" - {
+
+    "must be true when the business name changed, as it can be posted on its own" in {
+      VariationChanges.businessName(loadedBusinessName.set(BusinessNamePage, "Duff Beer Ltd").success.value) mustBe true
+    }
+
+    "must be false when only the trading name changed, since sent on its own" in {
+      VariationChanges.businessName(loadedBusinessName.set(TradingNamePage, "Duff Beer Ltd").success.value) mustBe false
+    }
+
+    "must be false when the business name is reverted back to the originally loaded value" in {
+      val answers = loadedBusinessName
+        .set(BusinessNamePage, "New Duff Beer Ltd")
+        .success
+        .value
+        .set(BusinessNamePage, "Original Co Ltd")
+        .success
+        .value
+
+      VariationChanges.businessName(answers) mustBe false
+    }
+  }
+
+  "VariationChanges.tradingName" - {
+
+    "must be true when trading name changes" in {
+      VariationChanges.tradingName(loadedBusinessName.set(TradingNamePage, "New Trading Name").success.value) mustBe true
+    }
+
+    "must be true when the trading name is removed" in {
+      VariationChanges.tradingName(loadedBusinessName.remove(TradingNamePage).success.value) mustBe true
+    }
+
+    "must be false when only the business name changed" in {
+      VariationChanges.tradingName(loadedBusinessName.set(BusinessNamePage, "New Co Ltd").success.value) mustBe false
+    }
+  }
+
   "VariationChanges.contactDetails" - {
 
     "must be false when nothing in the contact details has changed" in {

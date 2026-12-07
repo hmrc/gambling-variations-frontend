@@ -16,24 +16,24 @@
 
 package controllers.actions
 
-import base.SpecBase
+import base.{LoadedSectionDetails, SpecBase}
 import connectors.GamblingConnector
-import models.controllingbody.ControllingBodyDetails
+import models.controllingbody.{BusinessControllingBodyDetails, ControllingBody, RepresentativeMemberIsControllingBody, SoleProprietorControllingBodyDetails}
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{Address, ContactDetails, ContactNumber, SoleProprietorName, UserAnswers}
 import org.mockito.ArgumentMatchers.*
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.ControllingBodySectionPage
-import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessTypePage, ControllingBodySoleProprietorPage}
+import pages.controllingbody.ControllingBodySection
 import play.api.http.Status.INTERNAL_SERVER_ERROR
-import play.api.libs.json.Json
+import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.Results.*
 import play.api.mvc.{AnyContent, Result}
 import play.api.test.FakeRequest
 import repositories.SessionRepository
 import uk.gov.hmrc.http.UpstreamErrorResponse
 
+import java.time.{Clock, Instant, ZoneOffset}
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
@@ -42,111 +42,91 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
   import ControllingBodyDetailsDataRequiredActionSpec.*
 
   class Harness(sessionRepository: SessionRepository, gamblingConnector: GamblingConnector)
-      extends ControllingBodyDetailsDataRequiredActionImpl(sessionRepository, gamblingConnector) {
+      extends ControllingBodyDetailsDataRequiredActionImpl(sessionRepository, gamblingConnector, clock) {
     def callRefine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = refine(request)
+  }
+
+  // Loads the given controlling body into answers that hold nothing yet, and returns the answers that were saved
+  private def load(controllingBody: ControllingBody): UserAnswers = {
+    val request = FakeRequest()
+    val sessionRepository = mock[SessionRepository]
+    val gamblingConnector = mock[GamblingConnector]
+
+    when(sessionRepository.set(any())) thenReturn Future(true)
+    when(gamblingConnector.getControllingBodyDetails(any())(any())) thenReturn Future(controllingBody)
+
+    val result = new Harness(sessionRepository, gamblingConnector).callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
+
+    val req = result.toOption.value
+    req.request mustBe request
+    req.userAnswers.id mustBe mgdRegNum
+    verify(sessionRepository, times(1)).set(req.userAnswers)
+    verify(gamblingConnector, times(1)).getControllingBodyDetails(any())(any())
+    req.userAnswers
   }
 
   "ControllingBodyDetails DataRequiredAction" - {
 
-    "preserve edited names and business type when loading the rest of the section" in {
-      val repository = mock[SessionRepository]
-      val connector = mock[GamblingConnector]
-      when(repository.set(any())) thenReturn Future.successful(true)
-      when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(controllingBodyDetails)
-      val editedProprietor = SoleProprietorName("Ms", "Jane", None, "Jones")
-      val answers = (for {
-        withType       <- emptyUserAnswers.set(ControllingBodyBusinessTypePage, models.BusinessType.Soleproprietor)
-        withName       <- withType.set(ControllingBodyBusinessNamePage, "Edited name")
-        withProprietor <- withName.set(ControllingBodySoleProprietorPage, editedProprietor)
-      } yield withProprietor).success.value
-      val result = new Harness(repository, connector)
-        .callRefine(OptionalDataRequest(FakeRequest(), mgdRegNum, Some(answers)))
-        .futureValue
-        .toOption
-        .value
-        .userAnswers
-
-      result.get(ControllingBodyBusinessTypePage).value mustBe models.BusinessType.Soleproprietor
-      result.get(ControllingBodyBusinessNamePage).value mustBe "Edited name"
-      result.get(ControllingBodySoleProprietorPage).value mustBe editedProprietor
-      result.get(ControllingBodySectionPage).value mustBe controllingBodyDetails.mgdRegNumber
-      verify(repository).set(result)
-    }
-
     "when there is no User Answers in the cache" - {
 
-      "return the request with a populated User Answers with data from the backend" in {
+      "return the request with User Answers holding a business controlling body as original answers" in {
+        val userAnswers = load(controllingBodyDetails)
 
-        val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
-        val gamblingConnector = mock[GamblingConnector]
+        userAnswers.original.data mustBe Json.obj(
+          "controllingBodyDetails" -> (Json.obj(
+            "isRepMemSameAsCb"       -> false,
+            "typeOfControllingBody"  -> 2,
+            "businessPartnerNumber"  -> "0100053091",
+            "dateOfJoining"          -> "2013-02-01",
+            "dateOfLeaving"          -> "2023-03-01",
+            "businessName"           -> "BRUCE HOPKINS LIMITED",
+            "tradingName"            -> "Trading name 1",
+            "utr"                    -> "5202020208",
+            "vrn"                    -> "127207785",
+            "isUkIncorporated"       -> false,
+            "dateOfIncorporation"    -> "2020-02-15",
+            "crn"                    -> "12345678",
+            "countryOfIncorporation" -> "Spain",
+            "foreignCorporateRef"    -> "foreignCorporateRef"
+          ) ++ correspondenceSection)
+        )
+        userAnswers.original.loaded mustBe Map(ControllingBodySection.key -> now)
+        userAnswers.modified.data mustBe Json.obj()
+      }
 
-        when(sessionRepository.set(any())) thenReturn Future(true)
-        when(gamblingConnector.getControllingBodyDetails(any())(any())) thenReturn Future(controllingBodyDetails)
+      "return the request with User Answers holding a sole proprietor controlling body as original answers" in {
+        val userAnswers = load(soleProprietorDetails)
 
-        val action = new Harness(sessionRepository, gamblingConnector)
-
-        val data = Json.obj(
-          "controllingBodyDetails" -> Json.obj(
-            "mgdRegNum"             -> "XGM00000001761",
+        userAnswers.original.data mustBe Json.obj(
+          "controllingBodyDetails" -> (Json.obj(
+            "isRepMemSameAsCb"      -> false,
+            "typeOfControllingBody" -> 1,
             "businessPartnerNumber" -> "0100053091",
             "dateOfJoining"         -> "2013-02-01",
             "dateOfLeaving"         -> "2023-03-01",
-            "correspondenceSection" -> Json.obj(
-              "mgdRegNumber" -> "XGM00000001761",
-              "correspondenceAddress" -> Json.obj(
-                "address1" -> "Address 1",
-                "address2" -> "Address 2",
-                "address3" -> "Address 3",
-                "address4" -> "Address 4",
-                "postcode" -> "postcode",
-                "country"  -> "Spain"
-              ),
-              "additionalInformation" -> "adi",
-              "iomOrCiFlag"           -> "N",
-              "contactNumber" -> Json.obj(
-                "phoneNumber"       -> "phoneNumber",
-                "mobilePhoneNumber" -> "mobilePhoneNumber"
-              ),
-              "faxNumber" -> "faxNumber",
-              "emailAddr" -> "emailAddr"
-            ),
-            "dateOfIncorporation"    -> "2020-02-15",
-            "countryOfIncorporation" -> "Spain",
-            "foreignCorporateRef"    -> "foreignCorporateRef",
-            "dateOfBirth"            -> "1998-06-24",
-            "nino"                   -> "AB123456C",
-            "utr"                    -> "5202020208",
-            "vrn"                    -> "127207785",
-            "crn"                    -> "12345678",
-            "businessName"           -> "BRUCE HOPKINS LIMITED",
-            "tradingName"            -> "Trading name 1",
-            "typeOfControllingBody"  -> 2,
-            "isRepMemSameAsCb"       -> "0",
-            "isUkIncorporated"       -> "0",
-            "Continue"               -> false,
+            "businessName"          -> "BRUCE HOPKINS LIMITED",
+            "tradingName"           -> "Trading name 1",
+            "utr"                   -> "5202020208",
+            "vrn"                   -> "127207785",
             "soleProprietor" -> Json.obj(
               "title"      -> "Mx",
               "firstName"  -> "solePropFirstName",
               "middleName" -> "solePropMiddleName",
               "lastName"   -> "solePropLastName"
-            )
-          )
+            ),
+            "dateOfBirth" -> "1998-06-24",
+            "nino"        -> "AB123456C"
+          ) ++ correspondenceSection)
         )
+        userAnswers.original.loaded mustBe Map(ControllingBodySection.key -> now)
+      }
 
-        val result: Either[Result, DataRequest[AnyContent]] =
-          action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
+      "return the request with User Answers holding only the flag when the representative member is the controlling body" in {
+        val userAnswers = load(RepresentativeMemberIsControllingBody)
 
-        val expected =
-          DataRequest(request, mgdRegNum, UserAnswers(mgdRegNum, data))
-
-        val req = result.toOption.value
-        req.request mustBe expected.request
-        req.userAnswers.data mustBe expected.userAnswers.data
-        req.userAnswers.id mustBe expected.userAnswers.id
-
-        verify(sessionRepository, times(1)).set(any())
-        verify(gamblingConnector, times(1)).getControllingBodyDetails(any())(any())
+        userAnswers.original.data mustBe Json.obj("controllingBodyDetails" -> Json.obj("isRepMemSameAsCb" -> true))
+        userAnswers.original.loaded mustBe Map(ControllingBodySection.key -> now)
+        userAnswers.modified.data mustBe Json.obj()
       }
 
       "redirect to SystemError" - {
@@ -206,11 +186,11 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
 
           val data = Json.obj(
             "controllingBodyDetails" -> Json.obj(
-              "mgdRegNum" -> "XGM00000001761"
+              "businessName" -> "BRUCE HOPKINS LIMITED"
             )
           )
 
-          val userAnswers = UserAnswers(mgdRegNum, data)
+          val userAnswers = LoadedSectionDetails(mgdRegNum, data, ControllingBodySection)
 
           val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -257,8 +237,7 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
               req.request mustBe request
               req.userAnswers.id mustBe mgdRegNum
 
-              req.userAnswers.get(ControllingBodySectionPage) mustBe
-                Some("XGM00000001761")
+              req.userAnswers.isLoaded(ControllingBodySection) mustBe true
 
             case Left(result) =>
               fail(s"Expected Right but got Left($result)")
@@ -274,42 +253,8 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
 
 object ControllingBodyDetailsDataRequiredActionSpec {
 
-  val controllingBodyDetails: ControllingBodyDetails =
-    ControllingBodyDetails(
-      mgdRegNumber           = "XGM00000001761",
-      businessPartnerNumber  = Some("0100053091"),
-      dateOfJoining          = Some(java.time.LocalDate.parse("2013-02-01")),
-      dateOfLeaving          = Some(java.time.LocalDate.parse("2023-03-01")),
-      solePropTitle          = Some("Mx"),
-      solePropFirstName      = Some("solePropFirstName"),
-      solePropMiddleName     = Some("solePropMiddleName"),
-      solePropLastName       = Some("solePropLastName"),
-      businessName           = Some("BRUCE HOPKINS LIMITED"),
-      tradingName            = Some("Trading name 1"),
-      dateOfBirth            = Some(java.time.LocalDate.parse("1998-06-24")),
-      nino                   = Some("AB123456C"),
-      utr                    = Some(5202020208L),
-      vrn                    = Some(127207785L),
-      crn                    = Some("12345678"),
-      dateOfIncorporation    = Some(java.time.LocalDate.parse("2020-02-15")),
-      countryOfIncorporation = Some("Spain"),
-      foreignCorporateRef    = Some("foreignCorporateRef"),
-      address1               = Some("Address 1"),
-      address2               = Some("Address 2"),
-      address3               = Some("Address 3"),
-      address4               = Some("Address 4"),
-      postcode               = Some("postcode"),
-      country                = Some("Spain"),
-      adi                    = Some("adi"),
-      isIomOrCiFlag          = Some("0"),
-      phoneNumber            = Some("phoneNumber"),
-      mobilePhoneNumber      = Some("mobilePhoneNumber"),
-      faxNumber              = Some("faxNumber"),
-      emailAddr              = Some("emailAddr"),
-      typeOfControllingBody  = Some(models.BusinessType.Corporatebody),
-      isRepMemSameAsCb       = Some("0"),
-      isUkIncorporated       = Some("0")
-    )
+  val now: Instant = Instant.parse("2026-12-01T09:00:00Z")
+  val clock: Clock = Clock.fixed(now, ZoneOffset.UTC)
 
   val contactDetails: ContactDetails =
     ContactDetails(
@@ -338,11 +283,66 @@ object ControllingBodyDetailsDataRequiredActionSpec {
       emailAddr = Some("emailAddr")
     )
 
+  // The contact details as the loader writes them, one page for each item
+  val correspondenceSection: JsObject = Json.obj(
+    "correspondenceSection" -> Json.obj(
+      "correspondenceAddress" -> Json.obj(
+        "address1" -> "Address 1",
+        "address2" -> "Address 2",
+        "address3" -> "Address 3",
+        "address4" -> "Address 4",
+        "postcode" -> "postcode",
+        "country"  -> "Spain"
+      ),
+      "additionalInformation" -> "adi",
+      "iomOrCiFlag"           -> false,
+      "contactNumber" -> Json.obj(
+        "phoneNumber"       -> "phoneNumber",
+        "mobilePhoneNumber" -> "mobilePhoneNumber"
+      ),
+      "faxNumber" -> "faxNumber",
+      "emailAddr" -> "emailAddr"
+    )
+  )
+
+  val controllingBodyDetails: BusinessControllingBodyDetails =
+    BusinessControllingBodyDetails(
+      businessType           = models.BusinessType.Corporatebody,
+      businessPartnerNumber  = Some("0100053091"),
+      dateOfJoining          = Some(java.time.LocalDate.parse("2013-02-01")),
+      dateOfLeaving          = Some(java.time.LocalDate.parse("2023-03-01")),
+      businessName           = Some("BRUCE HOPKINS LIMITED"),
+      tradingName            = Some("Trading name 1"),
+      isUkIncorporated       = Some(false),
+      dateOfIncorporation    = Some(java.time.LocalDate.parse("2020-02-15")),
+      crn                    = Some("12345678"),
+      countryOfIncorporation = Some("Spain"),
+      foreignCorporateRef    = Some("foreignCorporateRef"),
+      utr                    = Some("5202020208"),
+      vrn                    = Some("127207785"),
+      contactDetails         = contactDetails
+    )
+
   val soleProprietorName: SoleProprietorName =
     SoleProprietorName(
       title      = "Mx",
       firstName  = "solePropFirstName",
       middleName = Some("solePropMiddleName"),
       lastName   = "solePropLastName"
+    )
+
+  val soleProprietorDetails: SoleProprietorControllingBodyDetails =
+    SoleProprietorControllingBodyDetails(
+      businessPartnerNumber = Some("0100053091"),
+      dateOfJoining         = Some(java.time.LocalDate.parse("2013-02-01")),
+      dateOfLeaving         = Some(java.time.LocalDate.parse("2023-03-01")),
+      soleProprietorName    = Some(soleProprietorName),
+      businessName          = Some("BRUCE HOPKINS LIMITED"),
+      tradingName           = Some("Trading name 1"),
+      dateOfBirth           = Some(java.time.LocalDate.parse("1998-06-24")),
+      nino                  = Some("AB123456C"),
+      utr                   = Some("5202020208"),
+      vrn                   = Some("127207785"),
+      contactDetails        = contactDetails
     )
 }
