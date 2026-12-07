@@ -18,24 +18,34 @@ package controllers
 
 import controllers.actions.*
 import models.Address
+import pages.FormattedAddressPage
 
 import javax.inject.Inject
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import views.html.CheckAddressFormatView
+import views.html.CheckFormattedAddressView
 
-class CheckAddressFormatController @Inject() (
+import scala.concurrent.{ExecutionContext, Future}
+
+class CheckFormattedAddressController @Inject() (
   override val messagesApi: MessagesApi,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: DataRequiredAction,
+  addressLookupService: AddressLookupService,
   val controllerComponents: MessagesControllerComponents,
-  view: CheckAddressFormatView
-) extends FrontendBaseController
+  view: CheckFormattedAddressView
+)(implicit ec: ExecutionContext)
+    extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(address: Address): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    Ok(view("#", address))
+  def onPageLoad(addressId: String, addressLookupCallbackUrl: String, continueUrl: String): Action[AnyContent] = (authorise andThen getData
+    andThen requireData).async { implicit request =>
+    for {
+      address <- addressLookupService.retrieveAddress(addressId)
+      answers <- Future.fromTry(request.userAnswers.set(FormattedAddressPage, address))
+    } yield Ok(view(addressLookupCallbackUrl, continueUrl, address))
   }
 }

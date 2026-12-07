@@ -41,4 +41,4 @@ POST       /declaration                                 controllers.DeclareAndSu
 
 GET        /changes-submitted                           controllers.ChangesSubmittedController.onPageLoad()
 
-GET        /checkAddressFormat                       controllers.CheckAddressFormatController.onPageLoad()
+GET        /checkAddressFormat                       controllers.CheckFormattedAddressController.onPageLoad(addressId: String, addressLookupCallbackUrl: String, continueUrl: String)

@@ -5,7 +5,7 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import views.html.CheckAddressFormatView
 
-class CheckAddressFormatControllerSpec extends SpecBase {
+class CheckFormattedAddressControllerSpec extends SpecBase {
 
   "CheckAddressFormat Controller" - {
 

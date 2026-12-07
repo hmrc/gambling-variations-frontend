@@ -21,10 +21,11 @@
     layout: templates.Layout,
     h1: H1,
     p: Paragraph,
-    link: Link
+    link: Link,
+    govukButton: GovukButton
 )
 
-@(addressLookupUrl: String, address: Address)(implicit request: Request[_], messages: Messages)
+@(addressLookupCallbackUrl: String, continueUrl: String, address: Address)(implicit request: Request[_], messages: Messages)
 
 @layout(
     pageTitle = titleNoForm(messages("checkFormattedAddress.panel.title"), Some(messages("changeRegistrationDetails.caption")))) {
@@ -35,13 +36,15 @@
     @p(messages("checkFormattedAddress.p2"))
     @link(
         "checkFormattedAddress.startAgain",
-        addressLookupUrl,
+        addressLookupCallbackUrl,
         extraClasses = "changes-registration-page-link govuk-!-margin-bottom-8"
     )
 
-    @formHelper(action = controllers.licencespremises.routes.PremisesAddressListController.onPageLoad())
-    @govukButton(
-      ButtonViewModel(messages("site.continue"))
-    )
+    <p class="govuk-body">
+        @govukButton(
+            ButtonViewModel(messages("site.startAgain"))
+                .asLink(continueUrl)
+        )
+    </p>
 
 }
