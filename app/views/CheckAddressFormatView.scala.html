@@ -28,23 +28,26 @@
 @(addressLookupCallbackUrl: String, continueUrl: String, address: Address)(implicit request: Request[_], messages: Messages)
 
 @layout(
-    pageTitle = titleNoForm(messages("checkFormattedAddress.panel.title"), Some(messages("changeRegistrationDetails.caption")))) {
+    pageTitle = titleNoForm(messages("checkAddressFormat.panel.title"), Some(messages("changeRegistrationDetails.caption")))) {
 
-    @h1(messages("checkFormattedAddress.heading"))
-
-    @p(messages("checkFormattedAddress.p1"))
-    @p(messages("checkFormattedAddress.p2"))
-    @link(
-        "checkFormattedAddress.startAgain",
-        addressLookupCallbackUrl,
-        extraClasses = "changes-registration-page-link govuk-!-margin-bottom-8"
-    )
+    @h1(messages("checkAddressFormat.heading"))
 
     <p class="govuk-body">
+        messages("checkAddressFormat.body")
+        <br><br>
+        Seq(
+        Some(address.address1),
+        address.address2,
+        address.address3,
+        address.address4,
+        address.postcode
+        ).flatten.mkString("<br>")
+        <br><br>
+        s"${messages("checkAddressFormat.link.prelude")} ${@link("checkAddressFormat.link.a", addressLookupCallbackUrl)}"
+        <br><br>
         @govukButton(
-            ButtonViewModel(messages("site.startAgain"))
+            ButtonViewModel(messages("checkAddressFormat.submit"))
                 .asLink(continueUrl)
         )
     </p>
-
 }

@@ -7,6 +7,8 @@ POST       /add-licence-number                         controllers.licencespremi
 GET        /address-lookup                          controllers.licencespremises.PremisesAddressLookupController.initialise(index: Option[Int])
 GET        /address-lookup/callback                 controllers.licencespremises.PremisesAddressLookupController.callback(id: String)
 
+GET        /check-address-format                       controllers.licencespremises.CheckPremisesAddressFormatController.onPageLoad(addressId: String, addressLookupCallbackUrl: String, continueUrl: String)
+
 GET        /remove-licence-number                        controllers.licencespremises.RemoveLicenceNumberController.onPageLoad(mode: Mode = NormalMode)
 POST       /remove-licence-number                        controllers.licencespremises.RemoveLicenceNumberController.onSubmit(mode: Mode = NormalMode)
 

@@ -14,29 +14,28 @@
  * limitations under the License.
  */
 
-package controllers
+package controllers.licencespremises
 
 import controllers.actions.*
 import models.Address
 import pages.FormattedAddressPage
-
-import javax.inject.Inject
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import views.html.CheckFormattedAddressView
+import views.html.CheckAddressFormatView
 
+import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class CheckFormattedAddressController @Inject() (
+class CheckPremisesAddressFormatController @Inject() (
   override val messagesApi: MessagesApi,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: DataRequiredAction,
   addressLookupService: AddressLookupService,
   val controllerComponents: MessagesControllerComponents,
-  view: CheckFormattedAddressView
+  view: CheckAddressFormatView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
