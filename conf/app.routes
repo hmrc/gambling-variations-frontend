@@ -40,3 +40,5 @@ GET        /declaration                                 controllers.DeclareAndSu
 POST       /declaration                                 controllers.DeclareAndSubmitController.onSubmit()
 
 GET        /changes-submitted                           controllers.ChangesSubmittedController.onPageLoad()
+
+GET        /checkAddressFormat                       controllers.CheckAddressFormatController.onPageLoad()
