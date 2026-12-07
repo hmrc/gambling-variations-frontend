@@ -26,7 +26,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsBusinessNamePage, PartnerDetailsBusinessTypePage, PartnerDetailsDateOfBirthPage, PartnerDetailsSoleProprietorPage}
+import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsBusinessNamePage, PartnerDetailsBusinessTypePage, PartnerDetailsChangedPage, PartnerDetailsDateOfBirthPage, PartnerDetailsSoleProprietorPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -199,6 +199,9 @@ class PartnerDetailsBusinessTypeControllerSpec extends SpecBase with MockitoSuga
               )
               .success
               .value
+              .set(PartnerDetailsChangedPage, true)
+              .success
+              .value
 
             status(result) mustEqual SEE_OTHER
             redirectLocation(result).value mustEqual onwardRoute.url
@@ -337,6 +340,9 @@ class PartnerDetailsBusinessTypeControllerSpec extends SpecBase with MockitoSuga
               .success
               .value
               .remove(PartnerDetailsBusinessNamePage(businessNumber1))
+              .success
+              .value
+              .set(PartnerDetailsChangedPage, true)
               .success
               .value
 

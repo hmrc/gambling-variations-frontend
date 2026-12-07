@@ -26,7 +26,7 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsBusinessTypePage, PartnerDetailsCrnPage, PartnerDetailsIsBusinessIncorporatedUkPage}
+import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsBusinessTypePage, PartnerDetailsChangedPage, PartnerDetailsCrnPage, PartnerDetailsIsBusinessIncorporatedUkPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -238,7 +238,13 @@ class PartnerDetailsCompanyRegistrationNumberControllerSpec extends SpecBase wit
 
         running(application) {
 
-          val expectedAnswers = answers.set(PartnerDetailsCrnPage(businessNumber1), testCRN).success.value
+          val expectedAnswers = answers
+            .set(PartnerDetailsCrnPage(businessNumber1), testCRN)
+            .success
+            .value
+            .set(PartnerDetailsChangedPage, true)
+            .success
+            .value
 
           val request =
             FakeRequest(POST, partnerDetailsCompanyRegistrationNumberRouteExistingPartners)
@@ -499,7 +505,13 @@ class PartnerDetailsCompanyRegistrationNumberControllerSpec extends SpecBase wit
 
         running(application) {
 
-          val expectedAnswers = answers.set(PartnerDetailsCrnPage(newPartnersIndex1), testCRN).success.value
+          val expectedAnswers = answers
+            .set(PartnerDetailsCrnPage(newPartnersIndex1), testCRN)
+            .success
+            .value
+            .set(PartnerDetailsChangedPage, true)
+            .success
+            .value
 
           val request =
             FakeRequest(POST, partnerDetailsCompanyRegistrationNumberRouteNewPartners)

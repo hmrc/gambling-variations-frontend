@@ -397,6 +397,9 @@ class PartnerDateOfJoiningControllerSpec extends SpecBase with MockitoSugar with
               )
               .success
               .value
+              .set(PartnerDetailsChangedPage, true)
+              .success
+              .value
 
           verify(mockSessionRepository)
             .set(expectedAnswers)
@@ -1011,6 +1014,9 @@ class PartnerDateOfJoiningControllerSpec extends SpecBase with MockitoSugar with
                 ),
                 validAnswer
               )
+              .success
+              .value
+              .set(PartnerDetailsChangedPage, true)
               .success
               .value
 

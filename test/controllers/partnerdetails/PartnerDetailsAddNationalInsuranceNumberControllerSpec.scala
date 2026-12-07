@@ -25,7 +25,7 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{PartnerDetailsBusinessTypePage, PartnerDetailsNinoPage}
+import pages.partnerdetails.{PartnerDetailsBusinessTypePage, PartnerDetailsChangedPage, PartnerDetailsNinoPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -190,6 +190,9 @@ class PartnerDetailsAddNationalInsuranceNumberControllerSpec extends SpecBase wi
               .set(PartnerDetailsNinoPage(newPartnersIndex1), validNino9Chars)
               .success
               .value
+              .set(PartnerDetailsChangedPage, true)
+              .success
+              .value
 
             status(result) mustBe SEE_OTHER
             redirectLocation(result).value mustBe onwardRoute.url
@@ -220,6 +223,9 @@ class PartnerDetailsAddNationalInsuranceNumberControllerSpec extends SpecBase wi
 
             val expectedAnswers = userAnswersNewPartners
               .set(PartnerDetailsNinoPage(newPartnersIndex1), s"$validNino8Chars ")
+              .success
+              .value
+              .set(PartnerDetailsChangedPage, true)
               .success
               .value
 
@@ -417,6 +423,9 @@ class PartnerDetailsAddNationalInsuranceNumberControllerSpec extends SpecBase wi
               .set(PartnerDetailsNinoPage(businessNumber1), validNino9Chars)
               .success
               .value
+              .set(PartnerDetailsChangedPage, true)
+              .success
+              .value
 
             status(result) mustBe SEE_OTHER
             redirectLocation(result).value mustBe onwardRoute.url
@@ -447,6 +456,9 @@ class PartnerDetailsAddNationalInsuranceNumberControllerSpec extends SpecBase wi
 
             val expectedAnswers = userAnswersExistingPartners
               .set(PartnerDetailsNinoPage(businessNumber1), s"$validNino8Chars ")
+              .success
+              .value
+              .set(PartnerDetailsChangedPage, true)
               .success
               .value
 

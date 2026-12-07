@@ -24,7 +24,7 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.PartnerDetailsVrnPage
+import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsVrnPage}
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -110,7 +110,13 @@ class PartnerDetailsVatRegistrationNumberControllerSpec extends SpecBase with Mo
               .withFormUrlEncodedBody((fieldName, testVRN))
 
           val result = route(application, request).value
-          val expectedAnswers = baseUserAnswers.set(PartnerDetailsVrnPage(businessNumber1), testVRN).success.value
+          val expectedAnswers = baseUserAnswers
+            .set(PartnerDetailsVrnPage(businessNumber1), testVRN)
+            .success
+            .value
+            .set(PartnerDetailsChangedPage, true)
+            .success
+            .value
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual onwardRoute.url
@@ -228,7 +234,13 @@ class PartnerDetailsVatRegistrationNumberControllerSpec extends SpecBase with Mo
               .withFormUrlEncodedBody((fieldName, testVRN))
 
           val result = route(application, request).value
-          val expectedAnswers = baseUserAnswers.set(PartnerDetailsVrnPage(newPartnersIndex1), testVRN).success.value
+          val expectedAnswers = baseUserAnswers
+            .set(PartnerDetailsVrnPage(newPartnersIndex1), testVRN)
+            .success
+            .value
+            .set(PartnerDetailsChangedPage, true)
+            .success
+            .value
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual onwardRoute.url
