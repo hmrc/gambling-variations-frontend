@@ -737,3 +737,13 @@ partnerDateOfJoining.error.required.all = Nodwch dyddiad ymuno ar gyfer y partne
 partnerDateOfJoining.error.required = Mae’n rhaid i’r dyddiad ymuno gynnwys {0}
 partnerDateOfJoining.error.required.two = Mae’n rhaid i’r dyddiad ymuno gynnwys {0} a {1}
 partnerDateOfJoining.hint = Mae’n rhaid i’r dyddiad ymuno fod cyn {0}
+
+partnerDateOfIncorporation.title = Pryd oedd dyddiad ymgorffori’r partner?
+partnerDateOfIncorporation.heading = Pryd oedd dyddiad ymgorffori’r partner?
+partnerDateOfIncorporation.checkYourAnswersLabel = Pryd oedd dyddiad ymgorffori’r partner?
+partnerDateOfIncorporation.change.hidden = Pryd oedd dyddiad ymgorffori’r partner?
+partnerDateOfIncorporation.hint = Er enghraifft, 27 3 2007
+partnerDateOfIncorporation.error.required.all = Nodwch dyddiad ymgorffori ar gyfer y partner
+partnerDateOfIncorporation.error.required = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0}
+partnerDateOfIncorporation.error.required.two = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0} a {1}
+partnerDateOfIncorporation.error.invalid = Mae’n rhaid i’r dyddiad ymgorffori fod yn ddyddiad go iawn
