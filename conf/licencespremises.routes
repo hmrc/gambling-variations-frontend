@@ -4,6 +4,9 @@ GET        /check              controllers.licencespremises.CheckLicencesAndPrem
 GET        /add-licence-number                         controllers.licencespremises.LicenceNumberController.onPageLoad(mode: Mode = NormalMode)
 POST       /add-licence-number                         controllers.licencespremises.LicenceNumberController.onSubmit(mode: Mode = NormalMode)
 
+GET        /address-lookup                          controllers.licencespremises.PremisesAddressLookupController.initialise(index: Option[Int])
+GET        /address-lookup/callback                 controllers.licencespremises.PremisesAddressLookupController.callback(id: String)
+
 GET        /remove-licence-number                        controllers.licencespremises.RemoveLicenceNumberController.onPageLoad(mode: Mode = NormalMode)
 POST       /remove-licence-number                        controllers.licencespremises.RemoveLicenceNumberController.onSubmit(mode: Mode = NormalMode)
 

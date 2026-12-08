@@ -109,7 +109,7 @@ class LicencesPremisesDataRequiredActionImpl @Inject() (
       updatedAnswers <- updatedAnswers.setOriginalIfDefined(LicenceAmusementPage, licencesAndPremisesDetails.amusement)
       updatedAnswers <- updatedAnswers.setOriginalIfDefined(LicenceServeAlcoholPage, licencesAndPremisesDetails.serveAlcohol)
       updatedAnswers <- updatedAnswers.setOriginalIfDefined(LicencePremisesNotCoveredPage, licencesAndPremisesDetails.premisesNotCovered)
-      updatedAnswers <- updatedAnswers.setOriginalIfDefined(PremisesDetailsPage, licencesAndPremisesDetails.premisesDetails)
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(PremisesPage, licencesAndPremisesDetails.premisesDetails)
     } yield updatedAnswers
   }
 

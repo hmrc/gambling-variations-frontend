@@ -83,10 +83,10 @@ pageNotFound.p3 = If the web address is correct or you selected a link or button
 pageNotFound.p3.link = HMRC Online Services Helpdesk (opens in new tab)
 pageNotFound.p3.after = if you need to speak to someone.
 
-addressLookup.manualAddressLine1 = Address line 1 must be 35 characters or less
-addressLookup.manualAddressLine2 = Address line 2 must be 35 characters or less
-addressLookup.manualAddressLine3 = Town or city must be 35 characters or less
-addressLookup.manualAddressLine4 = County must be 35 characters or less
+addressLookup.manualAddressLine1 = Address line 1 must be 27 characters or less
+addressLookup.manualAddressLine2 = Address line 2 must be 27 characters or less
+addressLookup.manualAddressLine3 = Town or city must be 27 characters or less
+addressLookup.manualAddressLine4 = County must be 18 characters or less
 
 
 businessType.soleproprietor = Sole proprietor
@@ -151,6 +151,12 @@ declaration.group.bp8 = the controlling body must share the group’s risks and 
 declaration.group.link = You can view Excise Notice 452 for more information on group registration (opens in new tab).
 declaration.group.p2 = I confirm that all the group members and the controlling body, if appropriate, meet the conditions for a Machine Games Duty group.
 declaration.submit = Declare and submit
+
+changesSubmitted.panel.title = Changes submitted
+changesSubmitted.panel.p1 = Your reference is
+changesSubmitted.heading = What happens next
+changesSubmitted.p1 = We are reviewing your changes and will notify you if there are any issues.
+changesSubmitted.p2 = It may take up to 48 hours for HMRC to approve your changes.
 
 soleProprietorName.title = 	What is the sole proprietor’s name?
 soleProprietorName.heading = What is the sole proprietor’s name?
@@ -1235,6 +1241,33 @@ premisesAddressList.yesLabel = Yes, add another address
 premisesAddressList.records = Showing {0} to {1} of {2} records
 premisesAddressList.noLabel = No, return to check your licence and premises details
 premisesAddressList.error.required = Select yes if you want to add another address
+
+#premises addresses - address lookup messages
+
+premisesAddressSelectAddress.title = Select the premises address
+premisesAddressSelectAddress.heading = Select the premises address
+premisesAddressSelectAddress.proposalListLabel = Select an address
+premisesAddressSelectAddress.searchAgain = Search again
+
+premisesAddressLookupAddress.title = Find the premises address
+premisesAddressLookupAddress.heading = Find the premises address
+premisesAddressLookupAddress.postcode = Postcode
+premisesAddressLookupAddress.noResults = We could not find any results to match that postcode
+premisesAddressLookupAddress.tooManyResults = There were too many results, add additional details to limit the number of results
+premisesAddressLookupAddress.manualAddress = Enter the address manually
+
+premisesAddressEditAddress.title = Enter the premises address
+premisesAddressEditAddress.heading = Enter the premises address
+premisesAddressEditAddress.addressLine1 = Address line 1
+premisesAddressEditAddress.addressLine2 = Address line 2
+premisesAddressEditAddress.townOrCity = Town or city
+premisesAddressEditAddress.county = 	County
+premisesAddressEditAddress.postcode = 	Postcode
+
+premisesAddressConfirmPage.title = 	Review and confirm the premises address
+premisesAddressConfirmPage.heading = 	Review and confirm the premises address
+premisesAddressConfirmPage.changeLinkText = 	Edit address
+premisesAddressConfirmPage.submit = 	Confirm
 
 controllingBodyBusinessType.title = What type of business is the controlling body?
 controllingBodyBusinessType.heading = What type of business is the controlling body?

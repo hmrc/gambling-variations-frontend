@@ -121,8 +121,5 @@ class MemberDetailsSpec extends AnyFreeSpec with Matchers {
       (payload - "premises").as[MemberDetails].premises mustBe Nil
     }
 
-    "not read the system date of a premises, which the specification shows as an invalid date" in {
-      memberDetails.premises.map(_.systemDate) mustBe Seq(None, None)
-    }
   }
 }

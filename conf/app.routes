@@ -39,5 +39,4 @@ GET        /page-not-found                              controllers.PageNotFound
 GET        /declaration                                 controllers.DeclareAndSubmitController.onPageLoad()
 POST       /declaration                                 controllers.DeclareAndSubmitController.onSubmit()
 
-GET        /address-lookup                              controllers.AddressLookupController.initialise()
-GET        /address-lookup/callback                     controllers.AddressLookupController.callback(id: String)
+GET        /changes-submitted                           controllers.ChangesSubmittedController.onPageLoad()

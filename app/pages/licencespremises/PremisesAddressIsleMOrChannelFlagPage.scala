@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 
-package pages
+package pages.licencespremises
 
-import pages.correspondencedetails.CorrespondenceDetailsSection
+import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-case object IsleMOrChannelFlagPage extends QuestionPage[Boolean] {
+case object PremisesAddressIsleMOrChannelFlagPage extends QuestionPage[Boolean] {
 
-  override def path: JsPath = CorrespondenceDetailsSection.path \ toString
+  override def path: JsPath = LicencesPremisesSection.path \ toString
 
   override def toString: String = "iomOrCiFlag"
 }

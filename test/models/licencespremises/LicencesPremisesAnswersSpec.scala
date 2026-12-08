@@ -17,6 +17,7 @@
 package models.licencespremises
 
 import base.SpecBase
+import models.Address
 import pages.licencespremises.*
 
 class LicencesPremisesAnswersSpec extends SpecBase {
@@ -157,8 +158,8 @@ class LicencesPremisesAnswersSpec extends SpecBase {
   "premisesCount" - {
 
     "must count the premises rather than use the total" in {
-      val premises = PremisesDetails("id", Some("1 Street"), None, None, None, Some("AA1 1AA"), None)
-      val answers = emptyUserAnswers.set(PremisesDetailsPage, PremisesDetailsResponse(Some(1000), Seq(premises, premises))).success.value
+      val premises = Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None), Address("1 Street", None, None, None, Some("AA1 1AA"), None))
+      val answers = emptyUserAnswers.set(PremisesPage, Premises(premises)).success.value
 
       answers.premisesCount mustBe 2
     }
@@ -171,9 +172,9 @@ class LicencesPremisesAnswersSpec extends SpecBase {
   "provideAddressesAnswer" - {
 
     "must use the stored answer when the question has been answered" in {
-      val premises = PremisesDetails("id", Some("1 Street"), None, None, None, Some("AA1 1AA"), None)
+      val premises = Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None))
       val answers = emptyUserAnswers
-        .set(PremisesDetailsPage, PremisesDetailsResponse(Some(1), Seq(premises)))
+        .set(PremisesPage, Premises(premises))
         .success
         .value
         .set(LicencesPremisesPage, LicencesAndPremisesRadioOptions.ByPost)
@@ -184,8 +185,8 @@ class LicencesPremisesAnswersSpec extends SpecBase {
     }
 
     "must derive online from the premises when the question has not been answered" in {
-      val premises = PremisesDetails("id", Some("1 Street"), None, None, None, Some("AA1 1AA"), None)
-      val answers = emptyUserAnswers.set(PremisesDetailsPage, PremisesDetailsResponse(Some(1), Seq(premises))).success.value
+      val premises = Seq(Address("1 Street", None, None, None, Some("AA1 1AA"), None))
+      val answers = emptyUserAnswers.set(PremisesPage, Premises(premises)).success.value
 
       answers.provideAddressesAnswer mustBe LicencesAndPremisesRadioOptions.Online
     }

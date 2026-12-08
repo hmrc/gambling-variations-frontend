@@ -17,6 +17,7 @@
 package controllers.tradingdetails
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import controllers.actions.{MgdTradeDetailsDataRequiredAction, MgdTradeDetailsDataRequiredActionImpl}
 import controllers.routes
 import forms.tradingdetails.OtherTradeClassFormProvider
@@ -26,7 +27,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.tradingdetails.{OtherTradeClassPage, TradingDetailsChangesPage}
+import pages.tradingdetails.{IsSeasonalBusinessPage, MgdTradeDetailsSectionPage, OtherTradeClassPage, TradingDetailsChangesPage}
 import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.mvc.Call
@@ -44,11 +45,11 @@ class OtherTradeClassControllerSpec extends SpecBase with MockitoSugar {
   val formProvider = new OtherTradeClassFormProvider()
   val form = formProvider()
 
-  val noAnswers =
-    UserAnswers(
-      userAnswersId,
-      Json.obj("mgdTradeDetailsSection" -> Json.obj("mgdRegNum" -> userAnswersId))
-    )
+  val noAnswers = UserAnswers(userAnswersId)
+    .set(MgdTradeDetailsSectionPage, userAnswersId)
+    .success
+    .value
+    .withTradingDetailsSectionLoaded
 
   lazy val otherTradeClassRoute =
     controllers.tradingdetails.routes.OtherTradeClassController.onPageLoad().url
@@ -74,9 +75,14 @@ class OtherTradeClassControllerSpec extends SpecBase with MockitoSugar {
 
     "must populate the view on a GET when the question has previously been answered" in {
 
-      val data = Json.obj("mgdTradeDetailsSection" -> Json.obj("mgdRegNum" -> userAnswersId), OtherTradeClassPage.toString -> "valid trade class")
-
-      val userAnswers = UserAnswers(userAnswersId, data)
+      val userAnswers = UserAnswers(userAnswersId)
+        .set(MgdTradeDetailsSectionPage, userAnswersId)
+        .success
+        .value
+        .set(OtherTradeClassPage, "valid trade class")
+        .success
+        .value
+        .withTradingDetailsSectionLoaded
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -95,13 +101,18 @@ class OtherTradeClassControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted and isSeasonal" in {
 
-      val data = Json.obj(
-        "mgdTradeDetailsSection"     -> Json.obj("mgdRegNum" -> userAnswersId),
-        OtherTradeClassPage.toString -> "valid trade class",
-        "isBusinessSeasonal"         -> true
-      )
+      val ua = UserAnswers(userAnswersId)
+        .set(MgdTradeDetailsSectionPage, userAnswersId)
+        .success
+        .value
+        .set(OtherTradeClassPage, "valid trade class")
+        .success
+        .value
+        .set(IsSeasonalBusinessPage, true)
+        .success
+        .value
+        .withTradingDetailsSectionLoaded
 
-      val ua = UserAnswers(userAnswersId, data)
       val mockSessionRepository = mock[SessionRepository]
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
@@ -127,12 +138,16 @@ class OtherTradeClassControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the Seasonal Business page when seasonal data not provided" in {
       val seasonalBusinessRoute = controllers.tradingdetails.routes.SeasonalBusinessController.onPageLoad().url
-      val data = Json.obj(
-        "mgdTradeDetailsSection"     -> Json.obj("mgdRegNum" -> userAnswersId),
-        OtherTradeClassPage.toString -> "valid trade class"
-      )
 
-      val ua = UserAnswers(userAnswersId, data)
+      val ua = UserAnswers(userAnswersId)
+        .set(MgdTradeDetailsSectionPage, userAnswersId)
+        .success
+        .value
+        .set(OtherTradeClassPage, "valid trade class")
+        .success
+        .value
+        .withTradingDetailsSectionLoaded
+
       val mockSessionRepository = mock[SessionRepository]
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 

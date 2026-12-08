@@ -60,9 +60,9 @@ class NavigatorSpec extends SpecBase {
           routes.PageNotFoundController.onPageLoad()
       }
 
-      "should route DeclarationPage to the confirmation page (not available yet)" in {
+      "should route DeclarationPage to the confirmation page" in {
         navigator.nextPage(DeclarationPage, NormalMode, emptyAnswers) mustBe
-          controllers.routes.PageNotFoundController.onPageLoad()
+          controllers.routes.ChangesSubmittedController.onPageLoad()
       }
 
       "should route TradingNamePage to CheckBusinessName" in {
@@ -675,7 +675,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(CorrespondenceUKAddrScreenerPage, NormalMode, answers) mustBe
-          routes.AddressLookupController.initialise()
+          controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
       }
 
       "should route CorrespondenceUKAddrScreenerPage to CorrespondenceNonUKAddress when answer is false" in {
@@ -841,7 +841,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(CorrespondenceChangeAddrScreenerPage, NormalMode, answers) mustBe
-          routes.AddressLookupController.initialise()
+          controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
       }
 
       "should route CorrespondenceChangeAddrScreenerPage to CorrespondenceUKAddress when editing a UK address" in {
@@ -876,7 +876,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(CorrespondenceChangeAddrScreenerPage, NormalMode, answers) mustBe
-          routes.AddressLookupController.initialise()
+          controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
       }
 
       "should route CorrespondenceChangeAddrScreenerPage to CorrespondenceNonUKAddress when editing a non-UK address" in {
