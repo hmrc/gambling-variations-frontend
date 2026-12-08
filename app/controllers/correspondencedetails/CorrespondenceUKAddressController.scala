@@ -21,7 +21,6 @@ import forms.correspondencedetails.CorrespondenceUKAddressFormProvider
 import models.Mode
 import navigation.Navigator
 import pages.correspondencedetails.*
-import pages.IsleMOrChannelFlagPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -101,7 +100,7 @@ class CorrespondenceUKAddressController @Inject() (
                                 )
               updatedAnswers <- Future.fromTry(
                                   updatedAnswers.set(
-                                    IsleMOrChannelFlagPage,
+                                    CorrespondenceAddressIsleMOrChannelFlagPage,
                                     iomOrCiFlag
                                   )
                                 )

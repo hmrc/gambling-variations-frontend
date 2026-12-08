@@ -20,7 +20,7 @@ import connectors.GamblingConnector
 import controllers.routes
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{GamblingReturnPeriods, UserAnswers}
-import pages.returnperiods.GamblingReturnPeriodsPage
+import pages.returnperiods.{GamblingReturnPeriodsPage, ReturnPeriodsSection}
 import play.api.Logging
 import play.api.mvc.Results.Redirect
 import play.api.mvc.{ActionRefiner, Result}
@@ -28,14 +28,16 @@ import repositories.SessionRepository
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
 
+import java.time.{Clock, Instant}
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
-import scala.util.{Failure, Success, Try}
+import scala.util.Try
 import scala.util.control.NonFatal
 
 class GamblingReturnPeriodsDataRequiredActionImpl @Inject() (
   val sessionRepository: SessionRepository,
-  val gamblingConnector: GamblingConnector
+  val gamblingConnector: GamblingConnector,
+  clock: Clock
 )(implicit val executionContext: ExecutionContext)
     extends GamblingReturnPeriodsDataRequiredAction
     with Logging {
@@ -62,23 +64,15 @@ class GamblingReturnPeriodsDataRequiredActionImpl @Inject() (
           s"User Answers found with id ${userAnswers.id}"
         )
 
-        userAnswers.get(GamblingReturnPeriodsPage) match {
-          case Some(_) =>
-            Future.successful(
-              Right(
-                DataRequest(
-                  request.request,
-                  request.mgdRegNum,
-                  userAnswers
-                )
-              )
-            )
+        if (userAnswers.isLoaded(ReturnPeriodsSection)) {
+          logger.info(s"MgdRegNum found for ReturnPeriods with id ${userAnswers.id}")
 
-          case None =>
-            given HeaderCarrier =
-              HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+          Future.successful(Right(DataRequest(request.request, request.mgdRegNum, userAnswers)))
+        } else {
+          logger.info(s"User Answers found with id ${userAnswers.id}")
 
-            saveUserAnswersToSessionAndRedirect(userAnswers, request)
+          given HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+          saveUserAnswersToSessionAndRedirect(userAnswers, request)
         }
     }
   }
@@ -91,59 +85,27 @@ class GamblingReturnPeriodsDataRequiredActionImpl @Inject() (
     gamblingConnector
       .getGamblingReturnPeriods(answers.id)
       .flatMap { gamblingReturnPeriods =>
-
-        setGamblingReturnPeriods(
-          gamblingReturnPeriods,
-          answers
-        ) match {
-
-          case Success(updatedAnswers) =>
-            logger.info(
-              "User Answers updated with Gambling Return Periods. Saving User Answers"
-            )
+        setGamblingReturnPeriods(gamblingReturnPeriods, answers)
+          .map { updatedAnswers =>
+            logger.info("User Answers updated with Gambling Return Periods. Saving User Answers")
 
             sessionRepository.set(updatedAnswers).map {
               case true =>
                 logger.info("User Answers saved.")
-
-                Right(
-                  DataRequest(
-                    request.request,
-                    request.mgdRegNum,
-                    updatedAnswers
-                  )
-                )
+                Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))
 
               case false =>
                 logger.info("User Answers failed.")
-
-                Left(
-                  Redirect(routes.SystemErrorController.onPageLoad())
-                )
+                Left(Redirect(routes.SystemErrorController.onPageLoad()))
             }
 
-          case Failure(exception) =>
-            logger.warn(
-              s"Unable to set Gambling Return Periods for id ${request.mgdRegNum}",
-              exception
-            )
-
-            Future.successful(
-              Left(
-                Redirect(routes.SystemErrorController.onPageLoad())
-              )
-            )
-        }
+          }
+          .getOrElse(Future.successful(Left(Redirect(routes.SystemErrorController.onPageLoad()))))
       }
       .recover { case NonFatal(e) =>
-        logger.warn(
-          s"Unable to populate Gambling Return Periods for id ${request.mgdRegNum}",
-          e
-        )
+        logger.warn(s"Unable to populate Gambling Return Periods for id ${request.mgdRegNum}", e)
 
-        Left(
-          Redirect(routes.SystemErrorController.onPageLoad())
-        )
+        Left(Redirect(routes.SystemErrorController.onPageLoad()))
       }
   }
 
@@ -151,13 +113,18 @@ class GamblingReturnPeriodsDataRequiredActionImpl @Inject() (
     gamblingReturnPeriods: GamblingReturnPeriods,
     answers: UserAnswers
   ): Try[UserAnswers] = {
-
     logger.info("Setting User Answers for Gambling Return Periods")
+    val loadedAnswers: UserAnswers = answers.withSectionLoaded(ReturnPeriodsSection, Instant.now(clock))
+    copyGamblingReturnPeriods(gamblingReturnPeriods, loadedAnswers)
+  }
 
-    answers.setOriginal(
-      GamblingReturnPeriodsPage,
-      gamblingReturnPeriods
-    )
+  private def copyGamblingReturnPeriods(
+    gamblingReturnPeriods: GamblingReturnPeriods,
+    answers: UserAnswers
+  ): Try[UserAnswers] = {
+
+    logger.info("Updating User Answers with Gambling Return Periods")
+    answers.setOriginal(GamblingReturnPeriodsPage, gamblingReturnPeriods)
   }
 }
 

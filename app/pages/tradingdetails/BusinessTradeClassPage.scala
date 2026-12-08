@@ -24,7 +24,7 @@ import scala.util.Try
 
 case object BusinessTradeClassPage extends QuestionPage[BusinessTradeClass] {
 
-  override def path: JsPath = JsPath \ toString
+  override def path: JsPath = TradingDetailsSection.path \ toString
 
   override def toString: String = "businessTradeClass"
 

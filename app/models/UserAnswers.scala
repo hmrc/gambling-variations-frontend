@@ -16,7 +16,7 @@
 
 package models
 
-import models.controllingbody.ControllingBodyCacheMigration
+import models.submissions.SubmitVariationsResponse
 import play.api.libs.functional.syntax.*
 import play.api.libs.json.*
 import queries.{Flag, Gettable, Settable}
@@ -32,7 +32,8 @@ final case class UserAnswers(
   original: OriginalAnswers = OriginalAnswers(),
   modified: ModifiedAnswers = ModifiedAnswers(),
   flags: FlagAnswers = FlagAnswers(),
-  lastUpdated: Instant = Instant.now
+  lastUpdated: Instant = Instant.now,
+  submitVariationsResponse: Option[SubmitVariationsResponse] = None
 ) {
 
   // The answers as the journey sees them, which is the assertions replayed over the original answers
@@ -90,6 +91,10 @@ final case class UserAnswers(
 
   def withSectionLoaded(section: Section, loadedAt: Instant): UserAnswers =
     copy(original = original.withSectionLoaded(section, loadedAt))
+
+  // After successful submission, store the acknowledgement, and drop the session's changes
+  def submitted(response: SubmitVariationsResponse): UserAnswers =
+    copy(modified = ModifiedAnswers(), flags = FlagAnswers(), submitVariationsResponse = Some(response))
 
   // The changes to submit for a section, as a JSON Merge Patch over the original answers: what the user asserted in the
   // section where it differs from the original, with a null where an original value was removed. An object with no
@@ -190,12 +195,15 @@ object UserAnswers {
   val reads: Reads[UserAnswers] =
     (
       (__ \ "_id").read[String] and
-        (__ \ "original").read[JsObject].map(ControllingBodyCacheMigration(_)) and
+        (__ \ "original").read[JsObject] and
         (__ \ "loaded").read[Map[String, Instant]] and
         (__ \ "modified").read[ModifiedAnswers] and
         (__ \ "flags").read[FlagAnswers] and
-        (__ \ "lastUpdated").read[Instant]
-    )((id, original, loaded, modified, flags, lastUpdated) => new UserAnswers(id, OriginalAnswers(original, loaded), modified, flags, lastUpdated))
+        (__ \ "lastUpdated").read[Instant] and
+        (__ \ "submitVariationsResponse").readNullable[SubmitVariationsResponse]
+    )((id, original, loaded, modified, flags, lastUpdated, response) =>
+      new UserAnswers(id, OriginalAnswers(original, loaded), modified, flags, lastUpdated, response)
+    )
 
   val writes: OWrites[UserAnswers] =
     (
@@ -204,8 +212,18 @@ object UserAnswers {
         (__ \ "loaded").write[Map[String, Instant]] and
         (__ \ "modified").write[ModifiedAnswers] and
         (__ \ "flags").write[FlagAnswers] and
-        (__ \ "lastUpdated").write[Instant]
-    )(answers => (answers.id, answers.original.data, answers.original.loaded, answers.modified, answers.flags, answers.lastUpdated))
+        (__ \ "lastUpdated").write[Instant] and
+        (__ \ "submitVariationsResponse").writeNullable[SubmitVariationsResponse]
+    )(answers =>
+      (answers.id,
+       answers.original.data,
+       answers.original.loaded,
+       answers.modified,
+       answers.flags,
+       answers.lastUpdated,
+       answers.submitVariationsResponse
+      )
+    )
 
   implicit val format: OFormat[UserAnswers] = OFormat(reads, writes)
 }

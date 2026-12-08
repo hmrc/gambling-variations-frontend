@@ -24,9 +24,9 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyRemoveVATRegistrationNumberPage, ControllingBodyVrnPage}
+import pages.controllingbody.{ControllingBodyRemoveVATRegistrationNumberPage, ControllingBodySection, ControllingBodyVrnPage}
 import play.api.inject.bind
-import play.api.libs.json.{JsObject, Json}
+import play.api.libs.json.{JsNull, JsObject, Json}
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -46,14 +46,14 @@ class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase 
     controllers.controllingbody.routes.ControllingBodyRemoveVATRegistrationNumberController.onPageLoad().url
 
   private val requiredAnswer = Json.obj(
-    "controllingBodyDetails" -> Json.obj("mgdRegNum" -> mgdRegNum, "vrn" -> "123456789")
+    "controllingBodyDetails" -> Json.obj("vrn" -> "123456789")
   )
 
   "ControllingBodyRemoveVATRegistrationNumber Controller" - {
 
     Seq(GET, POST).foreach { method =>
       s"must redirect to SystemError for $method when the VAT number is missing" in {
-        val answers = UserAnswers("id", Json.obj("controllingBodyDetails" -> Json.obj("mgdRegNum" -> mgdRegNum)))
+        val answers = LoadedControllingBody("id", Json.obj("controllingBodyDetails" -> Json.obj()))
         val application = applicationBuilder(userAnswers = Some(answers)).build()
         running(application) {
           val result = route(application, FakeRequest(method, controllingBodyRemoveVATRegistrationNumberRoute)).value
@@ -65,7 +65,7 @@ class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase 
 
     "must return OK and the correct view for a GET" in {
 
-      val application = applicationBuilder(userAnswers = Some(UserAnswers("id", requiredAnswer))).build()
+      val application = applicationBuilder(userAnswers = Some(LoadedControllingBody("id", requiredAnswer))).build()
 
       running(application) {
         val request = FakeRequest(GET, controllingBodyRemoveVATRegistrationNumberRoute)
@@ -81,7 +81,7 @@ class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase 
 
     Seq(true, false).foreach { answer =>
       s"must prepopulate the saved answer $answer" in {
-        val answers = UserAnswers("id", requiredAnswer).set(ControllingBodyRemoveVATRegistrationNumberPage, answer).success.value
+        val answers = LoadedControllingBody("id", requiredAnswer).set(ControllingBodyRemoveVATRegistrationNumberPage, answer).success.value
         val application = applicationBuilder(userAnswers = Some(answers)).build()
         running(application) {
           val request = FakeRequest(GET, controllingBodyRemoveVATRegistrationNumberRoute)
@@ -97,7 +97,7 @@ class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase 
       s"must ${if (answer) "remove" else "preserve"} the VAT number when the answer is $answer" in {
         val repository = mock[SessionRepository]
         when(repository.set(any())) thenReturn Future.successful(true)
-        val application = applicationBuilder(userAnswers = Some(UserAnswers("id", requiredAnswer)))
+        val application = applicationBuilder(userAnswers = Some(LoadedControllingBody("id", requiredAnswer)))
           .overrides(bind[SessionRepository].toInstance(repository))
           .build()
         running(application) {
@@ -107,8 +107,8 @@ class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase 
               .withFormUrlEncodedBody("removeVATRegistrationNumberYesNo" -> answer.toString)
           ).value
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual "#"
-          val originalAnswers = UserAnswers("id", requiredAnswer)
+          redirectLocation(result).value mustEqual routes.PageNotFoundController.onPageLoad().url
+          val originalAnswers = LoadedControllingBody("id", requiredAnswer)
           val expectedAnswers = (if (answer) originalAnswers.remove(ControllingBodyVrnPage).success.value else originalAnswers)
             .set(ControllingBodyRemoveVATRegistrationNumberPage, answer)
             .success
@@ -116,6 +116,11 @@ class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase 
           val captured = org.mockito.ArgumentCaptor.forClass(classOf[UserAnswers])
           org.mockito.Mockito.verify(repository).set(captured.capture())
           captured.getValue.get(ControllingBodyVrnPage) mustBe (if (answer) None else Some("123456789"))
+          if (answer) {
+            // The number loaded from the backend stays in the original answers, and the removal is asserted over it
+            captured.getValue.original.get[String](ControllingBodyVrnPage.path).value mustEqual "123456789"
+            (captured.getValue.changes(ControllingBodySection) \ "controllingBodyDetails" \ "vrn").get mustBe JsNull
+          }
           org.mockito.Mockito
             .verify(repository)
             .set(
@@ -132,7 +137,7 @@ class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase 
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
-        applicationBuilder(userAnswers = Some(UserAnswers("id", requiredAnswer)))
+        applicationBuilder(userAnswers = Some(LoadedControllingBody("id", requiredAnswer)))
           .overrides(
             bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
             bind[SessionRepository].toInstance(mockSessionRepository)
@@ -153,7 +158,7 @@ class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase 
 
     "must return a Bad Request and errors when invalid data is submitted" in {
 
-      val application = applicationBuilder(userAnswers = Some(UserAnswers("id", requiredAnswer))).build()
+      val application = applicationBuilder(userAnswers = Some(LoadedControllingBody("id", requiredAnswer))).build()
 
       running(application) {
         val request =

@@ -31,7 +31,7 @@
 
 @layout(pageTitle = titleNoForm(messages("declaration.title"), Some(messages("changeRegistrationDetails.caption")))) {
 
-    @formHelper(action = routes.DeclarationController.onSubmit()) {
+    @formHelper(action = routes.DeclareAndSubmitController.onSubmit()) {
         @caption(messages("changeRegistrationDetails.caption"))
         @h1("declaration.heading", classes = "govuk-heading-l")
 

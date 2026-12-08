@@ -16,12 +16,12 @@
 
 package pages.returnperiods
 
-import pages.QuestionPage
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object HasSwitchedToNonStandardValuesPage extends QuestionPage[Boolean] {
+case object HasSwitchedToNonStandardValuesPage extends FlagPage[Boolean] {
 
-  override def path: JsPath = JsPath \ "gamblingReturnPeriods" \ toString
+  override def path: JsPath = ReturnPeriodsSection.path \ toString
 
   override def toString: String = "hasSwitchedToNonStandardReturnPeriods"
 }

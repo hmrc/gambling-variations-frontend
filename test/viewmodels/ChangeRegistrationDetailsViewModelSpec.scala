@@ -164,7 +164,7 @@ class ChangeRegistrationDetailsViewModelSpec extends SpecBase {
 
       val vm = viewModel(nonPartnershipAnswers, isGroupMember = false)
 
-      vm.submitUrl mustEqual routes.DeclarationController.onPageLoad().url
+      vm.submitUrl mustEqual routes.DeclareAndSubmitController.onPageLoad().url
     }
 
     "must carry the registration number and the management home url" in {
@@ -279,7 +279,7 @@ class ChangeRegistrationDetailsViewModelSpec extends SpecBase {
         ChangeRegistrationDetailsViewModel(
           mgdRegNumber      = mgdRegNum,
           managementHomeUrl = managementHomeUrl,
-          submitUrl         = routes.DeclarationController.onPageLoad().url,
+          submitUrl         = routes.DeclareAndSubmitController.onPageLoad().url,
           sections = Seq(
             RegistrationSectionRow("Controlling body details", "/controlling-body", NeedsCompleting),
             RegistrationSectionRow("Trading details", "/trading-details", NoDetailsChanged)

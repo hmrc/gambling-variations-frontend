@@ -16,14 +16,16 @@
 
 package connectors
 
-import models.controllingbody.ControllingBodyDetails
+import models.controllingbody.ControllingBody
 import models.groupmemberdetails.MemberDetails
 import models.groupmembers.GroupMembers
 import models.licencespremises.LicencesAndPremises
 import models.{BusinessAddress, BusinessContactDetails, BusinessDetails, ClientListStatus, ContactDetails, EntityName, GamblingReturnPeriods, MgdCertificate, MgdTradeDetails, PartnersDetails}
+import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse}
 import play.api.Logging
 import play.api.http.Status.OK
-import play.api.libs.json.JsValue
+import play.api.libs.json.{JsValue, Json}
+import play.api.libs.ws.JsonBodyWritables.writeableOf_JsValue
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{HeaderCarrier, HttpReadsInstances, HttpResponse, StringContextOps, UpstreamErrorResponse}
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
@@ -272,7 +274,7 @@ class GamblingConnector @Inject() (config: ServicesConfig, http: HttpClientV2)(i
       }
   }
 
-  def getControllingBodyDetails(mgdRegNumber: String)(implicit hc: HeaderCarrier): Future[ControllingBodyDetails] = {
+  def getControllingBodyDetails(mgdRegNumber: String)(implicit hc: HeaderCarrier): Future[ControllingBody] = {
     http
       .get(url"$baseUrl/controlling-body-details/mgd/$mgdRegNumber")
       .execute[HttpResponse]
@@ -281,7 +283,7 @@ class GamblingConnector @Inject() (config: ServicesConfig, http: HttpClientV2)(i
 
           case OK =>
             response.json
-              .validate[ControllingBodyDetails]
+              .validate[ControllingBody]
               .fold(
                 errors => throw new RuntimeException(s"Invalid JSON Details: $errors"),
                 details => details
@@ -369,4 +371,10 @@ class GamblingConnector @Inject() (config: ServicesConfig, http: HttpClientV2)(i
         }
       }
   }
+
+  def submitVariations(mgdRegNumber: String, submission: SubmitVariationsRequest)(using hc: HeaderCarrier): Future[SubmitVariationsResponse] =
+    http
+      .post(url"$baseUrl/submit-variation/mgd/$mgdRegNumber")
+      .withBody(Json.toJson(submission))
+      .execute[SubmitVariationsResponse]
 }

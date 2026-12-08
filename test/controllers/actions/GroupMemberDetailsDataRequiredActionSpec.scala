@@ -44,6 +44,7 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
   class Harness(sessionRepository: SessionRepository, gamblingConnector: GamblingConnector)
       extends GroupMemberDetailsDataRequiredActionImpl(sessionRepository, gamblingConnector, clock) {
     def callRefine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = load(businessPartnerNumber, request)
+    def callNewMember[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = loadNewMember(request)
   }
 
   private val section = GroupMemberDetailsSection(businessPartnerNumber)
@@ -187,7 +188,6 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
         val gamblingConnector = mock[GamblingConnector]
         when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getMemberDetails(any(), any())(any())) thenReturn Future(noMember)
-        val action = new Harness(sessionRepository, gamblingConnector)
 
         val changedAnswers = UserAnswers(mgdRegNum, OriginalAnswers(loadedData, Map(section.key -> now)))
           .set(MemberDetailsBusinessNamePage(businessPartnerNumber), "Renamed Ltd")
@@ -206,7 +206,128 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
           req.userAnswers.isLoaded(GroupMemberDetailsSection("0200053091")) mustBe true
         }
       }
+
+      "redirect to SystemError when existing member details cannot be saved" in {
+
+        val request = FakeRequest()
+        val sessionRepository = mock[SessionRepository]
+        val gamblingConnector = mock[GamblingConnector]
+
+        when(sessionRepository.set(any())) thenReturn Future(false)
+        when(gamblingConnector.getMemberDetails(any(), any())(any())) thenReturn Future(memberDetails)
+
+        val action = new Harness(sessionRepository, gamblingConnector)
+
+        val result: Either[Result, DataRequest[AnyContent]] =
+          action
+            .callRefine(
+              OptionalDataRequest(request, mgdRegNum, None)
+            )
+            .futureValue
+
+        result mustBe Left(
+          Redirect(controllers.routes.SystemErrorController.onPageLoad())
+        )
+
+        verify(gamblingConnector, times(1))
+          .getMemberDetails(eqTo(mgdRegNum), eqTo(businessPartnerNumber))(any())
+
+        verify(sessionRepository, times(1)).set(any())
+      }
     }
+
+    "when adding a new group member" - {
+
+      "initialise and save empty UserAnswers when no UserAnswers exist" in {
+
+        val request = FakeRequest()
+        val sessionRepository = mock[SessionRepository]
+        val gamblingConnector = mock[GamblingConnector]
+
+        when(sessionRepository.set(any())) thenReturn Future(true)
+
+        val action = new Harness(sessionRepository, gamblingConnector)
+
+        val result: Either[Result, DataRequest[AnyContent]] =
+          action
+            .callNewMember(
+              OptionalDataRequest(request, mgdRegNum, None)
+            )
+            .futureValue
+
+        result.isRight mustBe true
+
+        result.map { req =>
+          req.request mustBe request
+          req.userAnswers.id mustBe mgdRegNum
+          req.userAnswers.original.data mustBe Json.obj()
+          req.userAnswers.modified.data mustBe Json.obj()
+        }
+
+        verify(sessionRepository, times(1)).set(any())
+        verify(gamblingConnector, never).getMemberDetails(any(), any())(any())
+      }
+
+      "reuse existing UserAnswers without making a backend call" in {
+
+        val request = FakeRequest()
+        val sessionRepository = mock[SessionRepository]
+        val gamblingConnector = mock[GamblingConnector]
+
+        val existingAnswers = UserAnswers(mgdRegNum)
+          .set(
+            MemberDetailsBusinessNamePage(0),
+            "New Member Ltd"
+          )
+          .success
+          .value
+
+        val action = new Harness(sessionRepository, gamblingConnector)
+
+        val result: Either[Result, DataRequest[AnyContent]] =
+          action
+            .callNewMember(
+              OptionalDataRequest(request, mgdRegNum, Some(existingAnswers))
+            )
+            .futureValue
+
+        result mustBe Right(DataRequest(request, mgdRegNum, existingAnswers))
+
+        result.map { req =>
+          req.userAnswers.get(MemberDetailsBusinessNamePage(0)) mustBe
+            Some("New Member Ltd")
+        }
+
+        verify(sessionRepository, never).set(any())
+        verify(gamblingConnector, never).getMemberDetails(any(), any())(any())
+      }
+
+      "redirect to SystemError when empty UserAnswers cannot be saved" in {
+
+        val request = FakeRequest()
+        val sessionRepository = mock[SessionRepository]
+        val gamblingConnector = mock[GamblingConnector]
+
+        when(sessionRepository.set(any())) thenReturn Future(false)
+
+        val action = new Harness(sessionRepository, gamblingConnector)
+
+        val result: Either[Result, DataRequest[AnyContent]] =
+          action
+            .callNewMember(
+              OptionalDataRequest(request, mgdRegNum, None)
+            )
+            .futureValue
+
+        result mustBe Left(
+          Redirect(controllers.routes.SystemErrorController.onPageLoad())
+        )
+
+        verify(sessionRepository, times(1)).set(any())
+        verify(gamblingConnector, never).getMemberDetails(any(), any())(any())
+      }
+    }
+
   }
 }
 
@@ -259,18 +380,16 @@ object GroupMemberDetailsDataRequiredActionSpec {
         "premisesDetails" -> Json.obj(
           "premises" -> Json.arr(
             Json.obj(
-              "mgdRegNumber" -> "XCM00000001236",
-              "address1"     -> "1.Dalford court",
-              "address2"     -> "TeLford",
-              "address3"     -> "Shropshire",
-              "postcode"     -> "TF3 2BP"
+              "address1" -> "1.Dalford court",
+              "address2" -> "TeLford",
+              "address3" -> "Shropshire",
+              "postcode" -> "TF3 2BP"
             ),
             Json.obj(
-              "mgdRegNumber" -> "XCM00000001236",
-              "address1"     -> "2.Dalford court",
-              "address2"     -> "TeLford",
-              "address3"     -> "Shropshire",
-              "postcode"     -> "TF3 2BP"
+              "address1" -> "2.Dalford court",
+              "address2" -> "TeLford",
+              "address3" -> "Shropshire",
+              "postcode" -> "TF3 2BP"
             )
           )
         )

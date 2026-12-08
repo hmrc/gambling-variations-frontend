@@ -23,7 +23,7 @@ import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import pages.licencespremises.{AddPremisesAddressPage, PremisesDetailsPage}
+import pages.licencespremises.{AddPremisesAddressPage, PremisesPage}
 import play.api.inject.bind
 import play.api.libs.json.Json
 import repositories.SessionRepository
@@ -45,31 +45,24 @@ class PremisesAddressListControllerSpec extends SpecBase with MockitoSugar {
     Json.obj(
       "licencesPremisesSection" -> Json.obj(
         "premisesDetails" -> Json.obj(
-          "totalRows" -> 1000,
           "premises" -> Json.arr(
             Json.obj(
-              "mgdRegNumber" -> "XGM000001761",
-              "address1"     -> "123 Road",
-              "address2"     -> "Avenue",
-              "address3"     -> "London",
-              "postcode"     -> "E8 1EA",
-              "systemDate"   -> LocalDate.now()
+              "address1" -> "123 Road",
+              "address2" -> "Avenue",
+              "address3" -> "London",
+              "postcode" -> "E8 1EA"
             ),
             Json.obj(
-              "mgdRegNumber" -> "XGM000001761",
-              "address1"     -> "456 Road",
-              "address2"     -> "Avenue",
-              "address3"     -> "London",
-              "postcode"     -> "E8 2EA",
-              "systemDate"   -> LocalDate.now()
+              "address1" -> "456 Road",
+              "address2" -> "Avenue",
+              "address3" -> "London",
+              "postcode" -> "E8 2EA"
             ),
             Json.obj(
-              "mgdRegNumber" -> "XGM000001761",
-              "address1"     -> "789 Road",
-              "address2"     -> "Avenue",
-              "address3"     -> "London",
-              "postcode"     -> "E8 3EA",
-              "systemDate"   -> LocalDate.now()
+              "address1" -> "789 Road",
+              "address2" -> "Avenue",
+              "address3" -> "London",
+              "postcode" -> "E8 3EA"
             )
           )
         )
@@ -81,7 +74,7 @@ class PremisesAddressListControllerSpec extends SpecBase with MockitoSugar {
     userAnswersId,
     Json.obj(
       "licencesPremisesSection" -> Json.obj(
-        "premisesDetails" -> Json.obj("totalRows" -> 1000, "premises" -> None)
+        "premises" -> Json.obj("premises" -> None)
       )
     )
   )
@@ -90,7 +83,7 @@ class PremisesAddressListControllerSpec extends SpecBase with MockitoSugar {
     userAnswers
       .get(AddPremisesAddressPage)
       .fold(form)(form.fill)
-  private val addressList = userAnswers.get(PremisesDetailsPage).fold(Seq.empty)(list => list.premises)
+  private val addressList = userAnswers.get(PremisesPage).fold(Seq.empty)(list => list.premises)
   private val maxPremises = 100
 
   "PremisesAddressList Controller" - {

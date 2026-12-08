@@ -43,10 +43,10 @@ class ControllingBodyVatRegistrationNumberControllerSpec extends SpecBase with M
     ControllingBodyVatRegistrationNumberController.onPageLoad().url
 
   private val loadedAnswers: UserAnswers =
-    emptyUserAnswers.set(ControllingBodySectionPage, userAnswersId).success.value
+    LoadedControllingBody(userAnswersId)
 
   private val answersWithVrn: UserAnswers =
-    loadedAnswers.set(ControllingBodyVrnPage, vrn).success.value
+    loadedAnswers.setOriginal(ControllingBodyVrnPage, vrn).success.value
 
   private def submitAndCapture(answers: UserAnswers, value: String): UserAnswers = {
 
@@ -66,7 +66,7 @@ class ControllingBodyVatRegistrationNumberControllerSpec extends SpecBase with M
       val result = route(application, request).value
 
       status(result) mustEqual SEE_OTHER
-      redirectLocation(result).value mustEqual controllers.routes.IndexController.onPageLoad().url
+      redirectLocation(result).value mustEqual controllers.routes.PageNotFoundController.onPageLoad().url
 
       verify(mockSessionRepository).set(savedAnswersCaptor.capture())
       savedAnswersCaptor.getValue
