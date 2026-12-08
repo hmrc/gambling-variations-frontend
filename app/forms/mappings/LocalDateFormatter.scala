@@ -20,7 +20,10 @@ import play.api.data.FormError
 import play.api.data.format.Formatter
 import play.api.i18n.Messages
 
+import java.time.format.TextStyle
 import java.time.{LocalDate, Month}
+import java.util.Locale
+import java.util.regex.Pattern
 import scala.util.{Failure, Success, Try}
 
 private[mappings] class LocalDateFormatter(
@@ -29,12 +32,24 @@ private[mappings] class LocalDateFormatter(
   twoRequiredKey: String,
   requiredKey: String,
   args: Seq[String] = Seq.empty,
-  requireNumericDateFormat: Boolean = true
+  requireNumericDateFormat: Boolean = true,
+  acceptMonthNames: Boolean = false
 )(implicit messages: Messages)
     extends Formatter[LocalDate]
     with Formatters {
 
   private val fieldKeys: List[String] = List("day", "month", "year")
+
+  // With acceptMonthNames, the numeric format still applies to the day and the year, but the month may also be
+  // given by one of the names in MonthNames, in any case. MonthFormatter converts the name to the month number.
+  private val monthPattern: String = {
+    val numeric = "0?[1-9]|1[0-2]"
+    if (acceptMonthNames) {
+      s"$numeric|(?iu:${MonthNames.all.map(Pattern.quote).mkString("|")})"
+    } else {
+      numeric
+    }
+  }
 
   private def toDate(key: String, day: Int, month: Int, year: Int): Either[Seq[FormError], LocalDate] =
     Try(LocalDate.of(year, month, day)) match {
@@ -62,7 +77,7 @@ private[mappings] class LocalDateFormatter(
       if (requireNumericDateFormat) {
         Seq(
           "day"   -> "0?[1-9]|[12][0-9]|3[01]",
-          "month" -> "0?[1-9]|1[0-2]",
+          "month" -> monthPattern,
           "year"  -> "[1-9][0-9]{3}"
         ).collect {
           case (field, pattern) if !data.get(s"$key.$field").exists(_.matches(pattern)) =>
@@ -115,7 +130,7 @@ private[mappings] class LocalDateFormatter(
       if (requireNumericDateFormat) {
         Seq(
           "day"   -> "0?[1-9]|[12][0-9]|3[01]",
-          "month" -> "0?[1-9]|1[0-2]",
+          "month" -> monthPattern,
           "year"  -> "[1-9][0-9]{3}"
         ).collect {
           case (field, pattern)
@@ -177,6 +192,26 @@ private[mappings] class LocalDateFormatter(
     )
 }
 
+// The month names a user may type in a date, in both languages of the service whatever the language of the page,
+// since a Welsh speaker may well type "Sep". The names are the full and abbreviated month names of the Unicode
+// CLDR, as the JDK provides them, for English (Sep), British English (Sept) and Welsh (Medi, Rhagfyr, Chwef).
+// CLDR data is updated with JDK releases, so an abbreviation may change on a JDK upgrade.
+private[mappings] object MonthNames {
+
+  private val locales: Seq[Locale] = Seq("en", "en-GB", "cy").map(Locale.forLanguageTag)
+
+  private val numbers: Map[String, Int] =
+    (for {
+      locale <- locales
+      style  <- Seq(TextStyle.FULL, TextStyle.SHORT)
+      month  <- Month.values.toSeq
+    } yield month.getDisplayName(style, locale).toLowerCase(Locale.ROOT) -> month.getValue).toMap
+
+  val all: Seq[String] = numbers.keys.toSeq.sorted
+
+  def monthNumber(name: String): Option[Int] = numbers.get(name.toLowerCase(Locale.ROOT))
+}
+
 private class MonthFormatter(invalidKey: String, args: Seq[String] = Seq.empty) extends Formatter[Int] with Formatters {
 
   private val baseFormatter = stringFormatter(invalidKey, args)
@@ -189,8 +224,10 @@ private class MonthFormatter(invalidKey: String, args: Seq[String] = Seq.empty) 
       .bind(key, data)
       .flatMap { str =>
         months
-          .find(m => m.getValue.toString == str.replaceAll("^0+", "") || m.toString == str.toUpperCase || m.toString.take(3) == str.toUpperCase)
-          .map(x => Right(x.getValue))
+          .find(m => m.getValue.toString == str.replaceAll("^0+", ""))
+          .map(_.getValue)
+          .orElse(MonthNames.monthNumber(str))
+          .map(Right(_))
           .getOrElse(Left(List(FormError(key, invalidKey, args))))
       }
   }
