@@ -16,9 +16,6 @@
 
 package pages.groupmemberdetails
 
-import pages.QuestionPage
-import play.api.libs.json.JsPath
-
 import pages.{BusinessNumberOrIndex, QuestionPage}
 import play.api.libs.json.JsPath
 

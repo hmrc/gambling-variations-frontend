@@ -17,7 +17,7 @@
 package forms.groupmemberdetails
 
 import forms.mappings.Mappings
-import forms.groupmemberdetails.GroupMembersAddCountryOfIncorporationFormProvider.*
+import forms.groupmemberdetails.GroupMemberAddCountryOfIncorporationFormProvider.*
 import play.api.data.Form
 
 import javax.inject.Inject
@@ -25,7 +25,7 @@ import javax.inject.Inject
 class GroupMemberAddCountryOfIncorporationFormProvider @Inject() extends Mappings {
   def apply(): Form[String] =
     Form(
-      "value" -> text("groupMemberAddCountryOfIncorporation.error.required")
+      "groupMemberCountryOfIncorporation" -> text("groupMemberAddCountryOfIncorporation.error.required")
         .transform[String](
           _.trim.replaceAll("\\s+", " "),
           identity
@@ -37,7 +37,7 @@ class GroupMemberAddCountryOfIncorporationFormProvider @Inject() extends Mapping
     )
 }
 
-object GroupMembersAddCountryOfIncorporationFormProvider {
+object GroupMemberAddCountryOfIncorporationFormProvider {
   private[forms] val countryRegex: String = """^[A-Za-z 0-9-\']+$"""
   private[forms] val maxStringLength = 100
 }

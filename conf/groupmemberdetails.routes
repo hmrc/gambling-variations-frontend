@@ -20,8 +20,8 @@ GET     /change-vat-registration-number/:index    controllers.groupmemberdetails
 POST    /change-vat-registration-number/:index    controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
 
 
-GET     /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMembersAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMembersAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /change-business-country-incorporated/:index        controllers.groupmemberdetails.GroupMembersAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-business-country-incorporated/:index        controllers.groupmemberdetails.GroupMembersAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /change-business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = CheckMode)

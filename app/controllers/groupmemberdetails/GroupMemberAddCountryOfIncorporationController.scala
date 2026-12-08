@@ -32,7 +32,7 @@ import views.html.groupmemberdetails.GroupMemberAddCountryOfIncorporationView
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class GroupMembersAddCountryOfIncorporationController @Inject() (
+class GroupMemberAddCountryOfIncorporationController @Inject()(
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
   navigator: GroupMemberDetailsNavigator,
