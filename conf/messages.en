@@ -1882,6 +1882,14 @@ groupMemberBusinessName.error.length = The group member’s business name must b
 groupMemberBusinessName.error.invalid = The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = What is the group member’s business name?
 
+groupMemberDateOfJoining.title = When is the group member’s date of joining?
+groupMemberDateOfJoining.heading = When is the group member’s date of joining?
+groupMemberDateOfJoining.hint = The date of joining must be before {0}
+groupMemberDateOfJoining.error.required.all = Enter a date of joining for the group member
+groupMemberDateOfJoining.error.required.two = Date of joining must include a {0} and a {1}
+groupMemberDateOfJoining.error.required = Date of joining must include a {0}
+groupMemberDateOfJoining.error.invalid = Date of joining must be a real date
+groupMemberDateOfJoining.error.afterLatestDate = Date of joining must be before {0}
 groupMemberVatScreener.title = Do you want to add a VAT registration number for the group member?
 groupMemberVatScreener.heading = Do you want to add a VAT registration number for the group member?
 groupMemberVatScreener.error.required = Select yes to add a VAT registration number for the group member
