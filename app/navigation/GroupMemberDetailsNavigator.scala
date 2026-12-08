@@ -31,6 +31,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsBusinessNamePage(_) =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
 
+    // TODO: Redirect to the group member address screen in the add journey and to GR-CYA in the change journey.
+    case MemberDetailsVrnPage(_) =>
+      _ => routes.PageNotFoundController.onPageLoad()
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }
