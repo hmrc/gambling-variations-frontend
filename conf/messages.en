@@ -1882,6 +1882,9 @@ groupMemberBusinessName.error.length = The group member’s business name must b
 groupMemberBusinessName.error.invalid = The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = What is the group member’s business name?
 
+groupMemberVatScreener.title = Do you want to add a VAT registration number for the group member?
+groupMemberVatScreener.heading = Do you want to add a VAT registration number for the group member?
+groupMemberVatScreener.error.required = Select yes to add a VAT registration number for the group member
 groupMemberVatRegNumber.title = What is the group member’s VAT registration number?
 groupMemberVatRegNumber.heading = What is the group member’s VAT registration number?
 groupMemberVatRegNumber.paragraph = You can find it on their VAT registration certificate.
