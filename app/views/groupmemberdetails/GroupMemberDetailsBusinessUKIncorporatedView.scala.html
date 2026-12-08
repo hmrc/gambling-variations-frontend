@@ -15,7 +15,6 @@
  *@
 
 @import views.html.components.*
-@import models.{Journey, LicensePremisesJourney, GroupMembersJourney}
 
 @this(
     layout: templates.Layout,
@@ -28,18 +27,11 @@
 
 
 
-@(form: Form[_], journey: Journey, mode: Mode, call: Call)(implicit request: Request[_], messages: Messages)
+@(form: Form[_], mode: Mode, index: String)(implicit request: Request[_], messages: Messages)
 
-@prefix = @{
-    if(journey == LicensePremisesJourney){
-        "licence"
-    } else {
-        "groupMember"
-    }
-}
 
-@layout(pageTitle = title(form, messages(s"${prefix}DetailsBusinessUKIncorporated.title"), Some(messages("changeRegistrationDetails.caption")))) {
-    @formHelper(action = call, Symbol("autoComplete") -> "off") {
+@layout(pageTitle = title(form, messages("groupMemberDetailsBusinessUKIncorporated.title"), Some(messages("changeRegistrationDetails.caption")))) {
+    @formHelper(action = controllers.groupmemberdetails.routes.GroupMemberDetailsBusinessUKIncorporatedController.onSubmit(index,mode)) {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))

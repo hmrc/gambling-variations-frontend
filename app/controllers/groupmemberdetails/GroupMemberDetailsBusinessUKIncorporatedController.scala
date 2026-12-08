@@ -19,13 +19,14 @@ package controllers.groupmemberdetails
 import controllers.actions.*
 import controllers.routes
 import forms.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedFormProvider
-import models.{GroupMembersJourney, Mode}
-import navigation.Navigator
+import models.Mode
+import navigation.GroupMemberDetailsNavigator
 import pages.groupmemberdetails.MemberDetailsIsUkIncorporatedPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import utils.PartnerUtils
 import views.html.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedView
 
 import javax.inject.Inject
@@ -34,7 +35,7 @@ import scala.concurrent.{ExecutionContext, Future}
 class GroupMemberDetailsBusinessUKIncorporatedController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
-  navigator: Navigator,
+  navigator: GroupMemberDetailsNavigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: GroupMemberDetailsDataRequiredAction,
@@ -45,46 +46,40 @@ class GroupMemberDetailsBusinessUKIncorporatedController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(businessPartnerNumber: String, mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen requireData(businessPartnerNumber)) { implicit request =>
+  def onPageLoad(index: String, mode: Mode): Action[AnyContent] = {
+    val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
+    (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
 
-      val preparedForm = request.userAnswers.get(MemberDetailsIsUkIncorporatedPage(businessPartnerNumber)) match {
-        case None        => formProvider(GroupMembersJourney)
-        case Some(value) => formProvider(GroupMembersJourney).fill(value)
-      }
+      val page = MemberDetailsIsUkIncorporatedPage(index)
+      val form = formProvider()
 
-      Ok(
-        view(
-          preparedForm,
-          GroupMembersJourney,
-          mode,
-          controllers.groupmemberdetails.routes.GroupMemberDetailsBusinessUKIncorporatedController.onSubmit(businessPartnerNumber)
-        )
-      )
+      val preparedForm = request.userAnswers.get(page).fold(form)(form.fill)
+
+      Ok(view(preparedForm, mode, index))
     }
+  }
 
-  def onSubmit(businessPartnerNumber: String, mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen requireData(businessPartnerNumber)) async { implicit request =>
+  def onSubmit(index: String, mode: Mode): Action[AnyContent] = {
+    val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
+    (authorise andThen getData andThen requireData(businessNumberOrIndex)).async { implicit request =>
 
-      formProvider(GroupMembersJourney)
+      val page = MemberDetailsIsUkIncorporatedPage(index)
+
+      formProvider()
         .bindFromRequest()
         .fold(
-          formWithErrors =>
-            Future.successful(
-              BadRequest(
-                view(
-                  formWithErrors,
-                  GroupMembersJourney,
-                  mode,
-                  controllers.groupmemberdetails.routes.GroupMemberDetailsBusinessUKIncorporatedController.onSubmit(businessPartnerNumber)
-                )
-              )
-            ),
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, index))),
           value =>
             for {
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(MemberDetailsIsUkIncorporatedPage(businessPartnerNumber), value))
-              _              <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(navigator.nextPage(MemberDetailsIsUkIncorporatedPage(businessPartnerNumber), mode, updatedAnswers))
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
+              saved          <- sessionRepository.set(updatedAnswers)
+            } yield {
+              if (saved) { Redirect(navigator.nextPage(page, mode, updatedAnswers)) }
+              else {
+                Redirect(routes.SystemErrorController.onPageLoad())
+              }
+            }
         )
     }
+  }
 }
