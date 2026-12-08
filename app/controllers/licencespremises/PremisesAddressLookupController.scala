@@ -29,6 +29,7 @@ import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
+import views.html.CheckAddressFormatView
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -41,6 +42,7 @@ class PremisesAddressLookupController @Inject() (
   getData: DataRetrievalAction,
   appConfig: FrontendAppConfig,
   requireData: LicencesPremisesDataRequiredAction,
+  view: CheckAddressFormatView,
   val controllerComponents: MessagesControllerComponents
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
@@ -81,11 +83,15 @@ class PremisesAddressLookupController @Inject() (
     (authorise andThen getData andThen requireData).async { implicit request =>
       val ua = request.userAnswers
       val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
+      val index = ua.get(PremisesAddressIndexPage)
       addressLookupService
         .retrieveAddress(id)
         .flatMap(address =>
           if (isAddressSuspectedFormatted(address)) {
-            Future.successful(Redirect(routes.CheckPremisesAddressFormatController.onPageLoad(id, callbackUrl, continueUrl).url))
+            Future.successful(
+              //:TODO need to turn this into interrupt method
+              Ok(view(address, controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url, continueUrl))
+            )
           } else {
             for {
               // update the address list with the individual address
