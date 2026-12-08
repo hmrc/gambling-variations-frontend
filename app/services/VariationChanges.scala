@@ -17,6 +17,7 @@
 package services
 
 import models.{Section, UserAnswers}
+import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressIsleMOrChannelFlagPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import queries.Gettable
@@ -31,6 +32,15 @@ object VariationChanges {
   def businessName(answers: UserAnswers): Boolean = parts(answers, BusinessNameSection, SoleProprietorPage, BusinessNamePage)
 
   def tradingName(answers: UserAnswers): Boolean = parts(answers, BusinessNameSection, TradingNamePage)
+
+  def businessAddress(answers: UserAnswers): Boolean = parts(
+    answers,
+    BusinessAddressSection,
+    BusinessAddressUkPage,
+    BusinessAddressNonUkPage,
+    BusinessAddressIsleMOrChannelFlagPage,
+    BusinessAddressAdditionalInformationPage
+  )
 
   def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
 
