@@ -92,7 +92,7 @@ class PremisesAddressListController @Inject() (
                 _                           <- sessionRepository.set(finalAnswers)
               } yield {
                 if (value) {
-                  Redirect(controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index = None))
+                  Redirect(controllers.licencespremises.routes.PremisesAddressLookupController.initialise(premisesAddressIndex = None))
                 } else {
                   Redirect(controllers.licencespremises.routes.CheckLicencesAndPremisesController.onPageLoad().url)
                 }

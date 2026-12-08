@@ -23,6 +23,7 @@ import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
 import models.licencespremises.Premises
 import pages.licencespremises.*
+import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -46,7 +47,8 @@ class PremisesAddressLookupController @Inject() (
   val controllerComponents: MessagesControllerComponents
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
-    with I18nSupport {
+    with I18nSupport
+    with Logging {
 
   private val callbackUrl = appConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id=")
   private val continueUrl = controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
@@ -89,7 +91,6 @@ class PremisesAddressLookupController @Inject() (
         .flatMap(address =>
           if (isAddressSuspectedFormatted(address)) {
             Future.successful(
-              //:TODO need to turn this into interrupt method
               Ok(view(address, controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url, continueUrl))
             )
           } else {
@@ -109,14 +110,18 @@ class PremisesAddressLookupController @Inject() (
           }
         )
         .recover { case _ =>
+          logger.error("Failed to retrieve the address from the service using the provided id")
           Redirect(controllers.routes.SystemErrorController.onPageLoad())
         }
     }
 
-    def onRedirect(id: Int, index: Int): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-      
-      Ok(view(address, controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url, continueUrl))
-    }
+    def redirectToCheckFormatView(id: String, premisesAddressIndex: Option[Int]): Action[AnyContent] =
+      (authorise andThen getData andThen requireData).async { implicit request =>
+        addressLookupService.retrieveAddress(id) match {
+          case Some(address) => Ok(view(address, controllers.licencespremises.routes.PremisesAddressLookupController.initialise(premisesAddressIndex).url, continueUrl)))
+          case _ => Redirect(controllers.routes.SystemErrorController.onPageLoad().url)
+        }
+      }
 }
 
 private def isIomOrCiAddress(address: Address): Boolean =
@@ -148,7 +153,4 @@ private def isAddressSuspectedFormatted(address: Address): Boolean = {
     address.postcode.isEmpty
 
   anyLineIsMaxLength || anyLineIsMissing
- }
-
-
-
+}
