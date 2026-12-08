@@ -72,7 +72,7 @@ class LicenceDetailsLandlordLicenceYesNoControllerSpec extends SpecBase with Moc
       "must populate the view correctly on a GET when the question has previously been answered" in {
 
         val userAnswers = noAnswers
-          .set(LicenceHeldByLandlordPage, "1")
+          .set(LicenceHeldByLandlordPage, true)
           .success
           .value
 
@@ -93,7 +93,7 @@ class LicenceDetailsLandlordLicenceYesNoControllerSpec extends SpecBase with Moc
       "must preselect No on a GET when the backend flag is 0" in {
 
         val userAnswers = noAnswers
-          .set(LicenceHeldByLandlordPage, "0")
+          .set(LicenceHeldByLandlordPage, false)
           .success
           .value
 
@@ -150,7 +150,7 @@ class LicenceDetailsLandlordLicenceYesNoControllerSpec extends SpecBase with Moc
           val result = route(application, request).value
 
           val expectedAnswers = noAnswers
-            .set(LicenceHeldByLandlordPage, "1")
+            .set(LicenceHeldByLandlordPage, true)
             .success
             .value
             .set(LicencesPremisesDetailsSubmittedPage, true)
@@ -173,7 +173,7 @@ class LicenceDetailsLandlordLicenceYesNoControllerSpec extends SpecBase with Moc
         when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
 
         val userAnswers = noAnswers
-          .set(LicenceHeldByLandlordPage, "1")
+          .set(LicenceHeldByLandlordPage, true)
           .success
           .value
 
@@ -193,7 +193,7 @@ class LicenceDetailsLandlordLicenceYesNoControllerSpec extends SpecBase with Moc
           val result = route(application, request).value
 
           val expectedAnswers = userAnswers
-            .set(LicenceHeldByLandlordPage, "1")
+            .set(LicenceHeldByLandlordPage, true)
             .success
             .value
             .set(LicencesPremisesDetailsSubmittedPage, true)
@@ -215,7 +215,7 @@ class LicenceDetailsLandlordLicenceYesNoControllerSpec extends SpecBase with Moc
         when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
 
         val userAnswers = noAnswers
-          .set(LicenceHeldByLandlordPage, "1")
+          .set(LicenceHeldByLandlordPage, true)
           .success
           .value
           .set(LicencesPremisesDetailsChangesPage, true)

@@ -34,6 +34,9 @@ class GroupMemberDetailsNavigator @Inject() () {
     // TODO: Yes goes to GR-VAT. No goes to the group member address screen in the add journey and to GR-CYA in the change journey.
     case GroupMemberVatScreenerPage(_) =>
       _ => Call("GET", "#")
+    // TODO: Redirect to the group member address screen in the add journey and to GR-CYA in the change journey.
+    case MemberDetailsVrnPage(_) =>
+      _ => routes.PageNotFoundController.onPageLoad()
 
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()

@@ -20,7 +20,7 @@ import controllers.actions.*
 import forms.controllingbody.ControllingBodyTradingNameFormProvider
 import models.{BusinessType, Mode, UserAnswers}
 import navigation.Navigator
-import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodySectionPage, ControllingBodyTradingNamePage}
+import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodyTradingNamePage}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -46,14 +46,11 @@ class ControllingBodyTradingNameController @Inject() (
 
   val form = formProvider()
 
-  private def controllingBodyType(answers: UserAnswers, registration: String): Option[BusinessType] =
-    for {
-      _        <- answers.get(ControllingBodySectionPage).filter(_ == registration)
-      bodyType <- answers.get(ControllingBodyBusinessTypePage)
-    } yield bodyType
+  private def controllingBodyType(answers: UserAnswers): Option[BusinessType] =
+    answers.get(ControllingBodyBusinessTypePage)
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    controllingBodyType(request.userAnswers, request.mgdRegNum) match {
+    controllingBodyType(request.userAnswers) match {
       case Some(bodyType) =>
         val preparedForm = request.userAnswers.get(ControllingBodyTradingNamePage).fold(form)(form.fill)
         Ok(view(preparedForm, mode, bodyType))
@@ -62,7 +59,7 @@ class ControllingBodyTradingNameController @Inject() (
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
-    controllingBodyType(request.userAnswers, request.mgdRegNum) match {
+    controllingBodyType(request.userAnswers) match {
       case Some(bodyType) =>
         form
           .bindFromRequest()

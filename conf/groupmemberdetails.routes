@@ -8,3 +8,8 @@ GET     /vat-registration-number-yes-no/:index           controllers.groupmember
 POST    /vat-registration-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberVatScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
 GET     /change-vat-registration-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberVatScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-vat-registration-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberVatScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /vat-registration-number/:index           controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /vat-registration-number/:index           controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-vat-registration-number/:index    controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-vat-registration-number/:index    controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)

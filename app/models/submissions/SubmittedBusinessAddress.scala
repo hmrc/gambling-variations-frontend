@@ -14,15 +14,20 @@
  * limitations under the License.
  */
 
-package pages.controllingbody
+package models.submissions
 
-import models.ContactDetails
-import pages.QuestionPage
-import play.api.libs.json.JsPath
+import models.Address
+import play.api.libs.json.{Json, OFormat}
 
-case object ControllingBodyCorrespondenceSectionPage extends QuestionPage[ContactDetails] {
+/** The business address as the backend reads it.
+  */
+final case class SubmittedBusinessAddress(
+  businessAddressUk: Option[Address] = None,
+  businessAddressNonUk: Option[Address] = None,
+  businessAddressIomOrCiFlag: Option[String] = None,
+  businessAddressAdditionalInformation: Option[String] = None
+)
 
-  override def path: JsPath = JsPath \ "controllingBodyDetails" \ toString
-
-  override def toString: String = "correspondenceSection"
+object SubmittedBusinessAddress {
+  given format: OFormat[SubmittedBusinessAddress] = Json.format[SubmittedBusinessAddress]
 }
