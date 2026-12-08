@@ -18,10 +18,11 @@ package services
 
 import connectors.GamblingConnector
 import models.UserAnswers
-import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedTradingName}
-import pages.BusinessTypePage
+import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedCancellation, SubmittedContactDetails, SubmittedTradingName}
+import pages.{BusinessTypePage, GroupMemberPage}
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
+import pages.cancellation.{CancelRegistrationDatePage, ChangeGroupRegistrationNumberPage, ReasonForCancellationPage}
 import pages.contactdetails.BusinessContactDetailsSection
 import uk.gov.hmrc.http.HeaderCarrier
 
@@ -40,10 +41,19 @@ class GamblingService @Inject() (
       businessAddress = businessAddress(userAnswers),
       contactDetails  = contactDetails(userAnswers)
     )
+    submit(mgdRegNumber, request)
+  }
 
+  // Posted separately to Variations
+  def submitCancellation(mgdRegNumber: String,
+                         userAnswers: UserAnswers
+                        )(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] = // TODO: OptionT ?
+    submit(mgdRegNumber, SubmitVariationsRequest(cancellation = cancellation(userAnswers)))
+
+  // When nothing's sent, no need to call backend.
+  private def submit(mgdRegNumber: String, request: SubmitVariationsRequest)(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] =
     if (request.isEmpty) Future.successful(None)
     else connector.submitVariations(mgdRegNumber = mgdRegNumber, submission = request).map(Some(_))
-  }
 
   // The whole name, with the business type, when the sole proprietor and or business name changed.
   private def businessName(userAnswers: UserAnswers): Option[SubmittedBusinessName] =
@@ -68,4 +78,15 @@ class GamblingService @Inject() (
     if (VariationChanges.contactDetails(userAnswers))
       userAnswers.data.asOpt(BusinessContactDetailsSection.path.read[SubmittedContactDetails])
     else None
+
+  private def cancellation(userAnswers: UserAnswers): Option[SubmittedCancellation] =
+    userAnswers.get(GroupMemberPage).flatMap { isGroupMember =>
+      if (isGroupMember)
+        userAnswers.get(CancelRegistrationDatePage).map(SubmittedCancellation.disband)
+      else
+        for {
+          date   <- userAnswers.get(CancelRegistrationDatePage)
+          reason <- userAnswers.get(ReasonForCancellationPage)
+        } yield SubmittedCancellation.deRegister(date, reason, userAnswers.get(ChangeGroupRegistrationNumberPage))
+    }
 }
