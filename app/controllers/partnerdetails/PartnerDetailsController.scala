@@ -83,10 +83,6 @@ class PartnerDetailsController @Inject() (
           page                 = selectedPage
         )
 
-      // TODO at this point, i should have all paginated data ready, no additional checks should be done
-      // so if we have a size of all partners, it should come from it and just passed to the from function,
-      // from function should not determinate what to show anymore!!!
-      // it should receive data that's already been vetted (so filtered out with date of leaving in the past)
       val viewModel =
         PartnerDetailsViewModel.from(
           paginatedPartnerNumbers = paginatedPartnerNumbers.paginatedData,

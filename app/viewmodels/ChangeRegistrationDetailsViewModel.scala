@@ -109,14 +109,14 @@ object ChangeRegistrationDetailsViewModel {
           RegistrationSectionRow(
             messages("changeRegistrationDetails.partnerDetails"),
             controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None).url,
-            status(PartnerDetailsChangedPage) // TODO this needs to be changed
+            status(PartnerDetailsChangedPage)
           )
         ),
         Some(
           RegistrationSectionRow(
             messages("changeRegistrationDetails.tradingDetails"),
             controllers.tradingdetails.routes.CheckTradingDetailsController.onPageLoad().url,
-            status(TradingDetailsChangesPage) // TODO based on this, check how it is used, is it in every controller of that section?
+            status(TradingDetailsChangesPage)
           )
         ),
         optional(!isGroupMember)(

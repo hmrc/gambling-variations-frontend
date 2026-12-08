@@ -75,11 +75,8 @@ class PartnerDetailsVatRegistrationNumberYesNoController @Inject() (
               BadRequest(view(formWithErrors, index, mode))
             ),
           value =>
-            val isChanged = checkIfChanged(value,
-                                           request.userAnswers,
-                                           PartnerDetailsVatRegistrationNumberYesNoPage(newIndex),
-                                           PartnerDetailsChangedPage
-                                          ) // TODO added
+            val isChanged =
+              checkIfChanged(value, request.userAnswers, PartnerDetailsVatRegistrationNumberYesNoPage(newIndex), PartnerDetailsChangedPage)
             for {
               updatedAnswers <- Future.fromTry(
                                   request.userAnswers.set(

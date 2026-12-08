@@ -86,7 +86,6 @@ class PartnerDetailsDeleteDateController @Inject() (
         }
     }
 
-  // TODO this might need it
   def onSubmit(mode: Mode): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
 

@@ -74,11 +74,8 @@ class PartnerDetailsEmailAddressController @Inject() (
       .fold(
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
         value =>
-          val isChanged = checkIfChanged(value,
-                                         request.userAnswers,
-                                         PartnerDetailsCorrespondenceEmailAddressPage(newIndex),
-                                         PartnerDetailsChangedPage
-                                        ) // TODO added
+          val isChanged =
+            checkIfChanged(value, request.userAnswers, PartnerDetailsCorrespondenceEmailAddressPage(newIndex), PartnerDetailsChangedPage)
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsCorrespondenceEmailAddressPage(newIndex), value))
             updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added

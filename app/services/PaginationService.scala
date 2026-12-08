@@ -33,9 +33,6 @@ case class PaginationResult(
 
 class PaginationService(recordsPerPage: Int, maxRecords: Int, maxVisiblePages: Int) {
 
-  // TODO completed and existing partnerDetails list has to be already filtered
-  // for bad data (date of leaving or missing complete status)
-  // TODO I should be able to remove userAnswers afterwards
   def paginateAlphabeticallyPartnerDetails(
     completedNewPartners: Seq[Int],
     existingPartnerDetails: Seq[String],
