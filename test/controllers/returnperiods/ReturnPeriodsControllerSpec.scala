@@ -885,6 +885,40 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
         }
       }
 
+      "must retain original wording when no non-standard date changes exist" in {
+
+        val application =
+          applicationBuilder(
+            userAnswers = Some(userAnswersNonStandardReturnPeriods)
+          ).build()
+
+        running(application) {
+
+          val request =
+            FakeRequest(GET, returnPeriodsRoute)
+
+          val result =
+            route(application, request).value
+
+          val content =
+            contentAsString(result)
+
+          status(result) mustEqual OK
+
+          content must include(
+            messages(application)(
+              "returnPeriods.nonStandard.option.legend"
+            )
+          )
+
+          content must not include (
+            messages(application)(
+              "returnPeriods.nonStandard.completed.option.legend"
+            )
+          )
+        }
+      }
+
       "must display modified non-standard dates after changes are submitted" in {
 
         val modifiedDates = Seq(
@@ -966,6 +1000,9 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
             NonStandardReturnPeriodsViewModel
               .from(expectedPeriods)(messages(application))
               .value
+              .copy(
+                isCompletedSwitchToNonStandard = true
+              )
 
           val view =
             application.injector
