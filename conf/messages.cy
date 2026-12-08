@@ -670,6 +670,15 @@ groupMemberBusinessName.error.length = cy: The group member’s business name mu
 groupMemberBusinessName.error.invalid = cy: The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = cy: What is the group member’s business name?
 
+groupMemberCrn.title = cy: Tell us the group member’s company registration number
+groupMemberCrn.heading = cy: Tell us the group member’s company registration number
+groupMemberCrn.p1 = cy: You can find this by
+groupMemberCrn.link = cy: searching for the company on the Companies House register (opens in new tab)
+groupMemberCrn.label = cy: What is the company registration number?
+groupMemberCrn.hint = cy: It can be up to 8 numbers, or start with 2 letters followed by up to 6 letters or numbers, for example AC123456, IPCFGEDT or 000123
+groupMemberCrn.error.required = cy: Enter the group member’s company registration number
+groupMemberCrn.error.invalid.characters = cy: The group member’s company registration number must only include letters a to z and numbers 0 to 9
+groupMemberCrn.error.invalid.format = cy: The group member’s company registration number must be in the correct format
 groupMemberDateOfJoining.title = cy: When is the group member’s date of joining?
 groupMemberDateOfJoining.heading = cy: When is the group member’s date of joining?
 groupMemberDateOfJoining.hint = cy: The date of joining must be before {0}
