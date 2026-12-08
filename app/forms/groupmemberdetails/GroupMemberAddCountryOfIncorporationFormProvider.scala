@@ -25,14 +25,14 @@ import javax.inject.Inject
 class GroupMemberAddCountryOfIncorporationFormProvider @Inject() extends Mappings {
   def apply(): Form[String] =
     Form(
-      "value" -> text("groupMembersAddCountryOfIncorporation.error.required")
+      "value" -> text("groupMemberAddCountryOfIncorporation.error.required")
         .transform[String](
           _.trim.replaceAll("\\s+", " "),
           identity
         )
         .verifying(
-          regexp(countryRegex, "groupMembersAddCountryOfIncorporation.error.invalid"),
-          maxLength(maxStringLength, "groupMembersAddCountryOfIncorporation.error.length")
+          regexp(countryRegex, "groupMemberAddCountryOfIncorporation.error.invalid"),
+          maxLength(maxStringLength, "groupMemberAddCountryOfIncorporation.error.length")
         )
     )
 }

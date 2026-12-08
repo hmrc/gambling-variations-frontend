@@ -19,11 +19,9 @@ package controllers.groupmemberdetails
 import controllers.actions.*
 import controllers.routes
 import forms.groupmemberdetails.GroupMemberAddCountryOfIncorporationFormProvider
-import models.BusinessType.Corporatebody
-import models.{BusinessType, Mode}
-import navigation.{GroupMemberDetailsNavigator, Navigator}
-import pages.groupmemberdetails.{MemberDetailsBusinessNamePage, MemberDetailsCountryOfIncorporationPage}
-import play.api.data.Form
+import models.Mode
+import navigation.GroupMemberDetailsNavigator
+import pages.groupmemberdetails.MemberDetailsCountryOfIncorporationPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
