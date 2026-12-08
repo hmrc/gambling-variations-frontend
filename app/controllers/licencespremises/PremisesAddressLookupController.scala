@@ -112,6 +112,11 @@ class PremisesAddressLookupController @Inject() (
           Redirect(controllers.routes.SystemErrorController.onPageLoad())
         }
     }
+
+    def onRedirect(id: Int, index: Int): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+      
+      Ok(view(address, controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url, continueUrl))
+    }
 }
 
 private def isIomOrCiAddress(address: Address): Boolean =
@@ -143,5 +148,7 @@ private def isAddressSuspectedFormatted(address: Address): Boolean = {
     address.postcode.isEmpty
 
   anyLineIsMaxLength || anyLineIsMissing
+ }
 
-}
+
+
