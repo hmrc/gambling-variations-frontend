@@ -61,11 +61,12 @@ class PartnerDetailsVatRegistrationNumberViewSpec extends SpecBase {
 
       doc.select(".govuk-caption-l").text mustEqual messages("changeRegistrationDetails.caption")
 
-      doc.select(".govuk-fieldset__legend--l").text mustBe messages("partnerDetailsVatRegistrationNumber.heading")
+      doc.select(s"h1 label[for=$fieldName]").text mustBe messages("partnerDetailsVatRegistrationNumber.heading")
 
-      doc.select(".govuk-body").text must include(messages("partnerDetailsVatRegistrationNumber.paragraph"))
+      doc.select("label.govuk-visually-hidden").size() mustEqual 0
 
-      doc.select(".govuk-hint").text mustBe messages("partnerDetailsVatRegistrationNumber.hint")
+      doc.select(".govuk-hint").text mustBe
+        s"${messages("partnerDetailsVatRegistrationNumber.paragraph")} ${messages("partnerDetailsVatRegistrationNumber.hint")}"
 
       doc.select("button.govuk-button").text must include(messages("site.continue"))
 

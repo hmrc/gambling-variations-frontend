@@ -64,7 +64,7 @@ class LicenceDetailsLandlordLicenceYesNoController @Inject() (
           ),
         value =>
           for {
-            answersWithValue <- Future.fromTry(request.userAnswers.setBackendFlag(LicenceHeldByLandlordPage, value))
+            answersWithValue <- Future.fromTry(request.userAnswers.set(LicenceHeldByLandlordPage, value))
             updatedAnswers <-
               Future.fromTry(answersWithValue.withLicencesPremisesFlags(isChanged = request.userAnswers.pubTenantAnswer != value))
             _ <- sessionRepository.set(updatedAnswers)

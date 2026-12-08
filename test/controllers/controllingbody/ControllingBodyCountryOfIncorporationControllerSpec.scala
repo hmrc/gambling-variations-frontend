@@ -38,28 +38,24 @@ class ControllingBodyCountryOfIncorporationControllerSpec extends SpecBase with 
   val form = formProvider()
 
   val noAnswers =
-    UserAnswers(
-      userAnswersId,
-      Json.obj("controllingBodyDetails" -> Json.obj("mgdRegNum" -> userAnswersId))
-    ).set(ControllingBodyBusinessTypePage, BusinessType.Corporatebody)
+    LoadedControllingBody(userAnswersId, Json.obj("controllingBodyDetails" -> Json.obj()))
+      .set(ControllingBodyBusinessTypePage, BusinessType.Corporatebody)
       .success
       .value
-      .set(ControllingBodyIsUkIncorporatedPage, "0")
+      .set(ControllingBodyIsUkIncorporatedPage, false)
       .success
       .value
 
   val data =
-    UserAnswers(
-      userAnswersId,
-      Json.obj(
-        "controllingBodyDetails" -> Json.obj("mgdRegNum" -> userAnswersId,
-                                             ControllingBodyCountryOfIncorporationPage.toString -> "The Republic of Ben"
-                                            )
-      )
-    ).set(ControllingBodyBusinessTypePage, BusinessType.Corporatebody)
+    LoadedControllingBody(userAnswersId,
+                          Json.obj(
+                            "controllingBodyDetails" -> Json.obj(ControllingBodyCountryOfIncorporationPage.toString -> "The Republic of Ben")
+                          )
+                         )
+      .set(ControllingBodyBusinessTypePage, BusinessType.Corporatebody)
       .success
       .value
-      .set(ControllingBodyIsUkIncorporatedPage, "0")
+      .set(ControllingBodyIsUkIncorporatedPage, false)
       .success
       .value
 

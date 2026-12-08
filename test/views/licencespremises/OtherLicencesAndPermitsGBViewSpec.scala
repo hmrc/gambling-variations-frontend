@@ -47,14 +47,14 @@ class OtherLicencesAndPermitsGBViewSpec extends SpecBase {
       Json.obj(
         "licencesPremisesSection" -> Json.obj(
           "mgdRegNum"                            -> "XGM000001761",
-          "clubGaming"                           -> "1",
-          "clubMachine"                          -> "0",
-          "clubPremises"                         -> "1",
-          "familyEntertainment"                  -> "0",
-          "localAuthority"                       -> "1",
-          "onPremises"                           -> "0",
-          "prizeGaming"                          -> "1",
-          "noOtherLicencesAndPremisesGBSelected" -> "0"
+          "clubGaming"                           -> true,
+          "clubMachine"                          -> false,
+          "clubPremises"                         -> true,
+          "familyEntertainment"                  -> false,
+          "localAuthority"                       -> true,
+          "onPremises"                           -> false,
+          "prizeGaming"                          -> true,
+          "noOtherLicencesAndPremisesGBSelected" -> false
         )
       )
     )

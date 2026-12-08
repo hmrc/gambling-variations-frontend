@@ -1,6 +1,8 @@
+GET     /business-name/:index       controllers.groupmemberdetails.GroupMemberBusinessNameController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /business-name/:index       controllers.groupmemberdetails.GroupMemberBusinessNameController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET        /pub-tenant/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(businessPartnerNumber: String, mode: Mode = NormalMode)
-POST       /pub-tenant/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(businessPartnerNumber: String, mode: Mode = NormalMode)
+GET     /change-business-name/:index        controllers.groupmemberdetails.GroupMemberBusinessNameController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-business-name/:index        controllers.groupmemberdetails.GroupMemberBusinessNameController.onSubmit(index: String, mode: Mode = CheckMode)
 
 GET        /business-incorporated-uk/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedController.onPageLoad(businessPartnerNumber: String, mode: Mode = NormalMode)
 POST       /business-incorporated-uk/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedController.onSubmit(businessPartnerNumber: String, mode: Mode = NormalMode)

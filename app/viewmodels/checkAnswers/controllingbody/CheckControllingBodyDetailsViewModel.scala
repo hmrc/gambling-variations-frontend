@@ -323,19 +323,15 @@ object CheckControllingBodyDetailsViewModel {
     val contactNumber = answers.get(ControllingBodyContactDetailsPage)
 
     CheckControllingBodyDetailsViewModel(
-      businessType       = answers.get(ControllingBodyBusinessTypePage),
-      businessName       = text(ControllingBodyBusinessNamePage),
-      soleProprietorName = answers.get(ControllingBodySoleProprietorPage),
-      dateOfBirth        = answers.get(ControllingBodyDateOfBirthPage),
-      addTradingName     = answers.get(ControllingBodyAddTradingNameYesNoPage),
-      tradingName        = text(ControllingBodyTradingNamePage),
-      addNino            = answers.get(ControllingBodyAddNINumberYesNoPage),
-      nino               = text(ControllingBodyNinoPage),
-      // The backend holds this flag as "1" or "0"
-      isUkIncorporated = answers.get(ControllingBodyIsUkIncorporatedPage).collect {
-        case "1" => true
-        case "0" => false
-      },
+      businessType             = answers.get(ControllingBodyBusinessTypePage),
+      businessName             = text(ControllingBodyBusinessNamePage),
+      soleProprietorName       = answers.get(ControllingBodySoleProprietorPage),
+      dateOfBirth              = answers.get(ControllingBodyDateOfBirthPage),
+      addTradingName           = answers.get(ControllingBodyAddTradingNameYesNoPage),
+      tradingName              = text(ControllingBodyTradingNamePage),
+      addNino                  = answers.get(ControllingBodyAddNINumberYesNoPage),
+      nino                     = text(ControllingBodyNinoPage),
+      isUkIncorporated         = answers.get(ControllingBodyIsUkIncorporatedPage),
       countryOfIncorporation   = text(ControllingBodyCountryOfIncorporationPage),
       foreignCorporateRef      = text(ControllingBodyForeignCorpRefPage),
       dateOfIncorporation      = answers.get(ControllingBodyDateOfIncorporationPage),

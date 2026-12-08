@@ -13,6 +13,7 @@
 ->         /return-periods                              returnperiods.Routes
 ->         /group-member-details                        groupmemberdetails.Routes
 ->         /                                            cancellation.Routes
+->         /group-member-details                        groupmemberdetails.Routes
 
 GET        /                                            controllers.ChangeRegistrationDetailsController.onPageLoad()
 

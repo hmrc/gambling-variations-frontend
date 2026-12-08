@@ -18,13 +18,14 @@ package controllers.controllingbody
 
 import base.SpecBase
 import forms.controllingbody.RemoveControllingBodyEmailFormProvider
-import models.{Address, ContactDetails, ContactNumber, NormalMode, UserAnswers}
+import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.inject.bind
+import play.api.libs.json.JsNull
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
@@ -42,49 +43,14 @@ class RemoveControllingBodyEmailControllerSpec extends SpecBase with MockitoSuga
   private lazy val removeControllingBodyEmailRoute =
     routes.RemoveControllingBodyEmailController.onPageLoad().url
 
-  private val correspondenceDetails = ContactDetails(
-    mgdRegNumber = userAnswersId,
-    nameLine1    = None,
-    nameLine2    = None,
-    correspondenceAddress = Some(
-      Address(
-        address1 = "Address 1",
-        address2 = Some("Address 2"),
-        address3 = Some("Address 3"),
-        address4 = Some("Address 4"),
-        postcode = Some("postcode"),
-        country  = Some("Spain")
-      )
-    ),
-    additionalInformation = Some("adi"),
-    iomOrCiFlag           = Some(false),
-    contactNumber = Some(
-      ContactNumber(
-        phoneNumber       = Some("phoneNumber"),
-        mobilePhoneNumber = Some("mobilePhoneNumber")
-      )
-    ),
-    faxNumber = Some("faxNumber"),
-    emailAddr = Some("emailAddr")
-  )
-
   private val userAnswersWithEmail: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
-      .set(ControllingBodyCorrespondenceSectionPage, correspondenceDetails)
-      .success
-      .value
-      .set(ControllingBodyEmailPage, email)
+    LoadedControllingBody(userAnswersId)
+      .setOriginal(ControllingBodyEmailPage, email)
       .success
       .value
 
   private val userAnswersWithoutEmail: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
+    LoadedControllingBody(userAnswersId)
 
   "RemoveControllingBodyEmailController Controller" - {
 
@@ -296,6 +262,9 @@ class RemoveControllingBodyEmailControllerSpec extends SpecBase with MockitoSuga
         savedAnswers.get(ControllingBodySubmittedPage).value mustEqual true
         savedAnswers.get(ControllingBodyChangesPage).value mustEqual true
         savedAnswers.get(ControllingBodyEmailPage) mustEqual None
+        // The value loaded from the backend stays in the original answers, and the removal is asserted over it
+        savedAnswers.original.get[String](ControllingBodyEmailPage.path).value mustEqual email
+        (savedAnswers.changes(ControllingBodySection) \ "controllingBodyDetails" \ "correspondenceSection" \ "emailAddr").get mustBe JsNull
       }
     }
 
