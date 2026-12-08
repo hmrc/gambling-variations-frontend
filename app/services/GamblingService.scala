@@ -18,8 +18,9 @@ package services
 
 import connectors.GamblingConnector
 import models.UserAnswers
-import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessName, SubmittedContactDetails, SubmittedTradingName}
+import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedTradingName}
 import pages.BusinessTypePage
+import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import uk.gov.hmrc.http.HeaderCarrier
@@ -34,9 +35,10 @@ class GamblingService @Inject() (
   // Posts sections the user changed. When nothing's changed, no need for a backend call.
   def submitVariations(mgdRegNumber: String, userAnswers: UserAnswers)(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] = {
     val request = SubmitVariationsRequest(
-      businessName   = businessName(userAnswers),
-      tradingName    = tradingName(userAnswers),
-      contactDetails = contactDetails(userAnswers)
+      businessName    = businessName(userAnswers),
+      tradingName     = tradingName(userAnswers),
+      businessAddress = businessAddress(userAnswers),
+      contactDetails  = contactDetails(userAnswers)
     )
 
     if (request.isEmpty) Future.successful(None)
@@ -54,6 +56,12 @@ class GamblingService @Inject() (
   private def tradingName(userAnswers: UserAnswers): Option[SubmittedTradingName] = {
     Option.when(VariationChanges.tradingName(userAnswers))(SubmittedTradingName(userAnswers.get(TradingNamePage)))
   }
+
+  // The whole section since iForms replaces the whole element; mgdRegNum is ignored.
+  private def businessAddress(userAnswers: UserAnswers): Option[SubmittedBusinessAddress] =
+    if (VariationChanges.businessAddress(userAnswers))
+      userAnswers.data.asOpt(BusinessAddressSection.path.read[SubmittedBusinessAddress])
+    else None
 
   // The whole section since iForms replaces the whole element
   private def contactDetails(userAnswers: UserAnswers): Option[SubmittedContactDetails] =
