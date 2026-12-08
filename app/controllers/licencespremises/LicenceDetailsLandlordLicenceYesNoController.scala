@@ -18,8 +18,8 @@ package controllers.licencespremises
 
 import controllers.actions.*
 import forms.licencespremises.LicenceDetailsLandlordLicenceYesNoFormProvider
+import models.Mode
 import models.licencespremises.LicencesPremisesAnswers.*
-import models.{LicensePremisesJourney, Mode}
 import navigation.Navigator
 import pages.licencespremises.LicenceHeldByLandlordPage
 import play.api.data.Form
@@ -46,22 +46,21 @@ class LicenceDetailsLandlordLicenceYesNoController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
+  val form: Form[Boolean] = formProvider()
+
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
 
-    val preparedForm = formProvider(LicensePremisesJourney).fill(request.userAnswers.pubTenantAnswer)
+    val preparedForm = form.fill(request.userAnswers.pubTenantAnswer)
 
-    Ok(view(preparedForm, LicensePremisesJourney, mode, routes.LicenceDetailsLandlordLicenceYesNoController.onSubmit()))
+    Ok(view(preparedForm, mode))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
 
-    formProvider(LicensePremisesJourney)
+    form
       .bindFromRequest()
       .fold(
-        formWithErrors =>
-          Future.successful(
-            BadRequest(view(formWithErrors, LicensePremisesJourney, mode, routes.LicenceDetailsLandlordLicenceYesNoController.onSubmit()))
-          ),
+        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
         value =>
           for {
             answersWithValue <- Future.fromTry(request.userAnswers.set(LicenceHeldByLandlordPage, value))
