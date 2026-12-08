@@ -1882,6 +1882,15 @@ groupMemberBusinessName.error.length = The group member’s business name must b
 groupMemberBusinessName.error.invalid = The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = What is the group member’s business name?
 
+groupMemberBusinessName.title = What is the group member’s business name?
+groupMemberBusinessName.heading = What is the group member’s business name?
+groupMemberBusinessName.checkYourAnswersLabel = What is the group member’s business name?
+groupMemberBusinessName.hint = The controlling body’s trading name should not include ’Ltd’, ’Limited’, ’PLC’ or ’LLP’. These terms are legally protected, which could cause investigation and delays.
+groupMemberBusinessName.error.required = Enter the group member’s business name
+groupMemberBusinessName.error.length = The group member’s business name must be 160 characters or less
+groupMemberBusinessName.error.invalid = The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
+groupMemberBusinessName.change.hidden = What is the group member’s business name?
+
 groupMemberAddCountryOfIncorporation.title = Which country is the group member's business incorporated in?
 groupMemberAddCountryOfIncorporation.heading = Which country is the group member's business incorporated in?
 groupMemberAddCountryOfIncorporation.checkYourAnswersLabel = Which country is the group member's business incorporated in?

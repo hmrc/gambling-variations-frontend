@@ -16,12 +16,12 @@
 
 package models
 
-import models.BackendFlagReads.optionalFlag
+import models.BackendFlag.optionalFlag
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import play.api.libs.json.*
 
-class BackendFlagReadsSpec extends AnyFreeSpec with Matchers {
+class BackendFlagSpec extends AnyFreeSpec with Matchers {
 
   private val reads = optionalFlag("flag")
 
@@ -50,6 +50,40 @@ class BackendFlagReadsSpec extends AnyFreeSpec with Matchers {
             }
           }
       }
+    }
+  }
+
+  "flagFormat must" - {
+
+    "read 1 as true and 0 as false, also when padded with spaces" in {
+      JsString("1").validate[Boolean](BackendFlag.flagFormat).get mustBe true
+      JsString("0").validate[Boolean](BackendFlag.flagFormat).get mustBe false
+      JsString(" 1 ").validate[Boolean](BackendFlag.flagFormat).get mustBe true
+    }
+
+    "fail on any other value, also when empty or blank" in {
+      Seq(JsString(""), JsString("  "), JsString("Y"), JsString("2"), JsNumber(1), JsBoolean(true), JsNull).foreach { json =>
+        withClue(json) {
+          json.validate[Boolean](BackendFlag.flagFormat).isError mustBe true
+        }
+      }
+    }
+
+    "write true as 1 and false as 0" in {
+      Json.toJson(true)(BackendFlag.flagFormat) mustBe JsString("1")
+      Json.toJson(false)(BackendFlag.flagFormat) mustBe JsString("0")
+    }
+
+    "read a missing or null flag in an optional field as a missing value, and write None as a missing flag" in {
+      // Imported here only, as it also changes how this spec builds JSON from Booleans
+      import BackendFlag.flagFormat
+      case class Model(flag: Option[Boolean])
+      val format = Json.format[Model]
+      Json.obj().validate(format).get mustBe Model(None)
+      Json.obj("flag" -> JsNull).validate(format).get mustBe Model(None)
+      Json.obj("flag" -> "1").validate(format).get mustBe Model(Some(true))
+      Json.toJson(Model(Some(false)))(format) mustBe Json.obj("flag" -> "0")
+      Json.toJson(Model(None))(format) mustBe Json.obj()
     }
   }
 }

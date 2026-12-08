@@ -25,7 +25,7 @@ case object NewMemberDetailsSection extends MemberDetailsSection {
   override def key: String = "newGroupMemberDetails"
 }
 
-final case class ExistingMemberDetailsSection(businessPartnerNumber: String) extends MemberDetailsSection {
+final case class GroupMemberDetailsSection(businessPartnerNumber: String) extends MemberDetailsSection {
 
   override def key: String = s"groupMemberDetails/$businessPartnerNumber"
 

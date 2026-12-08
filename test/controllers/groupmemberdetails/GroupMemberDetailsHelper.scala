@@ -18,7 +18,7 @@ package controllers.groupmemberdetails
 
 import models.UserAnswers
 import org.scalatest.TryValues.convertTryToSuccessOrFailure
-import pages.groupmemberdetails.{ExistingMemberDetailsSection, MemberDetailsBusinessNamePage}
+import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsBusinessNamePage}
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.Call
 
@@ -65,7 +65,7 @@ trait GroupMemberDetailsHelper {
   val userAnswersOfExistingGroupMemberDetails: UserAnswers =
     UserAnswers(mgdRegNumber, existingMemberData)
       .withSectionLoaded(
-        ExistingMemberDetailsSection(businessPartnerNumber1),
+        GroupMemberDetailsSection(businessPartnerNumber1),
         Instant.parse("2026-12-03T21:57:30.720Z")
       )
 

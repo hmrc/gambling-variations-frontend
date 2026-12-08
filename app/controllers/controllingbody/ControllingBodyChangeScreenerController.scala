@@ -53,23 +53,24 @@ class ControllingBodyChangeScreenerController @Inject() (
   val form: Form[ControllingBodyChangeOption] = formProvider()
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    controllingBodyName(request.userAnswers) match {
-      case Some(name) =>
-        val preparedForm = request.userAnswers.get(ControllingBodyChangeScreenerPage) match {
-          case None        => form
-          case Some(value) => form.fill(value)
-        }
-
-        // checks if the rep member is the same as Controlling body, if it is then redirects
-        // to the same as rep page, in case user hits this url directly
-        // TODO: refactor controlling body to make 0 and 1 true and false
-        request.userAnswers.get(ControllingBodyIsRepMemSameAsCbPage) match {
-          case Some("0") => Ok(view(preparedForm, mode, name))
-          case Some("1") => Redirect(controllers.controllingbody.routes.ControllingBodySameAsRepYesNoController.onPageLoad().url)
-          case _         => Redirect(routes.SystemErrorController.onPageLoad().url)
+    // When the representative member is the controlling body, the same as representative page is shown instead, also
+    // when this url is opened directly. There is then no controlling body name to show here.
+    request.userAnswers.get(ControllingBodyIsRepMemSameAsCbPage) match {
+      case Some(true) =>
+        Redirect(controllers.controllingbody.routes.ControllingBodySameAsRepYesNoController.onPageLoad().url)
+      case Some(false) =>
+        controllingBodyName(request.userAnswers) match {
+          case Some(name) =>
+            val preparedForm = request.userAnswers.get(ControllingBodyChangeScreenerPage) match {
+              case None        => form
+              case Some(value) => form.fill(value)
+            }
+            Ok(view(preparedForm, mode, name))
+          case None =>
+            redirectToSystemError(request.userAnswers)
         }
       case None =>
-        redirectToSystemError(request.userAnswers)
+        Redirect(routes.SystemErrorController.onPageLoad().url)
     }
   }
 

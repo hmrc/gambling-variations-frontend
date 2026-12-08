@@ -16,7 +16,6 @@
 
 package models
 
-import models.controllingbody.ControllingBodyCacheMigration
 import models.submissions.SubmitVariationsResponse
 import play.api.libs.functional.syntax.*
 import play.api.libs.json.*
@@ -196,7 +195,7 @@ object UserAnswers {
   val reads: Reads[UserAnswers] =
     (
       (__ \ "_id").read[String] and
-        (__ \ "original").read[JsObject].map(ControllingBodyCacheMigration(_)) and
+        (__ \ "original").read[JsObject] and
         (__ \ "loaded").read[Map[String, Instant]] and
         (__ \ "modified").read[ModifiedAnswers] and
         (__ \ "flags").read[FlagAnswers] and

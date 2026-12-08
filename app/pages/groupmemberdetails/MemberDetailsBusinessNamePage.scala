@@ -23,7 +23,7 @@ final case class MemberDetailsBusinessNamePage(businessNumberOrIndex: BusinessNu
 
   override val path: JsPath = businessNumberOrIndex match {
     case businessPartnerNumber: String =>
-      ExistingMemberDetailsSection(businessPartnerNumber).path \ toString
+      GroupMemberDetailsSection(businessPartnerNumber).path \ toString
 
     case index: Int =>
       NewMemberDetailsSection.path \ index \ toString

@@ -32,23 +32,23 @@ class MemberDetailsSectionSpec extends PlaySpec with GroupMemberDetailsHelper {
   "ExistingMemberDetailsSection" must {
 
     "have the correct key for a business partner number" in {
-      ExistingMemberDetailsSection(businessPartnerNumber1).key mustBe
+      GroupMemberDetailsSection(businessPartnerNumber1).key mustBe
         s"groupMemberDetails/$businessPartnerNumber1"
     }
 
     "have the correct path for a business partner number" in {
-      ExistingMemberDetailsSection(businessPartnerNumber1).path mustBe
+      GroupMemberDetailsSection(businessPartnerNumber1).path mustBe
         (JsPath \ "groupMemberDetailsSection" \ businessPartnerNumber1)
     }
 
     "use the correct path for different business partner numbers" in {
-      ExistingMemberDetailsSection(businessPartnerNumber1).path
+      GroupMemberDetailsSection(businessPartnerNumber1).path
         .asSingleJson(existingMemberData)
         .as[JsObject] mustBe Json.obj(
         "businessName" -> businessName1
       )
 
-      ExistingMemberDetailsSection(businessPartnerNumber2).path
+      GroupMemberDetailsSection(businessPartnerNumber2).path
         .asSingleJson(existingMemberData)
         .as[JsObject] mustBe Json.obj(
         "businessName" -> businessName2
