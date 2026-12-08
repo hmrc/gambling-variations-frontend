@@ -67,20 +67,13 @@ class PartnerDetailsController @Inject() (
       val todayDate =
         LocalDate.now(ZoneOffset.UTC)
 
-      val completedNewPartners =
-        PartnerUtils.getCompletedNewPartners(request.userAnswers)
-
-      val existingPartners =
-        getPresentExistingPartners(request.userAnswers, todayDate)
-
-      val allPartnerNumbers = completedNewPartners ++ existingPartners
+      val allPartnerNumbers =
+        getAllPartnerNumbers(request.userAnswers)
 
       val paginatedPartnerNumbers =
         fetchPaginatedPartnerDetails(
-          userAnswers          = request.userAnswers,
-          completedNewPartners = completedNewPartners,
-          existingPartners     = existingPartners,
-          page                 = selectedPage
+          userAnswers = request.userAnswers,
+          page        = selectedPage
         )
 
       val viewModel =
@@ -127,20 +120,13 @@ class PartnerDetailsController @Inject() (
       val todayDate =
         LocalDate.now(ZoneOffset.UTC)
 
-      val completedNewPartners =
-        PartnerUtils.getCompletedNewPartners(request.userAnswers)
-
-      val existingPartners =
-        getPresentExistingPartners(request.userAnswers, todayDate)
-
-      val allPartnerNumbers = completedNewPartners ++ existingPartners
+      val allPartnerNumbers =
+        getAllPartnerNumbers(request.userAnswers)
 
       val paginatedPartnerNumbers =
         fetchPaginatedPartnerDetails(
-          completedNewPartners = completedNewPartners,
-          existingPartners     = existingPartners,
-          userAnswers          = request.userAnswers,
-          page                 = selectedPage
+          userAnswers = request.userAnswers,
+          page        = selectedPage
         )
 
       val viewModel =
@@ -290,10 +276,15 @@ class PartnerDetailsController @Inject() (
 
   private def fetchPaginatedPartnerDetails(
     userAnswers: UserAnswers,
-    completedNewPartners: Seq[Int],
-    existingPartners: Seq[String],
     page: Int
   ): PaginationResult = {
+
+    val completedNewPartners =
+      PartnerUtils.getCompletedNewPartners(userAnswers)
+
+    val existingPartners =
+      getPresentExistingPartners(userAnswers)
+
     paginationService.paginateAlphabeticallyPartnerDetails(
       completedNewPartners,
       existingPartners,
@@ -305,26 +296,32 @@ class PartnerDetailsController @Inject() (
     )
   }
 
-  // TODO rename, we will also remove out of date partenrs here
   private def getPresentExistingPartners(
-    userAnswers: UserAnswers,
-    todayDate: LocalDate
-  ): Seq[String] = PartnerUtils
-    .getExistingPartnersBusinessNumbers(userAnswers)
-    .filter { partnerNumber =>
-      userAnswers
-        .get(
-          PartnerDetailsMgdRegNumberPage(partnerNumber)
-        )
-        .isDefined
-    }
-    .filter(partnerNumber =>
-      userAnswers.get(PartnerDetailsDateOfLeavingPage(partnerNumber)) match {
-        case Some(leavingDate) if leavingDate.isBefore(todayDate) => false
-        case _                                                    => true
+    userAnswers: UserAnswers
+  ): Seq[String] =
+    PartnerUtils
+      .getExistingPartnersBusinessNumbers(userAnswers)
+      .filter { partnerNumber =>
+        userAnswers
+          .get(
+            PartnerDetailsMgdRegNumberPage(partnerNumber)
+          )
+          .isDefined
       }
-    )
-    .toSeq
+      .toSeq
+
+  private def getAllPartnerNumbers(
+    userAnswers: UserAnswers
+  ): Seq[BusinessNumberOrIndex] = {
+
+    val completedNewPartners: Seq[BusinessNumberOrIndex] =
+      PartnerUtils.getCompletedNewPartners(userAnswers)
+
+    val existingPartners: Seq[BusinessNumberOrIndex] =
+      getPresentExistingPartners(userAnswers)
+
+    completedNewPartners ++ existingPartners
+  }
 
   private def hasReachedMaximumPartnerLimit(
     partnerNumbers: Seq[BusinessNumberOrIndex],

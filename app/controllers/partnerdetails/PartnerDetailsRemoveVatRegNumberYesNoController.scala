@@ -91,7 +91,7 @@ class PartnerDetailsRemoveVatRegNumberYesNoController @Inject() (
                               } else {
                                 Future.apply(request.userAnswers)
                               }
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, value)) // TODO added, its a flag page tho
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, value))
             updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsRemoveVatRegNumberYesNoPage(newIndex), value))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsRemoveVatRegNumberYesNoPage(newIndex), mode, updatedAnswers))

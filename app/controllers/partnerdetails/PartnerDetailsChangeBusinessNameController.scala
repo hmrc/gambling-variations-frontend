@@ -102,10 +102,10 @@ class PartnerDetailsChangeBusinessNameController @Inject() (
                 Future.successful(BadRequest(changeBusinessNameView(formWithErrors, index, mode, businessType, headingKey, titleKey))),
               value =>
                 val isChanged =
-                  checkIfChanged(value, request.userAnswers, PartnerDetailsBusinessNamePage(newIndex), PartnerDetailsChangedPage) // TODO added
+                  checkIfChanged(value, request.userAnswers, PartnerDetailsBusinessNamePage(newIndex), PartnerDetailsChangedPage)
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsBusinessNamePage(newIndex), value))
-                  updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
+                  updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
                   _              <- sessionRepository.set(updatedAnswers)
                 } yield Redirect(navigator.nextPage(PartnerDetailsBusinessNamePage(newIndex), mode, updatedAnswers))
             )

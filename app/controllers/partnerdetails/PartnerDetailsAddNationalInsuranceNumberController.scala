@@ -75,10 +75,10 @@ class PartnerDetailsAddNationalInsuranceNumberController @Inject() (
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
         nino =>
           val sanitized = if nino.length == 9 then nino else nino.concat(" ")
-          val isChanged = checkIfChanged(sanitized, request.userAnswers, PartnerDetailsNinoPage(newIndex), PartnerDetailsChangedPage) // TODO added
+          val isChanged = checkIfChanged(sanitized, request.userAnswers, PartnerDetailsNinoPage(newIndex), PartnerDetailsChangedPage)
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsNinoPage(newIndex), sanitized))
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsNinoPage(newIndex), mode, updatedAnswers))
       )

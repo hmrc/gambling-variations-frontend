@@ -68,10 +68,10 @@ class PartnerDetailsAddUTRController @Inject() (
       .fold(
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
         value =>
-          val isChanged = checkIfChanged(value, request.userAnswers, PartnerDetailsUtrPage(newIndex), PartnerDetailsChangedPage) // TODO added
+          val isChanged = checkIfChanged(value, request.userAnswers, PartnerDetailsUtrPage(newIndex), PartnerDetailsChangedPage)
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsUtrPage(newIndex), value))
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsUtrPage(newIndex), mode, updatedAnswers))
       )

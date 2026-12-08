@@ -67,11 +67,11 @@ class PartnerDetailsAdditionalAddressInfoController @Inject() (
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
         value =>
           val isChanged =
-            checkIfChanged(value, request.userAnswers, PartnerDetailsAdditionalAddressInfoPage(newIndex), PartnerDetailsChangedPage) // TODO added
+            checkIfChanged(value, request.userAnswers, PartnerDetailsAdditionalAddressInfoPage(newIndex), PartnerDetailsChangedPage)
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsAdditionalAddressInfoPage(newIndex), value))
             updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsSubmittedPage(newIndex), true))
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsAdditionalAddressInfoPage(newIndex), mode, updatedAnswers))
       )

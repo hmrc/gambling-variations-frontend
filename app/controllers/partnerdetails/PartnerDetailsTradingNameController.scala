@@ -78,7 +78,7 @@ class PartnerDetailsTradingNameController @Inject() (
             ),
           value =>
             val isChanged =
-              checkIfChanged(value, request.userAnswers, PartnerDetailsTradingNamePage(newIndex), PartnerDetailsChangedPage) // TODO added
+              checkIfChanged(value, request.userAnswers, PartnerDetailsTradingNamePage(newIndex), PartnerDetailsChangedPage)
             for {
               updatedAnswers <- Future.fromTry(
                                   request.userAnswers.set(
@@ -86,7 +86,7 @@ class PartnerDetailsTradingNameController @Inject() (
                                     value
                                   )
                                 )
-              updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added, its a flag page tho
+              updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
               _              <- sessionRepository.set(updatedAnswers)
             } yield Redirect(
               navigator.nextPage(

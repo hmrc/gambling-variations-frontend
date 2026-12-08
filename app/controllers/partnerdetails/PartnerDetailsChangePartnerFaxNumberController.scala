@@ -77,12 +77,12 @@ class PartnerDetailsChangePartnerFaxNumberController @Inject() (
                                                  )
 
           val isChangedFlag =
-            checkIfChanged(value, request.userAnswers, PartnerDetailsCorrespondenceFaxNumberPage(newIndex), PartnerDetailsChangedPage) // TODO added
+            checkIfChanged(value, request.userAnswers, PartnerDetailsCorrespondenceFaxNumberPage(newIndex), PartnerDetailsChangedPage)
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsCorrespondenceFaxNumberPage(newIndex), value))
             // TODO: do we need this?
             updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangePartnerFaxNumberPage(newIndex), isChanged))
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChangedFlag)) // TODO added
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChangedFlag))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsCorrespondenceFaxNumberPage(newIndex), mode, updatedAnswers))
       )

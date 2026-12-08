@@ -77,10 +77,10 @@ class PartnerDateOfJoiningController @Inject() (
           .fold(
             formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode, ctx.registrationDate, ctx.latestDate))),
             value =>
-              val isChanged = checkIfChanged(value, request.userAnswers, page, PartnerDetailsChangedPage) // TODO added
+              val isChanged = checkIfChanged(value, request.userAnswers, page, PartnerDetailsChangedPage)
               for {
                 updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
-                updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
+                updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
                 _              <- sessionRepository.set(updatedAnswers)
               } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))
           )

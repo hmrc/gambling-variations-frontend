@@ -73,10 +73,10 @@ class PartnerDetailsSoleProprietorDobController @Inject() (
       .fold(
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
         value =>
-          val isChanged = checkIfChanged(value, request.userAnswers, PartnerDetailsDateOfBirthPage(newIndex), PartnerDetailsChangedPage) // TODO added
+          val isChanged = checkIfChanged(value, request.userAnswers, PartnerDetailsDateOfBirthPage(newIndex), PartnerDetailsChangedPage)
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsDateOfBirthPage(newIndex), value))
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added, its a flag page tho
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsDateOfBirthPage(newIndex), mode, updatedAnswers))
       )

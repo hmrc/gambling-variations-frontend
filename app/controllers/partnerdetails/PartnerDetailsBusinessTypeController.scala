@@ -79,8 +79,7 @@ class PartnerDetailsBusinessTypeController @Inject() (
             val existingBusinessType =
               request.userAnswers.get(businessTypePage)
 
-            // TODO think about it
-            val isChanged = checkIfChanged(selectedBusinessType, request.userAnswers, businessTypePage, PartnerDetailsChangedPage) // TODO added
+            val isChanged = checkIfChanged(selectedBusinessType, request.userAnswers, businessTypePage, PartnerDetailsChangedPage)
 
             for {
               answersWithUpdatedType <-
@@ -106,7 +105,7 @@ class PartnerDetailsBusinessTypeController @Inject() (
                   Future.successful(answersWithUpdatedType)
                 }
 
-              updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
+              updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
               _              <- sessionRepository.set(updatedAnswers)
 
             } yield Redirect(

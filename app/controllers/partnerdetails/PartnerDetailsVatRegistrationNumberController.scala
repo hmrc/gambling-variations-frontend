@@ -67,10 +67,10 @@ class PartnerDetailsVatRegistrationNumberController @Inject() (
       .fold(
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
         vrn =>
-          val isChanged = checkIfChanged(vrn, request.userAnswers, PartnerDetailsVrnPage(newIndex), PartnerDetailsChangedPage) // TODO added
+          val isChanged = checkIfChanged(vrn, request.userAnswers, PartnerDetailsVrnPage(newIndex), PartnerDetailsChangedPage)
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsVrnPage(newIndex), vrn))
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added, its a flag page tho
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsVrnPage(newIndex), mode, updatedAnswers))
       )

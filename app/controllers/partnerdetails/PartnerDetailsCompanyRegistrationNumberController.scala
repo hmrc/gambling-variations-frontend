@@ -74,10 +74,10 @@ class PartnerDetailsCompanyRegistrationNumberController @Inject() (
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
           value =>
 
-            val isChanged = checkIfChanged(value, request.userAnswers, PartnerDetailsCrnPage(newIndex), PartnerDetailsChangedPage) // TODO added
+            val isChanged = checkIfChanged(value, request.userAnswers, PartnerDetailsCrnPage(newIndex), PartnerDetailsChangedPage)
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsCrnPage(newIndex), value))
-              updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
+              updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
               _              <- sessionRepository.set(updatedAnswers)
             } yield Redirect(navigator.nextPage(PartnerDetailsCrnPage(newIndex), mode, updatedAnswers))
         )

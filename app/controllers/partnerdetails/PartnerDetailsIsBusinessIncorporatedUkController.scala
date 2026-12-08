@@ -20,7 +20,7 @@ import controllers.actions.*
 import forms.partnerdetails.PartnerDetailsIsBusinessIncorporatedUkFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsCorrespondenceEmailAddressPage, PartnerDetailsIsBusinessIncorporatedUkPage}
+import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsIsBusinessIncorporatedUkPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -69,10 +69,10 @@ class PartnerDetailsIsBusinessIncorporatedUkController @Inject() (
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
         value =>
           val isChanged =
-            checkIfChanged(value, request.userAnswers, PartnerDetailsIsBusinessIncorporatedUkPage(newIndex), PartnerDetailsChangedPage) // TODO added
+            checkIfChanged(value, request.userAnswers, PartnerDetailsIsBusinessIncorporatedUkPage(newIndex), PartnerDetailsChangedPage)
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsIsBusinessIncorporatedUkPage(newIndex), value))
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged)) // TODO added
+            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsIsBusinessIncorporatedUkPage(newIndex), mode, updatedAnswers))
       )
