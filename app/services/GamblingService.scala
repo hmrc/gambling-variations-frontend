@@ -27,6 +27,7 @@ import pages.contactdetails.BusinessContactDetailsSection
 import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
 import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDatePages}
 import services.VariationChanges.ReturnPeriodsChange
+import pages.correspondencedetails.*
 import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
@@ -39,12 +40,13 @@ class GamblingService @Inject() (
   // Posts sections the user changed. When nothing's changed, no need for a backend call.
   def submitVariations(mgdRegNumber: String, userAnswers: UserAnswers)(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] = {
     val request = SubmitVariationsRequest(
-      businessName     = businessName(userAnswers),
-      tradingName      = tradingName(userAnswers),
-      businessAddress  = businessAddress(userAnswers),
-      contactDetails   = contactDetails(userAnswers),
-      licencesPremises = licencesPremises(mgdRegNumber, userAnswers),
-      returnPeriods    = returnPeriods(userAnswers)
+      businessName          = businessName(userAnswers),
+      tradingName           = tradingName(userAnswers),
+      businessAddress       = businessAddress(userAnswers),
+      contactDetails        = contactDetails(userAnswers),
+      correspondenceDetails = correspondenceDetails(userAnswers),
+      licencesPremises      = licencesPremises(mgdRegNumber, userAnswers),
+      returnPeriods         = returnPeriods(userAnswers)
     )
 
     if (request.isEmpty) Future.successful(None)
@@ -101,4 +103,23 @@ class GamblingService @Inject() (
         Option.when(periodEndDates.nonEmpty)(periodEndDates).flatMap(dates => stagger.map(SubmittedReturnPeriods.NonStandard(_, dates)))
     }
   }
+
+  // The whole section with one address; not sent without a name, address or telephone.
+  private def correspondenceDetails(userAnswers: UserAnswers): Option[SubmittedCorrespondenceDetails] =
+    if (VariationChanges.correspondenceDetails(userAnswers))
+      for {
+        name    <- userAnswers.get(CorrespondenceNamePage)
+        address <- userAnswers.get(CorrespondenceAddressUkPage).orElse(userAnswers.get(CorrespondenceAddressNonUkPage))
+        phone   <- userAnswers.get(CorrespondenceContactNumberPage).filter(num => num.phoneNumber.isDefined || num.mobilePhoneNumber.isDefined)
+      } yield SubmittedCorrespondenceDetails(
+        correspondenceName                  = name,
+        correspondenceAdditionalName        = userAnswers.get(CorrespondenceAdditionalNamePage),
+        correspondenceAddress               = address,
+        iomOrCiFlag                         = userAnswers.get(CorrespondenceAddressIsleMOrChannelFlagPage),
+        correspondenceAdditionalInformation = userAnswers.get(CorrespondenceAdditionalInformationPage),
+        correspondenceContactNumber         = SubmittedContactNumber(phone.phoneNumber, phone.mobilePhoneNumber),
+        correspondenceFaxNumber             = userAnswers.get(CorrespondenceFaxNumberPage),
+        correspondenceEmail                 = userAnswers.get(CorrespondenceEmailPage)
+      )
+    else None
 }

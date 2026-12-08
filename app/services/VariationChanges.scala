@@ -18,6 +18,7 @@ package services
 
 import models.{NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, Section, StandardReturnPeriodsOptions, UserAnswers}
 import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressIsleMOrChannelFlagPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage}
+import pages.correspondencedetails.CorrespondenceDetailsSection
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.licencespremises.LicencesPremisesSection
@@ -78,6 +79,8 @@ object VariationChanges {
         case NoReturnPeriodsSet.Nonstandard => ReturnPeriodsChange.ChangeNonStandard
       }
   }
+
+  def correspondenceDetails(answers: UserAnswers): Boolean = whole(answers, CorrespondenceDetailsSection)
 
   // Anything in the section differs from what was loaded: a removed value counts, a value changed back does not.
   // Flags are not answers, so they never count.
