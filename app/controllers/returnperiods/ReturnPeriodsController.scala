@@ -273,11 +273,45 @@ class ReturnPeriodsController @Inject() (
       } else {
         periods.hasExistingNstpValues.flatMap {
 
+          // Standard to non-standard, completed journey
+          case false
+              if userAnswers
+                .get(StandardReturnPeriodsPage)
+                .contains(StandardReturnPeriodsOptions.SwitchToNonStandard) &&
+                hasSubmittedReturnPeriods &&
+                userAnswers
+                  .get(ReturnPeriodsChangesPage)
+                  .contains(true) &&
+                userAnswers
+                  .get(HasExistingNstpValuesPage)
+                  .contains(true) =>
+            val nonStandardPeriods =
+              displayPeriods.copy(
+                hasExistingNstpValues = Some(true),
+                isInLastNstp          = Some(true),
+                returnPeriodsId = userAnswers
+                  .get(ChooseReturnPeriodsPage)
+                  .orElse(periods.returnPeriodsId)
+              )
+
+            NonStandardReturnPeriodsViewModel
+              .from(nonStandardPeriods)
+              .map { viewModel =>
+                NonStandard(
+                  viewModel.copy(
+                    isCompletedSwitchToNonStandard = true
+                  )
+                )
+              }
+
+          // Existing standard journeys
           case false =>
             val returnPeriodsIdForDisplay =
               if (
                 hasSubmittedReturnPeriods &&
-                userAnswers.get(ReturnPeriodsChangesPage).contains(true)
+                userAnswers
+                  .get(ReturnPeriodsChangesPage)
+                  .contains(true)
               ) {
                 userAnswers
                   .get(ChooseReturnPeriodsPage)
@@ -292,16 +326,39 @@ class ReturnPeriodsController @Inject() (
               )
             )
 
+          // Existing non-standard, not submitted
           case true if switchedToNonStandardButNonSubmitted =>
             NonStandardNotSubmittedReturnPeriodsViewModel
               .from(periods)
               .map(NonStandardNotSubmitted(_))
 
+          // Existing non-standard, last period
           case true if isInLastNstp =>
+            val hasCompletedNonStandardDateChanges =
+              userAnswers
+                .get(NonStandardReturnPeriodsPage)
+                .contains(
+                  NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates
+                ) &&
+                hasSubmittedReturnPeriods &&
+                userAnswers
+                  .get(ReturnPeriodsChangesPage)
+                  .contains(true) &&
+                userAnswers
+                  .get(NonStandardPeriodDate8Page)
+                  .isDefined
+
             NonStandardReturnPeriodsViewModel
               .from(displayPeriods)
-              .map(NonStandard(_))
+              .map { viewModel =>
+                NonStandard(
+                  viewModel.copy(
+                    isCompletedSwitchToNonStandard = hasCompletedNonStandardDateChanges
+                  )
+                )
+              }
 
+          // Existing non-standard, not last period
           case true =>
             NonStandardReturnPeriodsViewModel
               .from(displayPeriods)

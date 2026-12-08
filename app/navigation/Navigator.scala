@@ -319,8 +319,23 @@ class Navigator @Inject() () {
           .onPageLoad()
 
       case Some(NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates) =>
-        controllers.returnperiods.routes.EnterNonStandardPeriodDateController
-          .onPageLoad(1, NormalMode)
+        val hasCompletedDates =
+          userAnswers.get(NonStandardPeriodDate1Page).isDefined &&
+            userAnswers.get(NonStandardPeriodDate2Page).isDefined &&
+            userAnswers.get(NonStandardPeriodDate3Page).isDefined &&
+            userAnswers.get(NonStandardPeriodDate4Page).isDefined &&
+            userAnswers.get(NonStandardPeriodDate5Page).isDefined &&
+            userAnswers.get(NonStandardPeriodDate6Page).isDefined &&
+            userAnswers.get(NonStandardPeriodDate7Page).isDefined &&
+            userAnswers.get(NonStandardPeriodDate8Page).isDefined
+
+        if (hasCompletedDates) {
+          controllers.returnperiods.routes.CheckReturnPeriodsController
+            .onPageLoad()
+        } else {
+          controllers.returnperiods.routes.ChooseReturnPeriodsController
+            .onPageLoad(NormalMode)
+        }
 
       case Some(NonStandardReturnPeriodsOptions.KeepNonStandard) =>
         controllers.routes.ChangeRegistrationDetailsController

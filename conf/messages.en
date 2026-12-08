@@ -1491,6 +1491,11 @@ returnPeriods.locked.heading = You cannot make any further changes to your retur
 returnPeriods.locked.p1 = You are choosing to switch to standard return periods, so you are unable to make any more changes at this time.
 returnPeriods.locked.p2 = You must continue to the change registration details page to submit any changes.
 
+returnPeriods.nonStandard.completed.option.legend = What do you want to do with your return periods?
+returnPeriods.nonStandard.completed.p1 = You must continue to the change registration details page to submit any changes.
+returnPeriods.nonStandard.completed.keepNonStandardAndChangeDates = Change non-standard return periods and end dates
+returnPeriods.nonStandard.completed.keepNonStandard = Keep non-standard return periods and end dates
+returnPeriods.nonStandard.completed.switchToStandard.hint = This will remove all the end dates that you entered
 controllingBodyFaxNumber.title = What is the controlling body''s fax number?
 controllingBodyFaxNumber.heading = What is the controlling body''s fax number?
 controllingBodyFaxNumber.error.required = Enter the controlling body''s fax number
@@ -1881,3 +1886,5 @@ groupMemberBusinessName.error.required = Enter the group member’s business nam
 groupMemberBusinessName.error.length = The group member’s business name must be 160 characters or less
 groupMemberBusinessName.error.invalid = The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = What is the group member’s business name?
+
+
