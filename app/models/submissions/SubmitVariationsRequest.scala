@@ -22,6 +22,7 @@ import play.api.libs.json.{JsObject, Json, OWrites}
 final case class SubmitVariationsRequest(
   businessName: Option[SubmittedBusinessName] = None,
   tradingName: Option[SubmittedTradingName] = None,
+  businessAddress: Option[SubmittedBusinessAddress] = None,
   contactDetails: Option[SubmittedContactDetails] = None
 ) {
   // Each section's JSON at the key the backend reads.
@@ -29,6 +30,7 @@ final case class SubmitVariationsRequest(
   private[submissions] def sections: Seq[Option[JsObject]] = Seq(
     businessName.map(Json.toJsObject(_)),
     tradingName.map(Json.toJsObject(_)),
+    businessAddress.map(address => Json.obj("businessAddressSection" -> address)),
     contactDetails.map(details => Json.obj("businessContactDetailsSection" -> details))
   )
 

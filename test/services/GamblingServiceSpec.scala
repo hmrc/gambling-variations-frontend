@@ -20,7 +20,7 @@ import base.LoadedSectionDetails
 import connectors.GamblingConnector
 import models.BusinessType.{Corporatebody, Soleproprietor}
 import models.submissions.*
-import models.{ContactNumber, SoleProprietorName, UserAnswers}
+import models.{Address, ContactNumber, SoleProprietorName, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
@@ -29,6 +29,7 @@ import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import org.scalatestplus.mockito.MockitoSugar.mock
+import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage, BusinessUKAddrScreenerPage}
 import pages.businessname.*
 import pages.contactdetails.{BusinessContactDetailsSection, BusinessContactNumberPage, BusinessEmailAddressPage, BusinessFaxNumberPage}
 import play.api.libs.json.{JsObject, Json}
@@ -41,7 +42,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
   given ExecutionContext = ExecutionContext.global
   given HeaderCarrier = HeaderCarrier()
 
-  private val mgdRegNumber = "XTM00000000737"
+  private val mgdRegNum = "XTM00000000737"
 
   private val mockConnector = mock[GamblingConnector]
   private val service = new GamblingService(mockConnector)
@@ -55,7 +56,24 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
   )
 
   private def loadedBusinessName(data: JsObject = originalCompany): UserAnswers =
-    LoadedSectionDetails(mgdRegNumber, data, BusinessNameSection)
+    LoadedSectionDetails(mgdRegNum, data, BusinessNameSection)
+
+  // Business address
+  private val loadedUkAddress = Address("1 High Street", Some("Newcastle"), None, None, Some("NE1 1AA"), None)
+
+  private val loadedBusinessAddress: UserAnswers =
+    LoadedSectionDetails(
+      mgdRegNum,
+      Json.obj(
+        "businessAddressSection" -> Json.obj(
+          "mgdRegNum"                            -> mgdRegNum,
+          "businessAddressUk"                    -> loadedUkAddress,
+          "businessAddressIomOrCiFlag"           -> "false",
+          "businessAddressAdditionalInformation" -> "3rd floor"
+        )
+      ),
+      BusinessAddressSection
+    )
 
   // Contact details
   private val originalContactDetails: JsObject = Json.obj(
@@ -67,11 +85,11 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
   private val originalPhoneNumbers = Some(SubmittedContactNumber(Some("01111 1111"), Some("02222 2222")))
 
   private def loadedContactDetails(section: JsObject = originalContactDetails): UserAnswers =
-    LoadedSectionDetails(mgdRegNumber, Json.obj("businessContactDetailsSection" -> section), BusinessContactDetailsSection)
+    LoadedSectionDetails(mgdRegNum, Json.obj("businessContactDetailsSection" -> section), BusinessContactDetailsSection)
 
   private def submittedRequest(variations: SubmitVariationsRequest): Unit =
     verify(mockConnector)
-      .submitVariations(eqTo(mgdRegNumber), eqTo(variations))(using any[HeaderCarrier])
+      .submitVariations(eqTo(mgdRegNum), eqTo(variations))(using any[HeaderCarrier])
 
   private def nothingSubmitted(): Unit =
     verify(mockConnector, never()).submitVariations(any[String](), any[SubmitVariationsRequest]())(using any[HeaderCarrier]())
@@ -89,7 +107,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       "must submit the business name with the business type when it changes" in {
         val answers = loadedBusinessName().set(BusinessNamePage, "New Co Ltd").success.value
 
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
         submittedRequest(
           SubmitVariationsRequest(businessName = Some(SubmittedBusinessName(Corporatebody, businessName = Some("New Co Ltd"))))
         )
@@ -108,7 +126,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
           .success
           .value
 
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
         submittedRequest(SubmitVariationsRequest(businessName = Some(SubmittedBusinessName(Soleproprietor, soleProprietor = Some(changed)))))
       }
     }
@@ -118,14 +136,14 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       "must submit only the trading name when it was the only change" in {
         val answers = loadedBusinessName().set(TradingNamePage, "New Trading").success.value
 
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
         submittedRequest(SubmitVariationsRequest(tradingName = Some(SubmittedTradingName(Some("New Trading")))))
       }
 
       "must submit trading name as removed when the user has removed it" in {
         val answers = loadedBusinessName().remove(TradingNamePage).success.value
 
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
         submittedRequest(SubmitVariationsRequest(tradingName = Some(SubmittedTradingName(None))))
       }
 
@@ -138,7 +156,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
           .success
           .value
 
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
         submittedRequest(
           SubmitVariationsRequest(
             businessName = Some(SubmittedBusinessName(Corporatebody, None, Some("New Co Ltd"))),
@@ -156,14 +174,65 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
           .success
           .value
 
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe None
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
         nothingSubmitted()
       }
 
       "must not submit anything when the user chooses to keep the same trading name" in {
         val answers = loadedBusinessName().set(RemoveTradeNamePage, false).success.value
 
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe None
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+    }
+
+    "business address" - {
+
+      "must submit the whole section, when the address changed" in {
+        val newAddress = loadedUkAddress.copy(address1 = "2 Main Street")
+        val answers = loadedBusinessAddress
+          .set(BusinessUKAddrScreenerPage, true)
+          .success
+          .value
+          .set(BusinessAddressUkPage, newAddress)
+          .success
+          .value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(
+          SubmitVariationsRequest(businessAddress = Some(SubmittedBusinessAddress(Some(newAddress), None, Some("false"), Some("3rd floor"))))
+        )
+      }
+
+      "must submit only the non-UK address when the user switched from a UK address" in {
+        val nonUK = Address("Avenue des Champs-Elysees", Some("Paris"), None, None, None, Some("France"))
+        val answers = loadedBusinessAddress
+          .set(BusinessAddressNonUkPage, nonUK)
+          .success
+          .value
+          .remove(BusinessAddressUkPage)
+          .success
+          .value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(
+          SubmitVariationsRequest(businessAddress = Some(SubmittedBusinessAddress(None, Some(nonUK), Some("false"), Some("3rd floor"))))
+        )
+      }
+
+      "must leave out removed additional information" in {
+        val answers = loadedBusinessAddress.remove(BusinessAddressAdditionalInformationPage).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(
+          SubmitVariationsRequest(businessAddress = Some(SubmittedBusinessAddress(Some(loadedUkAddress), None, Some("false"), None)))
+        )
+      }
+
+      "must submit nothing when only the UK/non-UK screener pages have been answered" in {
+        val answers = loadedBusinessAddress.set(BusinessUKAddrScreenerPage, true).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
         nothingSubmitted()
       }
     }
@@ -171,7 +240,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
     "contact details" - {
 
       "must submit nothing when the contact details have not changed" in {
-        service.submitVariations(mgdRegNumber, loadedContactDetails()).futureValue mustBe None
+        service.submitVariations(mgdRegNum, loadedContactDetails()).futureValue mustBe None
         nothingSubmitted()
       }
 
@@ -179,7 +248,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
         val answers = loadedContactDetails().set(BusinessEmailAddressPage, "anothertest@hmrc.gov.uk").success.value
 
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
         submittedRequest(
           SubmitVariationsRequest(contactDetails =
             Some(
@@ -195,7 +264,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
       "must leave out a removed field" in {
         val answers = loadedContactDetails().remove(BusinessFaxNumberPage).success.value
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
 
         submittedRequest(
           SubmitVariationsRequest(contactDetails =
@@ -220,13 +289,13 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
           .success
           .value
 
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe None
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
         nothingSubmitted()
       }
 
       "must submit the phone number as entered, leaving out the mobile number the user has cleared" in {
         val answers = loadedContactDetails().set(BusinessContactNumberPage, ContactNumber(Some("01111 1111"), None)).success.value
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
 
         submittedRequest(
           SubmitVariationsRequest(contactDetails =
@@ -247,7 +316,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
           .success
           .value
 
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe Some(backendResponse)
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
 
         submittedRequest(
           SubmitVariationsRequest(contactDetails =
@@ -266,7 +335,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
         val answers = loadedContactDetails(Json.obj("businessFaxNumber" -> 2)).set(BusinessEmailAddressPage, "test@hmrc.gov.uk").success.value
 
-        service.submitVariations(mgdRegNumber, answers).futureValue mustBe None
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
         nothingSubmitted()
       }
     }
@@ -277,7 +346,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
       val answers = loadedContactDetails().set(BusinessEmailAddressPage, "changed@hmrc.gov.uk").success.value
 
-      service.submitVariations(mgdRegNumber, answers).failed.futureValue mustBe an[UpstreamErrorResponse]
+      service.submitVariations(mgdRegNum, answers).failed.futureValue mustBe an[UpstreamErrorResponse]
     }
   }
 }

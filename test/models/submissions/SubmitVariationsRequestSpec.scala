@@ -17,7 +17,7 @@
 package models.submissions
 
 import models.BusinessType.Corporatebody
-import models.{BusinessType, SoleProprietorName}
+import models.{Address, BusinessType, SoleProprietorName}
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import play.api.libs.json.Json.*
@@ -76,6 +76,28 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
         "businessNameSection" -> Json.obj(
           "businessName" -> "New Co Ltd",
           "tradingName"  -> "New Trading Name"
+        )
+      )
+    }
+
+    "write the business address under the businessAddressSection" in {
+      val submission = SubmitVariationsRequest(
+        businessAddress = Some(
+          SubmittedBusinessAddress(businessAddressUk =
+            Some(Address("1 High Street", Some("Long Benton"), Some("Newcastle"), Some("Tyneside"), Some("NE1 1AA"), None))
+          )
+        )
+      )
+
+      Json.toJson(submission) mustBe Json.obj(
+        "businessAddressSection" -> Json.obj(
+          "businessAddressUk" -> Json.obj(
+            "address1" -> "1 High Street",
+            "address2" -> "Long Benton",
+            "address3" -> "Newcastle",
+            "address4" -> "Tyneside",
+            "postcode" -> "NE1 1AA"
+          )
         )
       )
     }
@@ -152,6 +174,10 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
     "be false when trading name is set" in {
       SubmitVariationsRequest(tradingName = Some(SubmittedTradingName(None))).isEmpty mustBe false
+    }
+
+    "be false when business address is set" in {
+      SubmitVariationsRequest(businessAddress = Some(SubmittedBusinessAddress(None))).isEmpty mustBe false
     }
 
     "be false when contact details are set" in {
