@@ -1910,3 +1910,14 @@ groupMemberVatRegNumber.error.required = Enter the group member’s VAT registra
 groupMemberVatRegNumber.error.invalid.characters = The VAT registration number must only include numbers 0 to 9
 groupMemberVatRegNumber.error.length = The VAT registration number must be 9 characters
 groupMemberVatRegNumber.error.invalid = Enter a real VAT registration number
+
+groupMemberUtr.title = Tell us the group member’s Unique Taxpayer Reference
+groupMemberUtr.heading = Tell us the group member’s Unique Taxpayer Reference (UTR)
+groupMemberUtr.paragraph = You can find this in your Business Tax Account, the HMRC app or on tax returns and other documents from HMRC. It might be called ‘reference’, ‘UTR’ or ‘official use’.
+groupMemberUtr.linkText = Get more help to find your UTR (opens in new tab).
+groupMemberUtr.label = What is the Unique Taxpayer Reference?
+groupMemberUtr.hint = It must be 10 digits long, for example 1234567890
+groupMemberUtr.error.required = Enter the group member’s Unique Taxpayer Reference (UTR)
+groupMemberUtr.error.invalid.characters = The group member’s Unique Taxpayer Reference must only include numbers 0 to 9
+groupMemberUtr.error.length = The group member’s Unique Taxpayer Reference (UTR) must be 10 digits long
+groupMemberUtr.error.invalid = Enter a real Unique Taxpayer Reference (UTR)

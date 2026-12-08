@@ -793,3 +793,14 @@ partnerDetailsCompanyRegistrationNumber.error.invalid.characters = Mae’n rhaid
 partnerDetailsCompanyRegistrationNumber.error.invalid.format = Mae’n rhaid i rif cofrestru cwmni’r partner fod yn y fformat cywir
 partnerDetailsCompanyRegistrationNumber.p1 = Gallwch ddod o hyd i hyn drwy
 partnerDetailsCompanyRegistrationNumber.link = chwilio am y cwmni ar gofrestr Tŷ’r Cwmnïau (yn agor tab newydd)
+
+groupMemberUtr.title = cy: Tell us the group member’s Unique Taxpayer Reference
+groupMemberUtr.heading = cy: Tell us the group member’s Unique Taxpayer Reference (UTR)
+groupMemberUtr.paragraph = cy: You can find this in your Business Tax Account, the HMRC app or on tax returns and other documents from HMRC. It might be called ‘reference’, ‘UTR’ or ‘official use’.
+groupMemberUtr.linkText = cy: Get more help to find your UTR (opens in new tab).
+groupMemberUtr.label = cy: What is the Unique Taxpayer Reference?
+groupMemberUtr.hint = cy: It must be 10 digits long, for example 1234567890
+groupMemberUtr.error.required = cy: Enter the group member’s Unique Taxpayer Reference (UTR)
+groupMemberUtr.error.invalid.characters = cy: The group member’s Unique Taxpayer Reference must only include numbers 0 to 9
+groupMemberUtr.error.length = cy: The group member’s Unique Taxpayer Reference (UTR) must be 10 digits long
+groupMemberUtr.error.invalid = cy: Enter a real Unique Taxpayer Reference (UTR)

@@ -23,3 +23,9 @@ POST    /vat-registration-number/:index           controllers.groupmemberdetails
 
 GET     /change-vat-registration-number/:index    controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-vat-registration-number/:index    controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET     /unique-taxpayer-reference/:index           controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /unique-taxpayer-reference/:index           controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = CheckMode)

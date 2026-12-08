@@ -44,6 +44,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsVrnPage(_) =>
       _ => routes.PageNotFoundController.onPageLoad()
 
+    // TODO: Go to GR-VAT-SC in the add journey and to GR-CYA in the change journey.
+    case MemberDetailsUtrPage(_) =>
+      _ => Call("GET", "#")
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }
