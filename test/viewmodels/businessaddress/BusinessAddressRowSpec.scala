@@ -14,20 +14,21 @@
  * limitations under the License.
  */
 
-package viewmodels.checkAnswers.businessaddress
+package viewmodels.businessaddress
 
 import base.SpecBase
 import models.Address
 import pages.*
-import pages.businessaddress.*
+import pages.businessaddress.{BusinessAddressNonUkPage, BusinessAddressUkPage}
 import play.api.Application
 import play.api.i18n.Messages
 import play.api.test.FakeRequest
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
-import viewmodels.govuk.all.{KeyViewModel, SummaryListRowViewModel, ValueViewModel}
+import viewmodels.businessaddress.BusinessAddressRow
 
-class HasUkPostcodeRowSpec extends SpecBase {
+class BusinessAddressRowSpec extends SpecBase {
 
   trait Setup {
     val app: Application = applicationBuilder().build()
@@ -36,31 +37,36 @@ class HasUkPostcodeRowSpec extends SpecBase {
       app.injector
         .instanceOf[play.api.i18n.MessagesApi]
         .preferred(request)
-    val emptySummaryList: SummaryListRow = SummaryListRowViewModel(
-      KeyViewModel(Text("")),
-      ValueViewModel(Text(""))
-    )
   }
 
-  "HasUkPostcodeRow" - {
+  "BusinessAddressRow" - {
 
-    "must render summary list row with correct data" in new Setup {
+    "must render uk address without country and with postcode" in new Setup {
       private val addressUa: Address = Address("address1", Some("address2"), Some("address3"), Some("address4"), Some("postcode"), Some("country"))
 
       private val ua = emptyUserAnswers
         .set(BusinessAddressUkPage, addressUa)
         .success
         .value
-        .set(BusinessUKAddrScreenerPage, true)
+
+      private val result: SummaryListRow = BusinessAddressRow(ua).toRow
+
+      result.key.content mustEqual Text(messages("checkBusinessAddress.label.address"))
+      result.value.content mustEqual HtmlContent("address1<br>address2<br>address3<br>address4<br>postcode")
+    }
+
+    "must render non uk address without postcode and with country" in new Setup {
+      private val addressUa: Address = Address("address1", Some("address2"), Some("address3"), Some("address4"), Some("postcode"), Some("country"))
+
+      private val ua = emptyUserAnswers
+        .set(BusinessAddressNonUkPage, addressUa)
         .success
         .value
 
-      private val result: SummaryListRow = HasUkPostcodeRow.from(ua).getOrElse(emptySummaryList)
-      private val route: String = controllers.businessaddress.routes.BusinessUKAddrScreenerController.onPageLoad().url
+      private val result: SummaryListRow = BusinessAddressRow(ua).toRow
 
-      result.key.content mustEqual Text(messages("checkBusinessAddress.question.ukPostcode"))
-      result.value.content mustEqual Text(messages("site.yes"))
-      result.actions.get.items.head.href mustEqual route
+      result.key.content mustEqual Text(messages("checkBusinessAddress.label.address"))
+      result.value.content mustEqual HtmlContent(s"address1<br>address2<br>address3<br>address4<br>country")
     }
   }
 }
