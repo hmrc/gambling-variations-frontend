@@ -33,6 +33,8 @@ class GroupMemberDetailsNavigator @Inject() () {
 
     // TODO: Go to GR-UTR-SC in the add journey and to GR-CYA in the change journey.
     case MemberDetailsCrnPage(_) =>
+    // TODO: Go to GR-IN in the add journey and back to GR-CYA in the change journey, when those screens exist.
+    case MemberDetailsDateOfJoiningPage(_) =>
       _ => Call("GET", "#")
     // TODO: Yes goes to GR-VAT. No goes to the group member address screen in the add journey and to GR-CYA in the change journey.
     case GroupMemberVatScreenerPage(_) =>
