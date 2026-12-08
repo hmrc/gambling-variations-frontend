@@ -1872,3 +1872,21 @@ groupRegistrationCancellationLocked.heading = This registration has already been
 groupRegistrationCancellationLocked.caption = Cancel group registration
 groupRegistrationCancellationLocked.p1 = You cannot submit a new cancellation request for this group.
 groupRegistrationCancellationLocked.link = Return to your manage your Machine Games Duty
+
+groupMemberBusinessName.title = What is the group member’s business name?
+groupMemberBusinessName.heading = What is the group member’s business name?
+groupMemberBusinessName.checkYourAnswersLabel = What is the group member’s business name?
+groupMemberBusinessName.hint = The controlling body’s trading name should not include ’Ltd’, ’Limited’, ’PLC’ or ’LLP’. These terms are legally protected, which could cause investigation and delays.
+groupMemberBusinessName.error.required = Enter the group member’s business name
+groupMemberBusinessName.error.length = The group member’s business name must be 160 characters or less
+groupMemberBusinessName.error.invalid = The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
+groupMemberBusinessName.change.hidden = What is the group member’s business name?
+
+groupMemberVatRegNumber.title = What is the group member’s VAT registration number?
+groupMemberVatRegNumber.heading = What is the group member’s VAT registration number?
+groupMemberVatRegNumber.paragraph = You can find it on their VAT registration certificate.
+groupMemberVatRegNumber.hint = It must be 9 digits long, for example 123456789
+groupMemberVatRegNumber.error.required = Enter the group member’s VAT registration number
+groupMemberVatRegNumber.error.invalid.characters = The VAT registration number must only include numbers 0 to 9
+groupMemberVatRegNumber.error.length = The VAT registration number must be 9 characters
+groupMemberVatRegNumber.error.invalid = Enter a real VAT registration number

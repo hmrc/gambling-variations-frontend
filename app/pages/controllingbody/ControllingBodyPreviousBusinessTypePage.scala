@@ -24,7 +24,7 @@ import play.api.libs.json.JsPath
 // tell a change of type from a first-time setup.
 case object ControllingBodyPreviousBusinessTypePage extends FlagPage[BusinessType] {
 
-  override def path: JsPath = JsPath \ "controllingBodyDetails" \ toString
+  override def path: JsPath = ControllingBodySection.path \ toString
 
   override def toString: String = "previousTypeOfControllingBody"
 }

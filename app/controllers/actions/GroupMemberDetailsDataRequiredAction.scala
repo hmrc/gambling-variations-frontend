@@ -22,6 +22,7 @@ import models.groupmemberdetails.MemberDetails
 import models.licencespremises.Premises
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{Address, ContactNumber, UserAnswers}
+import pages.BusinessNumberOrIndex
 import pages.groupmemberdetails.*
 import play.api.Logging
 import play.api.mvc.Results.Redirect
@@ -33,12 +34,13 @@ import uk.gov.hmrc.play.http.HeaderCarrierConverter
 import java.time.{Clock, Instant}
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
-import scala.util.Try
 import scala.util.control.NonFatal
+import scala.util.{Failure, Success, Try}
 
-// Loads the details of one member of the group, the first time a screen of the member is opened. The backend returns
-// one member per call, so the loader is built for the member's business partner number, which the screen has from its
-// route.
+// Provides the member details required by the group member journey.
+// For existing group members, details are loaded from the backend on first access and cached in UserAnswers to avoid repeated API calls.
+// For newly added group members, identified by their numeric index, no backend call is made. The journey uses the answers already stored in the session,
+// or creates a new UserAnswers instance if none exists.
 class GroupMemberDetailsDataRequiredActionImpl @Inject() (
   val sessionRepository: SessionRepository,
   val gamblingConnector: GamblingConnector,
@@ -47,57 +49,103 @@ class GroupMemberDetailsDataRequiredActionImpl @Inject() (
     extends GroupMemberDetailsDataRequiredAction
     with Logging {
 
-  override def apply(businessPartnerNumber: String): ActionRefiner[OptionalDataRequest, DataRequest] =
+  override def apply(businessNumberOrIndex: BusinessNumberOrIndex): ActionRefiner[OptionalDataRequest, DataRequest] =
     new ActionRefiner[OptionalDataRequest, DataRequest] {
       override protected def executionContext: ExecutionContext = GroupMemberDetailsDataRequiredActionImpl.this.executionContext
 
-      override protected def refine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] =
-        load(businessPartnerNumber, request)
+      override protected def refine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = {
+        businessNumberOrIndex match {
+          case _: Int =>
+            // New group member: initialise UserAnswers without calling the backend
+            loadNewMember(request)
+
+          case businessPartnerNumber: String =>
+            // Existing group member: load details from backend
+            load(businessPartnerNumber, request)
+        }
+      }
     }
 
   private[actions] def load[A](businessPartnerNumber: String, request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = {
-    val section = GroupMemberDetailsSection(businessPartnerNumber)
+    val loadedSection = GroupMemberDetailsSection(businessPartnerNumber)
     request.userAnswers match {
-      case Some(userAnswers) if userAnswers.isLoaded(section) =>
-        logger.info(s"Member Details already loaded for id ${userAnswers.id}")
+      case Some(userAnswers) if userAnswers.isLoaded(loadedSection) =>
+        logger.info(s"Member details already loaded for $businessPartnerNumber")
         Future.successful(Right(DataRequest(request.request, request.mgdRegNum, userAnswers)))
 
       case optionalAnswers =>
-        logger.info(s"Loading Member Details for id ${request.mgdRegNum}")
+        logger.info(s"Loading member details for $businessPartnerNumber")
         given HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
         val answers = optionalAnswers.getOrElse(UserAnswers(request.mgdRegNum))
-        saveUserAnswersToSession(section, answers, request)
+        saveUserAnswersToSession(businessPartnerNumber, loadedSection, answers, request)
     }
   }
 
-  private def saveUserAnswersToSession[A](section: GroupMemberDetailsSection, answers: UserAnswers, request: OptionalDataRequest[A])(using
-    HeaderCarrier
-  ): Future[Either[Result, DataRequest[A]]] =
-    gamblingConnector.getMemberDetails(answers.id, section.businessPartnerNumber) flatMap { memberDetails =>
+  private[actions] def loadNewMember[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] =
+    request.userAnswers match {
+      case Some(userAnswers) =>
+        Future.successful(Right(DataRequest(request.request, request.mgdRegNum, userAnswers)))
 
-      setMemberDetails(section, memberDetails, answers) map { updatedAnswers =>
-        logger.info("User Answers updated with Member Details. Saving User Answers")
-        sessionRepository.set(updatedAnswers) map {
+      case None =>
+        val answers = UserAnswers(request.mgdRegNum)
+
+        sessionRepository.set(answers).map {
           case true =>
             logger.info("User Answers saved.")
-            Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))
+            Right(DataRequest(request.request, request.mgdRegNum, answers))
           case false =>
             logger.info("User Answers failed.")
             Left(Redirect(routes.SystemErrorController.onPageLoad()))
         }
-      } getOrElse Future.successful(Left(Redirect(routes.SystemErrorController.onPageLoad())))
-
-    } recover { case NonFatal(e) =>
-      logger.warn(s"Unable to populate User Answers with Member Details for id ${request.mgdRegNum}", e)
-      Left(Redirect(routes.SystemErrorController.onPageLoad()))
     }
+
+  private def saveUserAnswersToSession[A](businessPartnerNumber: String,
+                                          loadedSection: GroupMemberDetailsSection,
+                                          answers: UserAnswers,
+                                          request: OptionalDataRequest[A]
+                                         )(using HeaderCarrier): Future[Either[Result, DataRequest[A]]] = {
+
+    gamblingConnector
+      .getMemberDetails(answers.id, businessPartnerNumber)
+      .flatMap { memberDetails =>
+
+        setMemberDetails(businessPartnerNumber, loadedSection, memberDetails, answers) match {
+          case Success(updatedAnswers) =>
+            logger.info(s"Saving member details for $businessPartnerNumber")
+
+            sessionRepository.set(updatedAnswers).map {
+              case true =>
+                logger.info(s"Member details saved for $businessPartnerNumber")
+                Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))
+
+              case false =>
+                logger.error(s"Unable to save member details for $businessPartnerNumber")
+                Left(Redirect(routes.SystemErrorController.onPageLoad()))
+            }
+
+          case Failure(exception) =>
+            logger.error(s"Unable to map member details for $businessPartnerNumber", exception)
+
+            Future.successful(
+              Left(Redirect(routes.SystemErrorController.onPageLoad()))
+            )
+        }
+      }
+      .recover { case NonFatal(e) =>
+        logger.warn(s"Unable to populate member details for $businessPartnerNumber", e)
+        Left(Redirect(routes.SystemErrorController.onPageLoad()))
+      }
+  }
 
   // Every item the backend returns is carried into the original answers, also those no screen shows yet, so that none
   // of them looks removed when the member is submitted. A response with no member data still marks the member loaded.
-  private def setMemberDetails(section: GroupMemberDetailsSection, memberDetails: MemberDetails, answers: UserAnswers): Try[UserAnswers] = {
-    logger.info("Setting User Answers for Member Details")
-    val loadedAnswers = answers.withSectionLoaded(section, Instant.now(clock))
-    val businessPartnerNumber = section.businessPartnerNumber
+  private def setMemberDetails(businessPartnerNumber: String,
+                               loadedSection: GroupMemberDetailsSection,
+                               memberDetails: MemberDetails,
+                               answers: UserAnswers
+                              ): Try[UserAnswers] = {
+    logger.info(s"Setting member details for $businessPartnerNumber")
+    val loadedAnswers = answers.withSectionLoaded(loadedSection, Instant.now(clock))
     for {
       updatedAnswers <- setEntity(businessPartnerNumber, memberDetails, loadedAnswers)
       updatedAnswers <- setContact(businessPartnerNumber, memberDetails, updatedAnswers)
@@ -193,7 +241,7 @@ class GroupMemberDetailsDataRequiredActionImpl @Inject() (
   }
 }
 
-// The loader of one member's details, built for the member's business partner number
+// Loads the details for a group member, whether an existing member identified by their business partner number or a newly added member identified by their index.
 trait GroupMemberDetailsDataRequiredAction {
-  def apply(businessPartnerNumber: String): ActionRefiner[OptionalDataRequest, DataRequest]
+  def apply(businessNumberOrIndex: BusinessNumberOrIndex): ActionRefiner[OptionalDataRequest, DataRequest]
 }

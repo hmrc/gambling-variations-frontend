@@ -42,10 +42,10 @@ class ControllingBodyNINumberControllerSpec extends SpecBase with MockitoSugar {
   val form = formProvider()
 
   val noAnswers =
-    UserAnswers(
-      userAnswersId,
-      Json.obj("controllingBodyDetails" -> Json.obj("mgdRegNum" -> userAnswersId))
-    ).set(ControllingBodyBusinessTypePage, BusinessType.Soleproprietor).success.value
+    LoadedControllingBody(userAnswersId, Json.obj("controllingBodyDetails" -> Json.obj()))
+      .set(ControllingBodyBusinessTypePage, BusinessType.Soleproprietor)
+      .success
+      .value
 
   lazy val niNumRoute: String =
     controllers.controllingbody.routes.ControllingBodyNINumberController.onPageLoad().url
