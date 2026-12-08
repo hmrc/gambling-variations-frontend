@@ -24,7 +24,7 @@ import models.{OriginalAnswers, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
-import pages.groupmemberdetails.{ExistingMemberDetailsSection, MemberDetailsBusinessNamePage}
+import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsBusinessNamePage}
 import play.api.http.Status.INTERNAL_SERVER_ERROR
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.Results.*
@@ -47,7 +47,7 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
     def callNewMember[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = loadNewMember(request)
   }
 
-  private val section = ExistingMemberDetailsSection(businessPartnerNumber)
+  private val section = GroupMemberDetailsSection(businessPartnerNumber)
 
   "GroupMemberDetails DataRequiredAction" - {
 
@@ -161,7 +161,7 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
         when(gamblingConnector.getMemberDetails(any(), any())(any())) thenReturn Future(memberDetails)
         val action = new Harness(sessionRepository, gamblingConnector)
 
-        val otherSection = ExistingMemberDetailsSection("0200053091")
+        val otherSection = GroupMemberDetailsSection("0200053091")
         val otherData = Json.obj(
           "faxNumber"                 -> "01632 960001",
           "groupMemberDetailsSection" -> Json.obj("0200053091" -> Json.obj("businessName" -> "Other Member Ltd"))
@@ -203,7 +203,7 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
         result.map { req =>
           req.userAnswers.get(MemberDetailsBusinessNamePage(businessPartnerNumber)) mustBe Some("Renamed Ltd")
           req.userAnswers.hasChanges(section) mustBe true
-          req.userAnswers.isLoaded(ExistingMemberDetailsSection("0200053091")) mustBe true
+          req.userAnswers.isLoaded(GroupMemberDetailsSection("0200053091")) mustBe true
         }
       }
 
