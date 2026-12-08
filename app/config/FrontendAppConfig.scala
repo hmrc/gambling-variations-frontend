@@ -30,7 +30,7 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   private val contactFormServiceIdentifier = "gambling-variations-frontend"
 
   lazy val addressLookupFrontendBaseUrl: String =
-    configuration.get[Service]("microservice.services.address-lookup-frontend").baseUrl
+    configuration.get[Service]("microservice.services.compatible-address-lookup-frontend").baseUrl
 
   lazy val addressLookupHomeNavHref: String =
     configuration.get[String]("address-lookup.home-nav-href")
