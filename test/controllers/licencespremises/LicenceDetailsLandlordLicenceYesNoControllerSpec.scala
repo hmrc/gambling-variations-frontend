@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.LicenceDetailsLandlordLicenceYesNoFormProvider
-import models.{NormalMode, UserAnswers}
+import models.{ChangeRegistrationJourney, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
@@ -39,7 +39,7 @@ import scala.concurrent.Future
 class LicenceDetailsLandlordLicenceYesNoControllerSpec extends SpecBase with MockitoSugar {
 
   val formProvider = new LicenceDetailsLandlordLicenceYesNoFormProvider()
-  val form: Form[Boolean] = formProvider()
+  val form: Form[Boolean] = formProvider(ChangeRegistrationJourney)
 
   lazy val onwardRoute: Call = Call("GET", "/foo")
 
@@ -65,7 +65,9 @@ class LicenceDetailsLandlordLicenceYesNoControllerSpec extends SpecBase with Moc
           val view = application.injector.instanceOf[LicenceDetailsLandlordLicenceYesNoView]
 
           status(result) mustBe OK
-          contentAsString(result) mustBe view(form.fill(false), NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustBe view(form.fill(false), ChangeRegistrationJourney, NormalMode, Call("GET", "/"))(request,
+                                                                                                                         messages(application)
+                                                                                                                        ).toString
         }
       }
 
@@ -86,7 +88,9 @@ class LicenceDetailsLandlordLicenceYesNoControllerSpec extends SpecBase with Moc
           val result = route(application, request).value
 
           status(result) mustBe OK
-          contentAsString(result) mustBe view(form.fill(true), NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustBe view(form.fill(true), ChangeRegistrationJourney, NormalMode, Call("GET", "/"))(request,
+                                                                                                                        messages(application)
+                                                                                                                       ).toString
         }
       }
 
@@ -107,7 +111,9 @@ class LicenceDetailsLandlordLicenceYesNoControllerSpec extends SpecBase with Moc
           val result = route(application, request).value
 
           status(result) mustBe OK
-          contentAsString(result) mustBe view(form.fill(false), NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustBe view(form.fill(false), ChangeRegistrationJourney, NormalMode, Call("GET", "/"))(request,
+                                                                                                                         messages(application)
+                                                                                                                        ).toString
         }
       }
 
@@ -292,7 +298,9 @@ class LicenceDetailsLandlordLicenceYesNoControllerSpec extends SpecBase with Moc
           val result = route(application, request).value
 
           status(result) mustBe BAD_REQUEST
-          contentAsString(result) mustBe view(boundForm, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustBe view(boundForm, ChangeRegistrationJourney, NormalMode, Call("GET", "/"))(request,
+                                                                                                                  messages(application)
+                                                                                                                 ).toString
           verify(mockSessionRepository, never()).set(any())
         }
       }
