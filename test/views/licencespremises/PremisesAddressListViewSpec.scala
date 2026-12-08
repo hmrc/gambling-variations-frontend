@@ -22,7 +22,7 @@ import models.{NormalMode, UserAnswers}
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.scalatest.matchers.must.Matchers.*
-import pages.licencespremises.PremisesDetailsPage
+import pages.licencespremises.PremisesPage
 import play.api.i18n.Messages
 import play.api.libs.json.{JsArray, Json}
 import play.api.test.FakeRequest
@@ -85,17 +85,14 @@ class PremisesAddressListViewSpec extends SpecBase {
         "licencesPremisesSection" -> Json.obj(
           "mgdRegNum" -> "XGM000001761",
           "premisesDetails" -> Json.obj(
-            "totalRows" -> 1000,
             "premises" -> Json
               .toJson(
                 Seq.fill(100)(
                   Json.obj(
-                    "mgdRegNumber" -> "XGM000001761",
-                    "address1"     -> "123 Road",
-                    "address2"     -> "Avenue",
-                    "address3"     -> "London",
-                    "postcode"     -> "E8 1EA",
-                    "systemDate"   -> LocalDate.now()
+                    "address1" -> "123 Road",
+                    "address2" -> "Avenue",
+                    "address3" -> "London",
+                    "postcode" -> "E8 1EA"
                   )
                 )
               )
@@ -108,8 +105,8 @@ class PremisesAddressListViewSpec extends SpecBase {
     private val form = formProvider()
     private val formWithErrors = form.bind(Map.empty[String, String])
 
-    private val addressList = userAnswers.get(PremisesDetailsPage).fold(Seq.empty)(list => list.premises)
-    private val addressListOneHundred = oneHundredUserAnswers.get(PremisesDetailsPage).fold(Seq.empty)(list => list.premises)
+    private val addressList = userAnswers.get(PremisesPage).fold(Seq.empty)(list => list.premises)
+    private val addressListOneHundred = oneHundredUserAnswers.get(PremisesPage).fold(Seq.empty)(list => list.premises)
 
     private val maxPremises = 100
 

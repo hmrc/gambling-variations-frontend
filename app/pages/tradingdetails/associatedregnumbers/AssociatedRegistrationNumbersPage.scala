@@ -17,11 +17,12 @@
 package pages.tradingdetails.associatedregnumbers
 
 import pages.QuestionPage
+import pages.tradingdetails.TradingDetailsSection
 import play.api.libs.json.JsPath
 
 case object AssociatedRegistrationNumbersPage extends QuestionPage[Seq[String]] {
 
-  override def path: JsPath = JsPath \ "mgdTradeDetailsSection" \ "associatedRegNumbersSection" \ toString
+  override def path: JsPath = TradingDetailsSection.path \ "associatedRegNumbersSection" \ toString
 
   override def toString: String = "associatedRegistrationNumbers"
 }

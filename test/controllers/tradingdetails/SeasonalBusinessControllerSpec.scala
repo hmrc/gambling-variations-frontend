@@ -17,6 +17,7 @@
 package controllers.tradingdetails
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import controllers.routes
 import forms.tradingdetails.SeasonalBusinessFormProvider
 import models.{NormalMode, UserAnswers}
@@ -45,7 +46,7 @@ class SeasonalBusinessControllerSpec extends SpecBase with MockitoSugar {
   lazy val seasonalBusinessRoute = controllers.tradingdetails.routes.SeasonalBusinessController.onPageLoad().url
 
   private val baseUserAnswers =
-    UserAnswers(userAnswersId).set(MgdTradeDetailsSectionPage, mgdRegNum).success.value
+    UserAnswers(userAnswersId).set(MgdTradeDetailsSectionPage, mgdRegNum).success.value.withTradingDetailsSectionLoaded
 
   "SeasonalBusiness Controller" - {
 

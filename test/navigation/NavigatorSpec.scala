@@ -60,9 +60,9 @@ class NavigatorSpec extends SpecBase {
           routes.PageNotFoundController.onPageLoad()
       }
 
-      "should route DeclarationPage to the confirmation page (not available yet)" in {
+      "should route DeclarationPage to the confirmation page" in {
         navigator.nextPage(DeclarationPage, NormalMode, emptyAnswers) mustBe
-          controllers.routes.PageNotFoundController.onPageLoad()
+          controllers.routes.ChangesSubmittedController.onPageLoad()
       }
 
       "should route TradingNamePage to CheckBusinessName" in {
@@ -237,7 +237,7 @@ class NavigatorSpec extends SpecBase {
       }
 
       "should route a licence change to PremisesNotCoveredYesNoController when the premises not covered question is in scope and unanswered" in {
-        val inScope = emptyAnswers.set(LicenceHeldByLandlordPage, "1").success.value
+        val inScope = emptyAnswers.set(LicenceHeldByLandlordPage, true).success.value
 
         Seq(LicenceNumberPage, LicenceHeldByLandlordPage, OtherLicencesAndPermitsGBPage, OtherLicencesAndPermitsNIPage).foreach { page =>
           navigator.nextPage(page, NormalMode, inScope) mustBe
@@ -247,10 +247,10 @@ class NavigatorSpec extends SpecBase {
 
       "should route a licence change to CheckLicencesAndPremisesController when the premises not covered question has been answered" in {
         val answered = emptyAnswers
-          .set(LicenceHeldByLandlordPage, "1")
+          .set(LicenceHeldByLandlordPage, true)
           .success
           .value
-          .set(LicencePremisesNotCoveredPage, "0")
+          .set(LicencePremisesNotCoveredPage, false)
           .success
           .value
 
@@ -259,7 +259,7 @@ class NavigatorSpec extends SpecBase {
       }
 
       "should route a licence change to CheckLicencesAndPremisesController when the premises not covered question is out of scope" in {
-        val outOfScope = emptyAnswers.set(LicenceHeldByLandlordPage, "0").success.value
+        val outOfScope = emptyAnswers.set(LicenceHeldByLandlordPage, false).success.value
 
         navigator.nextPage(LicenceHeldByLandlordPage, NormalMode, outOfScope) mustBe
           controllers.licencespremises.routes.CheckLicencesAndPremisesController.onPageLoad()
@@ -295,6 +295,199 @@ class NavigatorSpec extends SpecBase {
           controllers.licencespremises.routes.CheckLicencesAndPremisesController.onPageLoad()
       }
 
+      "return period navigation" - {
+
+        "should route NonStandardReturnPeriodsPage to ChooseReturnPeriods when SwitchToStandard is selected" in {
+          val answers =
+            emptyAnswers
+              .set(
+                NonStandardReturnPeriodsPage,
+                NonStandardReturnPeriodsOptions.SwitchToStandard
+              )
+              .success
+              .value
+
+          navigator.nextPage(NonStandardReturnPeriodsPage, NormalMode, answers) mustBe
+            controllers.routes.ChangeRegistrationDetailsController
+              .onPageLoad()
+        }
+
+        "should route NonStandardReturnPeriodsPage to the first non-standard period date when KeepNonStandardAndChangeDates is selected" in {
+          val answers =
+            emptyAnswers
+              .set(
+                NonStandardReturnPeriodsPage,
+                NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates
+              )
+              .success
+              .value
+
+          navigator.nextPage(NonStandardReturnPeriodsPage, NormalMode, answers) mustBe
+            controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+              .onPageLoad(1, NormalMode)
+        }
+
+        "should route NonStandardReturnPeriodsPage to ChangeRegistrationDetails when KeepNonStandard is selected" in {
+          val answers =
+            emptyAnswers
+              .set(
+                NonStandardReturnPeriodsPage,
+                NonStandardReturnPeriodsOptions.KeepNonStandard
+              )
+              .success
+              .value
+
+          navigator.nextPage(NonStandardReturnPeriodsPage, NormalMode, answers) mustBe
+            routes.ChangeRegistrationDetailsController.onPageLoad()
+        }
+
+        "should route NonStandardReturnPeriodsPage to SystemError when unanswered" in {
+          navigator.nextPage(
+            NonStandardReturnPeriodsPage,
+            NormalMode,
+            emptyAnswers
+          ) mustBe
+            routes.SystemErrorController.onPageLoad()
+        }
+
+        "should route ChooseReturnPeriodsPage to the first non-standard period date page" in {
+          navigator.nextPage(ChooseReturnPeriodsPage, NormalMode, emptyAnswers) mustBe
+            controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+              .onPageLoad(1, NormalMode)
+        }
+
+        "should route NonStandardPeriodDate1Page to the second non-standard period date page" in {
+          navigator.nextPage(NonStandardPeriodDate1Page, NormalMode, emptyAnswers) mustBe
+            controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+              .onPageLoad(2, NormalMode)
+        }
+
+        "should route NonStandardPeriodDate2Page to the third non-standard period date page" in {
+          navigator.nextPage(NonStandardPeriodDate2Page, NormalMode, emptyAnswers) mustBe
+            controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+              .onPageLoad(3, NormalMode)
+        }
+
+        "should route NonStandardPeriodDate3Page to the fourth non-standard period date page" in {
+          navigator.nextPage(NonStandardPeriodDate3Page, NormalMode, emptyAnswers) mustBe
+            controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+              .onPageLoad(4, NormalMode)
+        }
+
+        "should route NonStandardPeriodDate4Page to the fifth non-standard period date page" in {
+          navigator.nextPage(NonStandardPeriodDate4Page, NormalMode, emptyAnswers) mustBe
+            controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+              .onPageLoad(5, NormalMode)
+        }
+
+        "should route NonStandardPeriodDate5Page to the sixth non-standard period date page" in {
+          navigator.nextPage(NonStandardPeriodDate5Page, NormalMode, emptyAnswers) mustBe
+            controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+              .onPageLoad(6, NormalMode)
+        }
+
+        "should route NonStandardPeriodDate6Page to the seventh non-standard period date page" in {
+          navigator.nextPage(NonStandardPeriodDate6Page, NormalMode, emptyAnswers) mustBe
+            controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+              .onPageLoad(7, NormalMode)
+        }
+
+        "should route NonStandardPeriodDate7Page to the eighth non-standard period date page" in {
+          navigator.nextPage(NonStandardPeriodDate7Page, NormalMode, emptyAnswers) mustBe
+            controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+              .onPageLoad(8, NormalMode)
+        }
+
+        "should route NonStandardPeriodDate8Page to CheckReturnPeriods" in {
+          navigator.nextPage(NonStandardPeriodDate8Page, NormalMode, emptyAnswers) mustBe
+            controllers.returnperiods.routes.CheckReturnPeriodsController
+              .onPageLoad()
+        }
+
+        "cancellation navigation" - {
+          "should route CancelRegistrationDatePage to ReasonForCancellation if is part of a group" in {
+            val answers =
+              emptyAnswers.set(GroupMemberPage, false).success.value
+
+            navigator.nextPage(CancelRegistrationDatePage, NormalMode, answers) mustBe
+              controllers.cancellation.routes.ReasonForCancellationController
+                .onPageLoad()
+          }
+          "should route CancelRegistrationDatePage to CheckRegistrationCancellationDetailsController if is part of a group" in {
+            val answers =
+              emptyAnswers.set(GroupMemberPage, true).success.value
+
+            navigator.nextPage(CancelRegistrationDatePage, NormalMode, answers) mustBe
+              controllers.cancellation.routes.CheckRegistrationCancellationDetailsController
+                .onPageLoadGroup()
+          }
+
+          "should route ReasonForCancellationPage to group registration number when the business is part of a group" in {
+            val answers =
+              emptyAnswers
+                .set(
+                  ReasonForCancellationPage,
+                  ReasonForCancellation.BusinessIsPartOfTheGroup
+                )
+                .success
+                .value
+
+            navigator.nextPage(ReasonForCancellationPage, NormalMode, answers) mustBe
+              controllers.cancellation.routes.ChangeGroupRegistrationNumberController
+                .onPageLoad()
+          }
+
+          "should route ReasonForCancellationPage to cancellation check answers for any other reason" in {
+            val answers =
+              emptyAnswers
+                .set(
+                  ReasonForCancellationPage,
+                  ReasonForCancellation.NoLongerNeedToBeRegistered
+                )
+                .success
+                .value
+
+            navigator.nextPage(ReasonForCancellationPage, NormalMode, answers) mustBe
+              controllers.cancellation.routes.CheckRegistrationCancellationDetailsController
+                .onPageLoad()
+          }
+
+          "should route ReasonForCancellationPage to SystemError when unanswered" in {
+            navigator.nextPage(ReasonForCancellationPage, NormalMode, emptyAnswers) mustBe
+              routes.SystemErrorController.onPageLoad()
+          }
+
+          "should route ChangeGroupRegistrationNumberPage to cancellation check answers" in {
+            navigator.nextPage(
+              ChangeGroupRegistrationNumberPage,
+              NormalMode,
+              emptyAnswers
+            ) mustBe
+              controllers.cancellation.routes.CheckRegistrationCancellationDetailsController
+                .onPageLoad()
+          }
+
+          "should route CancelRegistrationDatePage to group cancellation check answers in NormalMode" in {
+            val answers = emptyAnswers.set(GroupMemberPage, true).success.value
+
+            navigator.nextPage(CancelRegistrationDatePage, NormalMode, answers) mustBe
+              controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup()
+          }
+
+          "should route RegistrationCancellationDeclarationPage to non-group confirmation when not a group member" in {
+            val userAnswers = emptyAnswers.set(GroupMemberPage, false).success.value
+            navigator.nextPage(RegistrationCancellationDeclarationPage, NormalMode, userAnswers) mustBe
+              controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
+          }
+
+          "should route RegistrationCancellationDeclarationPage to group confirmation when a group member" in {
+            val userAnswers = emptyAnswers.set(GroupMemberPage, true).success.value
+            navigator.nextPage(RegistrationCancellationDeclarationPage, NormalMode, userAnswers) mustBe
+              controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoadGroup()
+          }
+        }
+      }
+
     }
 
     "in Check mode" - {
@@ -312,7 +505,7 @@ class NavigatorSpec extends SpecBase {
               .set(ControllingBodyBusinessTypePage, Corporatebody)
               .success
               .value
-              .set(ControllingBodyIsUkIncorporatedPage, "1")
+              .set(ControllingBodyIsUkIncorporatedPage, true)
               .success
               .value
 
@@ -482,7 +675,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(CorrespondenceUKAddrScreenerPage, NormalMode, answers) mustBe
-          routes.AddressLookupController.initialise()
+          controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
       }
 
       "should route CorrespondenceUKAddrScreenerPage to CorrespondenceNonUKAddress when answer is false" in {
@@ -648,7 +841,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(CorrespondenceChangeAddrScreenerPage, NormalMode, answers) mustBe
-          routes.AddressLookupController.initialise()
+          controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
       }
 
       "should route CorrespondenceChangeAddrScreenerPage to CorrespondenceUKAddress when editing a UK address" in {
@@ -683,7 +876,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(CorrespondenceChangeAddrScreenerPage, NormalMode, answers) mustBe
-          routes.AddressLookupController.initialise()
+          controllers.correspondencedetails.routes.CorrespondenceAddressLookupController.initialise()
       }
 
       "should route CorrespondenceChangeAddrScreenerPage to CorrespondenceNonUKAddress when editing a non-UK address" in {
@@ -1152,7 +1345,7 @@ class NavigatorSpec extends SpecBase {
                 .setIfDefined(ControllingBodyBusinessTypePage, businessType)
                 .success
                 .value
-                .set(ControllingBodyIsUkIncorporatedPage, "1")
+                .set(ControllingBodyIsUkIncorporatedPage, true)
                 .success
                 .value
 
@@ -1162,8 +1355,8 @@ class NavigatorSpec extends SpecBase {
           }
 
         Seq(
-          "1" -> controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad(),
-          "0" -> controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
+          true  -> controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad(),
+          false -> controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
         ).foreach { case (answer, destination) =>
           s"should route a corporate body's UK incorporation answer $answer to ${destination.url}" in {
             val answers = emptyAnswers
@@ -1185,25 +1378,12 @@ class NavigatorSpec extends SpecBase {
             routes.SystemErrorController.onPageLoad()
         }
 
-        "should route to SystemError when the UK incorporation answer is invalid" in {
-          val answers = emptyAnswers
-            .set(ControllingBodyBusinessTypePage, Corporatebody)
-            .success
-            .value
-            .set(ControllingBodyIsUkIncorporatedPage, "invalid")
-            .success
-            .value
-
-          navigator.nextPage(ControllingBodyIsUkIncorporatedPage, NormalMode, answers) mustBe
-            routes.SystemErrorController.onPageLoad()
-        }
-
         "should route a corporate body's country of incorporation to foreign corporate reference" in {
           val answers = emptyAnswers
             .set(ControllingBodyBusinessTypePage, Corporatebody)
             .success
             .value
-            .set(ControllingBodyIsUkIncorporatedPage, "0")
+            .set(ControllingBodyIsUkIncorporatedPage, false)
             .success
             .value
             .set(ControllingBodyCountryOfIncorporationPage, "France")
@@ -1247,7 +1427,7 @@ class NavigatorSpec extends SpecBase {
             .set(ControllingBodyBusinessTypePage, Corporatebody)
             .success
             .value
-            .set(ControllingBodyIsUkIncorporatedPage, "0")
+            .set(ControllingBodyIsUkIncorporatedPage, false)
             .success
             .value
             .set(ControllingBodyForeignCorpRefPage, "FOREIGN123")
@@ -1259,15 +1439,18 @@ class NavigatorSpec extends SpecBase {
         }
 
         Seq(
-          (ControllingBodyIsUkIncorporatedPage, "1", controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()),
-          (ControllingBodyIsUkIncorporatedPage, "0", controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()),
-          (ControllingBodyCountryOfIncorporationPage, "0", controllers.controllingbody.routes.ControllingBodyForeignCorpRefController.onPageLoad()),
+          (ControllingBodyIsUkIncorporatedPage, true, controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()),
+          (ControllingBodyIsUkIncorporatedPage,
+           false,
+           controllers.controllingbody.routes.ControllingBodyCountryOfIncorporationController.onPageLoad()
+          ),
+          (ControllingBodyCountryOfIncorporationPage, false, controllers.controllingbody.routes.ControllingBodyForeignCorpRefController.onPageLoad()),
           (ControllingBodyDateOfIncorporationPage,
-           "1",
+           true,
            controllers.controllingbody.routes.ControllingBodyCompanyRegistrationNumberController.onPageLoad()
           ),
-          (ControllingBodyCrnPage, "1", controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad()),
-          (ControllingBodyForeignCorpRefPage, "0", controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad())
+          (ControllingBodyCrnPage, true, controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad()),
+          (ControllingBodyForeignCorpRefPage, false, controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad())
         ).foreach { case (page, incorporatedInUk, destination) =>
           s"should continue the add flow from $page with UK incorporation $incorporatedInUk even when a partner number exists" in {
             val answers = emptyAnswers
@@ -1409,11 +1592,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"                  -> "XGM00000001761",
-                          "controllingBodySameAsRepYesNo" -> false
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodySameAsRepYesNoPage, false).success.value
         navigator.nextPage(ControllingBodySameAsRepYesNoPage, NormalMode, answers) mustBe
           controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
       }
@@ -1423,11 +1605,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"                  -> "XGM00000001761",
-                          "controllingBodySameAsRepYesNo" -> true
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodySameAsRepYesNoPage, true).success.value
         navigator.nextPage(ControllingBodySameAsRepYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyBusinessTypeController.onPageLoad()
       }
@@ -1436,11 +1617,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"                    -> "XGM00000001761",
-                          "controllingBodyNotProvidedYesNo" -> true
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyNotProvidedYesNoPage, true).success.value
         navigator.nextPage(ControllingBodyNotProvidedYesNoPage, NormalMode, answers) mustBe
           controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
       }
@@ -1450,11 +1630,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"                    -> "XGM00000001761",
-                          "controllingBodyNotProvidedYesNo" -> false
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyNotProvidedYesNoPage, false).success.value
         navigator.nextPage(ControllingBodyNotProvidedYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyBusinessTypeController.onPageLoad()
       }
@@ -1466,11 +1645,10 @@ class NavigatorSpec extends SpecBase {
             UserAnswers("id",
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
-                            "mgdRegNumber"   -> "XGM00000001761",
-                            "addTradingName" -> true
+                            "mgdRegNumber" -> "XGM00000001761"
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, true).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.ControllingBodyTradingNameController.onPageLoad()
@@ -1482,11 +1660,10 @@ class NavigatorSpec extends SpecBase {
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
                             "mgdRegNumber"          -> "XGM00000001761",
-                            "addTradingName"        -> false,
                             "typeOfControllingBody" -> 2
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.ControllingBodyBusinessUKIncorporatedController.onPageLoad()
@@ -1498,11 +1675,10 @@ class NavigatorSpec extends SpecBase {
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
                             "mgdRegNumber"          -> "XGM00000001761",
-                            "addTradingName"        -> false,
                             "typeOfControllingBody" -> 4
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.ControllingBodyVATScreenerController.onPageLoad()
@@ -1514,11 +1690,10 @@ class NavigatorSpec extends SpecBase {
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
                             "mgdRegNumber"          -> "XGM00000001761",
-                            "addTradingName"        -> false,
                             "typeOfControllingBody" -> 5
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.DateOfIncorporationController.onPageLoad()
@@ -1530,11 +1705,10 @@ class NavigatorSpec extends SpecBase {
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
                             "mgdRegNumber"          -> "XGM00000001761",
-                            "addTradingName"        -> false,
                             "typeOfControllingBody" -> 3
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad()
@@ -1546,11 +1720,10 @@ class NavigatorSpec extends SpecBase {
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
                             "mgdRegNumber"          -> "XGM00000001761",
-                            "addTradingName"        -> false,
                             "typeOfControllingBody" -> 1
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             controllers.controllingbody.routes.ControllingBodyAddNINumberYesNoController.onPageLoad()
@@ -1561,11 +1734,10 @@ class NavigatorSpec extends SpecBase {
             UserAnswers("id",
                         Json.obj(
                           "controllingBodyDetails" -> Json.obj(
-                            "mgdRegNumber"   -> "XGM00000001761",
-                            "addTradingName" -> false
+                            "mgdRegNumber" -> "XGM00000001761"
                           )
                         )
-                       )
+                       ).set(ControllingBodyAddTradingNameYesNoPage, false).success.value
 
           navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, NormalMode, answers) mustBe
             routes.SystemErrorController.onPageLoad()
@@ -1650,11 +1822,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber" -> "XGM00000001761",
-                          "addFaxNumber" -> true
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddFaxNumberYesNoPage, true).success.value
 
         navigator.nextPage(ControllingBodyAddFaxNumberYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyFaxNumberController.onPageLoad()
@@ -1665,11 +1836,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber" -> "XGM00000001761",
-                          "addFaxNumber" -> false
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddFaxNumberYesNoPage, false).success.value
 
         navigator.nextPage(ControllingBodyAddFaxNumberYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyAddEmailAddressYesNoController.onPageLoad()
@@ -1687,11 +1857,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"    -> "XGM00000001761",
-                          "addEmailAddress" -> true
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddEmailAddressYesNoPage, true).success.value
 
         navigator.nextPage(ControllingBodyAddEmailAddressYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyEmailAddressController.onPageLoad()
@@ -1702,11 +1871,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber"    -> "XGM00000001761",
-                          "addEmailAddress" -> false
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddEmailAddressYesNoPage, false).success.value
 
         navigator.nextPage(ControllingBodyAddEmailAddressYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.CheckControllingBodyDetailsController.onPageLoad()
@@ -1736,11 +1904,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber" -> "XGM00000001761",
-                          "addNINumber"  -> false
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddNINumberYesNoPage, false).success.value
 
         navigator.nextPage(ControllingBodyAddNINumberYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyUTRController.onPageLoad()
@@ -1751,11 +1918,10 @@ class NavigatorSpec extends SpecBase {
           UserAnswers("id",
                       Json.obj(
                         "controllingBodyDetails" -> Json.obj(
-                          "mgdRegNumber" -> "XGM00000001761",
-                          "addNINumber"  -> true
+                          "mgdRegNumber" -> "XGM00000001761"
                         )
                       )
-                     )
+                     ).set(ControllingBodyAddNINumberYesNoPage, true).success.value
 
         navigator.nextPage(ControllingBodyAddNINumberYesNoPage, NormalMode, answers) mustBe
           controllers.controllingbody.routes.ControllingBodyNINumberController.onPageLoad()

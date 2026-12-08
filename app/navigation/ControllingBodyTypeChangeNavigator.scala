@@ -90,9 +90,9 @@ object ControllingBodyTypeChangeNavigator {
   private def changeToCorporateBodyRoutes(previous: BusinessType, answers: UserAnswers): PartialFunction[Page, Call] = {
     case ControllingBodyBusinessNamePage =>
       controllingBodyRoutes.ControllingBodyBusinessUKIncorporatedController.onPageLoad()
-    case ControllingBodyIsUkIncorporatedPage if answers.get(ControllingBodyIsUkIncorporatedPage).contains("1") =>
+    case ControllingBodyIsUkIncorporatedPage if answers.get(ControllingBodyIsUkIncorporatedPage).contains(true) =>
       controllingBodyRoutes.DateOfIncorporationController.onPageLoad()
-    case ControllingBodyIsUkIncorporatedPage if answers.get(ControllingBodyIsUkIncorporatedPage).contains("0") =>
+    case ControllingBodyIsUkIncorporatedPage if answers.get(ControllingBodyIsUkIncorporatedPage).contains(false) =>
       controllingBodyRoutes.ControllingBodyCountryOfIncorporationController.onPageLoad()
     case ControllingBodyDateOfIncorporationPage =>
       controllingBodyRoutes.ControllingBodyCompanyRegistrationNumberController.onPageLoad()

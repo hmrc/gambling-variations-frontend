@@ -669,6 +669,14 @@ controllingBodyRemoveVATRegistrationNumber.title = cy: Are you sure you want to 
 controllingBodyRemoveVATRegistrationNumber.heading = cy: Are you sure you want to remove {0} as this controlling body’s VAT registration number?
 controllingBodyRemoveVATRegistrationNumber.error.required = cy: Select yes if you want to remove this controlling body’s VAT registration number
 
+groupMemberBusinessName.title = cy: What is the group member’s business name?
+groupMemberBusinessName.heading = cy: What is the group member’s business name?
+groupMemberBusinessName.checkYourAnswersLabel = cy: What is the group member’s business name?
+groupMemberBusinessName.hint = cy: The controlling body’s trading name should not include ’Ltd’, ’Limited’, ’PLC’ or ’LLP’. These terms are legally protected, which could cause investigation and delays.
+groupMemberBusinessName.error.required = cy: Enter the group member’s business name
+groupMemberBusinessName.error.length = cy: The group member’s business name must be 160 characters or less
+groupMemberBusinessName.error.invalid = cy: The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
+groupMemberBusinessName.change.hidden = cy: What is the group member’s business name?
 changeRegistrationDetails.caption = Newid manylion cofrestru
 changeBusinessName.title.corporatebody = Beth yw enw''r corff corfforaethol?
 changeBusinessName.error.required.corporatebody = Nodwch enw''r corff corfforaethol
@@ -708,5 +716,3 @@ changeBusinessName.title.partnership = Beth yw enw''r bartneriaeth?
 changeBusinessName.error.required.partnership = Nodwch enw''r bartneriaeth
 changeBusinessName.error.invalid.partnership = Mae''n rhaid i enw''r bartneriaeth gynnwys y llythrennau a i z, y rhifau 0 i 9, ampersandau (&), collnodau, cromfachau, comas, ebychnodau, cysylltnodau, blaenslaesau a bylchau yn unig
 changeBusinessName.error.length.partnership = Mae''n rhaid i enw''r bartneriaeth fod yn 34 o gymeriadau neu lai
-
-

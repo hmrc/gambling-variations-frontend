@@ -18,9 +18,9 @@ package controllers.actions
 
 import base.SpecBase
 import connectors.GamblingConnector
-import models.licencespremises.{LicencesAndPremises, PremisesDetails, PremisesDetailsResponse}
+import models.licencespremises.{LicencesAndPremises, Premises}
 import models.requests.{DataRequest, OptionalDataRequest}
-import models.{OriginalAnswers, UserAnswers}
+import models.{Address, OriginalAnswers, UserAnswers}
 import org.mockito.ArgumentMatchers.*
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
@@ -181,35 +181,34 @@ object LicencesPremisesDataRequiredActionSpec {
   val now: Instant = Instant.parse("2026-11-10T09:00:00Z")
   val clock: Clock = Clock.fixed(now, ZoneOffset.UTC)
 
-  private val premises = PremisesDetails(
-    mgdRegNumber = "XGM000001761",
-    address1     = Some("1 Test Street"),
-    address2     = Some("Testville"),
-    address3     = None,
-    address4     = None,
-    postcode     = Some("AA1 1AA"),
-    systemDate   = Some(LocalDate.of(2026, 9, 21))
+  private val address = Address(
+    address1 = "1 Test Street",
+    address2 = Some("Testville"),
+    address3 = None,
+    address4 = None,
+    postcode = Some("AA1 1AA"),
+    country  = None
   )
 
   val licencesAndPremises: LicencesAndPremises = LicencesAndPremises(
     mgdRegNumber          = "XGM000001761",
-    haveGamblingLicenceNo = Some("1"),
+    haveGamblingLicenceNo = Some(true),
     gamblingLicenceNo     = Some("123-456789-A-123456-789"),
-    heldByLandlord        = Some("0"),
-    localAuthority        = Some("1"),
-    familyEntertainment   = Some("0"),
-    clubGaming            = Some("1"),
-    clubLicence           = Some("0"),
-    prizeGaming           = Some("0"),
-    onPremises            = Some("1"),
-    clubPremises          = Some("0"),
-    regCert               = Some("0"),
-    bookmaking            = Some("1"),
-    bingo                 = Some("0"),
-    amusement             = Some("1"),
-    serveAlcohol          = Some("0"),
-    premisesNotCovered    = Some("1"),
-    premisesDetails       = Some(PremisesDetailsResponse(totalRows = Some(1), premises = Seq(premises)))
+    heldByLandlord        = Some(false),
+    localAuthority        = Some(true),
+    familyEntertainment   = Some(false),
+    clubGaming            = Some(true),
+    clubLicence           = Some(false),
+    prizeGaming           = Some(false),
+    onPremises            = Some(true),
+    clubPremises          = Some(false),
+    regCert               = Some(false),
+    bookmaking            = Some(true),
+    bingo                 = Some(false),
+    amusement             = Some(true),
+    serveAlcohol          = Some(false),
+    premisesNotCovered    = Some(true),
+    premisesDetails       = Some(Premises(Seq(address)))
   )
 
   // Every item is optional apart from the registration number
@@ -218,25 +217,24 @@ object LicencesPremisesDataRequiredActionSpec {
   // Every item the backend returns for the section, apart from the registration number, which is the id of the answers
   val loadedData: JsObject = Json.obj(
     "licencesPremisesSection" -> Json.obj(
-      "haveGamblingLicenceNo" -> "1",
+      "haveGamblingLicenceNo" -> true,
       "gamblingLicenceNo"     -> "123-456789-A-123456-789",
-      "heldByLandlord"        -> "0",
-      "localAuthority"        -> "1",
-      "familyEntertainment"   -> "0",
-      "clubGaming"            -> "1",
-      "clubLicence"           -> "0",
-      "prizeGaming"           -> "0",
-      "onPremises"            -> "1",
-      "clubPremises"          -> "0",
-      "regCert"               -> "0",
-      "bookmaking"            -> "1",
-      "bingo"                 -> "0",
-      "amusement"             -> "1",
-      "serveAlcohol"          -> "0",
-      "premisesNotCovered"    -> "1",
+      "heldByLandlord"        -> false,
+      "localAuthority"        -> true,
+      "familyEntertainment"   -> false,
+      "clubGaming"            -> true,
+      "clubLicence"           -> false,
+      "prizeGaming"           -> false,
+      "onPremises"            -> true,
+      "clubPremises"          -> false,
+      "regCert"               -> false,
+      "bookmaking"            -> true,
+      "bingo"                 -> false,
+      "amusement"             -> true,
+      "serveAlcohol"          -> false,
+      "premisesNotCovered"    -> true,
       "premisesDetails" -> Json.obj(
-        "totalRows" -> 1,
-        "premises"  -> Json.arr(Json.toJson(premises))
+        "premises" -> Json.arr(Json.toJson(address))
       )
     )
   )

@@ -17,6 +17,7 @@
 package controllers.tradingdetails
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import controllers.routes.*
 import controllers.tradingdetails.routes.*
 import forms.tradingdetails.PreviousRegistrationNumbersFormProvider
@@ -25,6 +26,8 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
+import pages.tradingdetails.MgdTradeDetailsSectionPage
+import pages.tradingdetails.previousregnumbers.{PreviousRegNumbersUpdatedPage, PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
 import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.mvc.Call
@@ -42,57 +45,47 @@ class PreviousRegistrationNumbersListControllerSpec extends SpecBase with Mockit
   val formProvider = new PreviousRegistrationNumbersFormProvider
   val form = formProvider()
 
-  val data = Json.obj(
-    "mgdTradeDetailsSection" -> Json.obj(
-      "mgdRegNum" -> mgdRegNum,
-      "previousRegNumbersSection" -> Json.obj(
-        "previousRegistrationNumbers" -> Json.arr(
-          "XHM00000199",
-          "ZIU00001218"
-        ),
-        "unsubmittedPreviousRegNumbers" -> Json.arr(
-          "GTT28881666"
-        ),
-        "updated" -> true
-      )
-    )
-  )
-
-  val dataAlreadySubmitted = Json.obj(
-    "mgdTradeDetailsSection" -> Json.obj(
-      "mgdRegNum" -> mgdRegNum,
-      "previousRegNumbersSection" -> Json.obj(
-        "previousRegistrationNumbers" -> Json.arr(
-          "XHM00000199",
-          "ZIU00001218",
-          "HMN290182098"
-        ),
-        "updated" -> true
-      )
-    )
-  )
-
   private val baseUserAnswers =
-    UserAnswers(userAnswersId, data)
-
-  private val lessThanMaxUserAnswers =
-    UserAnswers(
-      userAnswersId,
-      Json.obj(
-        "mgdTradeDetailsSection" -> Json.obj(
-          "mgdRegNum" -> mgdRegNum,
-          "previousRegNumbersSection" -> Json.obj(
-            "previousRegistrationNumbers" -> Json.arr(
-              "XHM00000199"
-            ),
-            "updated" -> true
-          )
-        )
-      )
-    )
+    UserAnswers(userAnswersId)
+      .set(MgdTradeDetailsSectionPage, mgdRegNum)
+      .success
+      .value
+      .set(PreviousRegistrationNumbersListPage, Seq("XHM00000199", "ZIU00001218"))
+      .success
+      .value
+      .set(UnsubmittedPreviousRegNumbersPage, Seq("GTT28881666"))
+      .success
+      .value
+      .set(PreviousRegNumbersUpdatedPage, true)
+      .success
+      .value
+      .withTradingDetailsSectionLoaded
 
   private val alreadySubmittedInUa =
-    UserAnswers(userAnswersId, dataAlreadySubmitted)
+    UserAnswers(userAnswersId)
+      .set(MgdTradeDetailsSectionPage, mgdRegNum)
+      .success
+      .value
+      .set(PreviousRegistrationNumbersListPage, Seq("XHM00000199", "ZIU00001218", "HMN290182098"))
+      .success
+      .value
+      .set(PreviousRegNumbersUpdatedPage, true)
+      .success
+      .value
+      .withTradingDetailsSectionLoaded
+
+  private val lessThanMaxUserAnswers =
+    UserAnswers(userAnswersId)
+      .set(MgdTradeDetailsSectionPage, mgdRegNum)
+      .success
+      .value
+      .set(PreviousRegistrationNumbersListPage, Seq("XHM00000199"))
+      .success
+      .value
+      .set(PreviousRegNumbersUpdatedPage, true)
+      .success
+      .value
+      .withTradingDetailsSectionLoaded
 
   lazy val previousRegistrationNumbersRoute = PreviousRegistrationNumbersListController.onPageLoad().url
   lazy val previousRegNumbersRedirectRoute = PreviousRegistrationNumbersListController.onRedirect("XYM00001000033").url
@@ -162,20 +155,15 @@ class PreviousRegistrationNumbersListControllerSpec extends SpecBase with Mockit
 
     "must return a Bad Request and errors when invalid data is submitted" in {
 
-      val twoNumbers = Json.obj(
-        "mgdTradeDetailsSection" -> Json.obj(
-          "mgdRegNum" -> mgdRegNum,
-          "previousRegNumbersSection" -> Json.obj(
-            "previousRegistrationNumbers" -> Json.arr(
-              "abc",
-              "123"
-            )
-          )
-        )
-      )
-
       val twoAnswers =
-        UserAnswers(userAnswersId, twoNumbers)
+        UserAnswers(userAnswersId)
+          .set(MgdTradeDetailsSectionPage, mgdRegNum)
+          .success
+          .value
+          .set(PreviousRegistrationNumbersListPage, Seq("abc", "123"))
+          .success
+          .value
+          .withTradingDetailsSectionLoaded
 
       val application = applicationBuilder(userAnswers = Some(twoAnswers)).build()
 

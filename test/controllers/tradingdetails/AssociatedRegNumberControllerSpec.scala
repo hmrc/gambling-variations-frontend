@@ -17,6 +17,7 @@
 package controllers.tradingdetails
 
 import base.SpecBase
+import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import connectors.GamblingConnector
 import controllers.routes
 import forms.tradingdetails.AssociatedRegNumberFormProvider
@@ -40,7 +41,7 @@ class AssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar {
   val formProvider = new AssociatedRegNumberFormProvider()
   val form = formProvider()
   val fieldName = "associatedRegNumber"
-  val requiredUserAnswers = emptyUserAnswers.set(MgdTradeDetailsSectionPage, mgdRegNum).success.value
+  val requiredUserAnswers = emptyUserAnswers.set(MgdTradeDetailsSectionPage, mgdRegNum).success.value.withTradingDetailsSectionLoaded
 
   lazy val associatedRegNumberRoute = controllers.tradingdetails.routes.AssociatedRegNumberController.onPageLoad().url
 
@@ -72,6 +73,7 @@ class AssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar {
           .set(ChosenAssociatedRegNumberPage, "answer")
           .success
           .value
+          .withTradingDetailsSectionLoaded
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
