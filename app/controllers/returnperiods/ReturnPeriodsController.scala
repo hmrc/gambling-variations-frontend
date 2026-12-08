@@ -266,10 +266,49 @@ class ReturnPeriodsController @Inject() (
       val isInLastNstp =
         periods.isInLastNstp.contains(true)
 
-      if periods.returnPeriodsId.isEmpty then {
+      val hasCompletedNoPeriodsToNonStandard =
+        userAnswers
+          .get(ReturnPeriodsChoicePage)
+          .contains(NoReturnPeriodsSet.Nonstandard) &&
+          hasSubmittedReturnPeriods &&
+          userAnswers
+            .get(ReturnPeriodsChangesPage)
+            .contains(true) &&
+          userAnswers
+            .get(HasExistingNstpValuesPage)
+            .contains(true) &&
+          userAnswers
+            .get(ChooseReturnPeriodsPage)
+            .isDefined &&
+          userAnswers
+            .get(NonStandardPeriodDate8Page)
+            .isDefined
+
+      if (hasCompletedNoPeriodsToNonStandard) {
+
+        val nonStandardPeriods =
+          displayPeriods.copy(
+            hasExistingNstpValues = Some(true),
+            isInLastNstp          = Some(true),
+            returnPeriodsId       = userAnswers.get(ChooseReturnPeriodsPage)
+          )
+
+        NonStandardReturnPeriodsViewModel
+          .from(nonStandardPeriods)
+          .map { viewModel =>
+            NonStandard(
+              viewModel.copy(
+                isCompletedSwitchToNonStandard = true
+              )
+            )
+          }
+
+      } else if periods.returnPeriodsId.isEmpty then {
         Some(NoPeriodsSet)
+
       } else if switchedToStandardAndSubmitted then {
         Some(LockedPeriods)
+
       } else {
         periods.hasExistingNstpValues.flatMap {
 
@@ -445,8 +484,12 @@ class ReturnPeriodsController @Inject() (
         value => {
           val existingReturnPeriodsId =
             request.userAnswers
-              .get(GamblingReturnPeriodsPage)
-              .flatMap(_.returnPeriodsId)
+              .get(ChooseReturnPeriodsPage)
+              .orElse(
+                request.userAnswers
+                  .get(GamblingReturnPeriodsPage)
+                  .flatMap(_.returnPeriodsId)
+              )
 
           val answersWithSelection =
             request.userAnswers.set(
@@ -460,7 +503,25 @@ class ReturnPeriodsController @Inject() (
               case NonStandardReturnPeriodsOptions.SwitchToStandard =>
                 existingReturnPeriodsId match {
                   case Some(returnPeriodsId) =>
-                    answersWithSelection
+                    val isNoPeriodsToNonStandard =
+                      request.userAnswers
+                        .get(ReturnPeriodsChoicePage)
+                        .contains(NoReturnPeriodsSet.Nonstandard) &&
+                        request.userAnswers
+                          .get(GamblingReturnPeriodsPage)
+                          .flatMap(_.returnPeriodsId)
+                          .isEmpty
+
+                    val answersToUpdate =
+                      answersWithSelection.flatMap { answers =>
+                        if (isNoPeriodsToNonStandard) {
+                          clearNonStandardDates(answers)
+                        } else {
+                          scala.util.Success(answers)
+                        }
+                      }
+
+                    answersToUpdate
                       .flatMap(
                         _.set(
                           ChooseReturnPeriodsPage,
@@ -485,6 +546,16 @@ class ReturnPeriodsController @Inject() (
                           false
                         )
                       )
+                      .flatMap { answers =>
+                        if (isNoPeriodsToNonStandard) {
+                          answers.set(
+                            ReturnPeriodsChoicePage,
+                            NoReturnPeriodsSet.Standard
+                          )
+                        } else {
+                          scala.util.Success(answers)
+                        }
+                      }
 
                   case None =>
                     scala.util.Failure(

@@ -313,10 +313,23 @@ class Navigator @Inject() () {
     userAnswers: UserAnswers
   ): Call =
     userAnswers.get(NonStandardReturnPeriodsPage) match {
-
       case Some(NonStandardReturnPeriodsOptions.SwitchToStandard) =>
-        controllers.routes.ChangeRegistrationDetailsController
-          .onPageLoad()
+        val isNoPeriodsToStandard =
+          userAnswers
+            .get(ReturnPeriodsChoicePage)
+            .contains(NoReturnPeriodsSet.Standard) &&
+            userAnswers
+              .get(GamblingReturnPeriodsPage)
+              .flatMap(_.returnPeriodsId)
+              .isEmpty
+
+        if (isNoPeriodsToStandard) {
+          controllers.returnperiods.routes.ChooseReturnPeriodsController
+            .onPageLoad(NormalMode)
+        } else {
+          controllers.routes.ChangeRegistrationDetailsController
+            .onPageLoad()
+        }
 
       case Some(NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates) =>
         val hasCompletedDates =
