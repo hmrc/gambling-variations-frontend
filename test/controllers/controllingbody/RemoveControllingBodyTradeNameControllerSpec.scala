@@ -25,6 +25,7 @@ import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.inject.bind
+import play.api.libs.json.JsNull
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
@@ -43,19 +44,13 @@ class RemoveControllingBodyTradeNameControllerSpec extends SpecBase with Mockito
     routes.RemoveControllingBodyTradeNameController.onPageLoad().url
 
   private val userAnswersWithTradingName: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
-      .set(ControllingBodyTradingNamePage, tradingName)
+    LoadedControllingBody(userAnswersId)
+      .setOriginal(ControllingBodyTradingNamePage, tradingName)
       .success
       .value
 
   private val userAnswersWithoutTradingName: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
+    LoadedControllingBody(userAnswersId)
 
   "RemoveControllingBodyTradeNameController Controller" - {
 
@@ -267,6 +262,9 @@ class RemoveControllingBodyTradeNameControllerSpec extends SpecBase with Mockito
         savedAnswers.get(ControllingBodySubmittedPage).value mustEqual true
         savedAnswers.get(ControllingBodyChangesPage).value mustEqual true
         savedAnswers.get(ControllingBodyTradingNamePage) mustEqual None
+        // The value loaded from the backend stays in the original answers, and the removal is asserted over it
+        savedAnswers.original.get[String](ControllingBodyTradingNamePage.path).value mustEqual tradingName
+        (savedAnswers.changes(ControllingBodySection) \ "controllingBodyDetails" \ "tradingName").get mustBe JsNull
       }
     }
 
