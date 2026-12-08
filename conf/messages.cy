@@ -793,3 +793,6 @@ partnerDetailsCompanyRegistrationNumber.error.invalid.characters = Mae’n rhaid
 partnerDetailsCompanyRegistrationNumber.error.invalid.format = Mae’n rhaid i rif cofrestru cwmni’r partner fod yn y fformat cywir
 partnerDetailsCompanyRegistrationNumber.p1 = Gallwch ddod o hyd i hyn drwy
 partnerDetailsCompanyRegistrationNumber.link = chwilio am y cwmni ar gofrestr Tŷ’r Cwmnïau (yn agor tab newydd)
+groupMemberUtrScreener.title = cy: Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
+groupMemberUtrScreener.heading = cy: Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
+groupMemberUtrScreener.error.required = cy: Select yes to add a Unique Taxpayer Reference (UTR) for the group member

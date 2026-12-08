@@ -1910,3 +1910,6 @@ groupMemberVatRegNumber.error.required = Enter the group member’s VAT registra
 groupMemberVatRegNumber.error.invalid.characters = The VAT registration number must only include numbers 0 to 9
 groupMemberVatRegNumber.error.length = The VAT registration number must be 9 characters
 groupMemberVatRegNumber.error.invalid = Enter a real VAT registration number
+groupMemberUtrScreener.title = Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
+groupMemberUtrScreener.heading = Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
+groupMemberUtrScreener.error.required = Select yes to add a Unique Taxpayer Reference (UTR) for the group member
