@@ -32,30 +32,29 @@ object OtherLicencesAndPermitsNI extends Enumerable.Implicits {
   case object regCert                   extends WithName("regCert") with OtherLicencesAndPermitsNI
   case object noOtherLicencesAndPermits extends WithName("noOtherLicencesAndPremisesNISelected") with OtherLicencesAndPermitsNI
 
-  val mappedValuesWithPages: Map[OtherLicencesAndPermitsNI, QuestionPage[String]] = Map(
-    amusement                 -> LicenceAmusementPage,
-    bingo                     -> LicenceBingoPage,
-    bookmaking                -> LicenceBookmakingPage,
-    serveAlcohol              -> LicenceServeAlcoholPage,
-    regCert                   -> LicenceRegCertPage,
-    noOtherLicencesAndPermits -> NoOtherLicencesAndPermitsNIPage
+  val mappedValuesWithPages: Map[OtherLicencesAndPermitsNI, QuestionPage[Boolean]] = Map(
+    amusement    -> LicenceAmusementPage,
+    bingo        -> LicenceBingoPage,
+    bookmaking   -> LicenceBookmakingPage,
+    serveAlcohol -> LicenceServeAlcoholPage,
+    regCert      -> LicenceRegCertPage
   )
 
-  val values: Seq[OtherLicencesAndPermitsNI] = mappedValuesWithPages.keys.toSeq
+  val values: Seq[OtherLicencesAndPermitsNI] = mappedValuesWithPages.keys.toSeq :+ noOtherLicencesAndPermits
 
   val positiveValues: Seq[OtherLicencesAndPermitsNI] =
     Seq(amusement, bingo, bookmaking, serveAlcohol, regCert)
 
   def getSelectedLicencesAndPermits(ua: UserAnswers): Set[OtherLicencesAndPermitsNI] = {
-    // iterates the licence/permit pages to check which has a checked "1"
+    // iterates the licence/permit pages to check which are selected, and the page for no other licences and permits
     // then converts to a Set type so the form can populate previous answers
-    // defaults to noOtherLicencesAndPermits if all are 0
+    // defaults to noOtherLicencesAndPermits if none is selected
     val setOfLicencesAndPremises = mappedValuesWithPages.keys
       .filter(value =>
         ua.get(mappedValuesWithPages(value))
-          .contains("1")
+          .contains(true)
       )
-      .toSet
+      .toSet ++ Option.when(ua.get(NoOtherLicencesAndPermitsNIPage).contains(true))(noOtherLicencesAndPermits)
     if (setOfLicencesAndPremises.isEmpty) Set(noOtherLicencesAndPermits) else setOfLicencesAndPremises
   }
 

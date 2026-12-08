@@ -16,7 +16,7 @@
 
 package models.groupmembers
 
-import models.BackendFlagReads.optionalFlag
+import models.BackendFlag.optionalFlag
 import play.api.libs.functional.syntax.*
 import play.api.libs.json.*
 

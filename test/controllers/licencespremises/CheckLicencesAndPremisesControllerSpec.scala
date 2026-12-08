@@ -35,7 +35,7 @@ class CheckLicencesAndPremisesControllerSpec extends SpecBase {
       .setOriginal(LicenceNumberPage, "123-456789-A-123456-789")
       .success
       .value
-      .setOriginal(LicencePremisesNotCoveredPage, "1")
+      .setOriginal(LicencePremisesNotCoveredPage, true)
       .success
       .value
       .set(LicencesPremisesPage, ByPost)

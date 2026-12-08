@@ -34,32 +34,31 @@ object OtherLicencesAndPermitsGB extends Enumerable.Implicits {
   case object prizeGaming               extends WithName("prizeGaming") with OtherLicencesAndPermitsGB
   case object noOtherLicencesAndPermits extends WithName("noOtherLicencesAndPremisesGBSelected") with OtherLicencesAndPermitsGB
 
-  val mappedValuesWithPages: Map[OtherLicencesAndPermitsGB, QuestionPage[String]] = Map(
-    clubGaming                -> LicenceClubGamingPage,
-    clubMachine               -> ClubLicencePage,
-    clubPremises              -> LicenceClubPremisesPage,
-    familyEntertainment       -> LicenceFamilyEntertainmentPage,
-    localAuthority            -> LicenceLocalAuthorityPage,
-    onPremises                -> LicenceOnPremisesPage,
-    prizeGaming               -> LicencePrizeGamingPage,
-    noOtherLicencesAndPermits -> NoOtherLicencesAndPermitsGBPage
+  val mappedValuesWithPages: Map[OtherLicencesAndPermitsGB, QuestionPage[Boolean]] = Map(
+    clubGaming          -> LicenceClubGamingPage,
+    clubMachine         -> ClubLicencePage,
+    clubPremises        -> LicenceClubPremisesPage,
+    familyEntertainment -> LicenceFamilyEntertainmentPage,
+    localAuthority      -> LicenceLocalAuthorityPage,
+    onPremises          -> LicenceOnPremisesPage,
+    prizeGaming         -> LicencePrizeGamingPage
   )
 
-  val values: Seq[OtherLicencesAndPermitsGB] = mappedValuesWithPages.keys.toSeq
+  val values: Seq[OtherLicencesAndPermitsGB] = mappedValuesWithPages.keys.toSeq :+ noOtherLicencesAndPermits
 
   val positiveValues: Seq[OtherLicencesAndPermitsGB] =
     Seq(clubGaming, clubMachine, clubPremises, familyEntertainment, localAuthority, onPremises, prizeGaming)
 
   def getSelectedLicencesAndPermits(ua: UserAnswers): Set[OtherLicencesAndPermitsGB] = {
-    // iterates the licence/permit pages to check which has a checked "1"
+    // iterates the licence/permit pages to check which are selected, and the page for no other licences and permits
     // then converts to a Set type so the form can populate previous answers
-    // defaults to noOtherLicencesAndPermits if all are 0
+    // defaults to noOtherLicencesAndPermits if none is selected
     val setOfLicencesAndPremises = mappedValuesWithPages.keys
       .filter(value =>
         ua.get(mappedValuesWithPages(value))
-          .contains("1")
+          .contains(true)
       )
-      .toSet
+      .toSet ++ Option.when(ua.get(NoOtherLicencesAndPermitsGBPage).contains(true))(noOtherLicencesAndPermits)
     if (setOfLicencesAndPremises.isEmpty) Set(noOtherLicencesAndPermits) else setOfLicencesAndPremises
   }
 

@@ -16,10 +16,10 @@
 
 package forms.controllingbody
 
-import forms.behaviours.StringFieldBehaviours
+import forms.behaviours.BooleanFieldBehaviours
 import play.api.data.FormError
 
-class ControllingBodyBusinessUKIncorporatedFormProviderSpec extends StringFieldBehaviours {
+class ControllingBodyBusinessUKIncorporatedFormProviderSpec extends BooleanFieldBehaviours {
 
   val requiredKey = "controllingBodyBusinessUKIncorporated.error.required"
   val invalidKey = "error.boolean"
@@ -30,38 +30,16 @@ class ControllingBodyBusinessUKIncorporatedFormProviderSpec extends StringFieldB
 
     val fieldName = "value"
 
-    "transform true to 1" in {
-      form.bind(Map(fieldName -> "true")).value mustBe Some("1")
-    }
+    behave like booleanField(
+      form,
+      fieldName,
+      invalidError = FormError(fieldName, invalidKey)
+    )
 
-    "transform false to 0" in {
-      form.bind(Map(fieldName -> "false")).value mustBe Some("0")
-    }
-
-    "reject values other than true and false" in {
-      form.bind(Map(fieldName -> "other")).errors must contain(
-        FormError(fieldName, invalidKey)
-      )
-    }
-
-    "reject an empty value" in {
-      form.bind(Map(fieldName -> "")).errors must contain(
-        FormError(fieldName, requiredKey)
-      )
-    }
-
-    "reject a missing value" in {
-      form.bind(Map.empty[String, String]).errors must contain(
-        FormError(fieldName, requiredKey)
-      )
-    }
-
-    "format 1 as true when filling the form" in {
-      form.fill("1").data must contain("value" -> "true")
-    }
-
-    "format 0 as false when filling the form" in {
-      form.fill("0").data must contain("value" -> "false")
-    }
+    behave like mandatoryField(
+      form,
+      fieldName,
+      requiredError = FormError(fieldName, requiredKey)
+    )
   }
 }

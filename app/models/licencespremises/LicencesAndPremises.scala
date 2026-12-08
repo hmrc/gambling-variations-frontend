@@ -16,29 +16,33 @@
 
 package models.licencespremises
 
-import play.api.libs.json.{Json, OWrites, Reads}
+import models.BackendFlag
+import play.api.libs.json.{Format, Json, OWrites, Reads}
 
 case class LicencesAndPremises(mgdRegNumber: String,
-                               haveGamblingLicenceNo: Option[String],
+                               haveGamblingLicenceNo: Option[Boolean],
                                gamblingLicenceNo: Option[String],
-                               heldByLandlord: Option[String],
-                               localAuthority: Option[String],
-                               familyEntertainment: Option[String],
-                               clubGaming: Option[String],
-                               clubLicence: Option[String],
-                               prizeGaming: Option[String],
-                               onPremises: Option[String],
-                               clubPremises: Option[String],
-                               regCert: Option[String],
-                               bookmaking: Option[String],
-                               bingo: Option[String],
-                               amusement: Option[String],
-                               serveAlcohol: Option[String],
-                               premisesNotCovered: Option[String],
+                               heldByLandlord: Option[Boolean],
+                               localAuthority: Option[Boolean],
+                               familyEntertainment: Option[Boolean],
+                               clubGaming: Option[Boolean],
+                               clubLicence: Option[Boolean],
+                               prizeGaming: Option[Boolean],
+                               onPremises: Option[Boolean],
+                               clubPremises: Option[Boolean],
+                               regCert: Option[Boolean],
+                               bookmaking: Option[Boolean],
+                               bingo: Option[Boolean],
+                               amusement: Option[Boolean],
+                               serveAlcohol: Option[Boolean],
+                               premisesNotCovered: Option[Boolean],
                                premisesDetails: Option[Premises]
                               )
 
 object LicencesAndPremises {
+  // The backend represents booleans using "1" or "0"
+  implicit val backendFlagFormat: Format[Boolean] = BackendFlag.flagFormat
+
   implicit val reads: Reads[LicencesAndPremises] = Json.reads[LicencesAndPremises]
   implicit val writes: OWrites[LicencesAndPremises] = Json.writes[LicencesAndPremises]
 }

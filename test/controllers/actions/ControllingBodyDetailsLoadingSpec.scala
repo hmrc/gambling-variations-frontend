@@ -16,16 +16,17 @@
 
 package controllers.actions
 
-import base.SpecBase
+import base.{LoadedSectionDetails, SpecBase}
 import connectors.GamblingConnector
 import models.{BusinessType, SoleProprietorName, UserAnswers}
-import models.controllingbody.ControllingBodyDetails
+import models.controllingbody.ControllingBody
 import models.requests.OptionalDataRequest
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.libs.json.{Json, Reads}
+import play.api.libs.json.Json.JsValueWrapper
 import play.api.mvc.Results.Redirect
 import play.api.test.FakeRequest
 import repositories.SessionRepository
@@ -35,17 +36,15 @@ import scala.concurrent.Future
 
 class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
   private class Harness(repository: SessionRepository, connector: GamblingConnector)
-      extends ControllingBodyDetailsDataRequiredActionImpl(repository, connector) {
+      extends ControllingBodyDetailsDataRequiredActionImpl(repository, connector, ControllingBodyDetailsDataRequiredActionSpec.clock) {
     def run(answers: Option[UserAnswers]) = refine(OptionalDataRequest(FakeRequest(), mgdRegNum, answers))
   }
 
-  private val backendDetails = Json
-    .obj(
-      "mgdRegNumber"          -> mgdRegNum,
-      "typeOfControllingBody" -> 4,
-      "businessName"          -> "Backend Partnership"
-    )
-    .as[ControllingBodyDetails]
+  // A controlling body of its own, as I1.36 returns it
+  private def backend(fields: (String, JsValueWrapper)*): ControllingBody =
+    (Json.obj("mgdRegNumber" -> mgdRegNum, "isRepMemSameAsCb" -> "0") ++ Json.obj(fields*)).as[ControllingBody]
+
+  private val backendDetails = backend("typeOfControllingBody" -> 4, "businessName" -> "Backend Partnership")
 
   private trait Setup {
     val repository = mock[SessionRepository]
@@ -64,31 +63,12 @@ class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
       verify(repository).set(loaded)
     }
 
-    "fetch full details for an old name-only cache while preserving its edits" in new Setup {
-      val answers = UserAnswers(mgdRegNum,
-                                Json.obj(
-                                  "controllingBodyDetails" -> Json.obj(
-                                    "loaded"                -> true,
-                                    "typeOfControllingBody" -> 4,
-                                    "businessName"          -> "Edited name"
-                                  )
-                                )
-                               )
-      when(connector.getControllingBodyDetails(any())(any())) thenReturn
-        Future.successful(ControllingBodyDetailsDataRequiredActionSpec.controllingBodyDetails)
-      val result = action.run(Some(answers)).futureValue.toOption.value.userAnswers
-      result.get(ControllingBodyBusinessNamePage).value mustBe "Edited name"
-      result.get(ControllingBodyBusinessTypePage).value mustBe BusinessType.Partnership
-      result.get(ControllingBodyCorrespondenceSectionPage).isDefined mustBe true
-      verify(connector).getControllingBodyDetails(org.mockito.ArgumentMatchers.eq(mgdRegNum))(any())
-    }
-
     "load and cache the name and business type when no session exists" in new Setup {
       val result = action.run(None).futureValue.toOption.value.userAnswers
       result.id mustEqual mgdRegNum
       result.get(ControllingBodyBusinessNamePage).value mustEqual "Backend Partnership"
       result.get(ControllingBodyBusinessTypePage).value mustEqual BusinessType.Partnership
-      result.get(ControllingBodySectionPage).value mustBe mgdRegNum
+      result.isLoaded(ControllingBodySection) mustBe true
       verify(connector).getControllingBodyDetails(org.mockito.ArgumentMatchers.eq(mgdRegNum))(any())
       verify(repository).set(result)
     }
@@ -104,7 +84,7 @@ class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
       result.get(ControllingBodyBusinessTypePage).value mustBe BusinessType.Soleproprietor
       result.get(ControllingBodyBusinessNamePage).value mustBe "Backend Partnership"
       result.get(ControllingBodySoleProprietorPage) mustBe None
-      result.get(ControllingBodySectionPage).value mustBe mgdRegNum
+      result.isLoaded(ControllingBodySection) mustBe true
     }
 
     "preserve existing name edits and unrelated registration data during initial loading" in new Setup {
@@ -118,24 +98,20 @@ class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
     }
 
     "reuse a loaded session without calling the backend or saving again" in new Setup {
-      val answers = emptyUserAnswers.set(ControllingBodySectionPage, mgdRegNum).success.value
-      action.run(Some(answers)).futureValue.toOption.value.userAnswers mustEqual answers
+      val answers = LoadedSectionDetails(userAnswersId, Json.obj(), ControllingBodySection)
+      action.run(Some(answers)).futureValue.toOption.value.userAnswers mustBe answers
       verifyNoInteractions(repository, connector)
     }
 
     "allow an absent business name to be displayed as a blank input" in new Setup {
-      when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(backendDetails.copy(businessName = None))
+      when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(backend("typeOfControllingBody" -> 4))
       val answers = action.run(None).futureValue.toOption.value.userAnswers
       answers.get(ControllingBodyBusinessNamePage) mustBe None
-      answers.get(ControllingBodySectionPage).value mustBe mgdRegNum
+      answers.isLoaded(ControllingBodySection) mustBe true
     }
 
     "load available sole proprietor fields even when some fields are absent" in new Setup {
-      val details =
-        backendDetails.copy(typeOfControllingBody = Some(BusinessType.Soleproprietor),
-                            solePropFirstName     = Some("Jane"),
-                            solePropLastName      = Some("Smith")
-                           )
+      val details = backend("typeOfControllingBody" -> 1, "solePropFirstName" -> "Jane", "solePropLastName" -> "Smith")
       when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(details)
       val answers = action.run(None).futureValue.toOption.value.userAnswers
       answers.get(ControllingBodySoleProprietorPage).value mustEqual SoleProprietorName("", "Jane", None, "Smith")
@@ -143,7 +119,7 @@ class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
 
     "allow a sole proprietor with no name fields" in new Setup {
       when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(
-        backendDetails.copy(typeOfControllingBody = Some(BusinessType.Soleproprietor))
+        backend("typeOfControllingBody" -> 1)
       )
       action.run(None).futureValue.toOption.value.userAnswers.get(ControllingBodySoleProprietorPage) mustBe None
     }
@@ -152,7 +128,7 @@ class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
       val name = SoleProprietorName("Ms", "Jane", None, "Jones")
       val answers = emptyUserAnswers.set(ControllingBodySoleProprietorPage, name).success.value
       when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(
-        backendDetails.copy(typeOfControllingBody = Some(BusinessType.Soleproprietor), solePropFirstName = Some("Old"))
+        backend("typeOfControllingBody" -> 1, "solePropFirstName" -> "Old")
       )
       action.run(Some(answers)).futureValue.toOption.value.userAnswers.get(ControllingBodySoleProprietorPage).value mustEqual name
     }

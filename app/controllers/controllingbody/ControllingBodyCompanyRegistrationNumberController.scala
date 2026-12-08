@@ -54,7 +54,7 @@ class ControllingBodyCompanyRegistrationNumberController @Inject() (
     val businessType = request.userAnswers.get(ControllingBodyBusinessTypePage)
 
     (businessType, incorporatedInUK) match {
-      case (Some(Corporatebody), Some("1")) | (Some(LimitedLiabilityPartnership), _) =>
+      case (Some(Corporatebody), Some(true)) | (Some(LimitedLiabilityPartnership), _) =>
         val preparedForm = request.userAnswers.get(ControllingBodyCrnPage) match {
           case None        => form
           case Some(value) => form.fill(value)

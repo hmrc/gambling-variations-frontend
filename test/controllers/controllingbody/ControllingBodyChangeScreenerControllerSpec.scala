@@ -51,23 +51,23 @@ class ControllingBodyChangeScreenerControllerSpec extends SpecBase with MockitoS
   private val businessName = "Totally Different Group Holdings Ltd"
 
   private def userAnswersWith(fields: (String, Json.JsValueWrapper)*): UserAnswers =
-    UserAnswers(
+    LoadedControllingBody(
       mgdRegNum,
       Json.obj(
-        "controllingBodyDetails" -> (Json.obj("mgdRegNum" -> mgdRegNum) ++ Json.obj(fields*))
+        "controllingBodyDetails" -> (Json.obj() ++ Json.obj(fields*))
       )
     )
 
   private val validAnswers =
     userAnswersWith(
       "businessName"     -> businessName,
-      "isRepMemSameAsCb" -> "0"
+      "isRepMemSameAsCb" -> false
     )
 
   private val repMemDifferentAnswers =
     userAnswersWith(
       "businessName"     -> businessName,
-      "isRepMemSameAsCb" -> "1"
+      "isRepMemSameAsCb" -> true
     )
 
   private val soleProprietorAnswers: UserAnswers =
@@ -78,11 +78,11 @@ class ControllingBodyChangeScreenerControllerSpec extends SpecBase with MockitoS
         "middleName" -> "Mary",
         "lastName"   -> "Smith"
       ),
-      "isRepMemSameAsCb" -> "0"
+      "isRepMemSameAsCb" -> false
     )
 
   private val noNameAnswers: UserAnswers =
-    userAnswersWith()
+    userAnswersWith("isRepMemSameAsCb" -> false)
 
   "ControllingBodyChangeScreener Controller" - {
 
@@ -138,7 +138,7 @@ class ControllingBodyChangeScreenerControllerSpec extends SpecBase with MockitoS
         }
       }
 
-      "must redirect to ControllingBodyChangeScreenerController if isRepMemSameAsCb is 1" in {
+      "must redirect to ControllingBodySameAsRepYesNoController if the representative member is the controlling body" in {
 
         val application =
           applicationBuilder(userAnswers = Some(repMemDifferentAnswers)).build()
@@ -152,6 +152,30 @@ class ControllingBodyChangeScreenerControllerSpec extends SpecBase with MockitoS
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.controllingbody.routes.ControllingBodySameAsRepYesNoController.onPageLoad().url
+        }
+      }
+
+      "must redirect to the same as representative page when the section holds only the flag, as loaded for a representative member" in {
+
+        val application = applicationBuilder(userAnswers = Some(userAnswersWith("isRepMemSameAsCb" -> true))).build()
+
+        running(application) {
+          val result = route(application, FakeRequest(GET, controllingBodyChangeScreenerRoute)).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.controllingbody.routes.ControllingBodySameAsRepYesNoController.onPageLoad().url
+        }
+      }
+
+      "must redirect to SystemError for a GET when the controlling body flag is missing" in {
+
+        val application = applicationBuilder(userAnswers = Some(userAnswersWith("businessName" -> businessName))).build()
+
+        running(application) {
+          val result = route(application, FakeRequest(GET, controllingBodyChangeScreenerRoute)).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
         }
       }
 

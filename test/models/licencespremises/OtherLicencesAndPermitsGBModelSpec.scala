@@ -30,13 +30,13 @@ class OtherLicencesAndPermitsGBModelSpec extends SpecBase {
           Json.obj(
             "licencesPremisesSection" -> Json.obj(
               "mgdRegNum"           -> "XGM000001761",
-              "clubGaming"          -> "1",
-              "clubMachine"         -> "0",
-              "clubPremises"        -> "0",
-              "familyEntertainment" -> "1",
-              "localAuthority"      -> "0",
-              "onPremises"          -> "1",
-              "prizeGaming"         -> "0"
+              "clubGaming"          -> true,
+              "clubMachine"         -> false,
+              "clubPremises"        -> false,
+              "familyEntertainment" -> true,
+              "localAuthority"      -> false,
+              "onPremises"          -> true,
+              "prizeGaming"         -> false
             )
           )
         )
@@ -55,13 +55,13 @@ class OtherLicencesAndPermitsGBModelSpec extends SpecBase {
           Json.obj(
             "licencesPremisesSection" -> Json.obj(
               "mgdRegNum"           -> "XGM000001761",
-              "clubGaming"          -> "0",
-              "clubMachine"         -> "0",
-              "clubPremises"        -> "0",
-              "familyEntertainment" -> "0",
-              "localAuthority"      -> "0",
-              "onPremises"          -> "0",
-              "prizeGaming"         -> "0"
+              "clubGaming"          -> false,
+              "clubMachine"         -> false,
+              "clubPremises"        -> false,
+              "familyEntertainment" -> false,
+              "localAuthority"      -> false,
+              "onPremises"          -> false,
+              "prizeGaming"         -> false
             )
           )
         )

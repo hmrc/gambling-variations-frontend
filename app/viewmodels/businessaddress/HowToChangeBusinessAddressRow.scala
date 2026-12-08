@@ -14,31 +14,38 @@
  * limitations under the License.
  */
 
-package viewmodels.checkAnswers.businessaddress
+package viewmodels.businessaddress
 
+import models.BusinessChangeAddrOption.*
 import models.UserAnswers
-import pages.businessaddress.AddBusinessAddressAdditionalInformationPage
+import pages.businessaddress.BusinessChangeAddrScreenerPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.all.{ActionItemViewModel, FluentActionItem, SummaryListRowViewModel, ValueViewModel}
 import viewmodels.implicits.*
 
-case object AddAddressAdditionalInfoRow {
+case object HowToChangeBusinessAddressRow {
   def from(ua: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] = {
-    val result = ua
-      .get(AddBusinessAddressAdditionalInformationPage)
-      .fold(None)(hasAddInfo =>
+    ua.get(BusinessChangeAddrScreenerPage) match {
+      case Some(howToChange) =>
         Some(
           SummaryListRowViewModel(
-            key   = "checkBusinessAddress.question.addInfo",
-            value = ValueViewModel(if (hasAddInfo) "site.yes" else "site.no"),
+            key = "checkBusinessAddress.question.howToChange",
+            value = ValueViewModel(
+              howToChange match {
+                case DifferentUkAddress   => "checkBusinessAddress.changeOption.difUk"
+                case ChangeToNonUkAddress => "checkBusinessAddress.changeOption.nonUk"
+                case ChangeToUkAddress    => "checkBusinessAddress.changeOption.toUk"
+                case EditCurrentAddress   => "checkBusinessAddress.changeOption.edit"
+              }
+            ),
             actions = Seq(
-              ActionItemViewModel("site.change", controllers.businessaddress.routes.BusinessAddrInfoScreenerController.onPageLoad().url)
-                .withVisuallyHiddenText(messages("checkBusinessAddress.question.addInfo.hidden"))
+              ActionItemViewModel("site.change", controllers.businessaddress.routes.BusinessChangeAddrScreenerController.onPageLoad().url)
+                .withVisuallyHiddenText(messages("checkBusinessAddress.question.howToChange.hidden"))
             )
           )
         )
-      )
-    result
+      case None => None
+    }
   }
 }

@@ -19,7 +19,7 @@ package pages.licencespremises
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-case object LicenceClubGamingPage extends QuestionPage[String] {
+case object LicenceClubGamingPage extends QuestionPage[Boolean] {
 
   override def path: JsPath = LicencesPremisesSection.path \ toString
 

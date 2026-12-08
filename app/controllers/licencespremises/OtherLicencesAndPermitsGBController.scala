@@ -75,12 +75,7 @@ class OtherLicencesAndPermitsGBController @Inject() (
   }
 
   private def updateValuesAndCombine(formValues: Set[OtherLicencesAndPermitsGB], ua: UserAnswers): Try[UserAnswers] = {
-    val trueVal = "1"
-    val falseVal = "0"
-
-    def returnIfSelected(value: OtherLicencesAndPermitsGB): String = {
-      if (formValues.contains(value)) trueVal else falseVal
-    }
+    def returnIfSelected(value: OtherLicencesAndPermitsGB): Boolean = formValues.contains(value)
 
     for {
       ua <- ua.set(LicenceClubGamingPage, returnIfSelected(clubGaming))

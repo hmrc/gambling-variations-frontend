@@ -19,15 +19,14 @@ package controllers.controllingbody
 import base.SpecBase
 import controllers.controllingbody.routes.ControllingBodyContactDetailsController
 import forms.businesscontactdetails.BusinessContactNumberFormProvider
-import models.{ContactDetails, ContactNumber, NormalMode, UserAnswers}
+import models.{ContactNumber, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyChangesPage, ControllingBodyContactDetailsPage, ControllingBodyCorrespondenceSectionPage, ControllingBodySectionPage, ControllingBodySubmittedPage}
+import pages.controllingbody.{ControllingBodyChangesPage, ControllingBodyContactDetailsPage, ControllingBodySubmittedPage}
 import play.api.inject.bind
-import play.api.libs.json.Json
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -50,30 +49,11 @@ class ControllingBodyContactDetailsControllerSpec extends SpecBase with MockitoS
     ControllingBodyContactDetailsController.onPageLoad().url
 
   val userAnswersWithoutContactDetails: UserAnswers =
-    UserAnswers("id", Json.obj())
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
-      .set(
-        ControllingBodyCorrespondenceSectionPage,
-        ContactDetails(
-          mgdRegNumber          = "",
-          nameLine1             = None,
-          nameLine2             = None,
-          correspondenceAddress = None,
-          additionalInformation = None,
-          iomOrCiFlag           = None,
-          contactNumber         = None,
-          faxNumber             = None,
-          emailAddr             = None
-        )
-      )
-      .success
-      .value
+    LoadedControllingBody(userAnswersId)
 
   val userAnswersWithContactDetails: UserAnswers =
     userAnswersWithoutContactDetails
-      .set(
+      .setOriginal(
         ControllingBodyContactDetailsPage,
         ContactNumber(
           phoneNumber       = None,

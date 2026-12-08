@@ -17,7 +17,6 @@
 package models.licencespremises
 
 import models.UserAnswers
-import pages.QuestionPage
 import pages.licencespremises.*
 
 import scala.util.Try
@@ -26,34 +25,18 @@ object LicencesPremisesAnswers {
 
   extension (answers: UserAnswers) {
 
-    // The backend holds booleans as "1" or "0", an oracle implementation detail that has been propagated through 3 layers of microservices.
-    def backendFlagOption(page: QuestionPage[String]): Option[Boolean] =
-      answers.get(page).map {
-        case "1"   => true
-        case "0"   => false
-        case value => throw new IllegalArgumentException(s"Unexpected value '$value' for $page, expected 1 or 0")
-      }
+    def pubTenantAnswer: Boolean = answers.get(LicenceHeldByLandlordPage).contains(true)
 
-    // A missing flag is treated as indicating false.
-    def backendFlag(page: QuestionPage[String]): Boolean =
-      backendFlagOption(page).getOrElse(false)
-
-    // Answers given in this session are written back in the backend format, so the backend key always holds the current answer
-    def setBackendFlag(page: QuestionPage[String], value: Boolean): Try[UserAnswers] =
-      answers.set(page, if (value) "1" else "0")
-
-    def pubTenantAnswer: Boolean = backendFlag(LicenceHeldByLandlordPage)
-
-    def premisesNotCoveredAnswer: Boolean = backendFlag(LicencePremisesNotCoveredPage)
+    def premisesNotCoveredAnswer: Boolean = answers.get(LicencePremisesNotCoveredPage).contains(true)
 
     def licenceNumberAnswer: Option[String] =
       answers.get(LicenceNumberPage).map(_.trim).filter(_.nonEmpty)
 
     def licencesAndPermitsGB: Seq[OtherLicencesAndPermitsGB] =
-      OtherLicencesAndPermitsGB.positiveValues.filter(value => backendFlag(OtherLicencesAndPermitsGB.mappedValuesWithPages(value)))
+      OtherLicencesAndPermitsGB.positiveValues.filter(value => answers.get(OtherLicencesAndPermitsGB.mappedValuesWithPages(value)).contains(true))
 
     def licencesAndPermitsNI: Seq[OtherLicencesAndPermitsNI] =
-      OtherLicencesAndPermitsNI.positiveValues.filter(value => backendFlag(OtherLicencesAndPermitsNI.mappedValuesWithPages(value)))
+      OtherLicencesAndPermitsNI.positiveValues.filter(value => answers.get(OtherLicencesAndPermitsNI.mappedValuesWithPages(value)).contains(true))
 
     // The premises not covered question is only in scope when some kind of licence or permit has been provided
     def hasLicencesOrPermits: Boolean =
@@ -63,7 +46,7 @@ object LicencesPremisesAnswers {
     def isPremisesNotCoveredMissing: Boolean =
       answers.get(LicencesPremisesDetailsChangesPage).contains(true) &&
         hasLicencesOrPermits &&
-        backendFlagOption(LicencePremisesNotCoveredPage).isEmpty
+        answers.get(LicencePremisesNotCoveredPage).isEmpty
 
     // The premises are counted rather than using totalRows, so that the count agrees with the premises addresses list, also after removals
     def premisesCount: Int =

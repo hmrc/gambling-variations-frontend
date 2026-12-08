@@ -24,9 +24,7 @@ formHelper: FormWithCSRF,
 govukErrorSummary: GovukErrorSummary,
 govukInput: GovukInput,
 govukButton: GovukButton,
-caption: Caption,
-fieldSet: GovukFieldset,
-paragraph: Paragraph
+caption: Caption
 )
 
 @(form: Form[_], mode: Mode)(implicit request: Request[_], messages: Messages)
@@ -41,20 +39,13 @@ paragraph: Paragraph
 
 @caption(messages("changeRegistrationDetails.caption"))
 
-
-@fieldSet(Fieldset(legend = Some(
-Legend(content = messages("controllingBodyAddNino.heading"), isPageHeading = true, classes = "govuk-fieldset__legend--l")
-)))
-
-@paragraph(messages("controllingBodyAddNino.paragraph"))
-
 @govukInput(
 InputViewModel(
 field = form("value"),
-label = LabelViewModel(messages("controllingBodyAddNino.heading")).withCssClass("govuk-visually-hidden")
+label = LabelViewModel(messages("controllingBodyAddNino.heading")).asPageHeading(Large)
 )
 .withWidth(Fixed10)
-.withHint(HintViewModel(messages("controllingBodyAddNino.hint")))
+.withHint(HintViewModel(s"${messages("controllingBodyAddNino.paragraph")} ${messages("controllingBodyAddNino.hint")}"))
 )
 
 @govukButton(

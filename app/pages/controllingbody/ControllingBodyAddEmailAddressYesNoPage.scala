@@ -16,10 +16,10 @@
 
 package pages.controllingbody
 
-import pages.QuestionPage
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object ControllingBodyAddEmailAddressYesNoPage extends QuestionPage[Boolean] {
-  override def path: JsPath = JsPath \ "controllingBodyDetails" \ toString
+case object ControllingBodyAddEmailAddressYesNoPage extends FlagPage[Boolean] {
+  override def path: JsPath = ControllingBodySection.path \ toString
   override def toString: String = "addEmailAddress"
 }

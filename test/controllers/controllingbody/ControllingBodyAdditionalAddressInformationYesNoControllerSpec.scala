@@ -23,7 +23,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyAdditionalAddressInformationYesNoPage, ControllingBodySectionPage, ControllingBodySubmittedPage}
+import pages.controllingbody.{ControllingBodyAdditionalAddressInformationYesNoPage, ControllingBodySubmittedPage}
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -44,10 +44,7 @@ class ControllingBodyAdditionalAddressInformationYesNoControllerSpec extends Spe
       .url
 
   private val userAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
+    LoadedControllingBody(userAnswersId)
 
   private val userAnswersWithAnswer =
     userAnswers

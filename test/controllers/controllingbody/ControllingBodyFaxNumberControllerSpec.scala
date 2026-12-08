@@ -42,14 +42,10 @@ class ControllingBodyFaxNumberControllerSpec extends SpecBase with MockitoSugar 
   val form = formProvider("controllingBodyFaxNumber")
 
   val noAnswers =
-    UserAnswers(
-      userAnswersId,
-      Json.obj("controllingBodyDetails" -> Json.obj("mgdRegNum" -> userAnswersId))
-    )
+    LoadedControllingBody(userAnswersId, Json.obj("controllingBodyDetails" -> Json.obj()))
 
   val data: JsObject = Json.obj(
     "controllingBodyDetails" -> Json.obj(
-      "mgdRegNum"             -> userAnswersId,
       "correspondenceSection" -> Json.obj(ControllingBodyFaxNumberPage.toString -> "1234")
     )
   )
@@ -78,7 +74,7 @@ class ControllingBodyFaxNumberControllerSpec extends SpecBase with MockitoSugar 
 
     "must populate the view on a GET when the question has previously been answered" in {
 
-      val userAnswers = UserAnswers(userAnswersId, data)
+      val userAnswers = LoadedControllingBody(userAnswersId, data)
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 

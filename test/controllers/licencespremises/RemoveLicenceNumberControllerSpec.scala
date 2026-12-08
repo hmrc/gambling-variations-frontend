@@ -229,7 +229,7 @@ class RemoveLicenceNumberControllerSpec extends SpecBase with MockitoSugar {
         val savedAnswers = savedAnswersCaptor.getValue
 
         savedAnswers.get(RemoveLicenceNumberPage).value mustEqual true
-        savedAnswers.get(HaveGamblingLicenceNoPage).value mustEqual "0"
+        savedAnswers.get(HaveGamblingLicenceNoPage).value mustEqual false
         savedAnswers.get(LicencesPremisesDetailsSubmittedPage).value mustEqual true
         savedAnswers.get(LicencesPremisesDetailsChangesPage).value mustEqual true
         savedAnswers.get(LicenceNumberPage) mustEqual None
@@ -261,7 +261,7 @@ class RemoveLicenceNumberControllerSpec extends SpecBase with MockitoSugar {
         savedAnswers.get(LicenceNumberPage) mustBe None
         savedAnswers.original.get[String](LicenceNumberPage.path).value mustEqual licenceNumber
         savedAnswers.changes(LicencesPremisesSection) mustBe Json.obj(
-          "licencesPremisesSection" -> Json.obj("gamblingLicenceNo" -> JsNull, "haveGamblingLicenceNo" -> "0")
+          "licencesPremisesSection" -> Json.obj("gamblingLicenceNo" -> JsNull, "haveGamblingLicenceNo" -> false)
         )
       }
     }

@@ -43,10 +43,10 @@ class ControllingBodyVatRegistrationNumberControllerSpec extends SpecBase with M
     ControllingBodyVatRegistrationNumberController.onPageLoad().url
 
   private val loadedAnswers: UserAnswers =
-    emptyUserAnswers.set(ControllingBodySectionPage, userAnswersId).success.value
+    LoadedControllingBody(userAnswersId)
 
   private val answersWithVrn: UserAnswers =
-    loadedAnswers.set(ControllingBodyVrnPage, vrn).success.value
+    loadedAnswers.setOriginal(ControllingBodyVrnPage, vrn).success.value
 
   private def submitAndCapture(answers: UserAnswers, value: String): UserAnswers = {
 

@@ -14,20 +14,21 @@
  * limitations under the License.
  */
 
-package viewmodels.checkAnswers.businessaddress
+package viewmodels.businessaddress
 
 import base.SpecBase
 import models.Address
 import pages.*
-import pages.businessaddress.{AddBusinessAddressAdditionalInformationPage, BusinessAddressUkPage}
+import pages.businessaddress.*
 import play.api.Application
 import play.api.i18n.Messages
 import play.api.test.FakeRequest
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
+import viewmodels.businessaddress.HasUkPostcodeRow
 import viewmodels.govuk.all.{KeyViewModel, SummaryListRowViewModel, ValueViewModel}
 
-class AddAddressAdditionalInfoRowSpec extends SpecBase {
+class HasUkPostcodeRowSpec extends SpecBase {
 
   trait Setup {
     val app: Application = applicationBuilder().build()
@@ -36,29 +37,29 @@ class AddAddressAdditionalInfoRowSpec extends SpecBase {
       app.injector
         .instanceOf[play.api.i18n.MessagesApi]
         .preferred(request)
-
     val emptySummaryList: SummaryListRow = SummaryListRowViewModel(
       KeyViewModel(Text("")),
       ValueViewModel(Text(""))
     )
   }
 
-  "AddAddressAdditionalInfoRow" - {
+  "HasUkPostcodeRow" - {
 
     "must render summary list row with correct data" in new Setup {
       private val addressUa: Address = Address("address1", Some("address2"), Some("address3"), Some("address4"), Some("postcode"), Some("country"))
-      private val route: String = controllers.businessaddress.routes.BusinessAddrInfoScreenerController.onPageLoad().url
+
       private val ua = emptyUserAnswers
         .set(BusinessAddressUkPage, addressUa)
         .success
         .value
-        .set(AddBusinessAddressAdditionalInformationPage, true)
+        .set(BusinessUKAddrScreenerPage, true)
         .success
         .value
 
-      private val result: SummaryListRow = AddAddressAdditionalInfoRow.from(ua).getOrElse(emptySummaryList)
+      private val result: SummaryListRow = HasUkPostcodeRow.from(ua).getOrElse(emptySummaryList)
+      private val route: String = controllers.businessaddress.routes.BusinessUKAddrScreenerController.onPageLoad().url
 
-      result.key.content mustEqual Text(messages("checkBusinessAddress.question.addInfo"))
+      result.key.content mustEqual Text(messages("checkBusinessAddress.question.ukPostcode"))
       result.value.content mustEqual Text(messages("site.yes"))
       result.actions.get.items.head.href mustEqual route
     }

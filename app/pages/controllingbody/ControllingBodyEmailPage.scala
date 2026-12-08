@@ -21,7 +21,7 @@ import play.api.libs.json.JsPath
 
 case object ControllingBodyEmailPage extends QuestionPage[String] {
 
-  override def path: JsPath = JsPath \ "controllingBodyDetails" \ "correspondenceSection" \ toString
+  override def path: JsPath = ControllingBodySection.path \ "correspondenceSection" \ toString
 
   override def toString: String = "emailAddr"
 }

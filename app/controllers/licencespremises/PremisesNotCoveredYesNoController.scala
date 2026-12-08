@@ -50,7 +50,7 @@ class PremisesNotCoveredYesNoController @Inject() (
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
 
-    val preparedForm = request.userAnswers.backendFlagOption(LicencePremisesNotCoveredPage).fold(form)(form.fill)
+    val preparedForm = request.userAnswers.get(LicencePremisesNotCoveredPage).fold(form)(form.fill)
 
     Ok(view(preparedForm, mode))
   }
@@ -63,7 +63,7 @@ class PremisesNotCoveredYesNoController @Inject() (
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
         value =>
           for {
-            answersWithValue <- Future.fromTry(request.userAnswers.setBackendFlag(LicencePremisesNotCoveredPage, value))
+            answersWithValue <- Future.fromTry(request.userAnswers.set(LicencePremisesNotCoveredPage, value))
             updatedAnswers <- Future.fromTry(
                                 answersWithValue.withLicencesPremisesFlags(isChanged = request.userAnswers.premisesNotCoveredAnswer != value)
                               )

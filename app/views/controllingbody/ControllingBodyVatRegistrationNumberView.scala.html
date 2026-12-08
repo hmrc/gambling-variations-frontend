@@ -15,17 +15,16 @@
  *@
 
 @import viewmodels.InputWidth._
+@import viewmodels.LabelSize.Large
 @import views.html.components._
 
 @this(
     layout: templates.Layout,
-    h1: H1,
     formHelper: FormWithCSRF,
     govukErrorSummary: GovukErrorSummary,
     govukInput: GovukInput,
     govukButton: GovukButton,
-    caption: Caption,
-    paragraph: Paragraph
+    caption: Caption
 )
 
 @(form: Form[_], mode: Mode)(implicit request: Request[_], messages: Messages)
@@ -40,17 +39,13 @@
 
         @caption(messages("changeRegistrationDetails.caption"))
 
-        @h1("controllingBodyVatRegNumber.heading", classes = "govuk-heading-l")
-
-        @paragraph("controllingBodyVatRegNumber.paragraph")
-
         @govukInput(
             InputViewModel(
                 field = form("value"),
-                label = LabelViewModel(messages("controllingBodyVatRegNumber.heading")).withCssClass("govuk-visually-hidden")
+                label = LabelViewModel(messages("controllingBodyVatRegNumber.heading")).asPageHeading(Large)
             )
             .withWidth(Fixed10)
-            .withHint(HintViewModel(messages("controllingBodyVatRegNumber.hint")))
+            .withHint(HintViewModel(s"${messages("controllingBodyVatRegNumber.paragraph")} ${messages("controllingBodyVatRegNumber.hint")}"))
         )
 
         @govukButton(

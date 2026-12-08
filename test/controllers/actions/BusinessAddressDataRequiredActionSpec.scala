@@ -100,6 +100,45 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
           verify(gamblingConnector, times(1)).getBusinessAddress(any())(any())
         }
 
+        "when the IoM/CI flag is upper case" in {
+
+          val request = FakeRequest()
+          val sessionRepository = mock[SessionRepository]
+          val gamblingConnector = mock[GamblingConnector]
+          when(sessionRepository.set(any())) thenReturn Future(true)
+          when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk.copy(iomOrCiFlag = Some("FALSE")))
+          val action = new Harness(sessionRepository, gamblingConnector, clock)
+
+          val data = Json.obj(
+            "businessAddressSection" -> Json.obj(
+              "mgdRegNum" -> "XRM00000000574",
+              "businessAddressUk" -> Json.obj(
+                "address1" -> "address1",
+                "address2" -> "address2",
+                "address3" -> "address3",
+                "address4" -> "address4",
+                "postcode" -> "L1 8YL",
+                "country"  -> "England"
+              ),
+              "businessAddressAdditionalInformation" -> "1st floor",
+              "businessAddressIomOrCiFlag"           -> "false"
+            )
+          )
+
+          val result: Either[Result, DataRequest[AnyContent]] =
+            action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
+
+          val expected = DataRequest(request, mgdRegNum, UserAnswers(mgdRegNum, data))
+
+          val req = result.toOption.value
+          req.request mustBe expected.request
+          req.userAnswers.data mustBe expected.userAnswers.data
+          req.userAnswers.id mustBe expected.userAnswers.id
+
+          verify(sessionRepository, times(1)).set(any())
+          verify(gamblingConnector, times(1)).getBusinessAddress(any())(any())
+        }
+
         "when the address has no postcode" in {
 
           val request = FakeRequest()

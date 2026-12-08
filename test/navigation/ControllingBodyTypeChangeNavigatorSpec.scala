@@ -160,7 +160,7 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
 
   "Navigator, when an existing controlling body is changed to a corporate body" - {
 
-    def changedTo(previous: BusinessType, isUkIncorporated: String): UserAnswers =
+    def changedTo(previous: BusinessType, isUkIncorporated: Boolean): UserAnswers =
       answers(Corporatebody, Some(previous)).set(ControllingBodyIsUkIncorporatedPage, isUkIncorporated).success.value
 
     Seq(Soleproprietor, Unincorporatedbody, LimitedLiabilityPartnership, Partnership).foreach { previous =>
@@ -172,22 +172,22 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
         }
 
         "must route CB-IN Yes to CB-DIN" in {
-          navigator.nextPage(ControllingBodyIsUkIncorporatedPage, NormalMode, changedTo(previous, "1")) mustBe
+          navigator.nextPage(ControllingBodyIsUkIncorporatedPage, NormalMode, changedTo(previous, true)) mustBe
             controllingBodyRoutes.DateOfIncorporationController.onPageLoad()
         }
 
         "must route CB-IN No to CB-COU" in {
-          navigator.nextPage(ControllingBodyIsUkIncorporatedPage, NormalMode, changedTo(previous, "0")) mustBe
+          navigator.nextPage(ControllingBodyIsUkIncorporatedPage, NormalMode, changedTo(previous, false)) mustBe
             controllingBodyRoutes.ControllingBodyCountryOfIncorporationController.onPageLoad()
         }
 
         "must route CB-DIN to CB-CR" in {
-          navigator.nextPage(ControllingBodyDateOfIncorporationPage, NormalMode, changedTo(previous, "1")) mustBe
+          navigator.nextPage(ControllingBodyDateOfIncorporationPage, NormalMode, changedTo(previous, true)) mustBe
             controllingBodyRoutes.ControllingBodyCompanyRegistrationNumberController.onPageLoad()
         }
 
         "must route CB-COU to CB-FOR" in {
-          navigator.nextPage(ControllingBodyCountryOfIncorporationPage, NormalMode, changedTo(previous, "0")) mustBe
+          navigator.nextPage(ControllingBodyCountryOfIncorporationPage, NormalMode, changedTo(previous, false)) mustBe
             controllingBodyRoutes.ControllingBodyForeignCorpRefController.onPageLoad()
         }
       }
@@ -196,17 +196,17 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
     "from Partnership" - {
 
       "must route CB-CR to CB-UTR" in {
-        navigator.nextPage(ControllingBodyCrnPage, NormalMode, changedTo(Partnership, "1")) mustBe
+        navigator.nextPage(ControllingBodyCrnPage, NormalMode, changedTo(Partnership, true)) mustBe
           controllingBodyRoutes.ControllingBodyUTRController.onPageLoad()
       }
 
       "must route CB-FOR to CB-UTR" in {
-        navigator.nextPage(ControllingBodyForeignCorpRefPage, NormalMode, changedTo(Partnership, "0")) mustBe
+        navigator.nextPage(ControllingBodyForeignCorpRefPage, NormalMode, changedTo(Partnership, false)) mustBe
           controllingBodyRoutes.ControllingBodyUTRController.onPageLoad()
       }
 
       "must route CB-UTR to CB-CYA" in {
-        navigator.nextPage(ControllingBodyUtrPage, NormalMode, changedTo(Partnership, "1")) mustBe
+        navigator.nextPage(ControllingBodyUtrPage, NormalMode, changedTo(Partnership, true)) mustBe
           controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
       }
     }
@@ -215,17 +215,17 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
       s"from $previous" - {
 
         "must route CB-CR to CB-CYA" in {
-          navigator.nextPage(ControllingBodyCrnPage, NormalMode, changedTo(previous, "1")) mustBe
+          navigator.nextPage(ControllingBodyCrnPage, NormalMode, changedTo(previous, true)) mustBe
             controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
         }
 
         "must route CB-FOR to CB-CYA" in {
-          navigator.nextPage(ControllingBodyForeignCorpRefPage, NormalMode, changedTo(previous, "0")) mustBe
+          navigator.nextPage(ControllingBodyForeignCorpRefPage, NormalMode, changedTo(previous, false)) mustBe
             controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
         }
 
         "must keep the normal route from CB-UTR" in {
-          navigator.nextPage(ControllingBodyUtrPage, NormalMode, changedTo(previous, "1")) mustBe
+          navigator.nextPage(ControllingBodyUtrPage, NormalMode, changedTo(previous, true)) mustBe
             controllingBodyRoutes.ControllingBodyVATScreenerController.onPageLoad()
         }
       }
@@ -237,7 +237,7 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
     }
 
     "must keep the normal routes of the pages outside the mini-flow" in {
-      val changed = changedTo(Partnership, "1")
+      val changed = changedTo(Partnership, true)
 
       navigator.nextPage(ControllingBodyEmailPage, NormalMode, changed) mustBe
         controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
@@ -246,7 +246,7 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
     }
 
     "must not change the routes in check mode" in {
-      navigator.nextPage(ControllingBodyBusinessNamePage, CheckMode, changedTo(Partnership, "1")) mustBe
+      navigator.nextPage(ControllingBodyBusinessNamePage, CheckMode, changedTo(Partnership, true)) mustBe
         routes.ChangeRegistrationDetailsController.onPageLoad()
     }
   }
@@ -254,7 +254,7 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
   "Navigator, when the controlling body has not been changed to a corporate body" - {
 
     "must keep the normal routes for an existing corporate body" in {
-      val unchanged = answers(Corporatebody, None).set(ControllingBodyIsUkIncorporatedPage, "1").success.value
+      val unchanged = answers(Corporatebody, None).set(ControllingBodyIsUkIncorporatedPage, true).success.value
 
       navigator.nextPage(ControllingBodyBusinessNamePage, NormalMode, unchanged) mustBe
         controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()

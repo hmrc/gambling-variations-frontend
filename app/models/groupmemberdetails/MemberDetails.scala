@@ -16,7 +16,7 @@
 
 package models.groupmemberdetails
 
-import models.BackendFlagReads.optionalFlag
+import models.BackendFlag.optionalFlag
 import models.BusinessTradeClass
 import models.Address
 import play.api.libs.functional.syntax.*

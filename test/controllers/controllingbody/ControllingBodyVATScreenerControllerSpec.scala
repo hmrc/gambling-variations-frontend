@@ -44,14 +44,14 @@ class ControllingBodyVATScreenerControllerSpec extends SpecBase with MockitoSuga
   lazy val controllingBodyVATScreenerRoute: String = controllers.controllingbody.routes.ControllingBodyVATScreenerController.onPageLoad().url
 
   private val requiredAnswer = Json.obj(
-    "controllingBodyDetails" -> Json.obj("mgdRegNum" -> mgdRegNum)
+    "controllingBodyDetails" -> Json.obj()
   )
 
   "ControllingBodyVATScreener Controller" - {
 
     "must return OK and the correct view for a GET" in {
 
-      val application = applicationBuilder(userAnswers = Some(UserAnswers("id", requiredAnswer))).build()
+      val application = applicationBuilder(userAnswers = Some(LoadedControllingBody("id", requiredAnswer))).build()
 
       running(application) {
         val request = FakeRequest(GET, controllingBodyVATScreenerRoute)
@@ -72,7 +72,7 @@ class ControllingBodyVATScreenerControllerSpec extends SpecBase with MockitoSuga
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
-        applicationBuilder(userAnswers = Some(UserAnswers("id", requiredAnswer)))
+        applicationBuilder(userAnswers = Some(LoadedControllingBody("id", requiredAnswer)))
           .overrides(
             bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
             bind[SessionRepository].toInstance(mockSessionRepository)
@@ -93,7 +93,7 @@ class ControllingBodyVATScreenerControllerSpec extends SpecBase with MockitoSuga
 
     "must return a Bad Request and errors when invalid data is submitted" in {
 
-      val application = applicationBuilder(userAnswers = Some(UserAnswers("id", requiredAnswer))).build()
+      val application = applicationBuilder(userAnswers = Some(LoadedControllingBody("id", requiredAnswer))).build()
 
       running(application) {
         val request =

@@ -17,12 +17,12 @@
 package pages.controllingbody
 
 import models.controllingbody.ControllingBodyChangeOption
-import pages.QuestionPage
+import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object ControllingBodyChangeScreenerPage extends QuestionPage[ControllingBodyChangeOption] {
+case object ControllingBodyChangeScreenerPage extends FlagPage[ControllingBodyChangeOption] {
 
-  override def path: JsPath = JsPath \ "controllingBodyDetails" \ toString
+  override def path: JsPath = ControllingBodySection.path \ toString
 
   override def toString: String = "controllingBodyChangeScreener"
 }

@@ -47,11 +47,10 @@ class ControllingBodyBusinessTypeControllerSpec extends SpecBase with MockitoSug
   lazy val controllingBodyBusinessTypeRoute: String =
     ControllingBodyBusinessTypeController.onPageLoad().url
 
-  private val userAnswers = UserAnswers(
+  private val userAnswers = LoadedControllingBody(
     mgdRegNum,
     Json.obj(
       "controllingBodyDetails" -> Json.obj(
-        "mgdRegNum"              -> "ZM1000001",
         "businessPartnerNumber"  -> "12787",
         "dateOfJoining"          -> LocalDate.of(2026, 9, 25),
         "dateOfLeaving"          -> LocalDate.of(2026, 9, 25),
@@ -82,8 +81,8 @@ class ControllingBodyBusinessTypeControllerSpec extends SpecBase with MockitoSug
         "faxNumber"              -> "01111 111111",
         "emailAddr"              -> "a@b.com",
         "typeOfControllingBody"  -> 1,
-        "isRepMemSameAsCb"       -> "1",
-        "isUkIncorporated"       -> "1"
+        "isRepMemSameAsCb"       -> false,
+        "isUkIncorporated"       -> true
       )
     )
   )

@@ -24,7 +24,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodyChangesPage, ControllingBodyDateOfBirthPage, ControllingBodySectionPage, ControllingBodySubmittedPage}
+import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodyChangesPage, ControllingBodyDateOfBirthPage, ControllingBodySubmittedPage}
 import play.api.i18n.Messages
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -48,23 +48,20 @@ class ControllingBodySoleProprietorDobControllerSpec extends SpecBase with Mocki
   private lazy val postRoute: String = controllers.controllingbody.routes.ControllingBodySoleProprietorDobController.onSubmit().url
 
   private val userAnswersForSoleProprietor: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
-      .set(ControllingBodyBusinessTypePage, BusinessType.Soleproprietor)
+    LoadedControllingBody(userAnswersId)
+      .setOriginal(ControllingBodyBusinessTypePage, BusinessType.Soleproprietor)
       .success
       .value
 
   private val userAnswersWithDob: UserAnswers =
     userAnswersForSoleProprietor
-      .set(ControllingBodyDateOfBirthPage, LocalDate.of(1998, 3, 2))
+      .setOriginal(ControllingBodyDateOfBirthPage, LocalDate.of(1998, 3, 2))
       .success
       .value
 
   private val userAnswersForOtherBusinessType: UserAnswers =
     userAnswersForSoleProprietor
-      .set(ControllingBodyBusinessTypePage, BusinessType.Corporatebody)
+      .setOriginal(ControllingBodyBusinessTypePage, BusinessType.Corporatebody)
       .success
       .value
 

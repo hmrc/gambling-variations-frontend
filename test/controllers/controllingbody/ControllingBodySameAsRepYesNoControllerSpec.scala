@@ -20,12 +20,12 @@ import base.SpecBase
 import forms.controllingbody.ControllingBodySameAsRepYesNoFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
+import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
+import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.ControllingBodySameAsRepYesNoPage
+import pages.controllingbody.{ControllingBodyIsRepMemSameAsCbPage, ControllingBodySameAsRepYesNoPage}
 import play.api.inject.bind
-import play.api.libs.json.Json
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -42,33 +42,41 @@ class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoS
   val form = formProvider()
 
   lazy val controllingBodySameAsRepYesNoRoute: String = routes.ControllingBodySameAsRepYesNoController.onPageLoad().url
-  lazy val controllingBodyChangeScreenerRoute: String = routes.ControllingBodyChangeScreenerController.onPageLoad().url
 
-  private val repMemSameAnswers =
-    UserAnswers(userAnswersId,
-                Json.obj(
-                  "controllingBodyDetails" -> Json.obj(
-                    "mgdRegNum"        -> userAnswersId,
-                    "businessName"     -> "abc",
-                    "isRepMemSameAsCb" -> "1"
-                  )
-                )
-               )
+  private val representativeMemberName = LoadedGroupMembers.representativeMemberName
 
-  private val repMemDifferentAnswers =
-    UserAnswers(userAnswersId,
-                Json.obj(
-                  "controllingBodyDetails" -> Json.obj(
-                    "mgdRegNum"        -> userAnswersId,
-                    "businessName"     -> "abc",
-                    "isRepMemSameAsCb" -> "0"
-                  )
-                )
-               )
+  // The representative member is named from the group members. A controlling body that is the representative member
+  // has no details in the controlling body section.
+  private def answersWith(isRepMemSameAsCb: Option[Boolean], groupMembers: UserAnswers => UserAnswers = LoadedGroupMembers(_)): UserAnswers =
+    groupMembers(LoadedControllingBody(userAnswersId)).setOriginalIfDefined(ControllingBodyIsRepMemSameAsCbPage, isRepMemSameAsCb).success.value
+
+  private val repMemSameAnswers = answersWith(Some(true))
+
+  private val repMemDifferentAnswers = answersWith(Some(false))
+
+  private val noRepresentativeMemberName = answersWith(Some(true), LoadedGroupMembers.withoutRepresentativeMember)
+
+  private def submit(answers: UserAnswers, value: String): (SessionRepository, Int, Option[String]) = {
+    val mockSessionRepository = mock[SessionRepository]
+    when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+
+    val application =
+      applicationBuilder(userAnswers = Some(answers))
+        .overrides(
+          bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+          bind[SessionRepository].toInstance(mockSessionRepository)
+        )
+        .build()
+
+    running(application) {
+      val result = route(application, FakeRequest(POST, controllingBodySameAsRepYesNoRoute).withFormUrlEncodedBody(("value", value))).value
+      (mockSessionRepository, status(result), redirectLocation(result))
+    }
+  }
 
   "ControllingBodySameAsRepYesNoController Controller" - {
 
-    "must return OK and the correct view for a GET" in {
+    "must return OK and the correct view for a GET, with the name of the representative member" in {
 
       val application =
         applicationBuilder(userAnswers = Some(repMemSameAnswers)).build()
@@ -88,8 +96,23 @@ class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoS
           view(
             form,
             NormalMode,
-            "abc"
+            representativeMemberName
           )(request, messages(application)).toString
+      }
+    }
+
+    "must name the member flagged as the representative member, also when it has left the group" in {
+
+      val application =
+        applicationBuilder(userAnswers = Some(answersWith(Some(true), LoadedGroupMembers.withOtherMemberFirst))).build()
+
+      running(application) {
+        val request = FakeRequest(GET, controllingBodySameAsRepYesNoRoute)
+        val result = route(application, request).value
+        val view = application.injector.instanceOf[ControllingBodySameAsRepYesNoView]
+
+        status(result) mustEqual OK
+        contentAsString(result) mustEqual view(form, NormalMode, representativeMemberName)(request, messages(application)).toString
       }
     }
 
@@ -115,70 +138,27 @@ class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoS
           view(
             form.fill(true),
             NormalMode,
-            "abc"
+            representativeMemberName
           )(request, messages(application)).toString
       }
     }
 
-    "must redirect to the next page when true is submitted" in {
+    Seq(true, false).foreach { answer =>
+      s"must save the answer $answer and redirect to the next page, leaving the representative member as the controlling body" in {
+        val (repository, resultStatus, location) = submit(repMemSameAnswers, answer.toString)
 
-      val mockSessionRepository =
-        mock[SessionRepository]
+        resultStatus mustEqual SEE_OTHER
+        location.value mustEqual onwardRoute.url
 
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
-
-      val application =
-        applicationBuilder(userAnswers = Some(repMemSameAnswers))
-          .overrides(
-            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
-            bind[SessionRepository].toInstance(mockSessionRepository)
-          )
-          .build()
-
-      running(application) {
-        val request =
-          FakeRequest(POST, controllingBodySameAsRepYesNoRoute)
-            .withFormUrlEncodedBody(("value", "true"))
-
-        val result =
-          route(application, request).value
-
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual onwardRoute.url
+        val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(repository).set(captor.capture())
+        captor.getValue.get(ControllingBodySameAsRepYesNoPage).value mustEqual answer
+        // A new controlling body is only recorded when its details are confirmed on the check answers page
+        captor.getValue.get(ControllingBodyIsRepMemSameAsCbPage).value mustEqual true
       }
     }
 
-    "must redirect to the next page when false is submitted" in {
-
-      val mockSessionRepository =
-        mock[SessionRepository]
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
-
-      val application =
-        applicationBuilder(userAnswers = Some(repMemSameAnswers))
-          .overrides(
-            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
-            bind[SessionRepository].toInstance(mockSessionRepository)
-          )
-          .build()
-
-      running(application) {
-        val request =
-          FakeRequest(POST, controllingBodySameAsRepYesNoRoute)
-            .withFormUrlEncodedBody(("value", "false"))
-
-        val result =
-          route(application, request).value
-
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual onwardRoute.url
-      }
-    }
-
-    "must redirect to ControllingBodyChangeScreenerController if isRepMemSameAsCb is 0" in {
+    "must redirect to ControllingBodyChangeScreenerController if the representative member is not the controlling body" in {
 
       val application =
         applicationBuilder(userAnswers = Some(repMemDifferentAnswers)).build()
@@ -193,6 +173,38 @@ class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoS
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.controllingbody.routes.ControllingBodyChangeScreenerController.onPageLoad().url
       }
+    }
+
+    "must redirect to SystemError for a GET when the controlling body flag is missing" in {
+
+      val application = applicationBuilder(userAnswers = Some(answersWith(None))).build()
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, controllingBodySameAsRepYesNoRoute)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+      }
+    }
+
+    "must redirect to SystemError for a GET when the representative member has no name" in {
+
+      val application = applicationBuilder(userAnswers = Some(noRepresentativeMemberName)).build()
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, controllingBodySameAsRepYesNoRoute)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+      }
+    }
+
+    "must redirect to SystemError for a POST when the representative member has no name" in {
+      val (repository, resultStatus, location) = submit(noRepresentativeMemberName, "true")
+
+      resultStatus mustEqual SEE_OTHER
+      location.value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+      verify(repository, never()).set(any())
     }
 
     "must return a Bad Request and errors when invalid data is submitted" in {
@@ -219,7 +231,7 @@ class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoS
           view(
             boundForm,
             NormalMode,
-            "abc"
+            representativeMemberName
           )(request, messages(application)).toString
       }
     }

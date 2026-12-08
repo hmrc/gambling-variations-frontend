@@ -24,7 +24,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyAddNINumberYesNoPage, ControllingBodyBusinessTypePage, ControllingBodySectionPage}
+import pages.controllingbody.{ControllingBodyAddNINumberYesNoPage, ControllingBodyBusinessTypePage}
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -34,11 +34,8 @@ import repositories.SessionRepository
 import scala.concurrent.Future
 
 class ControllingBodyAddNINumberYesNoControllerSpec extends SpecBase with MockitoSugar {
-  private val answers = emptyUserAnswers
-    .set(ControllingBodyBusinessTypePage, BusinessType.Soleproprietor)
-    .success
-    .value
-    .set(ControllingBodySectionPage, mgdRegNum)
+  private val answers = LoadedControllingBody(userAnswersId)
+    .setOriginal(ControllingBodyBusinessTypePage, BusinessType.Soleproprietor)
     .success
     .value
   private lazy val url = routes.ControllingBodyAddNINumberYesNoController.onPageLoad().url

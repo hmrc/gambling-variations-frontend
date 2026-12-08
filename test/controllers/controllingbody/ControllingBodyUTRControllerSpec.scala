@@ -24,7 +24,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyChangesPage, ControllingBodySectionPage, ControllingBodySubmittedPage, ControllingBodyUtrPage}
+import pages.controllingbody.{ControllingBodyChangesPage, ControllingBodySubmittedPage, ControllingBodyUtrPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -48,14 +48,11 @@ class ControllingBodyUTRControllerSpec extends SpecBase with MockitoSugar {
     ControllingBodyUTRController.onSubmit().url
 
   private val userAnswers: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
+    LoadedControllingBody(userAnswersId)
 
   private val answersWithUtr: UserAnswers =
     userAnswers
-      .set(ControllingBodyUtrPage, utr)
+      .setOriginal(ControllingBodyUtrPage, utr)
       .success
       .value
 

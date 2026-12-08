@@ -72,7 +72,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
       "must populate the view correctly on a GET when the question has previously been answered" in {
 
         val userAnswers = noAnswers
-          .set(LicencePremisesNotCoveredPage, "1")
+          .set(LicencePremisesNotCoveredPage, true)
           .success
           .value
 
@@ -93,7 +93,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
       "must preselect No on a GET when the backend flag is 0" in {
 
         val userAnswers = noAnswers
-          .set(LicencePremisesNotCoveredPage, "0")
+          .set(LicencePremisesNotCoveredPage, false)
           .success
           .value
 
@@ -150,7 +150,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           val expectedAnswers = noAnswers
-            .set(LicencePremisesNotCoveredPage, "1")
+            .set(LicencePremisesNotCoveredPage, true)
             .success
             .value
             .set(LicencesPremisesDetailsSubmittedPage, true)
@@ -173,7 +173,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
         when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
 
         val userAnswers = noAnswers
-          .set(LicencePremisesNotCoveredPage, "1")
+          .set(LicencePremisesNotCoveredPage, true)
           .success
           .value
 
@@ -193,7 +193,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           val expectedAnswers = userAnswers
-            .set(LicencePremisesNotCoveredPage, "1")
+            .set(LicencePremisesNotCoveredPage, true)
             .success
             .value
             .set(LicencesPremisesDetailsSubmittedPage, true)
@@ -215,7 +215,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
         when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
 
         val userAnswers = noAnswers
-          .set(LicencePremisesNotCoveredPage, "1")
+          .set(LicencePremisesNotCoveredPage, true)
           .success
           .value
           .set(LicencesPremisesDetailsChangesPage, true)

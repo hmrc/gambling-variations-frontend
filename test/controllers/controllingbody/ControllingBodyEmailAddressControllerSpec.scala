@@ -43,10 +43,7 @@ class ControllingBodyEmailAddressControllerSpec extends SpecBase with MockitoSug
   val form = formProvider("controllingBodyEmailAddress")
 
   val noAnswers =
-    UserAnswers(
-      userAnswersId,
-      Json.obj("controllingBodyDetails" -> Json.obj("mgdRegNum" -> userAnswersId))
-    )
+    LoadedControllingBody(userAnswersId, Json.obj("controllingBodyDetails" -> Json.obj()))
 
   lazy val emailAddressRoute =
     routes.ControllingBodyEmailAddressController.onPageLoad().url
@@ -74,14 +71,13 @@ class ControllingBodyEmailAddressControllerSpec extends SpecBase with MockitoSug
 
       val data = Json.obj(
         "controllingBodyDetails" -> Json.obj(
-          "mgdRegNum" -> userAnswersId,
           "correspondenceSection" -> Json.obj(
             "emailAddr" -> "validEmail@example.com"
           )
         )
       )
 
-      val userAnswers = UserAnswers(userAnswersId, data)
+      val userAnswers = LoadedControllingBody(userAnswersId, data)
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 

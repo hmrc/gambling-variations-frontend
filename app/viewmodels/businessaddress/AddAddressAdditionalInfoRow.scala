@@ -14,29 +14,31 @@
  * limitations under the License.
  */
 
-package viewmodels.checkAnswers.businessaddress
+package viewmodels.businessaddress
 
 import models.UserAnswers
-import pages.businessaddress.BusinessUKAddrScreenerPage
+import pages.businessaddress.AddBusinessAddressAdditionalInformationPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.all.{ActionItemViewModel, FluentActionItem, SummaryListRowViewModel, ValueViewModel}
 import viewmodels.implicits.*
 
-case object HasUkPostcodeRow {
+case object AddAddressAdditionalInfoRow {
   def from(ua: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] = {
     val result = ua
-      .get(BusinessUKAddrScreenerPage)
-      .map(hasPostcode => {
-        SummaryListRowViewModel(
-          key   = "checkBusinessAddress.question.ukPostcode",
-          value = ValueViewModel(if (hasPostcode) "site.yes" else "site.no"),
-          actions = Seq(
-            ActionItemViewModel("site.change", controllers.businessaddress.routes.BusinessUKAddrScreenerController.onPageLoad().url)
-              .withVisuallyHiddenText(messages("checkBusinessAddress.question.ukPostcode.hidden"))
+      .get(AddBusinessAddressAdditionalInformationPage)
+      .fold(None)(hasAddInfo =>
+        Some(
+          SummaryListRowViewModel(
+            key   = "checkBusinessAddress.question.addInfo",
+            value = ValueViewModel(if (hasAddInfo) "site.yes" else "site.no"),
+            actions = Seq(
+              ActionItemViewModel("site.change", controllers.businessaddress.routes.BusinessAddrInfoScreenerController.onPageLoad().url)
+                .withVisuallyHiddenText(messages("checkBusinessAddress.question.addInfo.hidden"))
+            )
           )
         )
-      })
+      )
     result
   }
 }

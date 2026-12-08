@@ -26,6 +26,7 @@ import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.inject.bind
+import play.api.libs.json.JsNull
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -50,29 +51,26 @@ class RemoveControllingBodyNINumberControllerSpec extends SpecBase with MockitoS
     routes.RemoveControllingBodyNINumberController.onSubmit().url
 
   private val cbSection: UserAnswers =
-    emptyUserAnswers
-      .set(ControllingBodySectionPage, userAnswersId)
-      .success
-      .value
+    LoadedControllingBody(userAnswersId)
 
   private val validAnswers: UserAnswers =
     cbSection
-      .set(ControllingBodyNinoPage, nino)
+      .setOriginal(ControllingBodyNinoPage, nino)
       .success
       .value
-      .set(ControllingBodyBusinessTypePage, BusinessType.Soleproprietor)
+      .setOriginal(ControllingBodyBusinessTypePage, BusinessType.Soleproprietor)
       .success
       .value
 
   private val noSoleProprietorAnswers: UserAnswers =
     cbSection
-      .set(ControllingBodyNinoPage, nino)
+      .setOriginal(ControllingBodyNinoPage, nino)
       .success
       .value
 
   private val noNinoAnswers: UserAnswers =
     cbSection
-      .set(ControllingBodyBusinessTypePage, BusinessType.Soleproprietor)
+      .setOriginal(ControllingBodyBusinessTypePage, BusinessType.Soleproprietor)
       .success
       .value
 
@@ -258,6 +256,9 @@ class RemoveControllingBodyNINumberControllerSpec extends SpecBase with MockitoS
         savedAnswers.get(ControllingBodyChangesPage).value mustEqual true
         savedAnswers.get(ControllingBodyEmailPage).value mustEqual "a@b.com"
         savedAnswers.get(ControllingBodyNinoPage) mustEqual None
+        // The value loaded from the backend stays in the original answers, and the removal is asserted over it
+        savedAnswers.original.get[String](ControllingBodyNinoPage.path).value mustEqual nino
+        (savedAnswers.changes(ControllingBodySection) \ "controllingBodyDetails" \ "nino").get mustBe JsNull
       }
     }
 
