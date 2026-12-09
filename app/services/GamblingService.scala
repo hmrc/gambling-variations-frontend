@@ -18,11 +18,13 @@ package services
 
 import connectors.GamblingConnector
 import models.UserAnswers
-import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedTradingName}
+import models.licencespremises.LicencesPremisesAnswers.provideAddressesAnswer
+import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedLicences, SubmittedLicencesPremises, SubmittedPremises, SubmittedTradingName}
 import pages.BusinessTypePage
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
+import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
 import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
@@ -35,10 +37,11 @@ class GamblingService @Inject() (
   // Posts sections the user changed. When nothing's changed, no need for a backend call.
   def submitVariations(mgdRegNumber: String, userAnswers: UserAnswers)(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] = {
     val request = SubmitVariationsRequest(
-      businessName    = businessName(userAnswers),
-      tradingName     = tradingName(userAnswers),
-      businessAddress = businessAddress(userAnswers),
-      contactDetails  = contactDetails(userAnswers)
+      businessName     = businessName(userAnswers),
+      tradingName      = tradingName(userAnswers),
+      businessAddress  = businessAddress(userAnswers),
+      contactDetails   = contactDetails(userAnswers),
+      licencesPremises = licencesPremises(mgdRegNumber, userAnswers)
     )
 
     if (request.isEmpty) Future.successful(None)
@@ -67,5 +70,17 @@ class GamblingService @Inject() (
   private def contactDetails(userAnswers: UserAnswers): Option[SubmittedContactDetails] =
     if (VariationChanges.contactDetails(userAnswers))
       userAnswers.data.asOpt(BusinessContactDetailsSection.path.read[SubmittedContactDetails])
+    else None
+
+  // Licences and Premises whole as any change sends both. Each premise carries the reg number.
+  private def licencesPremises(mgdRegNumber: String, userAnswers: UserAnswers): Option[SubmittedLicencesPremises] =
+    if (VariationChanges.licencesPremises(userAnswers))
+      userAnswers.data.asOpt(LicencesPremisesSection.path.read[SubmittedLicences]).map { licences =>
+        SubmittedLicencesPremises(
+          licences         = licences,
+          premises         = userAnswers.get(PremisesPage).toSeq.flatMap(_.premises).map(SubmittedPremises(mgdRegNumber, _)),
+          licencesPremises = userAnswers.provideAddressesAnswer.toString
+        )
+      }
     else None
 }
