@@ -1019,6 +1019,12 @@ licenceDetailsLandlordLicenceYesNo.checkYourAnswersLabel = Are you a pub tenant 
 licenceDetailsLandlordLicenceYesNo.error.required = Select yes if you are a pub tenant whose landlord holds the alcohol licence
 licenceDetailsLandlordLicenceYesNo.change.hidden = Are you a pub tenant whose landlord holds the alcohol licence?
 
+groupMemberDetailsLandlordLicenceYesNo.title = Is the group member a pub tenant whose landlord holds the alcohol licence?
+groupMemberDetailsLandlordLicenceYesNo.heading = Is the group member a pub tenant whose landlord holds the alcohol licence?
+groupMemberDetailsLandlordLicenceYesNo.checkYourAnswersLabel = Is the group member a pub tenant whose landlord holds the alcohol licence?
+groupMemberDetailsLandlordLicenceYesNo.error.required = Select yes if the group member is a pub tenant whose landlord holds the alcohol licence
+groupMemberDetailsLandlordLicenceYesNo.change.hidden = Is the group member a pub tenant whose landlord holds the alcohol licence?
+
 partnerSoleProprietorDob.title = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.heading = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.hint = For example, 31 3 1980
