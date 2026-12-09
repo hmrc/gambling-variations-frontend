@@ -26,10 +26,10 @@ final case class FlagAnswers(data: JsObject = Json.obj()) extends AnswerStore[Fl
   def get[A](path: JsPath)(implicit rds: Reads[A]): Option[A] =
     AnswerStore.read(data, path)
 
-  def set(path: JsPath, value: JsValue): Try[FlagAnswers] =
+  private[models] def set(path: JsPath, value: JsValue): Try[FlagAnswers] =
     AnswerStore.write(data, path, value).map(FlagAnswers(_))
 
-  def remove(path: JsPath): Try[FlagAnswers] =
+  private[models] def remove(path: JsPath): Try[FlagAnswers] =
     Success(FlagAnswers(AnswerStore.erase(data, path)))
 }
 

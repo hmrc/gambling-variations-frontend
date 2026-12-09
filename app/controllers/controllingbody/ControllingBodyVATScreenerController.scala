@@ -21,6 +21,7 @@ import forms.controllingbody.ControllingBodyVATScreenerFormProvider
 import models.Mode
 import navigation.Navigator
 import pages.ControllingBodyVATScreenerPage
+import pages.controllingbody.ControllingBodyVrnPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -44,9 +45,11 @@ class ControllingBodyVATScreenerController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
+  private val checkCanChange = LockablePageFilter(ControllingBodyVrnPage)
+
   val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange) { implicit request =>
 
     val preparedForm = request.userAnswers.get(ControllingBodyVATScreenerPage) match {
       case None        => form
@@ -56,7 +59,7 @@ class ControllingBodyVATScreenerController @Inject() (
     Ok(view(preparedForm))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
+  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange).async { implicit request =>
 
     form
       .bindFromRequest()

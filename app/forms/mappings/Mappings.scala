@@ -51,11 +51,12 @@ trait Mappings extends Formatters with Constraints {
                           twoRequiredKey: String,
                           requiredKey: String,
                           args: Seq[String] = Seq.empty,
-                          requireNumericDateFormat: Boolean = true
+                          requireNumericDateFormat: Boolean = true,
+                          acceptMonthNames: Boolean = false
                          )(implicit
     messages: Messages
   ): FieldMapping[LocalDate] =
-    of(new LocalDateFormatter(invalidKey, allRequiredKey, twoRequiredKey, requiredKey, args, requireNumericDateFormat))
+    of(new LocalDateFormatter(invalidKey, allRequiredKey, twoRequiredKey, requiredKey, args, requireNumericDateFormat, acceptMonthNames))
 
   protected def currency(requiredKey: String = "error.required",
                          invalidNumeric: String = "error.invalidNumeric",

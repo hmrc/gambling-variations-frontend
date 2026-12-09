@@ -16,12 +16,12 @@
 
 package pages.controllingbody
 
-import pages.QuestionPage
+import models.BusinessType.Soleproprietor
 import play.api.libs.json.JsPath
 
 import java.time.LocalDate
 
-case object ControllingBodyDateOfBirthPage extends QuestionPage[LocalDate] {
+case object ControllingBodyDateOfBirthPage extends ControllingBodyLockablePage[LocalDate](Set(Soleproprietor)) {
 
   override def path: JsPath = ControllingBodySection.path \ toString
 

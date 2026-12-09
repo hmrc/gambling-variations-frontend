@@ -16,10 +16,10 @@
 
 package pages.controllingbody
 
-import pages.QuestionPage
+import models.BusinessType.Partnership
 import play.api.libs.json.JsPath
 
-case object ControllingBodyVrnPage extends QuestionPage[String] {
+case object ControllingBodyVrnPage extends ControllingBodyLockablePage[String](Set(Partnership)) {
 
   override def path: JsPath = ControllingBodySection.path \ toString
 

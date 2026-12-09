@@ -32,18 +32,18 @@ final case class ModifiedAnswers(data: JsObject = Json.obj()) extends AnswerStor
 
   // Asserts the value at the path, in place of whatever was asserted at or below it. A tombstone or a plain value above
   // the path gives way to an object, so the caller asserts at that ancestor instead when what it hid must stay hidden.
-  def set(path: JsPath, value: JsValue): Try[ModifiedAnswers] =
+  private[models] def set(path: JsPath, value: JsValue): Try[ModifiedAnswers] =
     ModifiedAnswers.keysOf(path) match {
       case Some(keys) if keys.nonEmpty => Success(ModifiedAnswers(ModifiedAnswers.put(data, keys, value)))
       case _                           => Failure(new IllegalArgumentException(s"Answers are asserted at keys and as whole lists only, not at $path"))
     }
 
   // A tombstone at the path
-  def remove(path: JsPath): Try[ModifiedAnswers] =
+  private[models] def remove(path: JsPath): Try[ModifiedAnswers] =
     set(path, JsNull)
 
   // Drops what is asserted at or below the path, so that nothing is asserted there any more
-  def retract(path: JsPath): ModifiedAnswers =
+  private[models] def retract(path: JsPath): ModifiedAnswers =
     ModifiedAnswers.keysOf(path).filter(_.nonEmpty).fold(this)(keys => ModifiedAnswers(ModifiedAnswers.drop(data, keys)))
 
   // The answers as the journey sees them, which is the assertions merged over the original answers

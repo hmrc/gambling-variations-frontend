@@ -45,9 +45,11 @@ class ControllingBodyBusinessUKIncorporatedController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
+  private val checkCanChange = LockablePageFilter(ControllingBodyIsUkIncorporatedPage)
+
   val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange) { implicit request =>
 
     request.userAnswers.get(ControllingBodyBusinessTypePage) match {
       case Some(BusinessType.Corporatebody) =>
@@ -59,7 +61,7 @@ class ControllingBodyBusinessUKIncorporatedController @Inject() (
     }
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) async { implicit request =>
+  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange) async { implicit request =>
 
     request.userAnswers.get(ControllingBodyBusinessTypePage) match {
       case Some(BusinessType.Corporatebody) =>
