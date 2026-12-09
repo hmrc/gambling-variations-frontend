@@ -44,9 +44,11 @@ class ControllingBodyRemoveVATRegistrationNumberController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
+  private val checkCanChange = LockablePageFilter(ControllingBodyVrnPage)
+
   val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange) { implicit request =>
 
     request.userAnswers.get(ControllingBodyVrnPage) match {
       case Some(vatNumber) =>
@@ -56,7 +58,7 @@ class ControllingBodyRemoveVATRegistrationNumberController @Inject() (
     }
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
+  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange).async { implicit request =>
 
     request.userAnswers.get(ControllingBodyVrnPage) match {
       case None => Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
