@@ -27,3 +27,9 @@ GET     /unique-taxpayer-reference-yes-no/:index           controllers.groupmemb
 POST    /unique-taxpayer-reference-yes-no/:index           controllers.groupmemberdetails.GroupMemberUtrScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
 GET     /change-unique-taxpayer-reference-yes-no/:index    controllers.groupmemberdetails.GroupMemberUtrScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-unique-taxpayer-reference-yes-no/:index    controllers.groupmemberdetails.GroupMemberUtrScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET     /unique-taxpayer-reference/:index           controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /unique-taxpayer-reference/:index           controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = CheckMode)
