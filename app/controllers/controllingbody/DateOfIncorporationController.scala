@@ -46,7 +46,9 @@ class DateOfIncorporationController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+  private val checkCanChange = LockablePageFilter(ControllingBodyDateOfIncorporationPage)
+
+  def onPageLoad(): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange) { implicit request =>
     request.userAnswers.get(ControllingBodyBusinessTypePage) match {
       case Some(Corporatebody) | Some(LimitedLiabilityPartnership) =>
         val form = formProvider()
@@ -57,7 +59,7 @@ class DateOfIncorporationController @Inject() (
     }
   }
 
-  def onSubmit(): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
+  def onSubmit(): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange).async { implicit request =>
 
     request.userAnswers.get(ControllingBodyBusinessTypePage) match {
       case Some(Corporatebody) | Some(LimitedLiabilityPartnership) =>
