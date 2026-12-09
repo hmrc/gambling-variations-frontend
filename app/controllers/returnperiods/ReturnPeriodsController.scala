@@ -557,57 +557,63 @@ class ReturnPeriodsController @Inject() (
                           .flatMap(_.returnPeriodsId)
                           .isEmpty
 
-                    val answersToUpdate =
-                      answersWithSelection.flatMap(clearNonStandardDates)
+                    for {
+                      answers <- answersWithSelection
 
-                    answersToUpdate
-                      .flatMap { answers =>
+                      answersAfterClear <-
+                        clearNonStandardDates(answers)
+
+                      answersAfterChoice <-
                         if (isNoPeriodsToNonStandard) {
-                          answers.remove(ChooseReturnPeriodsPage)
+                          answersAfterClear.remove(ChooseReturnPeriodsPage)
                         } else {
-                          scala.util.Success(answers)
+                          scala.util.Success(answersAfterClear)
                         }
-                      }
-                      .flatMap(
-                        _.set(
+
+                      answersAfterSubmitted <-
+                        answersAfterChoice.set(
                           ReturnPeriodsSubmittedPage,
                           true
                         )
-                      )
-                      .flatMap(
-                        _.set(
+
+                      answersAfterChanges <-
+                        answersAfterSubmitted.set(
                           ReturnPeriodsChangesPage,
                           true
                         )
-                      )
-                      .flatMap(
-                        _.set(
+
+                      answersAfterNstp <-
+                        answersAfterChanges.set(
                           HasExistingNstpValuesPage,
                           false
                         )
-                      )
-                      .flatMap { answers =>
+
+                      finalAnswers <-
                         if (isNoPeriodsToNonStandard) {
-                          answers.set(
+                          answersAfterNstp.set(
                             ReturnPeriodsChoicePage,
                             NoReturnPeriodsSet.Standard
                           )
                         } else {
-                          scala.util.Success(answers)
+                          scala.util.Success(answersAfterNstp)
                         }
-                      }
+                    } yield finalAnswers
 
                   case None =>
                     scala.util.Failure(
-                      new IllegalStateException("Return periods ID is missing")
+                      new IllegalStateException(
+                        "Return periods ID is missing"
+                      )
                     )
                 }
 
               case NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates =>
                 existingReturnPeriodsId match {
                   case Some(returnPeriodsId) =>
-                    answersWithSelection
-                      .flatMap { answers =>
+                    for {
+                      answers <- answersWithSelection
+
+                      answersWithId <-
                         if (answers.get(ChooseReturnPeriodsPage).isDefined) {
                           scala.util.Success(answers)
                         } else {
@@ -616,25 +622,25 @@ class ReturnPeriodsController @Inject() (
                             returnPeriodsId
                           )
                         }
-                      }
-                      .flatMap(
-                        _.set(
+
+                      answersWithNstp <-
+                        answersWithId.set(
                           HasExistingNstpValuesPage,
                           true
                         )
-                      )
-                      .flatMap(
-                        _.set(
+
+                      answersWithSubmitted <-
+                        answersWithNstp.set(
                           ReturnPeriodsSubmittedPage,
                           true
                         )
-                      )
-                      .flatMap(
-                        _.set(
+
+                      finalAnswers <-
+                        answersWithSubmitted.set(
                           ReturnPeriodsChangesPage,
                           true
                         )
-                      )
+                    } yield finalAnswers
 
                   case None =>
                     scala.util.Failure(
@@ -645,26 +651,32 @@ class ReturnPeriodsController @Inject() (
                 }
 
               case NonStandardReturnPeriodsOptions.KeepNonStandard =>
-                answersWithSelection
-                  .flatMap(
-                    _.set(
+                for {
+                  answers <- answersWithSelection
+
+                  answersWithNstp <-
+                    answers.set(
                       HasExistingNstpValuesPage,
                       true
                     )
-                  )
-                  .flatMap(
-                    _.set(
+
+                  answersWithSubmitted <-
+                    answersWithNstp.set(
                       ReturnPeriodsSubmittedPage,
                       true
                     )
-                  )
-                  .flatMap { answers =>
-                    if (answers.get(ReturnPeriodsChangesPage).isDefined) {
-                      scala.util.Success(answers)
+
+                  finalAnswers <-
+                    if (answersWithSubmitted.get(ReturnPeriodsChangesPage).isDefined) {
+                      scala.util.Success(answersWithSubmitted)
                     } else {
-                      answers.set(ReturnPeriodsChangesPage, false)
+                      answersWithSubmitted.set(
+                        ReturnPeriodsChangesPage,
+                        false
+                      )
                     }
-                  }
+
+                } yield finalAnswers
             }
 
           for {
@@ -710,29 +722,42 @@ class ReturnPeriodsController @Inject() (
             value == StandardReturnPeriodsOptions.SwitchToNonStandard
 
           val updatedAnswers =
-            request.userAnswers
-              .set(StandardReturnPeriodsPage, value)
-              .flatMap { answers =>
+            for {
+              answers <- request.userAnswers.set(
+                           StandardReturnPeriodsPage,
+                           value
+                         )
+
+              finalAnswers <-
                 if (isNoPeriodsJourney && isSwitchingToNonStandard) {
-                  answers
-                    .set(
-                      ReturnPeriodsChoicePage,
-                      NoReturnPeriodsSet.Nonstandard
-                    )
-                    .flatMap(clearNonStandardDates)
-                    .flatMap(
-                      _.remove(ChooseReturnPeriodsPage)
-                    )
-                    .flatMap(
-                      _.set(ReturnPeriodsChangesPage, true)
-                    )
-                    .flatMap(
-                      _.set(HasExistingNstpValuesPage, false)
-                    )
+                  for {
+                    answersWithChoice <- answers.set(
+                                           ReturnPeriodsChoicePage,
+                                           NoReturnPeriodsSet.Nonstandard
+                                         )
+
+                    answersAfterClear <-
+                      clearNonStandardDates(answersWithChoice)
+
+                    answersWithoutId <-
+                      answersAfterClear.remove(ChooseReturnPeriodsPage)
+
+                    answersWithChanges <-
+                      answersWithoutId.set(
+                        ReturnPeriodsChangesPage,
+                        true
+                      )
+
+                    updatedAnswers <-
+                      answersWithChanges.set(
+                        HasExistingNstpValuesPage,
+                        false
+                      )
+                  } yield updatedAnswers
                 } else {
                   scala.util.Success(answers)
                 }
-              }
+            } yield finalAnswers
 
           for {
             answers <- Future.fromTry(updatedAnswers)
