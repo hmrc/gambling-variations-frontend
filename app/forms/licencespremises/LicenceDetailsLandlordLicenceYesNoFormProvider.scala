@@ -32,6 +32,6 @@ class LicenceDetailsLandlordLicenceYesNoFormProvider @Inject() extends Mappings 
     }
 
     Form(
-      "value" -> boolean(s"${prefix}licenceDetailsLandlordLicenceYesNo.error.required")
+      "value" -> boolean(s"${prefix}DetailsLandlordLicenceYesNo.error.required")
     )
 }

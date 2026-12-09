@@ -18,7 +18,7 @@ package views.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.LicenceDetailsLandlordLicenceYesNoFormProvider
-import models.{ChangeRegistrationJourney, NormalMode}
+import models.{LicensePremisesJourney, NormalMode}
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import play.api.mvc.Call
@@ -28,7 +28,7 @@ import views.html.licencespremises.LicenceDetailsLandlordLicenceYesNoView
 
 class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends SpecBase {
 
-  private val form = new LicenceDetailsLandlordLicenceYesNoFormProvider()(ChangeRegistrationJourney)
+  private val form = new LicenceDetailsLandlordLicenceYesNoFormProvider()(LicensePremisesJourney)
 
   "LicenceDetailsLandlordLicenceYesNoView" - {
 
@@ -40,7 +40,7 @@ class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends SpecBase {
 
         val view = application.injector.instanceOf[LicenceDetailsLandlordLicenceYesNoView]
 
-        val html = view(form, ChangeRegistrationJourney, NormalMode, Call("GET", "/"))(FakeRequest(), messages(application))
+        val html = view(form, LicensePremisesJourney, NormalMode, Call("GET", "/"))(FakeRequest(), messages(application))
 
         val document: Document = Jsoup.parse(html.toString)
 
@@ -73,7 +73,7 @@ class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends SpecBase {
 
         val boundForm = form.bind(Map("value" -> ""))
 
-        val html = view(boundForm, ChangeRegistrationJourney, NormalMode, Call("GET", "/"))(FakeRequest(), messages(application))
+        val html = view(boundForm, LicensePremisesJourney, NormalMode, Call("GET", "/"))(FakeRequest(), messages(application))
 
         val document: Document = Jsoup.parse(html.toString)
 

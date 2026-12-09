@@ -2,17 +2,17 @@
 
 ->         /hmrc-frontend                               hmrcfrontend.Routes
 
-->         /change-registration-details/business-name               businessname.Routes
-->         /change-registration-details/business-address            businessaddress.Routes
-->         /change-registration-details/partner-details             partnerdetails.Routes
-->         /change-registration-details/licences-and-premises       licencespremises.Routes
-->         /change-registration-details/group-member-details        groupmemberdetails.Routes
-->         /change-registration-details/business-contact-details    businesscontactdetails.Routes
-->         /change-registration-details/correspondence-details      correspondencedetails.Routes
-->         /change-registration-details/trading-details             tradingdetails.Routes
-->         /change-registration-details/controlling-body-details    controllingbodydetails.Routes
-->         /change-registration-details/return-periods              returnperiods.Routes
-->         /                                                        cancellation.Routes
+->         /business-name                               businessname.Routes
+->         /business-address                            businessaddress.Routes
+->         /partner-details                             partnerdetails.Routes
+->         /licences-and-premises                       licencespremises.Routes
+->         /business-contact-details                    businesscontactdetails.Routes
+->         /correspondence-details                      correspondencedetails.Routes
+->         /trading-details                             tradingdetails.Routes
+->         /controlling-body-details                    controllingbodydetails.Routes
+->         /return-periods                              returnperiods.Routes
+->         /                                            cancellation.Routes
+->         /group-member-details                        groupmemberdetails.Routes
 
 GET        /                                            controllers.ChangeRegistrationDetailsController.onPageLoad()
 

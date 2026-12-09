@@ -17,7 +17,7 @@
 package forms.licencespremises
 
 import forms.behaviours.BooleanFieldBehaviours
-import models.ChangeRegistrationJourney
+import models.LicensePremisesJourney
 import play.api.data.FormError
 
 class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends BooleanFieldBehaviours {
@@ -25,7 +25,7 @@ class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends BooleanFieldBeh
   val requiredKey = "licenceDetailsLandlordLicenceYesNo.error.required"
   val invalidKey = "error.boolean"
 
-  val form = new LicenceDetailsLandlordLicenceYesNoFormProvider()(ChangeRegistrationJourney)
+  val form = new LicenceDetailsLandlordLicenceYesNoFormProvider()(LicensePremisesJourney)
 
   ".value" - {
 
