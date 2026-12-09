@@ -21,7 +21,7 @@ import forms.controllingbody.ControllingBodyAddNINumberYesNoFormProvider
 import models.BusinessType.Soleproprietor
 import models.Mode
 import navigation.Navigator
-import pages.controllingbody.{ControllingBodyAddNINumberYesNoPage, ControllingBodyBusinessTypePage}
+import pages.controllingbody.{ControllingBodyAddNINumberYesNoPage, ControllingBodyBusinessTypePage, ControllingBodyNinoPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -46,9 +46,11 @@ class ControllingBodyAddNINumberYesNoController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
+  private val checkCanChange = LockablePageFilter(ControllingBodyNinoPage)
+
   private val form: Form[Boolean] = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange) { implicit request =>
 
     request.userAnswers.get(ControllingBodyBusinessTypePage) match {
       case Some(Soleproprietor) =>
@@ -59,7 +61,7 @@ class ControllingBodyAddNINumberYesNoController @Inject() (
     }
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
+  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange).async { implicit request =>
 
     form
       .bindFromRequest()

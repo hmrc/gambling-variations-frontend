@@ -21,13 +21,14 @@ import play.api.libs.json.*
 import scala.util.{Failure, Success, Try}
 
 // The contract shared by the stores that make up UserAnswers. Each store encapsulates its own JSON.
+// The mutators are restricted to the models package, as store invariants should be maintained by UserAnswers.
 trait AnswerStore[S <: AnswerStore[S]] {
 
   def get[A](path: JsPath)(implicit rds: Reads[A]): Option[A]
 
-  def set(path: JsPath, value: JsValue): Try[S]
+  private[models] def set(path: JsPath, value: JsValue): Try[S]
 
-  def remove(path: JsPath): Try[S]
+  private[models] def remove(path: JsPath): Try[S]
 }
 
 object AnswerStore {

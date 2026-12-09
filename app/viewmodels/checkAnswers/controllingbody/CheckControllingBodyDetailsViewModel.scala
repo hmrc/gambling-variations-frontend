@@ -19,7 +19,7 @@ package viewmodels.checkAnswers.controllingbody
 import controllers.controllingbody.routes
 import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership, Partnership, Soleproprietor, Unincorporatedbody}
 import models.{Address, BusinessType, SoleProprietorName, UserAnswers}
-import pages.{ControllingBodyVATScreenerPage, QuestionPage}
+import pages.{ControllingBodyVATScreenerPage, LockablePage, QuestionPage}
 import pages.controllingbody.*
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
@@ -53,8 +53,6 @@ case class CheckControllingBodyDetailsViewModel(
   addVrn: Option[Boolean] = None,
   vrn: Option[String] = None,
   address: Option[Address] = None,
-  addAdditionalInfo: Option[Boolean] = None,
-  additionalInfo: Option[String] = None,
   phoneNumber: Option[String] = None,
   mobilePhoneNumber: Option[String] = None,
   addFaxNumber: Option[Boolean] = None,
@@ -62,7 +60,8 @@ case class CheckControllingBodyDetailsViewModel(
   addEmailAddress: Option[Boolean] = None,
   emailAddress: Option[String] = None,
   hasBusinessPartnerNumber: Boolean = false,
-  hasContinued: Boolean = false
+  hasContinued: Boolean = false,
+  lockedPages: Set[LockablePage[?]] = Set.empty
 ) {
 
   import CheckControllingBodyDetailsViewModel.*
@@ -71,9 +70,8 @@ case class CheckControllingBodyDetailsViewModel(
   private val isCorporateBody: Boolean = businessType.contains(Corporatebody)
   private val isPartnership: Boolean = businessType.contains(Partnership)
 
-  private val isLocked: Boolean = hasBusinessPartnerNumber
-
-  private val isVrnLocked: Boolean = isPartnership && hasBusinessPartnerNumber
+  // The change flow is for an existing controlling body, or for a new one whose details the user has completed
+  private val isChangeFlow: Boolean = hasBusinessPartnerNumber || hasContinued
 
   // A corporate body is first asked whether it is incorporated in the UK. A limited liability partnership is not asked, since it is always
   // incorporated in the UK, so its incorporation details are shown whatever the loaded flag says
@@ -95,7 +93,9 @@ case class CheckControllingBodyDetailsViewModel(
   }
 
   private val dateOfBirthDetail: Option[MandatoryDetail] =
-    Option.when(isSoleProprietor)(MandatoryDetail.date("soleProprietorDOB", dateOfBirth, dateOfBirthUrl, locked = isLocked))
+    Option.when(isSoleProprietor)(
+      MandatoryDetail.date("soleProprietorDOB", dateOfBirth, dateOfBirthUrl, locked = lockedPages.contains(ControllingBodyDateOfBirthPage))
+    )
 
   private val isUkIncorporatedDetail: Option[MandatoryDetail] =
     Option.when(isCorporateBody) {
@@ -103,7 +103,7 @@ case class CheckControllingBodyDetailsViewModel(
         "isIncorporated",
         isUkIncorporated.map(answer => messages => Text(yesNo(answer)(messages))),
         isUkIncorporatedUrl,
-        locked = isLocked
+        locked = lockedPages.contains(ControllingBodyIsUkIncorporatedPage)
       )
     }
 
@@ -114,10 +114,15 @@ case class CheckControllingBodyDetailsViewModel(
     Option.when(showNonUkIncorporation)(MandatoryDetail.text("foreignCorporateRef", foreignCorporateRef, foreignCorporateRefUrl))
 
   private val dateOfIncorporationDetail: Option[MandatoryDetail] =
-    Option.when(showUkIncorporation)(MandatoryDetail.date("dateOfInc", dateOfIncorporation, dateOfIncorporationUrl, locked = isLocked))
+    Option.when(showUkIncorporation)(
+      MandatoryDetail
+        .date("dateOfInc", dateOfIncorporation, dateOfIncorporationUrl, locked = lockedPages.contains(ControllingBodyDateOfIncorporationPage))
+    )
 
   private val crnDetail: Option[MandatoryDetail] =
-    Option.when(showUkIncorporation)(MandatoryDetail.text("companyRegNumber", crn, crnUrl, locked = isLocked))
+    Option.when(showUkIncorporation)(
+      MandatoryDetail.text("companyRegNumber", crn, crnUrl, locked = lockedPages.contains(ControllingBodyCrnPage))
+    )
 
   // A partnership is not asked for a Unique Taxpayer Reference
   private val utrDetail: Option[MandatoryDetail] =
@@ -161,13 +166,15 @@ case class CheckControllingBodyDetailsViewModel(
   def businessDetails(implicit messages: Messages): SummaryList =
     SummaryListViewModel(
       rows = Seq(
-        Option.unless(hasContinued)(typeOfBusinessDetail.row),
+        Option.unless(isChangeFlow)(typeOfBusinessDetail.row),
         nameDetail.map(_.row),
         dateOfBirthDetail.map(_.row),
         screenerRow("addTradingName", addTradingName, addTradingNameUrl),
         optionalRow("tradingName", addTradingName, tradingName, tradingNameUrl, Some(removeTradingNameUrl)),
         Option.when(isSoleProprietor)(screenerRow("addNino", addNino, addNinoUrl)).flatten,
-        Option.when(isSoleProprietor)(optionalRow("nino", addNino, nino, ninoUrl, locked = isLocked)).flatten,
+        Option
+          .when(isSoleProprietor)(optionalRow("nino", addNino, nino, ninoUrl, locked = lockedPages.contains(ControllingBodyNinoPage)))
+          .flatten,
         isUkIncorporatedDetail.map(_.row),
         countryOfIncorporationDetail.map(_.row),
         foreignCorporateRefDetail.map(_.row),
@@ -175,18 +182,12 @@ case class CheckControllingBodyDetailsViewModel(
         crnDetail.map(_.row),
         utrDetail.map(_.row),
         screenerRow("addVat", addVrn, addVrnUrl),
-        optionalRow("vat", addVrn, vrn, vrnUrl, Some(removeVrnUrl), locked = isVrnLocked)
+        optionalRow("vat", addVrn, vrn, vrnUrl, Some(removeVrnUrl), locked = lockedPages.contains(ControllingBodyVrnPage))
       ).flatten
     )
 
   def addressDetails(implicit messages: Messages): SummaryList =
-    SummaryListViewModel(
-      rows = Seq(
-        Some(addressDetail.row),
-        screenerRow("addAddrInfo", addAdditionalInfo, addAdditionalInfoUrl),
-        optionalRow("addAdditionalInfo", addAdditionalInfo, additionalInfo, additionalInfoUrl)
-      ).flatten
-    )
+    SummaryListViewModel(rows = Seq(addressDetail.row))
 
   def contactDetails(implicit messages: Messages): SummaryList =
     SummaryListViewModel(
@@ -248,7 +249,6 @@ object CheckControllingBodyDetailsViewModel {
   private def crnUrl: String = routes.ControllingBodyCompanyRegistrationNumberController.onPageLoad().url
   private def addVrnUrl: String = routes.ControllingBodyVATScreenerController.onPageLoad().url
   private def vrnUrl: String = routes.ControllingBodyVatRegistrationNumberController.onPageLoad().url
-  private def addAdditionalInfoUrl: String = routes.ControllingBodyAdditionalAddressInformationYesNoController.onPageLoad().url
   private def addFaxNumberUrl: String = routes.ControllingBodyAddFaxNumberYesNoController.onPageLoad().url
   private def faxNumberUrl: String = routes.ControllingBodyFaxNumberController.onPageLoad().url
   private def addEmailAddressUrl: String = routes.ControllingBodyAddEmailAddressYesNoController.onPageLoad().url
@@ -260,7 +260,6 @@ object CheckControllingBodyDetailsViewModel {
   private val foreignCorporateRefUrl = "#" // CB-FOR
   private val utrUrl = "#" // CB-UTR
   private val addressUrl = "#" // CB-ADLK-S
-  private val additionalInfoUrl = "#" // CB-AI
   private val contactNumbersUrl = "#" // CB-CN
 
   private val removeTradingNameUrl = "#"
@@ -315,6 +314,25 @@ object CheckControllingBodyDetailsViewModel {
   private def yesNo(answer: Boolean)(implicit messages: Messages): String =
     if (answer) messages("site.yes") else messages("site.no")
 
+  private val ninoPattern = "([A-Z]{2})([0-9]{2})([0-9]{2})([0-9]{2})([A-Z]?)".r
+
+  // A National Insurance number is shown in the standard format, such as QQ 12 34 56 A. The suffix letter may be missing.
+  private def formatNino(nino: String): String =
+    nino.filterNot(_.isWhitespace).toUpperCase match {
+      case ninoPattern(letters, first, second, third, suffix) => Seq(letters, first, second, third, suffix).filter(_.nonEmpty).mkString(" ")
+      case _                                                  => nino
+    }
+
+  // The details that are shown without any actions when they cannot be changed
+  private val restrictedDetails: Set[LockablePage[?]] = Set(
+    ControllingBodyIsUkIncorporatedPage,
+    ControllingBodyDateOfIncorporationPage,
+    ControllingBodyCrnPage,
+    ControllingBodyDateOfBirthPage,
+    ControllingBodyNinoPage,
+    ControllingBodyVrnPage
+  )
+
   def from(answers: UserAnswers): CheckControllingBodyDetailsViewModel = {
 
     def text(page: QuestionPage[String]): Option[String] =
@@ -330,7 +348,7 @@ object CheckControllingBodyDetailsViewModel {
       addTradingName           = answers.get(ControllingBodyAddTradingNameYesNoPage),
       tradingName              = text(ControllingBodyTradingNamePage),
       addNino                  = answers.get(ControllingBodyAddNINumberYesNoPage),
-      nino                     = text(ControllingBodyNinoPage),
+      nino                     = text(ControllingBodyNinoPage).map(formatNino),
       isUkIncorporated         = answers.get(ControllingBodyIsUkIncorporatedPage),
       countryOfIncorporation   = text(ControllingBodyCountryOfIncorporationPage),
       foreignCorporateRef      = text(ControllingBodyForeignCorpRefPage),
@@ -340,8 +358,6 @@ object CheckControllingBodyDetailsViewModel {
       addVrn                   = answers.get(ControllingBodyVATScreenerPage),
       vrn                      = text(ControllingBodyVrnPage),
       address                  = answers.get(ControllingBodyAddressPage).filter(_.address1.trim.nonEmpty),
-      addAdditionalInfo        = answers.get(ControllingBodyAdditionalAddressInformationYesNoPage),
-      additionalInfo           = text(ControllingBodyAdditionalInfoPage),
       phoneNumber              = contactNumber.flatMap(_.phoneNumber).map(_.trim).filter(_.nonEmpty),
       mobilePhoneNumber        = contactNumber.flatMap(_.mobilePhoneNumber).map(_.trim).filter(_.nonEmpty),
       addFaxNumber             = answers.get(ControllingBodyAddFaxNumberYesNoPage),
@@ -349,7 +365,8 @@ object CheckControllingBodyDetailsViewModel {
       addEmailAddress          = answers.get(ControllingBodyAddEmailAddressYesNoPage),
       emailAddress             = text(ControllingBodyEmailPage),
       hasBusinessPartnerNumber = text(ControllingBodyBusinessPartnerNumberPage).isDefined,
-      hasContinued             = answers.get(ControllingBodyContinuePage).getOrElse(false)
+      hasContinued             = answers.get(ControllingBodyContinuePage).getOrElse(false),
+      lockedPages              = restrictedDetails.filter(_.isLocked(answers))
     )
   }
 }
