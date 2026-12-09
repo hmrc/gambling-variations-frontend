@@ -22,6 +22,7 @@ import play.api.libs.json.{JsArray, JsPath}
 case object NewPartnersQuery extends Gettable[JsArray] with Settable[JsArray] {
   override def path: JsPath = JsPath \ "newPartnersSection"
 }
+
 // The flags of a new partner are kept at the same index in flags as its data in modified,
 // so removing a partner has to shift both lists, and both queries need the path newPartnersSection.
 case object NewPartnersQueryFlags extends Gettable[JsArray] with Settable[JsArray] with Flag {
