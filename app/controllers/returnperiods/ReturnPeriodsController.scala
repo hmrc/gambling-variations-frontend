@@ -186,7 +186,11 @@ class ReturnPeriodsController @Inject() (
         Future.successful(Redirect(controllers.routes.ChangeRegistrationDetailsController.onPageLoad()))
 
       case Some(Standard(returnPeriodsId)) =>
-        submit(standardForm, StandardReturnPeriodsPage, mode)(errors => standardReturnPeriodsView(errors, mode, returnPeriodsId))
+        submitStandard(
+          returnPeriodsId,
+          mode
+        )
+
       case Some(NonStandard(viewModel)) =>
         submitNonStandard(
           viewModel,
@@ -284,6 +288,19 @@ class ReturnPeriodsController @Inject() (
             .get(NonStandardPeriodDate8Page)
             .isDefined
 
+      val hasCompletedNoPeriodsToStandard =
+        periods.returnPeriodsId.isEmpty &&
+          userAnswers
+            .get(ReturnPeriodsChoicePage)
+            .contains(NoReturnPeriodsSet.Standard) &&
+          hasSubmittedReturnPeriods &&
+          userAnswers
+            .get(HasExistingNstpValuesPage)
+            .contains(false) &&
+          userAnswers
+            .get(ChooseReturnPeriodsPage)
+            .isDefined
+
       if (hasCompletedNoPeriodsToNonStandard) {
 
         val nonStandardPeriods =
@@ -302,6 +319,16 @@ class ReturnPeriodsController @Inject() (
               )
             )
           }
+
+      } else if (hasCompletedNoPeriodsToStandard) {
+
+        Some(
+          Standard(
+            userAnswers
+              .get(ChooseReturnPeriodsPage)
+              .map(_.toString)
+          )
+        )
 
       } else if periods.returnPeriodsId.isEmpty then {
         Some(NoPeriodsSet)
@@ -522,12 +549,13 @@ class ReturnPeriodsController @Inject() (
                       }
 
                     answersToUpdate
-                      .flatMap(
-                        _.set(
-                          ChooseReturnPeriodsPage,
-                          returnPeriodsId
-                        )
-                      )
+                      .flatMap { answers =>
+                        if (isNoPeriodsToNonStandard) {
+                          answers.remove(ChooseReturnPeriodsPage)
+                        } else {
+                          scala.util.Success(answers)
+                        }
+                      }
                       .flatMap(
                         _.set(
                           ReturnPeriodsSubmittedPage,
@@ -567,12 +595,16 @@ class ReturnPeriodsController @Inject() (
                 existingReturnPeriodsId match {
                   case Some(returnPeriodsId) =>
                     answersWithSelection
-                      .flatMap(
-                        _.set(
-                          ChooseReturnPeriodsPage,
-                          returnPeriodsId
-                        )
-                      )
+                      .flatMap { answers =>
+                        if (answers.get(ChooseReturnPeriodsPage).isDefined) {
+                          scala.util.Success(answers)
+                        } else {
+                          answers.set(
+                            ChooseReturnPeriodsPage,
+                            returnPeriodsId
+                          )
+                        }
+                      }
                       .flatMap(
                         _.set(
                           HasExistingNstpValuesPage,
@@ -635,6 +667,74 @@ class ReturnPeriodsController @Inject() (
           )
         }
       )
+
+  private def submitStandard(
+    returnPeriodsId: Option[String],
+    mode: Mode
+  )(implicit request: DataRequest[AnyContent]): Future[Result] = {
+
+    standardForm
+      .bindFromRequest()
+      .fold(
+        formWithErrors =>
+          Future.successful(
+            BadRequest(
+              standardReturnPeriodsView(
+                formWithErrors,
+                mode,
+                returnPeriodsId
+              )
+            )
+          ),
+        value => {
+
+          val isNoPeriodsJourney =
+            request.userAnswers
+              .get(GamblingReturnPeriodsPage)
+              .flatMap(_.returnPeriodsId)
+              .isEmpty
+
+          val isSwitchingToNonStandard =
+            value == StandardReturnPeriodsOptions.SwitchToNonStandard
+
+          val updatedAnswers =
+            request.userAnswers
+              .set(StandardReturnPeriodsPage, value)
+              .flatMap { answers =>
+                if (isNoPeriodsJourney && isSwitchingToNonStandard) {
+                  answers
+                    .set(
+                      ReturnPeriodsChoicePage,
+                      NoReturnPeriodsSet.Nonstandard
+                    )
+                    .flatMap(clearNonStandardDates)
+                    .flatMap(
+                      _.remove(ChooseReturnPeriodsPage)
+                    )
+                    .flatMap(
+                      _.set(ReturnPeriodsChangesPage, true)
+                    )
+                    .flatMap(
+                      _.set(HasExistingNstpValuesPage, false)
+                    )
+                } else {
+                  scala.util.Success(answers)
+                }
+              }
+
+          for {
+            answers <- Future.fromTry(updatedAnswers)
+            _       <- sessionRepository.set(answers)
+          } yield Redirect(
+            navigator.nextPage(
+              StandardReturnPeriodsPage,
+              mode,
+              answers
+            )
+          )
+        }
+      )
+  }
 
   private def submitNonStandardNotLast(
     viewModel: NonStandardReturnPeriodsViewModel,

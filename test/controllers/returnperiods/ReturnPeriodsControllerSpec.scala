@@ -1130,12 +1130,6 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
               .success
               .value
               .set(
-                ChooseReturnPeriodsPage,
-                gamblingReturnPeriods.returnPeriodsId.value
-              )
-              .success
-              .value
-              .set(
                 ReturnPeriodsChangesPage,
                 true
               )
