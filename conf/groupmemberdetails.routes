@@ -20,8 +20,8 @@ GET     /change-vat-registration-number/:index    controllers.groupmemberdetails
 POST    /change-vat-registration-number/:index    controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
 
 
-GET        /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST       /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = NormalMode)
+GET        /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST       /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET        /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST       /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = CheckMode)
+GET        /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST       /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = CheckMode)

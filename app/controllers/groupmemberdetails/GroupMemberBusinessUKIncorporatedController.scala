@@ -18,7 +18,7 @@ package controllers.groupmemberdetails
 
 import controllers.actions.*
 import controllers.routes
-import forms.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedFormProvider
+import forms.groupmemberdetails.GroupMemberBusinessUKIncorporatedFormProvider
 import models.Mode
 import navigation.GroupMemberDetailsNavigator
 import pages.groupmemberdetails.MemberDetailsIsUkIncorporatedPage
@@ -27,21 +27,21 @@ import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.PartnerUtils
-import views.html.groupmemberdetails.GroupMemberDetailsBusinessUKIncorporatedView
+import views.html.groupmemberdetails.GroupMemberBusinessUKIncorporatedView
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class GroupMemberDetailsBusinessUKIncorporatedController @Inject() (
+class GroupMemberBusinessUKIncorporatedController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
   navigator: GroupMemberDetailsNavigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: GroupMemberDetailsDataRequiredAction,
-  formProvider: GroupMemberDetailsBusinessUKIncorporatedFormProvider,
+  formProvider: GroupMemberBusinessUKIncorporatedFormProvider,
   val controllerComponents: MessagesControllerComponents,
-  view: GroupMemberDetailsBusinessUKIncorporatedView
+  view: GroupMemberBusinessUKIncorporatedView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -50,7 +50,7 @@ class GroupMemberDetailsBusinessUKIncorporatedController @Inject() (
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
     (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
 
-      val page = MemberDetailsIsUkIncorporatedPage(index)
+      val page = MemberDetailsIsUkIncorporatedPage(businessNumberOrIndex)
       val form = formProvider()
 
       val preparedForm = request.userAnswers.get(page).fold(form)(form.fill)
@@ -63,7 +63,7 @@ class GroupMemberDetailsBusinessUKIncorporatedController @Inject() (
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
     (authorise andThen getData andThen requireData(businessNumberOrIndex)).async { implicit request =>
 
-      val page = MemberDetailsIsUkIncorporatedPage(index)
+      val page = MemberDetailsIsUkIncorporatedPage(businessNumberOrIndex)
 
       formProvider()
         .bindFromRequest()

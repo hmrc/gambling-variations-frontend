@@ -30,8 +30,8 @@
 @(form: Form[_], mode: Mode, index: String)(implicit request: Request[_], messages: Messages)
 
 
-@layout(pageTitle = title(form, messages("groupMemberDetailsBusinessUKIncorporated.title"), Some(messages("changeRegistrationDetails.caption")))) {
-    @formHelper(action = controllers.groupmemberdetails.routes.GroupMemberDetailsBusinessUKIncorporatedController.onSubmit(index,mode)) {
+@layout(pageTitle = title(form, messages("groupMemberBusinessUKIncorporated.title"), Some(messages("changeRegistrationDetails.caption")))) {
+    @formHelper(action = controllers.groupmemberdetails.routes.GroupMemberBusinessUKIncorporatedController.onSubmit(index,mode)) {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))
@@ -40,7 +40,7 @@
         @govukRadios(
             RadiosViewModel.yesNo(
                 field = form("value"),
-                legend = LegendViewModel(messages("groupMemberDetailsBusinessUKIncorporated.heading")).asPageHeading(viewmodels.LegendSize.Large)
+                legend = LegendViewModel(messages("groupMemberBusinessUKIncorporated.heading")).asPageHeading(viewmodels.LegendSize.Large)
             )
         )
 

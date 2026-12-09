@@ -21,10 +21,10 @@ import play.api.data.Form
 
 import javax.inject.Inject
 
-class GroupMemberDetailsBusinessUKIncorporatedFormProvider @Inject() extends Mappings {
+class GroupMemberBusinessUKIncorporatedFormProvider @Inject() extends Mappings {
 
   def apply(): Form[Boolean] =
     Form(
-      "value" -> boolean("groupMemberDetailsBusinessUKIncorporated.error.required")
+      "value" -> boolean("groupMemberBusinessUKIncorporated.error.required")
     )
 }
