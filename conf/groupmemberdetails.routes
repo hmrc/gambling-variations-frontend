@@ -20,8 +20,8 @@ GET     /change-vat-registration-number/:index    controllers.groupmemberdetails
 POST    /change-vat-registration-number/:index    controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
 
 
-GET     /foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMembersAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMembersAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMembersAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMembersAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = CheckMode)

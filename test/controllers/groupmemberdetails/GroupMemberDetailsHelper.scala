@@ -40,6 +40,13 @@ trait GroupMemberDetailsHelper {
   val newMemberBusinessName1: String = "Name0"
   val newMemberBusinessName2: String = "Name1"
 
+  val foreignCorporateReference1: String = "ValidRef1"
+  val foreignCorporateReference2: String = "ValidRef2"
+  val newMemberForeignCorporateReference1: String = "ValidRef3"
+  val newMemberForeignCorporateReference2: String = "ValidRef4"
+  
+  
+
   val emptyData: JsObject = Json.obj()
 
   lazy val onwardRoute: Call = Call("GET", "/foo")
@@ -59,6 +66,24 @@ trait GroupMemberDetailsHelper {
     "newGroupMemberDetailsSection" -> Json.arr(
       Json.obj("businessName" -> businessName1),
       Json.obj("businessName" -> businessName2)
+    )
+  )
+  
+  val existingCorpRefMemberData: JsObject = Json.obj(
+    "groupMemberDetailsSection" -> Json.obj(
+      businessPartnerNumber1 -> Json.obj(
+        "foreignCorporateRef" -> foreignCorporateReference1
+      ),
+      businessPartnerNumber2 -> Json.obj(
+        "foreignCorporateRef" -> foreignCorporateReference2
+      )
+    )
+  )
+
+  val newCorpRefMemberData: JsObject = Json.obj(
+    "newGroupMemberDetailsSection" -> Json.arr(
+      Json.obj("foreignCorporateRef" -> newMemberForeignCorporateReference1),
+      Json.obj("foreignCorporateRef" -> newMemberForeignCorporateReference2)
     )
   )
 

@@ -32,7 +32,7 @@ import views.html.groupmemberdetails.GroupMemberAddForeignCorporateReferenceView
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class GroupMembersAddForeignCorporateReferenceController @Inject()(
+class GroupMemberAddForeignCorporateReferenceController @Inject()(
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
   navigator: GroupMemberDetailsNavigator,
