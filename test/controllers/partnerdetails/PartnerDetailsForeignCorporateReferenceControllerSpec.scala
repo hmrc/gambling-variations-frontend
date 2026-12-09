@@ -217,13 +217,7 @@ class PartnerDetailsForeignCorporateReferenceControllerSpec extends SpecBase wit
         running(application) {
 
           val expectedAnswers =
-            userAnswersWithNoFcrExistingPartners
-              .set(PartnerDetailsForeignCorporateReferencePage(businessNumber1), testForeignCorpRef)
-              .success
-              .value
-              .set(PartnerDetailsChangedPage, true)
-              .success
-              .value
+            userAnswersWithNoFcrExistingPartners.set(PartnerDetailsForeignCorporateReferencePage(businessNumber1), testForeignCorpRef).success.value
 
           val request =
             FakeRequest(POST, partnerDetailsForeignCorporateReferenceRouteExistingPartners)
@@ -454,13 +448,7 @@ class PartnerDetailsForeignCorporateReferenceControllerSpec extends SpecBase wit
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
         val userAnswersForSubmit: UserAnswers =
-          userAnswersWithNoFcrNewPartners
-            .set(PartnerDetailsAddPartnerCompletedPage(newPartnersIndex1), false)
-            .success
-            .value
-            .set(PartnerDetailsChangedPage, true)
-            .success
-            .value
+          userAnswersWithNoFcrNewPartners.set(PartnerDetailsAddPartnerCompletedPage(newPartnersIndex1), false).success.value
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersForSubmit))

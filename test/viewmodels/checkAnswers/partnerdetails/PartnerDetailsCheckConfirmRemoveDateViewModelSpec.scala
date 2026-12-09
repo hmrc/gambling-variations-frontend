@@ -18,9 +18,8 @@ package viewmodels.checkAnswers.partnerdetails
 
 import base.SpecBase
 import models.{BusinessType, SoleProprietorName, UserAnswers}
-import pages.partnerdetails.{PartnerDetailsBusinessNamePage, PartnerDetailsBusinessTypePage, PartnerDetailsChangedPage, PartnerDetailsChosenPartnerToRemovePage, PartnerDetailsDateOfLeavingPage, PartnerDetailsMgdRegNumberPage, PartnerDetailsSoleProprietorPage, PartnerDetailsTradingNamePage}
-import play.api.i18n.Messages
-import play.api.i18n.MessagesApi
+import pages.partnerdetails.*
+import play.api.i18n.{Messages, MessagesApi}
 import play.api.test.FakeRequest
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 

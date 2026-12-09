@@ -21,7 +21,7 @@ import controllers.routes
 import forms.partnerdetails.PartnerDetailsRemoveNationalInsuranceNumberYesNoFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsNinoPage, PartnerDetailsRemoveNationalInsuranceNumberYesNoPage}
+import pages.partnerdetails.{PartnerDetailsNinoPage, PartnerDetailsRemoveNationalInsuranceNumberYesNoPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -91,7 +91,6 @@ class PartnerDetailsRemoveNationalInsuranceNumberYesNoController @Inject() (
                               } else {
                                 Future.apply(request.userAnswers)
                               }
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, value))
             updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsRemoveNationalInsuranceNumberYesNoPage(newIndex), value))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsNinoPage(newIndex), mode, updatedAnswers))

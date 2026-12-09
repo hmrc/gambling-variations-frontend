@@ -25,7 +25,7 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsBusinessTypePage, PartnerDetailsChangedPage, PartnerDetailsCountryOfIncorporationPage, PartnerDetailsIsBusinessIncorporatedUkPage}
+import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsBusinessTypePage, PartnerDetailsCountryOfIncorporationPage, PartnerDetailsIsBusinessIncorporatedUkPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -208,13 +208,7 @@ class PartnerDetailsAddCountryOfIncorporationControllerSpec extends SpecBase wit
         running(application) {
 
           val expectedAnswers =
-            baseUserAnswers
-              .set(PartnerDetailsCountryOfIncorporationPage(businessNumber1), testCountry)
-              .success
-              .value
-              .set(PartnerDetailsChangedPage, true)
-              .success
-              .value
+            baseUserAnswers.set(PartnerDetailsCountryOfIncorporationPage(businessNumber1), testCountry).success.value
 
           val request =
             FakeRequest(POST, partnerDetailsAddCountryOfIncorporationRouteExistingPartners)
@@ -458,13 +452,7 @@ class PartnerDetailsAddCountryOfIncorporationControllerSpec extends SpecBase wit
         running(application) {
 
           val expectedAnswers =
-            userAnswersForSubmit
-              .set(PartnerDetailsCountryOfIncorporationPage(newPartnersIndex1), testCountry)
-              .success
-              .value
-              .set(PartnerDetailsChangedPage, true)
-              .success
-              .value
+            userAnswersForSubmit.set(PartnerDetailsCountryOfIncorporationPage(newPartnersIndex1), testCountry).success.value
 
           val request =
             FakeRequest(POST, partnerDetailsAddCountryOfIncorporationRouteNewPartners)

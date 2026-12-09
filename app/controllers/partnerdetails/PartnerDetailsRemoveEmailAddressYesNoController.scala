@@ -21,13 +21,12 @@ import forms.partnerdetails.PartnerDetailsRemoveEmailAddressYesNoFormProvider
 import models.Mode
 import models.requests.DataRequest
 import navigation.Navigator
-import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsCorrespondenceEmailAddressPage, PartnerDetailsRemoveEmailAddressYesNoPage}
+import pages.partnerdetails.{PartnerDetailsCorrespondenceEmailAddressPage, PartnerDetailsRemoveEmailAddressYesNoPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.FlagsUtil.checkIfChanged
 import utils.PartnerUtils
 import views.html.partnerdetails.PartnerDetailsRemoveEmailAddressYesNoView
 
@@ -96,7 +95,6 @@ class PartnerDetailsRemoveEmailAddressYesNoController @Inject() (
                               } else {
                                 Future.apply(request.userAnswers)
                               }
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, value))
             updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsRemoveEmailAddressYesNoPage(newIndex), value))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsCorrespondenceEmailAddressPage(newIndex), mode, updatedAnswers))

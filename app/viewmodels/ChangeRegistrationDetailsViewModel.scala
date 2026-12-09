@@ -22,12 +22,12 @@ import pages.*
 import pages.businessaddress.BusinessAddressChangesPage
 import pages.businessname.BusinessNameChangesPage
 import pages.contactdetails.ContactDetailsChangesPage
-import pages.returnperiods.ReturnPeriodsChangesPage
+import pages.controllingbody.*
 import pages.correspondencedetails.CorrespondenceDetailsChangesPage
 import pages.licencespremises.LicencesPremisesDetailsChangesPage
+import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection}
+import pages.returnperiods.ReturnPeriodsChangesPage
 import pages.tradingdetails.TradingDetailsChangesPage
-import pages.controllingbody.*
-import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsChangedPage}
 import play.api.i18n.Messages
 
 final case class ChangeRegistrationDetailsViewModel(

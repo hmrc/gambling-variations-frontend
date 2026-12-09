@@ -24,7 +24,7 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsChangedPage, PartnerDetailsRemoveVatRegNumberYesNoPage, PartnerDetailsVrnPage}
+import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsRemoveVatRegNumberYesNoPage, PartnerDetailsVrnPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -155,9 +155,6 @@ class PartnerDetailsRemoveVatRegNumberYesNoControllerSpec extends SpecBase with 
               .flatMap(_.set(PartnerDetailsRemoveVatRegNumberYesNoPage(businessNumber1), true))
               .success
               .value
-              .set(PartnerDetailsChangedPage, true)
-              .success
-              .value
 
             verify(mockSessionRepository).set(expectedAnswers)
           }
@@ -186,9 +183,6 @@ class PartnerDetailsRemoveVatRegNumberYesNoControllerSpec extends SpecBase with 
 
             val expectedAnswers = userAnswersWithVrnExistingUsers
               .set(PartnerDetailsRemoveVatRegNumberYesNoPage(businessNumber1), false)
-              .success
-              .value
-              .set(PartnerDetailsChangedPage, false)
               .success
               .value
 
@@ -329,9 +323,6 @@ class PartnerDetailsRemoveVatRegNumberYesNoControllerSpec extends SpecBase with 
               .flatMap(_.set(PartnerDetailsRemoveVatRegNumberYesNoPage(newPartnersIndex1), true))
               .success
               .value
-              .set(PartnerDetailsChangedPage, true)
-              .success
-              .value
 
             verify(mockSessionRepository).set(expectedAnswers)
           }
@@ -360,9 +351,6 @@ class PartnerDetailsRemoveVatRegNumberYesNoControllerSpec extends SpecBase with 
 
             val expectedAnswers = userAnswersWithVrnNewPartners
               .set(PartnerDetailsRemoveVatRegNumberYesNoPage(newPartnersIndex1), false)
-              .success
-              .value
-              .set(PartnerDetailsChangedPage, false)
               .success
               .value
 

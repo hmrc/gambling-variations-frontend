@@ -21,7 +21,7 @@ import controllers.routes
 import forms.partnerdetails.RemovePartnerTradingNameYesNoFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsRemovePartnerTradingNameYesNoPage, PartnerDetailsTradingNamePage}
+import pages.partnerdetails.{PartnerDetailsRemovePartnerTradingNameYesNoPage, PartnerDetailsTradingNamePage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -90,20 +90,20 @@ class PartnerDetailsRemovePartnerTradingNameYesNoController @Inject() (
                                       )
                                     )
 
-                  updatedAnswers <- if (value) {
+                  cleanedAnswers <- if (value) {
                                       Future.fromTry(
                                         updatedAnswers.remove(PartnerDetailsTradingNamePage(newIndex))
                                       )
                                     } else {
                                       Future.successful(updatedAnswers)
                                     }
-                  updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
+
+                  _ <- sessionRepository.set(cleanedAnswers)
                 } yield Redirect(
                   navigator.nextPage(
                     PartnerDetailsRemovePartnerTradingNameYesNoPage(newIndex),
                     mode,
-                    updatedAnswers
+                    cleanedAnswers
                   )
                 )
             )

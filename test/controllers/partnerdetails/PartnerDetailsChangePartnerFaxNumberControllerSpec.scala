@@ -24,7 +24,7 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsChangePartnerFaxNumberPage, PartnerDetailsChangedPage, PartnerDetailsCorrespondenceFaxNumberPage}
+import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsChangePartnerFaxNumberPage, PartnerDetailsCorrespondenceFaxNumberPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -164,9 +164,6 @@ class PartnerDetailsChangePartnerFaxNumberControllerSpec extends SpecBase with M
               .set(PartnerDetailsChangePartnerFaxNumberPage(newPartnersIndex1), value = true)
               .success
               .value
-              .set(PartnerDetailsChangedPage, true)
-              .success
-              .value
 
             status(result) mustBe SEE_OTHER
             redirectLocation(result).value mustBe onwardRoute.url
@@ -298,9 +295,6 @@ class PartnerDetailsChangePartnerFaxNumberControllerSpec extends SpecBase with M
               .success
               .value
               .set(PartnerDetailsChangePartnerFaxNumberPage(businessNumber1), value = true)
-              .success
-              .value
-              .set(PartnerDetailsChangedPage, true)
               .success
               .value
 

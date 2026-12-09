@@ -23,7 +23,7 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsChangedPage, PartnerDetailsMgdRegNumberPage, PartnerDetailsVatRegistrationNumberYesNoPage}
+import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsMgdRegNumberPage, PartnerDetailsVatRegistrationNumberYesNoPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -142,9 +142,6 @@ class PartnerDetailsVatRegistrationNumberYesNoControllerSpec extends SpecBase wi
             .set(PartnerDetailsVatRegistrationNumberYesNoPage(newPartnersIndex1), true)
             .success
             .value
-            .set(PartnerDetailsChangedPage, true)
-            .success
-            .value
         verify(mockSessionRepository).set(expectedAnswers)
       }
     }
@@ -179,9 +176,6 @@ class PartnerDetailsVatRegistrationNumberYesNoControllerSpec extends SpecBase wi
         val expectedAnswers =
           userAnswersWithoutVatAnswerNewPartners
             .set(PartnerDetailsVatRegistrationNumberYesNoPage(newPartnersIndex1), false)
-            .success
-            .value
-            .set(PartnerDetailsChangedPage, true)
             .success
             .value
         verify(mockSessionRepository).set(expectedAnswers)

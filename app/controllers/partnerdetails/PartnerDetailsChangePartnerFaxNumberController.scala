@@ -20,7 +20,7 @@ import controllers.actions.*
 import forms.businesscontactdetails.FaxNumberFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.partnerdetails.{PartnerDetailsChangePartnerFaxNumberPage, PartnerDetailsChangedPage, PartnerDetailsCorrespondenceFaxNumberPage}
+import pages.partnerdetails.{PartnerDetailsChangePartnerFaxNumberPage, PartnerDetailsCorrespondenceFaxNumberPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -76,13 +76,10 @@ class PartnerDetailsChangePartnerFaxNumberController @Inject() (
                                                   PartnerDetailsChangePartnerFaxNumberPage(newIndex)
                                                  )
 
-          val isChangedFlag =
-            checkIfChanged(value, request.userAnswers, PartnerDetailsCorrespondenceFaxNumberPage(newIndex), PartnerDetailsChangedPage)
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsCorrespondenceFaxNumberPage(newIndex), value))
             // TODO: do we need this?
             updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangePartnerFaxNumberPage(newIndex), isChanged))
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChangedFlag))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsCorrespondenceFaxNumberPage(newIndex), mode, updatedAnswers))
       )

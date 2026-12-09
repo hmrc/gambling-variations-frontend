@@ -21,13 +21,12 @@ import forms.partnerdetails.PartnerDetailsAddNationalInsuranceNumberFormProvider
 import models.BusinessType.Soleproprietor
 import models.Mode
 import navigation.Navigator
-import pages.partnerdetails.{PartnerDetailsAdditionalAddressInfoPage, PartnerDetailsBusinessTypePage, PartnerDetailsChangedPage, PartnerDetailsNinoPage}
+import pages.partnerdetails.{PartnerDetailsBusinessTypePage, PartnerDetailsNinoPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.FlagsUtil.checkIfChanged
 import utils.PartnerUtils
 import views.html.partnerdetails.PartnerDetailsAddNationalInsuranceNumberView
 
@@ -75,10 +74,8 @@ class PartnerDetailsAddNationalInsuranceNumberController @Inject() (
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
         nino =>
           val sanitized = if nino.length == 9 then nino else nino.concat(" ")
-          val isChanged = checkIfChanged(sanitized, request.userAnswers, PartnerDetailsNinoPage(newIndex), PartnerDetailsChangedPage)
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsNinoPage(newIndex), sanitized))
-            updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(navigator.nextPage(PartnerDetailsNinoPage(newIndex), mode, updatedAnswers))
       )

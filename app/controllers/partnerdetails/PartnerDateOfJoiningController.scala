@@ -20,11 +20,8 @@ import connectors.GamblingConnector
 import controllers.actions.*
 import forms.partnerdetails.PartnerDateOfJoiningFormProvider
 import models.Mode
-import models.licencespremises.Premises
 import navigation.Navigator
-import pages.licencespremises.{LicencesPremisesDetailsChangesPage, PremisesPage}
-import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsDateOfJoiningPage}
-import pages.tradingdetails.TradingDetailsChangesPage
+import pages.partnerdetails.PartnerDetailsDateOfJoiningPage
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, Lang, Messages, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -32,7 +29,6 @@ import repositories.SessionRepository
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.DateTimeFormats.*
-import utils.FlagsUtil.checkIfChanged
 import utils.PartnerUtils
 import views.html.partnerdetails.PartnerDateOfJoiningView
 
@@ -77,10 +73,8 @@ class PartnerDateOfJoiningController @Inject() (
           .fold(
             formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode, ctx.registrationDate, ctx.latestDate))),
             value =>
-              val isChanged = checkIfChanged(value, request.userAnswers, page, PartnerDetailsChangedPage)
               for {
                 updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
-                updatedAnswers <- Future.fromTry(updatedAnswers.set(PartnerDetailsChangedPage, isChanged))
                 _              <- sessionRepository.set(updatedAnswers)
               } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))
           )

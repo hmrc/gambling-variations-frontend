@@ -24,7 +24,7 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{PartnerDetailsChangedPage, PartnerDetailsUtrPage}
+import pages.partnerdetails.PartnerDetailsUtrPage
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -130,9 +130,6 @@ class PartnerDetailsAddUTRControllerSpec extends SpecBase with MockitoSugar with
 
             val expectedAnswers = userAnswersNewPartners
               .set(PartnerDetailsUtrPage(newPartnersIndex1), testUtr)
-              .success
-              .value
-              .set(PartnerDetailsChangedPage, true)
               .success
               .value
 
@@ -271,9 +268,6 @@ class PartnerDetailsAddUTRControllerSpec extends SpecBase with MockitoSugar with
 
             val expectedAnswers = userAnswersExistingPartners
               .set(PartnerDetailsUtrPage(businessNumber1), testUtr)
-              .success
-              .value
-              .set(PartnerDetailsChangedPage, true)
               .success
               .value
 

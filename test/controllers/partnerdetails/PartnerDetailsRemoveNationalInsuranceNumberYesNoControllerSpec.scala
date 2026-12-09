@@ -24,7 +24,7 @@ import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsChangedPage, PartnerDetailsNinoPage, PartnerDetailsRemoveNationalInsuranceNumberYesNoPage}
+import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsNinoPage, PartnerDetailsRemoveNationalInsuranceNumberYesNoPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -176,9 +176,6 @@ class PartnerDetailsRemoveNationalInsuranceNumberYesNoControllerSpec extends Spe
               .set(PartnerDetailsRemoveNationalInsuranceNumberYesNoPage(businessNumber1), true)
               .success
               .value
-              .set(PartnerDetailsChangedPage, true)
-              .success
-              .value
 
             status(result) mustBe SEE_OTHER
             redirectLocation(result).value mustBe onwardRoute.url
@@ -209,9 +206,6 @@ class PartnerDetailsRemoveNationalInsuranceNumberYesNoControllerSpec extends Spe
 
             val expectedAnswers = validUserAnswersExistingUsers
               .set(PartnerDetailsRemoveNationalInsuranceNumberYesNoPage(businessNumber1), false)
-              .success
-              .value
-              .set(PartnerDetailsChangedPage, false)
               .success
               .value
 
@@ -384,9 +378,6 @@ class PartnerDetailsRemoveNationalInsuranceNumberYesNoControllerSpec extends Spe
               .set(PartnerDetailsRemoveNationalInsuranceNumberYesNoPage(newPartnersIndex1), true)
               .success
               .value
-              .set(PartnerDetailsChangedPage, true)
-              .success
-              .value
 
             status(result) mustBe SEE_OTHER
             redirectLocation(result).value mustBe onwardRoute.url
@@ -417,9 +408,6 @@ class PartnerDetailsRemoveNationalInsuranceNumberYesNoControllerSpec extends Spe
 
             val expectedAnswers = validUserAnswersNewPartners
               .set(PartnerDetailsRemoveNationalInsuranceNumberYesNoPage(newPartnersIndex1), false)
-              .success
-              .value
-              .set(PartnerDetailsChangedPage, false)
               .success
               .value
 
