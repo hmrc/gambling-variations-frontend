@@ -540,13 +540,7 @@ class ReturnPeriodsController @Inject() (
                           .isEmpty
 
                     val answersToUpdate =
-                      answersWithSelection.flatMap { answers =>
-                        if (isNoPeriodsToNonStandard) {
-                          clearNonStandardDates(answers)
-                        } else {
-                          scala.util.Success(answers)
-                        }
-                      }
+                      answersWithSelection.flatMap(clearNonStandardDates)
 
                     answersToUpdate
                       .flatMap { answers =>
