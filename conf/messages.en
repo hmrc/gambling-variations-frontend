@@ -1019,6 +1019,12 @@ licenceDetailsLandlordLicenceYesNo.checkYourAnswersLabel = Are you a pub tenant 
 licenceDetailsLandlordLicenceYesNo.error.required = Select yes if you are a pub tenant whose landlord holds the alcohol licence
 licenceDetailsLandlordLicenceYesNo.change.hidden = Are you a pub tenant whose landlord holds the alcohol licence?
 
+groupMemberDetailsLandlordLicenceYesNo.title = Is the group member a pub tenant whose landlord holds the alcohol licence?
+groupMemberDetailsLandlordLicenceYesNo.heading = Is the group member a pub tenant whose landlord holds the alcohol licence?
+groupMemberDetailsLandlordLicenceYesNo.checkYourAnswersLabel = Is the group member a pub tenant whose landlord holds the alcohol licence?
+groupMemberDetailsLandlordLicenceYesNo.error.required = Select yes if the group member is a pub tenant whose landlord holds the alcohol licence
+groupMemberDetailsLandlordLicenceYesNo.change.hidden = Is the group member a pub tenant whose landlord holds the alcohol licence?
+
 partnerSoleProprietorDob.title = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.heading = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.hint = For example, 31 3 1980
@@ -1384,16 +1390,16 @@ checkControllingBodyDetails.soleProprietorDOB = Sole proprietor’s date of birt
 checkControllingBodyDetails.soleProprietorDOB.add = Add sole proprietor’s date of birth
 checkControllingBodyDetails.soleProprietorDOB.hidden = sole proprietor’s date of birth
 checkControllingBodyDetails.addTradingName = Add trading name?
-checkControllingBodyDetails.addTradingName.hidden = add trading name?
+checkControllingBodyDetails.addTradingName.hidden = add trading name
 checkControllingBodyDetails.tradingName = Trading name
 checkControllingBodyDetails.tradingName.hidden = trading name
 checkControllingBodyDetails.addNino = Add National Insurance number?
-checkControllingBodyDetails.addNino.hidden = add National Insurance number?
+checkControllingBodyDetails.addNino.hidden = add National Insurance number
 checkControllingBodyDetails.nino = National Insurance number
 checkControllingBodyDetails.nino.hidden = National Insurance number
 checkControllingBodyDetails.isIncorporated = Is this business incorporated in the UK?
 checkControllingBodyDetails.isIncorporated.add = Add is the business incorporated in the UK
-checkControllingBodyDetails.isIncorporated.hidden = is this business incorporated in the UK?
+checkControllingBodyDetails.isIncorporated.hidden = is this business incorporated in the UK
 checkControllingBodyDetails.countryOfIncorporation = Country of incorporation
 checkControllingBodyDetails.countryOfIncorporation.add = Add country of incorporation
 checkControllingBodyDetails.countryOfIncorporation.hidden = country of incorporation
@@ -1417,10 +1423,6 @@ checkControllingBodyDetails.h2.address = Address
 checkControllingBodyDetails.address = Address
 checkControllingBodyDetails.address.add = Add address
 checkControllingBodyDetails.address.hidden = address
-checkControllingBodyDetails.addAddrInfo = Add additional information for address?
-checkControllingBodyDetails.addAddrInfo.hidden = add additional information for address
-checkControllingBodyDetails.addAdditionalInfo = Additional information
-checkControllingBodyDetails.addAdditionalInfo.hidden = additional information
 checkControllingBodyDetails.h2.contactDetails = Contact details
 checkControllingBodyDetails.contactNumbers = Contact numbers
 checkControllingBodyDetails.contactNumbers.add = Add contact numbers
@@ -1490,6 +1492,12 @@ returnPeriods.locked.title = You cannot make any further changes to your return 
 returnPeriods.locked.heading = You cannot make any further changes to your return periods
 returnPeriods.locked.p1 = You are choosing to switch to standard return periods, so you are unable to make any more changes at this time.
 returnPeriods.locked.p2 = You must continue to the change registration details page to submit any changes.
+
+returnPeriods.nonStandard.completed.option.legend = What do you want to do with your return periods?
+returnPeriods.nonStandard.completed.p1 = You must continue to the change registration details page to submit any changes.
+returnPeriods.nonStandard.completed.keepNonStandardAndChangeDates = Change non-standard return periods and end dates
+returnPeriods.nonStandard.completed.keepNonStandard = Keep non-standard return periods and end dates
+returnPeriods.nonStandard.completed.switchToStandard.hint = This will remove all the end dates that you entered
 
 controllingBodyFaxNumber.title = What is the controlling body''s fax number?
 controllingBodyFaxNumber.heading = What is the controlling body''s fax number?
@@ -1882,6 +1890,15 @@ groupMemberBusinessName.error.length = The group member’s business name must b
 groupMemberBusinessName.error.invalid = The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = What is the group member’s business name?
 
+groupMemberCrn.title = Tell us the group member’s company registration number
+groupMemberCrn.heading = Tell us the group member’s company registration number
+groupMemberCrn.p1 = You can find this by
+groupMemberCrn.link = searching for the company on the Companies House register (opens in new tab)
+groupMemberCrn.label = What is the company registration number?
+groupMemberCrn.hint = It can be up to 8 numbers, or start with 2 letters followed by up to 6 letters or numbers, for example AC123456, IPCFGEDT or 000123
+groupMemberCrn.error.required = Enter the group member’s company registration number
+groupMemberCrn.error.invalid.characters = The group member’s company registration number must only include letters a to z and numbers 0 to 9
+groupMemberCrn.error.invalid.format = The group member’s company registration number must be in the correct format
 groupMemberDateOfJoining.title = When is the group member’s date of joining?
 groupMemberDateOfJoining.heading = When is the group member’s date of joining?
 groupMemberDateOfJoining.hint = The date of joining must be before {0}
@@ -1901,6 +1918,19 @@ groupMemberVatRegNumber.error.required = Enter the group member’s VAT registra
 groupMemberVatRegNumber.error.invalid.characters = The VAT registration number must only include numbers 0 to 9
 groupMemberVatRegNumber.error.length = The VAT registration number must be 9 characters
 groupMemberVatRegNumber.error.invalid = Enter a real VAT registration number
+
+
+
+groupMemberUtr.title = Tell us the group member’s Unique Taxpayer Reference
+groupMemberUtr.heading = Tell us the group member’s Unique Taxpayer Reference (UTR)
+groupMemberUtr.paragraph = You can find this in your Business Tax Account, the HMRC app or on tax returns and other documents from HMRC. It might be called ‘reference’, ‘UTR’ or ‘official use’.
+groupMemberUtr.linkText = Get more help to find your UTR (opens in new tab).
+groupMemberUtr.label = What is the Unique Taxpayer Reference?
+groupMemberUtr.hint = It must be 10 digits long, for example 1234567890
+groupMemberUtr.error.required = Enter the group member’s Unique Taxpayer Reference (UTR)
+groupMemberUtr.error.invalid.characters = The group member’s Unique Taxpayer Reference must only include numbers 0 to 9
+groupMemberUtr.error.length = The group member’s Unique Taxpayer Reference (UTR) must be 10 digits long
+groupMemberUtr.error.invalid = Enter a real Unique Taxpayer Reference (UTR)
 
 groupMemberAddForeignCorporateReference.title = What is the group member''s foreign corporate reference?
 groupMemberAddForeignCorporateReference.heading = What is the group member''s foreign corporate reference?
