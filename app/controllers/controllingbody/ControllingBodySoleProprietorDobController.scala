@@ -45,8 +45,10 @@ class ControllingBodySoleProprietorDobController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
+  private val checkCanChange = LockablePageFilter(ControllingBodyDateOfBirthPage)
+
   def onPageLoad(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen requireData) { implicit request =>
+    (authorise andThen getData andThen requireData andThen checkCanChange) { implicit request =>
       if (!shouldShowPartnerSoleProprietorDob(request.userAnswers)) {
         Redirect(controllers.routes.SystemErrorController.onPageLoad())
       } else {
@@ -61,7 +63,7 @@ class ControllingBodySoleProprietorDobController @Inject() (
       }
     }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
+  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData andThen checkCanChange).async { implicit request =>
     val form = formProvider()
 
     form

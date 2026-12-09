@@ -19,6 +19,7 @@ package forms.controllingbody
 import forms.controllingbody.ControllingBodyCompanyRegistrationNumberFormProvider.*
 import forms.mappings.Mappings
 import play.api.data.Form
+import utils.CompanyRegistrationNumber.{charactersRegex, formatRegex}
 
 import javax.inject.Inject
 
@@ -30,17 +31,13 @@ class ControllingBodyCompanyRegistrationNumberFormProvider @Inject() extends Map
         text(requiredKey)
           .transform[String](_.filterNot(_.isWhitespace), identity)
           .verifying(
-            regexp(allowedCharsRegex, invalidCharactersKey)
+            regexp(charactersRegex, invalidCharactersKey)
           )
-          .verifying(regexp(crnRegex, invalidFormatKey))
+          .verifying(regexp(formatRegex, invalidFormatKey))
     )
 }
 
 object ControllingBodyCompanyRegistrationNumberFormProvider {
-
-  private[forms] val allowedCharsRegex = """^[A-Za-z0-9]+$"""
-  private[forms] val crnRegex =
-    "^(\\d{1,8}|([AaFfIiOoRrSsZz][Cc]|[Cc][Uu]|[Ss][AaEeFfIiRrZz]|[Ee][Ss])\\d{1,6}|([IiSs][Pp]|[Nn][AaFfIiOoPpRrVvZz]|[Rr][Oo])[\\da-zA-Z]{1,6})$"
 
   private[forms] val requiredKey = "controllingBodyCompanyRegNumber.error.required"
   private[forms] val invalidCharactersKey = "controllingBodyCompanyRegNumber.error.invalid.characters"

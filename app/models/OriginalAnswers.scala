@@ -32,16 +32,16 @@ final case class OriginalAnswers(
   def get[A](path: JsPath)(implicit rds: Reads[A]): Option[A] =
     AnswerStore.read(data, path)
 
-  def set(path: JsPath, value: JsValue): Try[OriginalAnswers] =
+  private[models] def set(path: JsPath, value: JsValue): Try[OriginalAnswers] =
     AnswerStore.write(data, path, value).map(updated => copy(data = updated))
 
-  def remove(path: JsPath): Try[OriginalAnswers] =
+  private[models] def remove(path: JsPath): Try[OriginalAnswers] =
     Success(copy(data = AnswerStore.erase(data, path)))
 
   def isLoaded(section: Section): Boolean =
     loaded.contains(section.key)
 
   // Whatever the section held before is dropped, so that a section can also be loaded again
-  def withSectionLoaded(section: Section, loadedAt: Instant): OriginalAnswers =
+  private[models] def withSectionLoaded(section: Section, loadedAt: Instant): OriginalAnswers =
     copy(data = AnswerStore.erase(data, section.path), loaded = loaded + (section.key -> loadedAt))
 }
