@@ -31,9 +31,22 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsBusinessNamePage(_) =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
 
+    // TODO: Go to GR-UTR-SC in the add journey and to GR-CYA in the change journey.
+    case MemberDetailsCrnPage(_) =>
+      _ => Call("GET", "#")
+    // TODO: Go to GR-IN in the add journey and back to GR-CYA in the change journey, when those screens exist.
+    case MemberDetailsDateOfJoiningPage(_) =>
+      _ => Call("GET", "#")
+    // TODO: Yes goes to GR-VAT. No goes to the group member address screen in the add journey and to GR-CYA in the change journey.
+    case GroupMemberVatScreenerPage(_) =>
+      _ => Call("GET", "#")
     // TODO: Redirect to the group member address screen in the add journey and to GR-CYA in the change journey.
     case MemberDetailsVrnPage(_) =>
       _ => routes.PageNotFoundController.onPageLoad()
+
+    // TODO: Go to GR-VAT-SC in the add journey and to GR-CYA in the change journey.
+    case MemberDetailsUtrPage(_) =>
+      _ => Call("GET", "#")
 
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
