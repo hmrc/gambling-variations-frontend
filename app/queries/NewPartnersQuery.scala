@@ -16,15 +16,13 @@
 
 package queries
 
-import pages.{FlagPage, QuestionPage}
 import play.api.libs.json.{JsArray, JsPath}
 
-case object NewPartnersQuery extends QuestionPage[JsArray] {
-
+// The partners added in this session, as a whole list
+case object NewPartnersQuery extends Gettable[JsArray] with Settable[JsArray] {
   override def path: JsPath = JsPath \ "newPartnersSection"
 }
-
-case object NewPartnersQueryFlags extends FlagPage[JsArray] {
-
+// The flags for partners added in this session - this is needed to remove the flags for a user removes it before submitting it.
+case object NewPartnersQueryFlags extends Gettable[JsArray] with Settable[JsArray] with Flag {
   override def path: JsPath = JsPath \ "newPartnersSection"
 }
