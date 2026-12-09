@@ -30,5 +30,8 @@ POST    /unique-taxpayer-reference/:index           controllers.groupmemberdetai
 GET     /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET        /pub-tenant/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(businessPartnerNumber: String, mode: Mode = NormalMode)
-POST       /pub-tenant/:businessPartnerNumber                      controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(businessPartnerNumber: String, mode: Mode = NormalMode)
+GET     /pub-tenant/:index           controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /pub-tenant/:index           controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-pub-tenant/:index    controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-pub-tenant/:index    controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index: String, mode: Mode = CheckMode)

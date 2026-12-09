@@ -18,23 +18,26 @@ package controllers.groupmemberdetails
 
 import controllers.actions.*
 import forms.licencespremises.LicenceDetailsLandlordLicenceYesNoFormProvider
-import models.licencespremises.LicencesPremisesAnswers.*
 import models.{GroupMembersJourney, Mode}
-import navigation.Navigator
+import navigation.GroupMemberDetailsNavigator
 import pages.groupmemberdetails.MemberDetailsLicenceHeldByLandlordPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import utils.PartnerUtils
 import views.html.licencespremises.LicenceDetailsLandlordLicenceYesNoView
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
+// GR-LI-TP, whether the group member is a pub tenant whose landlord holds the alcohol licence. It shares the view and the form
+// provider with the Licences and Premises screen. The index is the business partner number of an existing member in the change
+// journey (CheckMode), and the position of a new member in the add journey (NormalMode).
 class GroupMemberDetailsLandlordLicenceYesNoController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
-  navigator: Navigator,
+  navigator: GroupMemberDetailsNavigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: GroupMemberDetailsDataRequiredAction,
@@ -45,26 +48,28 @@ class GroupMemberDetailsLandlordLicenceYesNoController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(businessPartnerNumber: String, mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen requireData(businessPartnerNumber)) { implicit request =>
+  def onPageLoad(index: String, mode: Mode): Action[AnyContent] = {
+    val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
+    (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
 
-      val preparedForm = request.userAnswers.get(MemberDetailsLicenceHeldByLandlordPage(businessPartnerNumber)) match {
-        case None        => formProvider(GroupMembersJourney)
-        case Some(value) => formProvider(GroupMembersJourney).fill(value)
-      }
+      // The screen spec asks for No to be preselected when there is no answer
+      val answer = request.userAnswers.get(MemberDetailsLicenceHeldByLandlordPage(businessNumberOrIndex)).getOrElse(false)
 
       Ok(
-        view(
-          preparedForm,
-          GroupMembersJourney,
-          mode,
-          controllers.groupmemberdetails.routes.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(businessPartnerNumber)
-        )
+        view(formProvider(GroupMembersJourney).fill(answer),
+             GroupMembersJourney,
+             mode,
+             routes.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index, mode)
+            )
       )
     }
+  }
 
-  def onSubmit(businessPartnerNumber: String, mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen requireData(businessPartnerNumber)).async { implicit request =>
+  def onSubmit(index: String, mode: Mode): Action[AnyContent] = {
+    val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
+    (authorise andThen getData andThen requireData(businessNumberOrIndex)).async { implicit request =>
+
+      val page = MemberDetailsLicenceHeldByLandlordPage(businessNumberOrIndex)
 
       formProvider(GroupMembersJourney)
         .bindFromRequest()
@@ -72,21 +77,17 @@ class GroupMemberDetailsLandlordLicenceYesNoController @Inject() (
           formWithErrors =>
             Future.successful(
               BadRequest(
-                view(
-                  formWithErrors,
-                  GroupMembersJourney,
-                  mode,
-                  controllers.groupmemberdetails.routes.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(businessPartnerNumber)
-                )
+                view(formWithErrors, GroupMembersJourney, mode, routes.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index, mode))
               )
             ),
           value =>
             for {
-              answersWithValue <- Future.fromTry(request.userAnswers.set(MemberDetailsLicenceHeldByLandlordPage(businessPartnerNumber), value))
-              updatedAnswers <-
-                Future.fromTry(answersWithValue.withLicencesPremisesFlags(isChanged = request.userAnswers.pubTenantAnswer != value))
-              _ <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(navigator.nextPage(MemberDetailsLicenceHeldByLandlordPage(businessPartnerNumber), mode, updatedAnswers))
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
+              saved          <- sessionRepository.set(updatedAnswers)
+            } yield
+              if (saved) Redirect(navigator.nextPage(page, mode, updatedAnswers))
+              else Redirect(controllers.routes.SystemErrorController.onPageLoad())
         )
     }
+  }
 }
