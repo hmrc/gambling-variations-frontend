@@ -38,6 +38,6 @@ class GroupMemberAddForeignCorporateReferenceFormProvider @Inject() extends Mapp
 }
 
 object GroupMembersAddForeignCorporateReferenceFormProvider {
-  private[forms] val Regex: String = """^[A-Za-z 0-9-\']"""
+  private[forms] val Regex: String = """^[A-Za-z 0-9-\']+$"""
   private[forms] val maxStringLength = 100
 }
