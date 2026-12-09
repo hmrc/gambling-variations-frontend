@@ -16,7 +16,7 @@
 
 @import viewmodels.LegendSize.Large
 @import views.html.components._
-@import models.{Journey, LicensePremisesJourney, GroupMembersJourney}
+@import models.Journey
 
 @this(
     layout: templates.Layout,
@@ -29,15 +29,7 @@
 
 @(form: Form[_], journey: Journey, mode: Mode, call: Call)(implicit request: Request[_], messages: Messages)
 
-@prefix = @{
-    if(journey == LicensePremisesJourney){
-        "licence"
-    } else {
-        "groupMember"
-    }
-}
-
-@layout(pageTitle = title(form, messages(s"${prefix}DetailsLandlordLicenceYesNo.title"), Some(messages("changeRegistrationDetails.caption")))) {
+@layout(pageTitle = title(form, messages(journey.messageKey("LandlordLicenceYesNo.title")), Some(messages("changeRegistrationDetails.caption")))) {
 
     @formHelper(action = call, Symbol("autoComplete") -> "off") {
 
@@ -50,7 +42,7 @@
         @govukRadios(
             RadiosViewModel.yesNo(
                 field = form("value"),
-                legend = LegendViewModel(messages(s"${prefix}DetailsLandlordLicenceYesNo.heading")).asPageHeading(Large)
+                legend = LegendViewModel(messages(journey.messageKey("LandlordLicenceYesNo.heading"))).asPageHeading(Large)
             )
         )
 

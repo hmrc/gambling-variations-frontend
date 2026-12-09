@@ -17,7 +17,7 @@
 package forms.licencespremises
 
 import forms.mappings.Mappings
-import models.{GroupMembersJourney, Journey}
+import models.Journey
 import play.api.data.Form
 
 import javax.inject.Inject
@@ -25,13 +25,7 @@ import javax.inject.Inject
 class LicenceDetailsLandlordLicenceYesNoFormProvider @Inject() extends Mappings {
 
   def apply(journey: Journey): Form[Boolean] =
-
-    val prefix = journey match {
-      case GroupMembersJourney => "groupMember"
-      case _                   => "licence"
-    }
-
     Form(
-      "value" -> boolean(s"${prefix}DetailsLandlordLicenceYesNo.error.required")
+      "value" -> boolean(journey.messageKey("LandlordLicenceYesNo.error.required"))
     )
 }
