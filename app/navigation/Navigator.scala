@@ -281,6 +281,9 @@ class Navigator @Inject() () {
 
   private val checkRouteMap: PartialFunction[Page, UserAnswers => Call] = {
 
+    case StandardReturnPeriodsPage =>
+      userAnswers => navigateReturnPeriodsPage(userAnswers)
+
     case ReturnPeriodsChoicePage =>
       userAnswers => controllers.returnperiods.routes.CheckReturnPeriodsController.onPageLoad()
 
@@ -596,16 +599,28 @@ class Navigator @Inject() () {
 
   private def navigateReturnPeriodsPage(
     userAnswers: UserAnswers
-  ): Call = userAnswers.get(StandardReturnPeriodsPage) match {
-    case Some(StandardReturnPeriodsOptions.ChangeMonthsStandardPeriodCover) =>
-      controllers.returnperiods.routes.ChooseReturnPeriodsController.onPageLoad(NormalMode)
-    case Some(StandardReturnPeriodsOptions.SwitchToNonStandard) =>
-      controllers.returnperiods.routes.ChooseReturnPeriodsController.onPageLoad(NormalMode)
-    case Some(StandardReturnPeriodsOptions.KeepStandardReturnPeriod) =>
-      routes.ChangeRegistrationDetailsController.onPageLoad()
-    case None =>
-      routes.SystemErrorController.onPageLoad()
-  }
+  ): Call =
+    userAnswers.get(StandardReturnPeriodsPage) match {
+
+      case Some(StandardReturnPeriodsOptions.ChangeMonthsStandardPeriodCover) =>
+        if (userAnswers.get(ChooseReturnPeriodsPage).isDefined) {
+          controllers.returnperiods.routes.CheckReturnPeriodsController
+            .onPageLoad()
+        } else {
+          controllers.returnperiods.routes.ChooseReturnPeriodsController
+            .onPageLoad(NormalMode)
+        }
+
+      case Some(StandardReturnPeriodsOptions.SwitchToNonStandard) =>
+        controllers.returnperiods.routes.ChooseReturnPeriodsController
+          .onPageLoad(NormalMode)
+
+      case Some(StandardReturnPeriodsOptions.KeepStandardReturnPeriod) =>
+        routes.ChangeRegistrationDetailsController.onPageLoad()
+
+      case None =>
+        routes.SystemErrorController.onPageLoad()
+    }
 
   private def navigateControllingBodyAddNINumberYesNoPage(userAnswers: UserAnswers): Call =
     userAnswers

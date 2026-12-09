@@ -78,7 +78,25 @@ class ReturnPeriodsController @Inject() (
         Ok(lockedReturnPeriodsSetView())
 
       case Some(Standard(returnPeriodsId)) =>
-        Ok(standardReturnPeriodsView(prepare(standardForm, StandardReturnPeriodsPage), mode, returnPeriodsId))
+        val preparedForm =
+          if (mode == CheckMode) {
+            standardForm.fill(
+              StandardReturnPeriodsOptions.KeepStandardReturnPeriod
+            )
+          } else {
+            prepare(
+              standardForm,
+              StandardReturnPeriodsPage
+            )
+          }
+
+        Ok(
+          standardReturnPeriodsView(
+            preparedForm,
+            mode,
+            returnPeriodsId
+          )
+        )
 
       case Some(NonStandard(viewModel)) =>
         Ok(
