@@ -32,20 +32,20 @@ object ControllingBodyTypeChangeNavigator {
 
   def typeChangeRoutes(answers: UserAnswers): PartialFunction[Page, Call] =
     (answers.get(ControllingBodyPreviousBusinessTypePage), answers.get(ControllingBodyBusinessTypePage)) match {
-      case (Some(previous), Some(LimitedLiabilityPartnership)) if previous != LimitedLiabilityPartnership => changeToLlpRoutes(previous)
-      case (Some(previous), Some(Unincorporatedbody)) if previous != Unincorporatedbody => changeToUnincorporatedBodyRoutes(previous)
+      case (Some(previous), Some(LimitedLiabilityPartnership)) if previous != LimitedLiabilityPartnership => changeToLlpRoutes(previous, answers)
+      case (Some(previous), Some(Unincorporatedbody)) if previous != Unincorporatedbody => changeToUnincorporatedBodyRoutes(previous, answers)
       case (Some(previous), Some(Soleproprietor)) if previous != Soleproprietor         => changeToSoleproprietorRoutes(previous, answers)
       case (Some(previous), Some(Corporatebody)) if previous != Corporatebody           => changeToCorporateBodyRoutes(previous, answers)
       case _                                                                            => PartialFunction.empty
     }
 
   // CB-BN-LLP, CB-DIN and CB-CR, then CB-UTR only when the previous type was a partnership, and then CB-CYA.
-  private def changeToLlpRoutes(previous: BusinessType): PartialFunction[Page, Call] = {
+  private def changeToLlpRoutes(previous: BusinessType, answers: UserAnswers): PartialFunction[Page, Call] = {
     case ControllingBodyBusinessNamePage =>
       controllingBodyRoutes.DateOfIncorporationController.onPageLoad()
     case ControllingBodyDateOfIncorporationPage =>
       controllingBodyRoutes.ControllingBodyCompanyRegistrationNumberController.onPageLoad()
-    case ControllingBodyCrnPage if previous == Partnership =>
+    case ControllingBodyCrnPage if isUtrPageRequired(previous, answers) =>
       controllingBodyRoutes.ControllingBodyUTRController.onPageLoad()
     case ControllingBodyCrnPage =>
       controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
@@ -55,8 +55,8 @@ object ControllingBodyTypeChangeNavigator {
 
   // CB-BN-UB, then CB-UTR only when the previous type was a partnership, and then CB-CYA. From the other types the
   // normal route already takes CB-BN-UB to CB-CYA.
-  private def changeToUnincorporatedBodyRoutes(previous: BusinessType): PartialFunction[Page, Call] = {
-    case ControllingBodyBusinessNamePage if previous == Partnership =>
+  private def changeToUnincorporatedBodyRoutes(previous: BusinessType, answers: UserAnswers): PartialFunction[Page, Call] = {
+    case ControllingBodyBusinessNamePage if isUtrPageRequired(previous, answers) =>
       controllingBodyRoutes.ControllingBodyUTRController.onPageLoad()
     case ControllingBodyUtrPage if previous == Partnership =>
       controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
@@ -73,11 +73,11 @@ object ControllingBodyTypeChangeNavigator {
       controllingBodyRoutes.ControllingBodyAddNINumberYesNoController.onPageLoad()
     case ControllingBodyAddNINumberYesNoPage if answers.get(ControllingBodyAddNINumberYesNoPage).contains(true) =>
       controllingBodyRoutes.ControllingBodyNINumberController.onPageLoad()
-    case ControllingBodyAddNINumberYesNoPage if answers.get(ControllingBodyAddNINumberYesNoPage).contains(false) && previous == Partnership =>
+    case ControllingBodyAddNINumberYesNoPage if answers.get(ControllingBodyAddNINumberYesNoPage).contains(false) && isUtrPageRequired(previous, answers) =>
       controllingBodyRoutes.ControllingBodyUTRController.onPageLoad()
     case ControllingBodyAddNINumberYesNoPage =>
       controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
-    case ControllingBodyNinoPage if previous == Partnership =>
+    case ControllingBodyNinoPage if isUtrPageRequired(previous, answers) =>
       controllingBodyRoutes.ControllingBodyUTRController.onPageLoad()
     case ControllingBodyNinoPage =>
       controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
@@ -98,11 +98,15 @@ object ControllingBodyTypeChangeNavigator {
       controllingBodyRoutes.ControllingBodyCompanyRegistrationNumberController.onPageLoad()
     case ControllingBodyCountryOfIncorporationPage =>
       controllingBodyRoutes.ControllingBodyForeignCorpRefController.onPageLoad()
-    case ControllingBodyCrnPage | ControllingBodyForeignCorpRefPage if previous == Partnership =>
+    case ControllingBodyCrnPage | ControllingBodyForeignCorpRefPage if isUtrPageRequired(previous, answers) =>
       controllingBodyRoutes.ControllingBodyUTRController.onPageLoad()
     case ControllingBodyCrnPage | ControllingBodyForeignCorpRefPage =>
       controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
     case ControllingBodyUtrPage if previous == Partnership =>
       controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
   }
+
+  private def isUtrPageRequired(previous: BusinessType, answers: UserAnswers): Boolean =
+    previous == Partnership &&
+      !answers.get(ControllingBodyUtrPage).exists(_.trim.nonEmpty)
 }
