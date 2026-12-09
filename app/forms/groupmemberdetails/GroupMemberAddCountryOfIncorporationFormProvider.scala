@@ -25,7 +25,7 @@ import javax.inject.Inject
 class GroupMemberAddCountryOfIncorporationFormProvider @Inject() extends Mappings {
   def apply(): Form[String] =
     Form(
-      "groupMemberCountryOfIncorporation" -> text("groupMemberAddCountryOfIncorporation.error.required")
+      "countryOfIncorporation" -> text("groupMemberAddCountryOfIncorporation.error.required")
         .transform[String](
           _.trim.replaceAll("\\s+", " "),
           identity
