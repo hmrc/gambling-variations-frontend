@@ -166,22 +166,22 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         hrefs(rowFor(business, "typeOfBusiness")) mustEqual Seq(routes.ControllingBodyBusinessTypeController.onPageLoad().url)
         hrefs(rowFor(business, "corporateBodyName")) mustEqual Seq(routes.ChangeControllingBodyNameController.onPageLoad(Corporatebody).url)
         hrefs(rowFor(business, "addTradingName")) mustEqual Seq(routes.ControllingBodyAddTradingNameYesNoController.onPageLoad().url)
-        hrefs(rowFor(business, "tradingName")) mustEqual Seq(routes.ControllingBodyTradingNameController.onPageLoad().url, "#")
+        hrefs(rowFor(business, "tradingName")) mustEqual Seq(routes.ControllingBodyTradingNameController.onPageLoad().url, routes.RemoveControllingBodyTradeNameController.onPageLoad().url)
         hrefs(rowFor(business, "isIncorporated")) mustEqual Seq(routes.ControllingBodyBusinessUKIncorporatedController.onPageLoad().url)
         hrefs(rowFor(business, "dateOfInc")) mustEqual Seq(routes.DateOfIncorporationController.onPageLoad().url)
         hrefs(rowFor(business, "companyRegNumber")) mustEqual Seq(routes.ControllingBodyCompanyRegistrationNumberController.onPageLoad().url)
         hrefs(rowFor(business, "addVat")) mustEqual Seq(routes.ControllingBodyVATScreenerController.onPageLoad().url)
-        hrefs(rowFor(business, "vat")) mustEqual Seq(routes.ControllingBodyVatRegistrationNumberController.onPageLoad().url, "#")
+        hrefs(rowFor(business, "vat")) mustEqual Seq(routes.ControllingBodyVatRegistrationNumberController.onPageLoad().url, routes.ControllingBodyRemoveVATRegistrationNumberController.onPageLoad().url)
         hrefs(rowFor(corporateBody.contactDetails, "addFaxNumber")) mustEqual Seq(routes.ControllingBodyAddFaxNumberYesNoController.onPageLoad().url)
-        hrefs(rowFor(corporateBody.contactDetails, "faxNumber")) mustEqual Seq(routes.ControllingBodyFaxNumberController.onPageLoad().url, "#")
+        hrefs(rowFor(corporateBody.contactDetails, "faxNumber")) mustEqual Seq(routes.ControllingBodyFaxNumberController.onPageLoad().url, routes.RemoveControllingBodyFaxNumberController.onPageLoad().url)
         hrefs(rowFor(corporateBody.contactDetails, "addEmailAddress")) mustEqual
           Seq(routes.ControllingBodyAddEmailAddressYesNoController.onPageLoad().url)
         hrefs(rowFor(corporateBody.contactDetails, "emailAddress")) mustEqual
-          Seq(routes.ControllingBodyEmailAddressController.onPageLoad().url, "#")
+          Seq(routes.ControllingBodyEmailAddressController.onPageLoad().url, routes.RemoveControllingBodyEmailController.onPageLoad().url)
 
-        hrefs(rowFor(business, "utr")) mustEqual Seq("#")
+        hrefs(rowFor(business, "utr")) mustEqual Seq(routes.ControllingBodyUTRController.onPageLoad().url)
         hrefs(rowFor(corporateBody.addressDetails, "address")) mustEqual Seq("#")
-        hrefs(rowFor(corporateBody.contactDetails, "contactNumbers")) mustEqual Seq("#")
+        hrefs(rowFor(corporateBody.contactDetails, "contactNumbers")) mustEqual Seq(routes.ControllingBodyContactDetailsController.onPageLoad().url)
       }
 
       "must give every action the visually hidden text of its row" in {
@@ -254,7 +254,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         hrefs(rowFor(business, "soleProprietorName")) mustEqual Seq(routes.ChangeControllingBodyNameController.onPageLoad(Soleproprietor).url)
         hrefs(rowFor(business, "soleProprietorDOB")) mustEqual Seq(routes.ControllingBodySoleProprietorDobController.onPageLoad().url)
         hrefs(rowFor(business, "addNino")) mustEqual Seq(routes.ControllingBodyAddNINumberYesNoController.onPageLoad().url)
-        hrefs(rowFor(business, "nino")) mustEqual Seq("#")
+        hrefs(rowFor(business, "nino")) mustEqual Seq(routes.ControllingBodyNINumberController.onPageLoad().url)
         keys(soleProprietor.addressDetails) mustEqual Seq(key("address"))
         soleProprietor.isMissingMandatoryDetails mustBe false
       }
@@ -333,8 +333,8 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         valueText(rowFor(business, "isIncorporated")) mustEqual msgs("site.no")
         valueText(rowFor(business, "countryOfIncorporation")) mustEqual "Spain"
         valueText(rowFor(business, "foreignCorporateRef")) mustEqual "ES123"
-        hrefs(rowFor(business, "countryOfIncorporation")) mustEqual Seq("#")
-        hrefs(rowFor(business, "foreignCorporateRef")) mustEqual Seq("#")
+        hrefs(rowFor(business, "countryOfIncorporation")) mustEqual Seq(routes.ControllingBodyCountryOfIncorporationController.onPageLoad().url)
+        hrefs(rowFor(business, "foreignCorporateRef")) mustEqual Seq(routes.ControllingBodyForeignCorpRefController.onPageLoad().url)
         viewModel.isMissingMandatoryDetails mustBe false
       }
 
@@ -439,7 +439,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       "must continue to the first missing detail" in {
         corporateBody.copy(businessName = None, utr = None).continueUrl mustEqual
           routes.ChangeControllingBodyNameController.onPageLoad(Corporatebody).url
-        corporateBody.copy(utr = None, address = None).continueUrl mustEqual "#"
+        corporateBody.copy(utr = None, address = None).continueUrl mustEqual routes.ControllingBodyUTRController.onPageLoad().url
       }
 
       "must require the Unique Taxpayer Reference, the address and a contact number" in {
