@@ -26,6 +26,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
+import play.api.Application
 import play.api.i18n.{Messages, MessagesApi}
 import play.api.test.FakeRequest
 import uk.gov.hmrc.http.HeaderCarrier
@@ -38,10 +39,10 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
   trait Setup {
     implicit val ec: ExecutionContext = ExecutionContext.global
     implicit val hc: HeaderCarrier = HeaderCarrier()
-    val app = applicationBuilder().build()
+    val app: Application = applicationBuilder().build()
 
     val mockConnector = mock[AddressLookupConnector]
-    val mockConfig = testFrontendAppConfig
+    val mockConfig: FrontendAppConfig = testFrontendAppConfig
     val service = new AddressLookupService(mockConnector, testFrontendAppConfig)
 
     val correspondenceAddressConfig = SectionConfig(

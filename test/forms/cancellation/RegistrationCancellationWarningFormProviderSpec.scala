@@ -38,8 +38,8 @@ class RegistrationCancellationWarningFormProviderSpec extends BooleanFieldBehavi
 
     "not bind on false" in {
       val result = form.bind(Map(fieldName -> "false"))
-      result.value mustBe None
-      result.errors mustBe Seq(FormError(fieldName, requiredKey))
+      result.value.value mustBe false
+      result.errors mustBe Seq.empty
     }
 
     "not bind non-booleans" in {

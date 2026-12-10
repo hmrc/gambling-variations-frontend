@@ -28,8 +28,8 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.tradingdetails.{IsSeasonalBusinessPage, MgdTradeDetailsSectionPage, OtherTradeClassPage, TradingDetailsChangesPage}
+import play.api.data.Form
 import play.api.inject.bind
-import play.api.libs.json.Json
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -43,15 +43,15 @@ class OtherTradeClassControllerSpec extends SpecBase with MockitoSugar {
   def onwardRoute = Call("GET", "/foo")
 
   val formProvider = new OtherTradeClassFormProvider()
-  val form = formProvider()
+  val form: Form[String] = formProvider()
 
-  val noAnswers = UserAnswers(userAnswersId)
+  val noAnswers: UserAnswers = UserAnswers(userAnswersId)
     .set(MgdTradeDetailsSectionPage, userAnswersId)
     .success
     .value
     .withTradingDetailsSectionLoaded
 
-  lazy val otherTradeClassRoute =
+  lazy val otherTradeClassRoute: String =
     controllers.tradingdetails.routes.OtherTradeClassController.onPageLoad().url
 
   "OtherTradeClass Controller" - {

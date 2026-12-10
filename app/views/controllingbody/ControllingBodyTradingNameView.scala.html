@@ -44,9 +44,7 @@
             InputViewModel(
                 field = form("controllingBodyTradingName"),
                 label = LabelViewModel(messages("controllingBodyTradingName.heading")).asPageHeading(Large)
-            ).copy(hint = Option.when(bodyType == BusinessType.Soleproprietor)(
-                HintViewModel(messages("controllingBodyTradingName.hint"))
-            ))
+            )
             .withWidth(Full)
             .withAttribute("autocomplete" -> "organization")
         )

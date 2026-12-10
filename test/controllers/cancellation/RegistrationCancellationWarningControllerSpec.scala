@@ -17,6 +17,7 @@
 package controllers.cancellation
 
 import base.SpecBase
+import config.FrontendAppConfig
 import forms.cancellation.RegistrationCancellationWarningFormProvider
 import models.{BusinessType, UserAnswers}
 import org.scalatestplus.mockito.MockitoSugar
@@ -181,6 +182,29 @@ class RegistrationCancellationWarningControllerSpec extends SpecBase with Mockit
             val result = route(application, request).value
 
             status(result) mustEqual SEE_OTHER
+          }
+        }
+
+        "must redirect to gambling Management Home when the user does not want to cancel again" in {
+          val answers = emptyUserAnswers
+            .set(RegistrationCancellationDeclarationPage, LocalDate.now())
+            .success
+            .value
+            .set(RegistrationCancellationCancelAgainYesNoPage, true)
+            .success
+            .value
+          val application = applicationBuilder(userAnswers = Some(answers)).build()
+
+          running(application) {
+            val request =
+              FakeRequest(POST, registrationCancellationWarningRouteNonGroup)
+                .withFormUrlEncodedBody(("value", "false"))
+
+            val result = route(application, request).value
+            val appConfig = application.injector.instanceOf[FrontendAppConfig]
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual appConfig.gamblingManagementHomeUrl
           }
         }
 

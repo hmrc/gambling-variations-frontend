@@ -19,11 +19,11 @@ package controllers.controllingbody
 import base.SpecBase
 import controllers.routes
 import forms.controllingbody.ControllingBodyVATScreenerFormProvider
-import models.UserAnswers
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
+import play.api.data.Form
 import play.api.inject.bind
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.Call
@@ -38,8 +38,7 @@ class ControllingBodyVATScreenerControllerSpec extends SpecBase with MockitoSuga
 
   def onwardRoute = Call("GET", "/foo")
 
-  val formProvider = new ControllingBodyVATScreenerFormProvider()
-  val form = formProvider()
+  val form: Form[Boolean] = (new ControllingBodyVATScreenerFormProvider())()
 
   lazy val controllingBodyVATScreenerRoute: String = controllers.controllingbody.routes.ControllingBodyVATScreenerController.onPageLoad().url
 

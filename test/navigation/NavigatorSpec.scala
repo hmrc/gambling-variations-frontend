@@ -2120,6 +2120,7 @@ class NavigatorSpec extends SpecBase {
         // Date of joining
 
         "should route PartnerDetailsDateOfJoiningPage to PartnerDetailsAddNationalInsuranceNumberYesNoController when the business type is Soleproprietor" in {
+
           navigator.nextPage(PartnerDetailsDateOfJoiningPage(newPartnersIndex1),
                              NormalMode,
                              UserAnswers(mgdRegNumber, cleanedDataNewPartnersRouting(businessType = 1))
@@ -2676,112 +2677,118 @@ class NavigatorSpec extends SpecBase {
     }
 
     "Cancellation navigation" - {
-      "should route CancelRegistrationDatePage to ReasonForCancellation if is part of a group" in {
-        val answers =
-          emptyAnswers.set(GroupMemberPage, false).success.value
 
-        navigator.nextPage(CancelRegistrationDatePage, NormalMode, answers) mustBe
-          controllers.cancellation.routes.ReasonForCancellationController
-            .onPageLoad()
+      def next(page: Page, answers: UserAnswers): Call =
+        navigator.nextPage(page, NormalMode, answers)
+
+      val checkDetails = controllers.cancellation.routes.CheckRegistrationCancellationDetailsController
+      val dateController = controllers.cancellation.routes.CancelRegistrationDateController
+      val reasonController = controllers.cancellation.routes.ReasonForCancellationController
+      val confirmation = controllers.cancellation.routes.RegistrationCancellationConfirmationController
+      val systemError = routes.SystemErrorController.onPageLoad()
+
+      val date = LocalDate.of(2026, 1, 1)
+
+      val groupMember = emptyAnswers.set(GroupMemberPage, true).success.value
+      val nonGroupMember = emptyAnswers.set(GroupMemberPage, false).success.value
+
+      val groupComplete = groupMember.set(CancelRegistrationDatePage, date).success.value
+
+      val nonGroupComplete = nonGroupMember
+        .set(CancelRegistrationDatePage, date)
+        .success
+        .value
+        .set(ReasonForCancellationPage, ReasonForCancellation.NoLongerNeedToBeRegistered)
+        .success
+        .value
+
+      val nonGroupMissingGroupNumber = nonGroupMember
+        .set(CancelRegistrationDatePage, date)
+        .success
+        .value
+        .set(ReasonForCancellationPage, ReasonForCancellation.BusinessIsPartOfTheGroup)
+        .success
+        .value
+
+      val nonGroupCompleteWithGroupNumber = nonGroupMissingGroupNumber
+        .set(ChangeGroupRegistrationNumberPage, "ABC123")
+        .success
+        .value
+
+      "CancelRegistrationDatePage" - {
+        "goes to ReasonForCancellation for a non-group member" in {
+          next(CancelRegistrationDatePage, nonGroupMember) mustBe reasonController.onPageLoad()
+        }
+        "goes to group check details for a group member" in {
+          next(CancelRegistrationDatePage, groupMember) mustBe checkDetails.onPageLoadGroup()
+        }
+        "goes to check details when a non-group member has answered everything" in {
+          next(CancelRegistrationDatePage, nonGroupComplete) mustBe checkDetails.onPageLoad()
+        }
+        "goes to check details when everything is answered including group number" in {
+          next(CancelRegistrationDatePage, nonGroupCompleteWithGroupNumber) mustBe checkDetails.onPageLoad()
+        }
+        "still goes to ReasonForCancellation when the group number is missing" in {
+          next(CancelRegistrationDatePage, nonGroupMissingGroupNumber) mustBe reasonController.onPageLoad()
+        }
+        "goes to SystemError when GroupMemberPage is missing" in {
+          next(CancelRegistrationDatePage, emptyAnswers) mustBe systemError
+        }
       }
 
-      "should route CancelRegistrationDatePage to CheckRegistrationCancellationDetailsController if is part of a group" in {
-        val answers =
-          emptyAnswers.set(GroupMemberPage, true).success.value
-
-        navigator.nextPage(CancelRegistrationDatePage, NormalMode, answers) mustBe
-          controllers.cancellation.routes.CheckRegistrationCancellationDetailsController
-            .onPageLoadGroup()
+      "RegistrationCancellationCancelAgainYesNoPage" - {
+        "goes to the date page for a group member" in {
+          next(RegistrationCancellationCancelAgainYesNoPage, groupMember) mustBe dateController.onPageLoadGroup()
+        }
+        "goes to the date page for a non-group member" in {
+          next(RegistrationCancellationCancelAgainYesNoPage, nonGroupMember) mustBe dateController.onPageLoad()
+        }
+        "goes to check details when everything is already answered (group)" in {
+          next(RegistrationCancellationCancelAgainYesNoPage, groupComplete) mustBe checkDetails.onPageLoadGroup()
+        }
+        "goes to check details when everything is already answered (non-group)" in {
+          next(RegistrationCancellationCancelAgainYesNoPage, nonGroupComplete) mustBe checkDetails.onPageLoad()
+        }
+        "goes to SystemError when GroupMemberPage is missing" in {
+          next(RegistrationCancellationCancelAgainYesNoPage, emptyAnswers) mustBe systemError
+        }
       }
 
-      "should route RegistrationCancellationCancelAgainYesNoPage to CancelRegistrationDateController if is part of a group" in {
-        val answers =
-          emptyAnswers.set(GroupMemberPage, true).success.value
-
-        navigator.nextPage(RegistrationCancellationCancelAgainYesNoPage, NormalMode, answers) mustBe
-          controllers.cancellation.routes.CancelRegistrationDateController
-            .onPageLoadGroup()
+      "ReasonForCancellationPage" - {
+        "goes to group registration number when the business is part of the group" in {
+          val answers = emptyAnswers.set(ReasonForCancellationPage, ReasonForCancellation.BusinessIsPartOfTheGroup).success.value
+          next(ReasonForCancellationPage, answers) mustBe
+            controllers.cancellation.routes.ChangeGroupRegistrationNumberController.onPageLoad()
+        }
+        "goes to check details for any other reason" in {
+          val answers = emptyAnswers.set(ReasonForCancellationPage, ReasonForCancellation.NoLongerNeedToBeRegistered).success.value
+          next(ReasonForCancellationPage, answers) mustBe checkDetails.onPageLoad()
+        }
+        "goes to SystemError when unanswered" in {
+          next(ReasonForCancellationPage, emptyAnswers) mustBe systemError
+        }
       }
 
-      "should route RegistrationCancellationCancelAgainYesNoPage to CancelRegistrationDateController if it's not part of a group" in {
-        val answers =
-          emptyAnswers.set(GroupMemberPage, false).success.value
-
-        navigator.nextPage(RegistrationCancellationCancelAgainYesNoPage, NormalMode, answers) mustBe
-          controllers.cancellation.routes.CancelRegistrationDateController
-            .onPageLoad()
+      "ChangeGroupRegistrationNumberPage goes to check details" in {
+        next(ChangeGroupRegistrationNumberPage, emptyAnswers) mustBe checkDetails.onPageLoad()
       }
 
-      "should route RegistrationCancellationCancelAgainYesNoPage to SystemErrorController if GroupMemberPage is missing" in {
-        val answers =
-          emptyAnswers
-
-        navigator.nextPage(RegistrationCancellationCancelAgainYesNoPage, NormalMode, answers) mustBe
-          routes.SystemErrorController.onPageLoad()
-      }
-
-      "should route ReasonForCancellationPage to group registration number when the business is part of a group" in {
-        val answers =
-          emptyAnswers
-            .set(
-              ReasonForCancellationPage,
-              ReasonForCancellation.BusinessIsPartOfTheGroup
-            )
-            .success
-            .value
-
-        navigator.nextPage(ReasonForCancellationPage, NormalMode, answers) mustBe
-          controllers.cancellation.routes.ChangeGroupRegistrationNumberController
-            .onPageLoad()
-      }
-
-      "should route ReasonForCancellationPage to cancellation check answers for any other reason" in {
-        val answers =
-          emptyAnswers
-            .set(
-              ReasonForCancellationPage,
-              ReasonForCancellation.NoLongerNeedToBeRegistered
-            )
-            .success
-            .value
-
-        navigator.nextPage(ReasonForCancellationPage, NormalMode, answers) mustBe
-          controllers.cancellation.routes.CheckRegistrationCancellationDetailsController
-            .onPageLoad()
-      }
-
-      "should route ReasonForCancellationPage to SystemError when unanswered" in {
-        navigator.nextPage(ReasonForCancellationPage, NormalMode, emptyAnswers) mustBe
-          routes.SystemErrorController.onPageLoad()
-      }
-
-      "should route ChangeGroupRegistrationNumberPage to cancellation check answers" in {
-        navigator.nextPage(
-          ChangeGroupRegistrationNumberPage,
-          NormalMode,
-          emptyAnswers
-        ) mustBe
-          controllers.cancellation.routes.CheckRegistrationCancellationDetailsController
-            .onPageLoad()
-      }
-
-      "should route CancelRegistrationDatePage to group cancellation check answers in NormalMode" in {
-        val answers = emptyAnswers.set(GroupMemberPage, true).success.value
-
-        navigator.nextPage(CancelRegistrationDatePage, NormalMode, answers) mustBe
-          controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup()
-      }
-
-      "should route RegistrationCancellationDeclarationPage to non-group confirmation when not a group member" in {
-        val userAnswers = emptyAnswers.set(GroupMemberPage, false).success.value
-        navigator.nextPage(RegistrationCancellationDeclarationPage, NormalMode, userAnswers) mustBe
-          controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
-      }
-
-      "should route RegistrationCancellationDeclarationPage to group confirmation when a group member" in {
-        val userAnswers = emptyAnswers.set(GroupMemberPage, true).success.value
-        navigator.nextPage(RegistrationCancellationDeclarationPage, NormalMode, userAnswers) mustBe
-          controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoadGroup()
+      "RegistrationCancellationDeclarationPage" - {
+        "goes to confirmation for a non-group member" in {
+          next(RegistrationCancellationDeclarationPage, nonGroupMember) mustBe confirmation.onPageLoad()
+        }
+        "goes to group confirmation for a group member" in {
+          next(RegistrationCancellationDeclarationPage, groupMember) mustBe confirmation.onPageLoadGroup()
+        }
+        "still goes to confirmation when everything is answered (non-group)" in {
+          next(RegistrationCancellationDeclarationPage, nonGroupComplete) mustBe confirmation.onPageLoad()
+        }
+        "still goes to group confirmation when everything is answered (group)" in {
+          next(RegistrationCancellationDeclarationPage, groupComplete) mustBe confirmation.onPageLoadGroup()
+        }
+        "goes to SystemError when GroupMemberPage is missing" in {
+          next(RegistrationCancellationDeclarationPage, emptyAnswers) mustBe systemError
+        }
       }
     }
 

@@ -17,11 +17,10 @@
 package controllers.correspondencedetails
 
 import base.{LoadedSectionDetails, SpecBase}
-import models.addresslookup.labels.AddressLookupSectionLabels
-import models.addresslookup.{ConfigBooleanValues, SectionConfig}
+import models.addresslookup.SectionConfig
 import models.{Address, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.{any, eq as eqTo}
+import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.correspondencedetails.*
@@ -33,7 +32,6 @@ import play.api.test.Helpers.*
 import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.http.HeaderCarrier
-import config.FrontendAppConfig
 
 import scala.concurrent.Future
 

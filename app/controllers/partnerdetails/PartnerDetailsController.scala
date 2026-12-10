@@ -23,7 +23,7 @@ import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import pages.BusinessNumberOrIndex
 import pages.partnerdetails.*
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
+import play.api.mvc.{Action, AnyContent, Call, MessagesControllerComponents, Result}
 import repositories.SessionRepository
 import services.{PaginationResult, PaginationService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
@@ -219,41 +219,17 @@ class PartnerDetailsController @Inject() (
       )
     }
 
-  def onRemove(
-    partnerNumber: String,
-    mode: Mode
-  ): Action[AnyContent] =
+  def onRemove(partnerNumber: String, mode: Mode): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-
-      mode match {
-        case NormalMode =>
-          // TODO: Journey for removing new partners
-          Future.successful(
-            Redirect(
-              routes.PartnerDetailsController.onPageLoad(None)
-            )
-          )
-
-        case CheckMode =>
-          for {
-            updatedAnswers <-
-              Future.fromTry(
-                request.userAnswers.set(
-                  PartnerDetailsChosenPartnerToRemovePage,
-                  partnerNumber
-                )
-              )
-
-            _ <-
-              sessionRepository.set(updatedAnswers)
-
-          } yield {
-            Redirect(
-              routes.PartnerDetailsDeleteDateController
-                .onPageLoad()
-            )
-          }
+      val destination: Call = mode match {
+        case NormalMode => routes.PartnerDetailsRemovePartnerYesNoController.onPageLoad(partnerNumber, mode)
+        case CheckMode  => routes.PartnerDetailsDeleteDateController.onPageLoad()
       }
+
+      for {
+        updatedAnswers <- Future.fromTry(request.userAnswers.set(PartnerDetailsChosenPartnerToRemovePage, partnerNumber))
+        _              <- sessionRepository.set(updatedAnswers)
+      } yield Redirect(destination)
     }
 
   private def addNewPartner(

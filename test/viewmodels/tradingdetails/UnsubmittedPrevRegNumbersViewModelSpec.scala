@@ -23,7 +23,6 @@ import org.scalatest.matchers.must.Matchers
 import pages.tradingdetails.MgdTradeDetailsSectionPage
 import pages.tradingdetails.previousregnumbers.{PreviousRegNumbersUpdatedPage, PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
 import play.api.i18n.{Messages, MessagesApi}
-import play.api.libs.json.Json
 import play.api.test.FakeRequest
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 

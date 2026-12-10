@@ -26,10 +26,10 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.tradingdetails.MgdTradeDetailsSectionPage
-import pages.tradingdetails.associatedregnumbers.{AddAssociatedRegistrationNumberPage, AssociatedRegNumberPage, AssociatedRegNumberSubmittedPage, AssociatedRegistrationNumbersPage, ChosenAssociatedRegNumberPage}
+import pages.tradingdetails.associatedregnumbers.*
 import pages.tradingdetails.previousregnumbers.{PreviousRegNumbersUpdatedPage, PreviousRegistrationNumbersListPage}
+import play.api.data.Form
 import play.api.inject.bind
-import play.api.libs.json.Json
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
@@ -39,8 +39,7 @@ import scala.concurrent.Future
 
 class AssociatedRegistrationNumbersControllerSpec extends SpecBase with MockitoSugar {
 
-  val formProvider = new AssociatedRegistrationNumbersFormProvider()
-  val form = formProvider()
+  val form: Form[Boolean] = (new AssociatedRegistrationNumbersFormProvider())()
 
   private val baseUserAnswers =
     UserAnswers(userAnswersId)

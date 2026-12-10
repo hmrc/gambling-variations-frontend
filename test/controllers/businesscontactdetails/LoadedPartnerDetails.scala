@@ -16,7 +16,7 @@
 
 package controllers.businesscontactdetails
 
-import models.{FlagAnswers, OriginalAnswers, Section, UserAnswers}
+import models.{FlagAnswers, ModifiedAnswers, OriginalAnswers, Section, UserAnswers}
 import play.api.libs.json.JsObject
 
 import java.time.Instant
@@ -29,4 +29,7 @@ object LoadedPartnerDetails {
 
   def apply(id: String, data: JsObject, flags: JsObject, sections: Section*): UserAnswers =
     UserAnswers(id, OriginalAnswers(data, sections.map(section => section.key -> Instant.EPOCH).toMap), flags = FlagAnswers(flags))
+
+  def applyModified(id: String, data: JsObject, sections: Section*): UserAnswers =
+    UserAnswers(id, OriginalAnswers(data, sections.map(section => section.key -> Instant.EPOCH).toMap), ModifiedAnswers(data))
 }

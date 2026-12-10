@@ -17,9 +17,11 @@
 package viewmodels.checkAnswers.partnerdetails
 
 import base.SpecBase
+import controllers.businesscontactdetails.LoadedPartnerDetails
 import controllers.partnerdetails.{PartnerDetailsHelper, routes as partnerRoutes}
 import models.BusinessType.*
-import models.{Address, ContactNumber, UserAnswers}
+import models.{Address, ContactNumber}
+import pages.partnerdetails.ExistingPartnerDetailsSection
 import play.api.i18n.{Messages, MessagesApi}
 import play.api.test.FakeRequest
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
@@ -1239,10 +1241,18 @@ class CheckPartnerDetailsViewModelSpec extends SpecBase {
 
     "from" - new PartnerDetailsHelper {
       "should convert user answers to CYA model" in {
-        val data =
-          cleanedDataExistingPartners(partnerDetailsBusinessType = 2, utr = Some(testUtr), crn = Some(testCRN), phoneNumber = Some(testPhoneNumber))
-        val ua = UserAnswers(businessNumber1, data)
-        val model = CheckPartnerDetailsViewModel.from(ua, index = businessNumber1, false, None)
+        val userAnswers =
+          LoadedPartnerDetails.apply(
+            businessNumber1,
+            cleanedDataExistingPartners(partnerDetailsBusinessType = 2,
+                                        utr                        = Some(testUtr),
+                                        crn                        = Some(testCRN),
+                                        phoneNumber                = Some(testPhoneNumber)
+                                       ),
+            ExistingPartnerDetailsSection
+          )
+
+        val model = CheckPartnerDetailsViewModel.from(userAnswers, index = businessNumber1, false, None)
 
         model mustBe expected
 

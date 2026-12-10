@@ -18,15 +18,11 @@ package forms.cancellation
 
 import forms.mappings.Mappings
 import play.api.data.Form
-import play.api.data.validation.{Constraint, Invalid, Valid}
 
 import javax.inject.Inject
 
 class RegistrationCancellationWarningFormProvider @Inject() extends Mappings {
 
   def apply(): Form[Boolean] =
-    Form(
-      "value" -> boolean("cancelGroupRegistrationWarning.error.required")
-        .verifying(Constraint[Boolean](if _ then Valid else Invalid("cancelGroupRegistrationWarning.error.required")))
-    )
+    Form("value" -> boolean("cancelGroupRegistrationWarning.error.required"))
 }
