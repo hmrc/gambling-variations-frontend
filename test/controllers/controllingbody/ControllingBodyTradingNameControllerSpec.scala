@@ -193,8 +193,6 @@ class ControllingBodyTradingNameControllerSpec extends SpecBase with MockitoSuga
             val result = route(application, request).value
             status(result) mustEqual (request.method match { case GET => OK; case _ => BAD_REQUEST })
             val doc = org.jsoup.Jsoup.parse(contentAsString(result))
-            doc.select("#controllingBodyTradingName-hint").size() mustEqual
-              (bodyType match { case BusinessType.Soleproprietor => 1; case _ => 0 })
             doc.select("#controllingBodyTradingName").attr("autocomplete") mustEqual "organization"
           }
           val submitted = route(application,
@@ -282,7 +280,6 @@ class ControllingBodyTradingNameControllerSpec extends SpecBase with MockitoSuga
         status(result) mustEqual OK
         val doc = org.jsoup.Jsoup.parse(contentAsString(result))
         doc.select("#controllingBodyTradingName").`val`() mustEqual "Existing Trading Name"
-        doc.select("#controllingBodyTradingName-hint").size() mustEqual 1
         verify(connector).getControllingBodyDetails(org.mockito.ArgumentMatchers.eq(userAnswersId))(any())
         val saved = ArgumentCaptor.forClass(classOf[UserAnswers])
         verify(repository).set(saved.capture())

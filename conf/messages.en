@@ -187,7 +187,6 @@ businessTradingName.heading = What is the business trading name?
 businessTradingName.error.required = Enter the business trading name
 businessTradingName.error.invalid = The business trading name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 businessTradingName.error.length = The business trading name must be 100 characters or less
-businessTradingName.hint = The business trading name should not include ‘Ltd’, ‘Limited’, ‘PLC’ or ‘LLP’. These terms are legally protected, which could cause investigation and delays.
 
 # Change Business Name
 changeBusinessName.title.soleproprietor=What is the sole proprietor’s name?
@@ -1453,7 +1452,6 @@ controllingBodySameAsRepYesNo.error.required = Select yes if you want to provide
 controllingBodyTradingName.title = What is the controlling body’s trading name?
 controllingBodyTradingName.heading = What is the controlling body’s trading name?
 controllingBodyTradingName.checkYourAnswersLabel = What is the controlling body’s trading name?
-controllingBodyTradingName.hint = The controlling body’s trading name should not include ’Ltd’, ’Limited’, ’PLC’ or ’LLP’. These terms are legally protected, which could cause investigation and delays.
 controllingBodyTradingName.error.required = Enter the controlling body’s trading name
 controllingBodyTradingName.error.length = The controlling body’s trading name must be 100 characters or less
 controllingBodyTradingName.error.invalid = The controlling body’s trading name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens, slashes or spaces
