@@ -25,7 +25,7 @@
     govukButton: GovukButton
 )
 
-@(address: Address, addressLookupUrl: String, continueUrl: String)(implicit request: Request[_], messages: Messages)
+@(id: String, address: Address, addressLookupUrl: String)(implicit request: Request[_], messages: Messages)
 
 @layout(
     pageTitle = titleNoForm(messages("checkAddressFormat.panel.title"), Some(messages("changeRegistrationDetails.caption")))) {
@@ -47,7 +47,7 @@
         <br><br>
         @govukButton(
             ButtonViewModel(messages("checkAddressFormat.submit"))
-                .asLink(continueUrl)
+                .asLink(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onSubmit(id).url)
         )
     </p>
 }

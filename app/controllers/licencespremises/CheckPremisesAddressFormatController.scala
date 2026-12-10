@@ -16,11 +16,8 @@
 
 package controllers.licencespremises
 
-import config.FrontendAppConfig
 import controllers.actions.*
 import models.{Address, UserAnswers}
-import models.addresslookup.{ConfigBooleanValues, SectionConfig}
-import models.addresslookup.labels.AddressLookupSectionLabels
 import models.licencespremises.Premises
 import pages.licencespremises.*
 import play.api.Logging
@@ -36,58 +33,56 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class CheckPremisesAddressFormatController @Inject() (
-                                                  override val messagesApi: MessagesApi,
-                                                  addressLookupService: AddressLookupService,
-                                                  sessionRepository: SessionRepository,
-                                                  authorise: AuthorisedAction,
-                                                  getData: DataRetrievalAction,
-                                                  appConfig: FrontendAppConfig,
-                                                  requireData: LicencesPremisesDataRequiredAction,
-                                                  view: CheckAddressFormatView,
-                                                  val controllerComponents: MessagesControllerComponents
-                                                )(implicit ec: ExecutionContext)
-  extends FrontendBaseController
+  override val messagesApi: MessagesApi,
+  addressLookupService: AddressLookupService,
+  sessionRepository: SessionRepository,
+  authorise: AuthorisedAction,
+  getData: DataRetrievalAction,
+  requireData: LicencesPremisesDataRequiredAction,
+  view: CheckAddressFormatView,
+  val controllerComponents: MessagesControllerComponents
+)(implicit ec: ExecutionContext)
+    extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  private val continueUrl = controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
-
   def onPageLoad(id: String, premisesAddressIndex: Option[Int]): Action[AnyContent] =
-    (authorise andThen getData andThen requireData) { implicit request =>
-      val index = request.userAnswers.get(PremisesAddressIndexPage).fold(
-        logger.error("No address index provided: Cannot identify correct address in Premises Address List")
-        Redirect(controllers.routes.SystemErrorController.onPageLoad())
-      )(index =>
-      val addressLookupRouteWithIndex = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url
-      addressLookupService.retrieveAddress(id) match {
-        case Some(address) => Ok(view(address, , continueUrl))
-        case _ => Redirect(controllers.routes.SystemErrorController.onPageLoad().url)
-      }
-    })
-  }
+    (authorise andThen getData andThen requireData).async { implicit request =>
+      request.userAnswers
+        .get(PremisesAddressIndexPage)
+        .fold(
+          Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
+        )(index =>
+          for {
+            addressLookupUrlWithIndex <-
+              Future.successful(controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(index)).url)
+            address <- addressLookupService.retrieveAddress(id)
+          } yield Ok(view(id, address, addressLookupUrlWithIndex))
+        )
+    }
 
   def onSubmit(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       val ua = request.userAnswers
       val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
-      val index = ua.get(PremisesAddressIndexPage)
+      val continueUrl = controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
+
       addressLookupService
         .retrieveAddress(id)
         .flatMap(address =>
-            for {
-              // update the address list with the individual address
-              newAddressList <- appendNewAddress(ua, premisesAddressList, address)
-              isChanged      <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
-              userAnswersWithAddress <- Future.fromTry(
-                ua.set(PremisesPage, Premises(newAddressList))
-                  .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
-                  .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
-                  .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
-              )
-              finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
-              _            <- sessionRepository.set(finalAnswers)
-            } yield Redirect(continueUrl)
-          }
+          for {
+            // update the address list with the individual address
+            newAddressList <- appendNewAddress(ua, premisesAddressList, address)
+            isChanged      <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
+            userAnswersWithAddress <- Future.fromTry(
+                                        ua.set(PremisesPage, Premises(newAddressList))
+                                          .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
+                                          .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
+                                          .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
+                                      )
+            finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
+            _            <- sessionRepository.set(finalAnswers)
+          } yield Redirect(continueUrl)
         )
         .recover { case _ =>
           logger.error("Failed to retrieve the address from the service using the provided id")
@@ -101,12 +96,12 @@ private def isIomOrCiAddress(address: Address): Boolean =
     val normalised = postcode.trim.toUpperCase
 
     normalised.startsWith("IM") ||
-      normalised.startsWith("JE") ||
-      normalised.startsWith("GY")
+    normalised.startsWith("JE") ||
+    normalised.startsWith("GY")
   }
 
 /** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
- */
+  */
 private def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Future[Seq[Address]] =
   ua.get(PremisesAddressIndexPage)
     .fold(

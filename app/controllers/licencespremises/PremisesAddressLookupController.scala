@@ -23,6 +23,7 @@ import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
 import models.licencespremises.Premises
 import pages.licencespremises.*
+import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -43,10 +44,11 @@ class PremisesAddressLookupController @Inject() (
   val controllerComponents: MessagesControllerComponents
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
-    with I18nSupport {
+    with I18nSupport
+    with Logging {
 
   private val callbackUrl = appConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id=")
-  private val continueUrl = controllers.licencespremises.routes.Premi     sesAddressListController.onPageLoad().url
+  private val continueUrl = controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
 
   def initialise(premisesAddressIndex: Option[Int]): Action[AnyContent] = {
     (authorise andThen getData andThen requireData).async { implicit request =>
@@ -55,7 +57,7 @@ class PremisesAddressLookupController @Inject() (
         .initJourney(
           SectionConfig(
             callback = callbackUrl,
-            labels = AddressLookupSectionLabels.premisesAddress,
+            labels   = AddressLookupSectionLabels.premisesAddress,
             booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
           )
         )
@@ -65,10 +67,10 @@ class PremisesAddressLookupController @Inject() (
         for {
           // we use .get here since we have already established the index exists above
           // we remove any previous index from the session in case users attempt to initialise without following this journey
-          answers <- Future.fromTry(request.userAnswers.remove(PremisesAddressIndexPage))
+          answers             <- Future.fromTry(request.userAnswers.remove(PremisesAddressIndexPage))
           answersWithNewIndex <- Future.fromTry(answers.set(PremisesAddressIndexPage, premisesAddressIndex.get))
-          _ <- sessionRepository.set(answersWithNewIndex)
-          redirect <- addressLookupUrl.map(Redirect(_))
+          _                   <- sessionRepository.set(answersWithNewIndex)
+          redirect            <- addressLookupUrl.map(Redirect(_))
         } yield redirect
       } else {
         addressLookupUrl.map(Redirect(_))
@@ -86,21 +88,23 @@ class PremisesAddressLookupController @Inject() (
         .flatMap(address =>
           if (isAddressSuspectedFormatted(address)) {
             Future.successful(
-              Ok(view(address, controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url, continueUrl))
+              Redirect(
+                controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id, index).url
+              )
             )
           } else {
             for {
               // update the address list with the individual address
               newAddressList <- appendNewAddress(ua, premisesAddressList, address)
-              isChanged <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
+              isChanged      <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
               userAnswersWithAddress <- Future.fromTry(
-                ua.set(PremisesPage, Premises(newAddressList))
-                  .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
-                  .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
-                  .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
-              )
+                                          ua.set(PremisesPage, Premises(newAddressList))
+                                            .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
+                                            .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
+                                            .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
+                                        )
               finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
-              _ <- sessionRepository.set(finalAnswers)
+              _            <- sessionRepository.set(finalAnswers)
             } yield Redirect(continueUrl)
           }
         )
@@ -115,12 +119,12 @@ class PremisesAddressLookupController @Inject() (
       val normalised = postcode.trim.toUpperCase
 
       normalised.startsWith("IM") ||
-        normalised.startsWith("JE") ||
-        normalised.startsWith("GY")
+      normalised.startsWith("JE") ||
+      normalised.startsWith("GY")
     }
 
   /** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
-   */
+    */
   private def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Future[Seq[Address]] =
     ua.get(PremisesAddressIndexPage)
       .fold(
