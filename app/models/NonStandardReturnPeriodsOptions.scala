@@ -35,28 +35,61 @@ object NonStandardReturnPeriodsOptions extends Enumerable.Implicits {
     KeepNonStandard
   )
 
-  def options(hint: Seq[String])(implicit messages: Messages): Seq[RadioItem] = Seq(
+  def options(
+    hint: Seq[String],
+    isCompletedSwitchToNonStandard: Boolean = false
+  )(implicit messages: Messages): Seq[RadioItem] = Seq(
     RadioItem(
-      content    = Text(messages(s"returnPeriods.nonStandard.${SwitchToStandard.toString}")),
-      value      = Some(SwitchToStandard.toString),
-      id         = Some("value_0"),
-      hint       = Some(Hint(content = Text(messages("returnPeriods.nonStandard.switchToStandard.hint", hint.map(messages.apply(_))*)))),
+      content = Text(messages(s"returnPeriods.nonStandard.${SwitchToStandard.toString}")),
+      value   = Some(SwitchToStandard.toString),
+      id      = Some("value_0"),
+      hint = Some(
+        Hint(
+          content = Text(
+            messages(
+              if (isCompletedSwitchToNonStandard)
+                "returnPeriods.nonStandard.completed.switchToStandard.hint"
+              else
+                "returnPeriods.nonStandard.switchToStandard.hint",
+              hint.map(messages.apply(_))*
+            )
+          )
+        )
+      ),
       attributes = Map("data-testid" -> s"return-periods-${SwitchToStandard.toString}")
     ),
     RadioItem(
-      content    = Text(messages(s"returnPeriods.nonStandard.${KeepNonStandardAndChangeDates.toString}")),
-      value      = Some(KeepNonStandardAndChangeDates.toString),
-      id         = Some("value_1"),
-      attributes = Map("data-testid" -> s"return-periods-${KeepNonStandardAndChangeDates.toString}")
+      content = Text(
+        messages(
+          if (isCompletedSwitchToNonStandard)
+            "returnPeriods.nonStandard.completed.keepNonStandardAndChangeDates"
+          else
+            s"returnPeriods.nonStandard.${KeepNonStandardAndChangeDates.toString}"
+        )
+      ),
+      value = Some(KeepNonStandardAndChangeDates.toString),
+      id    = Some("value_1"),
+      attributes = Map(
+        "data-testid" -> s"return-periods-${KeepNonStandardAndChangeDates.toString}"
+      )
     ),
     RadioItem(
       divider = Some(messages("site.or"))
     ),
     RadioItem(
-      content    = Text(messages(s"returnPeriods.nonStandard.${KeepNonStandard.toString}")),
-      value      = Some(KeepNonStandard.toString),
-      id         = Some("value_2"),
-      attributes = Map("-testid" -> s"return-periods-${KeepNonStandard.toString}")
+      content = Text(
+        messages(
+          if (isCompletedSwitchToNonStandard)
+            "returnPeriods.nonStandard.completed.keepNonStandard"
+          else
+            s"returnPeriods.nonStandard.${KeepNonStandard.toString}"
+        )
+      ),
+      value = Some(KeepNonStandard.toString),
+      id    = Some("value_2"),
+      attributes = Map(
+        "data-testid" -> s"return-periods-${KeepNonStandard.toString}"
+      )
     )
   )
 

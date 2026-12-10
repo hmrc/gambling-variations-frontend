@@ -17,14 +17,15 @@
 package forms.licencespremises
 
 import forms.mappings.Mappings
+import models.Journey
 import play.api.data.Form
 
 import javax.inject.Inject
 
 class LicenceDetailsLandlordLicenceYesNoFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[Boolean] =
+  def apply(journey: Journey): Form[Boolean] =
     Form(
-      "value" -> boolean("licenceDetailsLandlordLicenceYesNo.error.required")
+      "value" -> boolean(journey.messageKey("LandlordLicenceYesNo.error.required"))
     )
 }

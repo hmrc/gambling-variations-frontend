@@ -17,6 +17,7 @@
 package forms.licencespremises
 
 import forms.behaviours.BooleanFieldBehaviours
+import models.{GroupMembersJourney, LicensePremisesJourney}
 import play.api.data.FormError
 
 class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends BooleanFieldBehaviours {
@@ -24,7 +25,7 @@ class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends BooleanFieldBeh
   val requiredKey = "licenceDetailsLandlordLicenceYesNo.error.required"
   val invalidKey = "error.boolean"
 
-  val form = new LicenceDetailsLandlordLicenceYesNoFormProvider()()
+  val form = new LicenceDetailsLandlordLicenceYesNoFormProvider()(LicensePremisesJourney)
 
   ".value" - {
 
@@ -40,6 +41,17 @@ class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends BooleanFieldBeh
       form,
       fieldName,
       requiredError = FormError(fieldName, requiredKey)
+    )
+  }
+
+  ".value in the group member journey" - {
+
+    val fieldName = "value"
+
+    behave like mandatoryField(
+      new LicenceDetailsLandlordLicenceYesNoFormProvider()(GroupMembersJourney),
+      fieldName,
+      requiredError = FormError(fieldName, "groupMemberDetailsLandlordLicenceYesNo.error.required")
     )
   }
 }

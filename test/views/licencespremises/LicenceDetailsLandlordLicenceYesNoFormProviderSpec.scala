@@ -18,16 +18,17 @@ package views.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.LicenceDetailsLandlordLicenceYesNoFormProvider
-import models.NormalMode
+import models.{GroupMembersJourney, Journey, LicensePremisesJourney, NormalMode}
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.running
 import views.html.licencespremises.LicenceDetailsLandlordLicenceYesNoView
 
 class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends SpecBase {
 
-  private val form = new LicenceDetailsLandlordLicenceYesNoFormProvider()()
+  private val form = new LicenceDetailsLandlordLicenceYesNoFormProvider()(LicensePremisesJourney)
 
   "LicenceDetailsLandlordLicenceYesNoView" - {
 
@@ -39,7 +40,7 @@ class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends SpecBase {
 
         val view = application.injector.instanceOf[LicenceDetailsLandlordLicenceYesNoView]
 
-        val html = view(form, NormalMode)(FakeRequest(), messages(application))
+        val html = view(form, LicensePremisesJourney, NormalMode, Call("GET", "/"))(FakeRequest(), messages(application))
 
         val document: Document = Jsoup.parse(html.toString)
 
@@ -72,7 +73,7 @@ class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends SpecBase {
 
         val boundForm = form.bind(Map("value" -> ""))
 
-        val html = view(boundForm, NormalMode)(FakeRequest(), messages(application))
+        val html = view(boundForm, LicensePremisesJourney, NormalMode, Call("GET", "/"))(FakeRequest(), messages(application))
 
         val document: Document = Jsoup.parse(html.toString)
 
@@ -81,6 +82,52 @@ class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends SpecBase {
         document.body().text() must include(
           messages(application)("licenceDetailsLandlordLicenceYesNo.error.required")
         )
+      }
+    }
+
+    "render the group member copy in the group member journey" in {
+
+      val application = applicationBuilder().build()
+
+      running(application) {
+
+        val view = application.injector.instanceOf[LicenceDetailsLandlordLicenceYesNoView]
+
+        val boundForm = new LicenceDetailsLandlordLicenceYesNoFormProvider()(GroupMembersJourney).bind(Map("value" -> ""))
+
+        val html = view(boundForm, GroupMembersJourney, NormalMode, Call("GET", "/"))(FakeRequest(), messages(application))
+
+        val document: Document = Jsoup.parse(html.toString)
+
+        document.title() must include(
+          messages(application)("groupMemberDetailsLandlordLicenceYesNo.title")
+        )
+
+        document.select("h1").select(".govuk-fieldset__heading").text() mustEqual
+          messages(application)("groupMemberDetailsLandlordLicenceYesNo.heading")
+
+        document.select(".govuk-error-summary").text() must include(
+          messages(application)("groupMemberDetailsLandlordLicenceYesNo.error.required")
+        )
+      }
+    }
+
+    Journey.values.foreach { journey =>
+      s"have a message for every key it uses in the journey $journey" in {
+
+        val application = applicationBuilder().build()
+
+        running(application) {
+
+          val view = application.injector.instanceOf[LicenceDetailsLandlordLicenceYesNoView]
+
+          val boundForm = new LicenceDetailsLandlordLicenceYesNoFormProvider()(journey).bind(Map("value" -> ""))
+
+          val html = view(boundForm, journey, NormalMode, Call("GET", "/"))(FakeRequest(), messages(application))
+
+          // A key without a message is rendered as the key itself
+          html.toString must not include "LandlordLicenceYesNo."
+        }
       }
     }
   }
