@@ -806,3 +806,7 @@ groupMemberUtr.error.required = cy: Enter the group member’s Unique Taxpayer R
 groupMemberUtr.error.invalid.characters = cy: The group member’s Unique Taxpayer Reference must only include numbers 0 to 9
 groupMemberUtr.error.length = cy: The group member’s Unique Taxpayer Reference (UTR) must be 10 digits long
 groupMemberUtr.error.invalid = cy: Enter a real Unique Taxpayer Reference (UTR)
+
+tradingNameForGroupMember.title = cy: Do you want to add a trading name for the group member?
+tradingNameForGroupMember.heading = cy: Do you want to add a trading name for the group member?
+tradingNameForGroupMember.error.required = cy: Select yes if you want to add a trading name for the group member

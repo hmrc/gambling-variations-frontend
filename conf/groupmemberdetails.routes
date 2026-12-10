@@ -4,6 +4,16 @@ POST    /business-name/:index       controllers.groupmemberdetails.GroupMemberBu
 GET     /change-business-name/:index        controllers.groupmemberdetails.GroupMemberBusinessNameController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-business-name/:index        controllers.groupmemberdetails.GroupMemberBusinessNameController.onSubmit(index: String, mode: Mode = CheckMode)
 
+GET     /trading-name-yes-no/:index          controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = NormalMode, remove: Boolean = false)
+POST    /trading-name-yes-no/:index          controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = NormalMode, remove: Boolean = false)
+GET     /change-trading-name-yes-no/:index   controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = CheckMode, remove: Boolean = false)
+POST    /change-trading-name-yes-no/:index   controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = CheckMode, remove: Boolean = false)
+
+GET     /remove-trading-name/:index          controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = NormalMode, remove: Boolean = true)
+POST    /remove-trading-name/:index          controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = NormalMode, remove: Boolean = true)
+GET     /change-remove-trading-name/:index   controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = CheckMode, remove: Boolean = true)
+POST    /change-remove-trading-name/:index   controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = CheckMode, remove: Boolean = true)
+
 GET     /company-registration-number/:index           controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /company-registration-number/:index           controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onSubmit(index: String, mode: Mode = NormalMode)
 

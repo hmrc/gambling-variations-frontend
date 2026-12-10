@@ -1929,3 +1929,11 @@ groupMemberUtr.error.required = Enter the group member’s Unique Taxpayer Refer
 groupMemberUtr.error.invalid.characters = The group member’s Unique Taxpayer Reference must only include numbers 0 to 9
 groupMemberUtr.error.length = The group member’s Unique Taxpayer Reference (UTR) must be 10 digits long
 groupMemberUtr.error.invalid = Enter a real Unique Taxpayer Reference (UTR)
+
+tradingNameForGroupMember.title = Do you want to add a trading name for the group member?
+tradingNameForGroupMember.heading = Do you want to add a trading name for the group member?
+tradingNameForGroupMember.error.required = Select yes if you want to add a trading name for the group member
+
+removeTradingNameForGroupMember.title = Are you sure you want to remove this group member’s trading name?
+removeTradingNameForGroupMember.heading = Are you sure you want to remove this group member’s trading name?
+removeTradingNameForGroupMember.error.required = Select yes if you want to remove this group member’s trading name
