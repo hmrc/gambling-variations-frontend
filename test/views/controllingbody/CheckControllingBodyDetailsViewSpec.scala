@@ -87,7 +87,7 @@ class CheckControllingBodyDetailsViewSpec extends SpecBase {
       document.select("main p.govuk-body").first().text() mustEqual msgs("checkControllingBodyDetails.submit")
       document.select("main").text() must not include msgs("checkControllingBodyDetails.mandatory")
       document.select(".govuk-button").text() mustEqual msgs("site.continue")
-      document.select(".govuk-button").attr("href") mustEqual controllers.routes.ChangeRegistrationDetailsController.onPageLoad().url
+      document.select("form").attr("action") mustEqual controllers.controllingbody.routes.CheckControllingBodyDetailsController.onSubmit().url
     }
 
     "must render the missing details message, an add link without a change link, and link continue to the first missing detail" in {
@@ -103,7 +103,7 @@ class CheckControllingBodyDetailsViewSpec extends SpecBase {
       nameRow.select(".govuk-summary-list__actions").isEmpty mustBe true
       nameRow.hasClass("govuk-summary-list__row--no-actions") mustBe true
 
-      document.select(".govuk-button").attr("href") mustEqual routes.ChangeControllingBodyNameController.onPageLoad(Corporatebody).url
+      document.select("form").attr("action") mustEqual controllers.controllingbody.routes.CheckControllingBodyDetailsController.onSubmit().url
     }
   }
 }

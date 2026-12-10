@@ -548,10 +548,12 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       }
 
       "must let a detail that is not locked be changed" in {
-        val addedInSession = soleProprietor.copy(hasBusinessPartnerNumber = true, lockedPages = Set(ControllingBodyDateOfBirthPage))
+        val addedInSession = soleProprietor.copy(hasBusinessPartnerNumber = true, lockedPages = Set(ControllingBodyDateOfBirthPage),
+          addTradingName = Some(true), tradingName = Some("Test Trading Name")
+        )
 
         rowFor(addedInSession.businessDetails, "soleProprietorDOB").actions mustBe None
-        actionTexts(rowFor(addedInSession.businessDetails, "nino")) mustEqual Seq(change)
+        actionTexts(rowFor(addedInSession.businessDetails, "tradingName")) mustEqual Seq(change, remove)
       }
 
       "must still let the other details be changed, and the removable ones be removed" in {
@@ -582,6 +584,22 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         valueLink(row) mustEqual Some(routes.ControllingBodyCompanyRegistrationNumberController.onPageLoad().url)
         row.actions mustBe None
       }
+
+      "must let a NINO added in the current session be changed when a business partner number is present" in {
+        val answers = (for {
+          answers <- LoadedControllingBody(userAnswersId)
+            .setOriginal(ControllingBodyBusinessPartnerNumberPage, "0123456789")
+          answers <- answers.setOriginal(ControllingBodyBusinessTypePage, Soleproprietor)
+          answers <- answers.setOriginal(ControllingBodyDateOfBirthPage, LocalDate.of(1980, 4, 1))
+          answers <- answers.set(ControllingBodyAddNINumberYesNoPage, true)
+          answers <- answers.set(ControllingBodyNinoPage, "QQ123456C")
+        } yield answers).success.value
+
+        val viewModel = CheckControllingBodyDetailsViewModel.from(answers)
+
+        viewModel.lockedPages must not contain ControllingBodyNinoPage
+        actionTexts(rowFor(viewModel.businessDetails, "nino")) mustEqual Seq(change, remove)
+      }
     }
 
     "when there is no business partner number" - {
@@ -597,6 +615,20 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
 
       "must let a partnership change and remove its VAT number" in {
         actionTexts(rowFor(corporateBody.copy(businessType = Some(Partnership)).businessDetails, "vat")) mustEqual Seq(change, remove)
+      }
+
+      "must let an existing NINO be changed" in {
+        val answers = (for {
+          answers <- LoadedControllingBody(userAnswersId)
+            .setOriginal(ControllingBodyBusinessTypePage, Soleproprietor)
+          answers <- answers.setOriginal(ControllingBodyNinoPage, "QQ123456C")
+        } yield answers).success.value
+
+        val viewModel = CheckControllingBodyDetailsViewModel.from(answers)
+
+        viewModel.hasBusinessPartnerNumber mustBe false
+        viewModel.lockedPages must not contain ControllingBodyNinoPage
+        actionTexts(rowFor(viewModel.businessDetails, "nino")) mustEqual Seq(change)
       }
     }
 
@@ -709,14 +741,17 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
           answers <- LoadedControllingBody(userAnswersId).setOriginal(ControllingBodyBusinessPartnerNumberPage, "0123456789")
           answers <- answers.setOriginal(ControllingBodyBusinessTypePage, Soleproprietor)
           answers <- answers.setOriginal(ControllingBodyDateOfBirthPage, LocalDate.of(1980, 4, 1))
-          answers <- answers.set(ControllingBodyNinoPage, "QQ123456C")
+          answers <- answers.setOriginal(ControllingBodyNinoPage, "QQ123456C")
+          answers <- answers.set(ControllingBodyAddTradingNameYesNoPage, true)
+          answers <- answers.set(ControllingBodyTradingNamePage, "Test Trading Name")
         } yield answers).success.value
 
         val viewModel = CheckControllingBodyDetailsViewModel.from(answers)
 
-        viewModel.lockedPages mustEqual Set(ControllingBodyDateOfBirthPage)
+        viewModel.lockedPages mustEqual Set(ControllingBodyDateOfBirthPage,ControllingBodyNinoPage)
         rowFor(viewModel.businessDetails, "soleProprietorDOB").actions mustBe None
-        actionTexts(rowFor(viewModel.businessDetails, "nino")) mustEqual Seq(change)
+        rowFor(viewModel.businessDetails, "nino").actions mustBe None
+        actionTexts(rowFor(viewModel.businessDetails, "tradingName")) mustEqual Seq(change, remove)
       }
 
       "must treat a business partner number as present when it holds a value" in {
@@ -747,6 +782,15 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         viewModel mustEqual CheckControllingBodyDetailsViewModel()
         viewModel.isMissingMandatoryDetails mustBe true
         viewModel.continueUrl mustEqual routes.ControllingBodyBusinessTypeController.onPageLoad().url
+      }
+
+      "must lock the Nino of an existing sole proprietor when a business partner number is present" in {
+        val locked = soleProprietor.copy(hasBusinessPartnerNumber = true, lockedPages = Set(ControllingBodyNinoPage))
+
+        val ninoRow = rowFor(locked.businessDetails, "nino")
+
+        valueText(ninoRow) mustEqual "QQ 12 34 66 C"
+        ninoRow.actions mustBe None
       }
     }
   }
