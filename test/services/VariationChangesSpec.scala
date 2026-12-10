@@ -17,6 +17,7 @@
 package services
 
 import base.LoadedSectionDetails
+import models.licencespremises.LicencesAndPremisesRadioOptions
 import models.{Address, ContactNumber, UserAnswers}
 import org.scalatest.TryValues
 import org.scalatest.freespec.AnyFreeSpec
@@ -24,6 +25,7 @@ import org.scalatest.matchers.must.Matchers
 import pages.businessaddress.*
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.*
+import pages.licencespremises.{LicenceBingoPage, LicencesPremisesPage, LicencesPremisesSection}
 import play.api.libs.json.{JsObject, Json}
 
 class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
@@ -64,6 +66,19 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
     ),
     BusinessAddressSection
   )
+
+  private def loadedLicences: UserAnswers =
+    LoadedSectionDetails(
+      mgdRegNumber,
+      Json.obj(
+        "licencesPremisesSection" -> Json.obj(
+          "haveGamblingLicenceNo" -> false,
+          "bingo"                 -> false,
+          "clubGaming"            -> true
+        )
+      ),
+      LicencesPremisesSection
+    )
 
   "VariationChanges.businessName" - {
 
@@ -192,6 +207,31 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
         .value
 
       VariationChanges.contactDetails(answers) mustBe true
+    }
+  }
+
+  "VariationChanges.licencesPremises" - {
+
+    "must be false when nothing changes" in {
+      VariationChanges.licencesPremises(loadedLicences) mustBe false
+    }
+
+    "must be true when something changes" in {
+      VariationChanges.licencesPremises(loadedLicences.set(LicenceBingoPage, true).success.value) mustBe true
+    }
+
+    "must be true when a licence is removed" in {
+      VariationChanges.licencesPremises(loadedLicences.remove(LicenceBingoPage).success.value) mustBe true
+    }
+
+    "must be false when a licence is changed back to the original" in {
+      val answers = loadedLicences.set(LicenceBingoPage, true).success.value.set(LicenceBingoPage, false).success.value
+
+      VariationChanges.licencesPremises(answers) mustBe false
+    }
+
+    "must be false when only the online/by post flag is changed" in {
+      VariationChanges.licencesPremises(loadedLicences.set(LicencesPremisesPage, LicencesAndPremisesRadioOptions.Online).success.value) mustBe false
     }
   }
 
