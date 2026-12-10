@@ -759,7 +759,7 @@ partnerDetailsAddCountryOfIncorporation.change.hidden = Ym mha wlad y mae busnes
 
 partnerDateOfJoining.title = Beth yw dyddiad ymuno’r partner?
 partnerDateOfJoining.heading = Beth yw dyddiad ymuno’r partner?
-partnerDateOfJoining.hint = Mae’n rhaid i’r dyddiad ymuno fod cyn 28 10 2026
+partnerDateOfJoining.hint = Mae’n rhaid i’r dyddiad ymuno fod cyn {0}
 partnerDateOfJoining.checkYourAnswersLabel = Beth yw dyddiad ymuno’r partner?
 partnerDateOfJoining.error.required.all = Nodwch dyddiad ymuno ar gyfer y partner
 partnerDateOfJoining.error.required.two = Mae’n rhaid i’r dyddiad ymuno gynnwys {0} a {1}
