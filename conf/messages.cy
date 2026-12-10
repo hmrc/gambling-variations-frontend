@@ -739,7 +739,7 @@ partnerContactDetails.phoneNumber = Rhif ffôn
 partnerContactDetails.mobilePhoneNumber = Rhif ffôn symudol
 
 partnerContactDetails.error.phoneNumber.length = Mae’n rhaid i’r rhif ffôn fod yn 20 o gymeriadau neu lai
-partnerContactDetails.error.mobileNumber.length = Mae’n rhaid i'r rhif ffôn symudol fod yn 20 o gymeriadau neu lai
+partnerContactDetails.error.mobileNumber.length = Mae’n rhaid i’r rhif ffôn symudol fod yn 20 o gymeriadau neu lai
 
 partnerContactDetails.error.phoneNumber.invalid = Mae’n rhaid i’r rhif ffôn gynnwys rhifau 0 i 9 a bylchau yn unig
 partnerContactDetails.error.mobileNumber.invalid = Mae’n rhaid i’r rhif ffôn symudol gynnwys rhifau 0 i 9 a bylchau yn unig
