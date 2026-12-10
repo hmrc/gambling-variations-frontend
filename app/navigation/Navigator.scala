@@ -21,6 +21,7 @@ import models.*
 import models.BusinessType.*
 import models.CorrespondenceChangeAddrOption.*
 import models.cancellation.ReasonForCancellation
+import models.cancellation.ReasonForCancellation.BusinessIsPartOfTheGroup
 import models.controllingbody.ControllingBodyChangeOption.*
 import models.licencespremises.LicencesPremisesAnswers.*
 import navigation.ControllingBodyTypeChangeNavigator.typeChangeRoutes
@@ -272,9 +273,11 @@ class Navigator @Inject() () {
       _ => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
     case RegistrationCancellationDeclarationPage =>
       userAnswers => navigateRegistrationCancellationDeclarationPage(userAnswers)
+
     case DeclarationPage =>
       _ => routes.ChangesSubmittedController.onPageLoad()
 
+    // Default
     case _ =>
       _ => routes.PageNotFoundController.onPageLoad()
   }
@@ -745,32 +748,62 @@ private def navigateReasonForCancellationPage(
       routes.SystemErrorController.onPageLoad()
   }
 
-private def navigateCancelRegistrationDatePage(
-  userAnswers: UserAnswers
+private def byGroupMembership(
+  userAnswers: UserAnswers,
+  onGroup: => Call,
+  onNonGroup: => Call,
+  onMissing: => Call = routes.SystemErrorController.onPageLoad()
 ): Call =
   userAnswers.get(GroupMemberPage) match {
-    case Some(true)  => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup()
-    case Some(false) => controllers.cancellation.routes.ReasonForCancellationController.onPageLoad()
-    case _           => routes.SystemErrorController.onPageLoad()
+    case Some(true)  => onGroup
+    case Some(false) => onNonGroup
+    case None        => onMissing
   }
 
-private def navigateRegistrationCancellationCancelAgainYesNoPage(
-  userAnswers: UserAnswers
-): Call =
+private def checkDetailsPage(userAnswers: UserAnswers): Call =
+  byGroupMembership(
+    userAnswers,
+    onGroup    = controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup(),
+    onNonGroup = controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
+  )
+
+private def hasAnsweredAllQuestions(userAnswers: UserAnswers): Boolean =
   userAnswers.get(GroupMemberPage) match {
-    case Some(true)  => controllers.cancellation.routes.CancelRegistrationDateController.onPageLoadGroup()
-    case Some(false) => controllers.cancellation.routes.CancelRegistrationDateController.onPageLoad()
-    case _           => routes.SystemErrorController.onPageLoad()
+    case Some(true) => userAnswers.get(CancelRegistrationDatePage).isDefined
+    case Some(false) =>
+      userAnswers.get(CancelRegistrationDatePage).isDefined &&
+      userAnswers.get(ReasonForCancellationPage).exists {
+        case BusinessIsPartOfTheGroup => userAnswers.get(ChangeGroupRegistrationNumberPage).isDefined
+        case _                        => true
+      }
+    case None => false
   }
 
-private def navigateRegistrationCancellationDeclarationPage(
-  userAnswers: UserAnswers
+private def nextOrCheckDetails(userAnswers: UserAnswers)(
+  onGroup: => Call,
+  onNonGroup: => Call
 ): Call =
-  userAnswers.get(GroupMemberPage) match {
-    case Some(true)  => controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoadGroup()
-    case Some(false) => controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
-    case _           => routes.SystemErrorController.onPageLoad()
-  }
+  if (hasAnsweredAllQuestions(userAnswers)) checkDetailsPage(userAnswers)
+  else byGroupMembership(userAnswers, onGroup, onNonGroup)
+
+private def navigateCancelRegistrationDatePage(userAnswers: UserAnswers): Call =
+  nextOrCheckDetails(userAnswers)(
+    onGroup    = controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup(),
+    onNonGroup = controllers.cancellation.routes.ReasonForCancellationController.onPageLoad()
+  )
+
+private def navigateRegistrationCancellationCancelAgainYesNoPage(userAnswers: UserAnswers): Call =
+  nextOrCheckDetails(userAnswers)(
+    onGroup    = controllers.cancellation.routes.CancelRegistrationDateController.onPageLoadGroup(),
+    onNonGroup = controllers.cancellation.routes.CancelRegistrationDateController.onPageLoad()
+  )
+
+private def navigateRegistrationCancellationDeclarationPage(userAnswers: UserAnswers): Call =
+  byGroupMembership(
+    userAnswers,
+    onGroup    = controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoadGroup(),
+    onNonGroup = controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
+  )
 
 private def navigateControllingBodyAddTradingNameYesNoPage(answers: UserAnswers): Call =
   answers.get(ControllingBodyAddTradingNameYesNoPage) match {
