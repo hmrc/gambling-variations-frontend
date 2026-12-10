@@ -53,12 +53,17 @@ class CheckPremisesAddressFormatController @Inject() (
   private val continueUrl = controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
 
   def onPageLoad(id: String, premisesAddressIndex: Option[Int]): Action[AnyContent] =
-    (authorise andThen getData andThen requireData).async { implicit request =>
+    (authorise andThen getData andThen requireData) { implicit request =>
+      val index = request.userAnswers.get(PremisesAddressIndexPage).fold(
+        logger.error("No address index provided: Cannot identify correct address in Premises Address List")
+        Redirect(controllers.routes.SystemErrorController.onPageLoad())
+      )(index =>
+      val addressLookupRouteWithIndex = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url
       addressLookupService.retrieveAddress(id) match {
-        case Some(address) => Ok(view(address, controllers.licencespremises.routes.PremisesAddressLookupController.initialise(premisesAddressIndex).url, continueUrl))
+        case Some(address) => Ok(view(address, , continueUrl))
         case _ => Redirect(controllers.routes.SystemErrorController.onPageLoad().url)
       }
-    }
+    })
   }
 
   def onSubmit(id: String): Action[AnyContent] =
@@ -69,11 +74,6 @@ class CheckPremisesAddressFormatController @Inject() (
       addressLookupService
         .retrieveAddress(id)
         .flatMap(address =>
-          if (isAddressSuspectedFormatted(address)) {
-            Future.successful(
-              Ok(view(address, controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url, continueUrl))
-            )
-          } else {
             for {
               // update the address list with the individual address
               newAddressList <- appendNewAddress(ua, premisesAddressList, address)
@@ -112,17 +112,3 @@ private def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address
     .fold(
       Future.successful(addressList :+ address)
     )(index => Future.successful(addressList.updated(index, address)))
-
-private def isAddressSuspectedFormatted(address: Address): Boolean = {
-  val anyLineIsMaxLength: Boolean = address.address1.length == 27 ||
-    address.address2.get.length == 27 ||
-    address.address3.get.length == 27 ||
-    address.address4.get.length == 18
-
-  val anyLineIsMissing: Boolean = address.address2.isEmpty ||
-    address.address3.isEmpty ||
-    address.address4.isEmpty ||
-    address.postcode.isEmpty
-
-  anyLineIsMaxLength || anyLineIsMissing
-}
