@@ -21,8 +21,6 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.{JsError, Json}
 
-import java.time.LocalDate
-
 class LicencesAndPremisesSpec extends AnyWordSpec with Matchers {
 
   private val address = Address(
