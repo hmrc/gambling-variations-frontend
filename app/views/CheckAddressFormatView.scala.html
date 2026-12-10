@@ -25,7 +25,7 @@
     govukButton: GovukButton
 )
 
-@(address: Address, premisesAddressIndex: Int, addressLookupUrl: String, continueUrl: String)(implicit request: Request[_], messages: Messages)
+@(address: Address, addressLookupUrl: String, continueUrl: String)(implicit request: Request[_], messages: Messages)
 
 @layout(
     pageTitle = titleNoForm(messages("checkAddressFormat.panel.title"), Some(messages("changeRegistrationDetails.caption")))) {
