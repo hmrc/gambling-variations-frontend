@@ -17,12 +17,12 @@
 package viewmodels.checkAnswers.partnerdetails
 
 import controllers.partnerdetails.routes
-import models.BusinessType.Soleproprietor
-import models.{BusinessType, UserAnswers}
+import models.UserAnswers
 import pages.partnerdetails.*
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.*
 import utils.DateTimeFormats.shortDateDisplay
+import utils.PartnerUtils
 
 import java.time.LocalDate
 
@@ -45,17 +45,8 @@ object PartnerDetailsCheckConfirmRemoveDateViewModel {
           )
         )
 
-    val partnerName: String = userAnswers
-      .get(PartnerDetailsBusinessTypePage(partnerIndex))
-      .flatMap {
-        case Soleproprietor => userAnswers.get(PartnerDetailsSoleProprietorPage(partnerIndex)).map(_.fullName)
-        case _              => userAnswers.get(PartnerDetailsBusinessNamePage(partnerIndex))
-      }
-      .getOrElse(
-        messages(
-          "partnerCheckConfirmRemoveDate.notProvided"
-        )
-      )
+    val partnerName: String =
+      PartnerUtils.getPartnerDetailsName(partnerIndex, userAnswers).getOrElse(messages("partnerCheckConfirmRemoveDate.notProvided"))
 
     val dateToRemove =
       userAnswers.get(

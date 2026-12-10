@@ -29,6 +29,7 @@ import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSec
 import pages.returnperiods.ReturnPeriodsChangesPage
 import pages.tradingdetails.TradingDetailsChangesPage
 import play.api.i18n.Messages
+import utils.PartnerUtils
 
 final case class ChangeRegistrationDetailsViewModel(
   mgdRegNumber: String,
@@ -109,9 +110,7 @@ object ChangeRegistrationDetailsViewModel {
           RegistrationSectionRow(
             messages("changeRegistrationDetails.partnerDetails"),
             controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None).url,
-            if userAnswers.hasChanges(ExistingPartnerDetailsSection) || userAnswers.hasChanges(NewPartnerDetailsSection)
-            then ChangesReadyToSubmit
-            else NoDetailsChanged
+            partnerDetailsStatus(userAnswers)
           )
         ),
         Some(
@@ -144,6 +143,15 @@ object ChangeRegistrationDetailsViewModel {
       sections          = sections
     )
   }
+
+  /*
+    Any changes in existing partners OR Any changes in new partners AND there is at least one completed new partner
+   */
+  private def partnerDetailsStatus(userAnswers: UserAnswers): SectionStatus =
+    if userAnswers.hasChanges(ExistingPartnerDetailsSection) || (userAnswers
+        .hasChanges(NewPartnerDetailsSection) && PartnerUtils.getCompletedNewPartners(userAnswers).nonEmpty)
+    then ChangesReadyToSubmit
+    else NoDetailsChanged
 
   private def optional(condition: Boolean)(row: => RegistrationSectionRow): Option[RegistrationSectionRow] =
     if (condition) Some(row) else None
