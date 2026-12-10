@@ -1888,6 +1888,10 @@ groupMemberBusinessName.error.length = The group member’s business name must b
 groupMemberBusinessName.error.invalid = The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = What is the group member’s business name?
 
+groupMemberBusinessUKIncorporated.title = Is the group member’s business incorporated in the UK?
+groupMemberBusinessUKIncorporated.heading = Is the group member’s business incorporated in the UK?
+groupMemberBusinessUKIncorporated.error.required = Select yes if the group member’s business is incorporated in the UK
+
 groupMemberCrn.title = Tell us the group member’s company registration number
 groupMemberCrn.heading = Tell us the group member’s company registration number
 groupMemberCrn.p1 = You can find this by

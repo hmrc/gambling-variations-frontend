@@ -49,3 +49,10 @@ POST    /pub-tenant/:index           controllers.groupmemberdetails.GroupMemberD
 
 GET     /change-pub-tenant/:index    controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-pub-tenant/:index    controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index: String, mode: Mode = CheckMode)
+
+
+GET        /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST       /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET        /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST       /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = CheckMode)
