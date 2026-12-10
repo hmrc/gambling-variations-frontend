@@ -738,40 +738,47 @@ partnerContactDetails.heading = Pa rifau cyswllt y dylem eu defnyddio ar gyfer y
 partnerContactDetails.paragraph = Mae’n rhaid i chi roi o leiaf un rhif cyswllt.
 partnerContactDetails.phoneNumber = Rhif ffôn
 partnerContactDetails.mobilePhoneNumber = Rhif ffôn symudol
-partnerContactDetails.error.phoneNumber.missing = Nodwch y rhif ffôn ar gyfer y partner
-partnerContactDetails.error.phoneNumber.invalid = Mae’n rhaid i’r rhif ffôn gynnwys rhifau 0 i 9 a bylchau yn unig
-partnerContactDetails.error.phoneNumber.length = Mae’n rhaid i’r rhif ffôn gynnwys rhifau 0 i 9 a bylchau yn unig
-partnerContactDetails.error.mobileNumber.invalid = Mae’n rhaid i’r rhif ffôn symudol gynnwys rhifau 0 i 9 a bylchau yn unig
+
+partnerContactDetails.error.phoneNumber.length = Mae’n rhaid i’r rhif ffôn fod yn 20 o gymeriadau neu lai
 partnerContactDetails.error.mobileNumber.length = Mae’n rhaid i'r rhif ffôn symudol fod yn 20 o gymeriadau neu lai
+
+partnerContactDetails.error.phoneNumber.invalid = Mae’n rhaid i’r rhif ffôn gynnwys rhifau 0 i 9 a bylchau yn unig
+partnerContactDetails.error.mobileNumber.invalid = Mae’n rhaid i’r rhif ffôn symudol gynnwys rhifau 0 i 9 a bylchau yn unig
+
+partnerContactDetails.error.phoneNumber.required = cy: Enter valid phone number
+partnerContactDetails.error.mobileNumber.required = cy: Enter valid mobile number
+
+partnerContactDetails.error.phoneNumber.missing = Nodwch y rhif ffôn ar gyfer y partner
 
 partnerDetailsAddCountryOfIncorporation.title = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
 partnerDetailsAddCountryOfIncorporation.heading = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
 partnerDetailsAddCountryOfIncorporation.checkYourAnswersLabel = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
-partnerDetailsAddCountryOfIncorporation.change.hidden = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
 partnerDetailsAddCountryOfIncorporation.error.required = Nodwch y wlad mae busnes y partner wedi’i ymgorffori
 partnerDetailsAddCountryOfIncorporation.error.invalid = Mae’n rhaid i’r wlad gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau a bylchau yn unig
 partnerDetailsAddCountryOfIncorporation.error.length = Mae’n rhaid i’r wlad fod yn 100 o gymeriadau neu lai
-
-partnerDateOfJoining.error.invalid = Mae’n rhaid i’r dyddiad ymuno fod yn ddyddiad go iawn
+partnerDetailsAddCountryOfIncorporation.change.hidden = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
 
 partnerDateOfJoining.title = Beth yw dyddiad ymuno’r partner?
 partnerDateOfJoining.heading = Beth yw dyddiad ymuno’r partner?
-partnerDateOfJoining.checkYourAnswersLabel = Beth yw dyddiad ymuno’r partner?
 partnerDateOfJoining.hint = Mae’n rhaid i’r dyddiad ymuno fod cyn 28 10 2026
+partnerDateOfJoining.checkYourAnswersLabel = Beth yw dyddiad ymuno’r partner?
 partnerDateOfJoining.error.required.all = Nodwch dyddiad ymuno ar gyfer y partner
-partnerDateOfJoining.error.required = Mae’n rhaid i’r dyddiad ymuno gynnwys {0}
 partnerDateOfJoining.error.required.two = Mae’n rhaid i’r dyddiad ymuno gynnwys {0} a {1}
-partnerDateOfJoining.hint = Mae’n rhaid i’r dyddiad ymuno fod cyn {0}
+partnerDateOfJoining.error.required = Mae’n rhaid i’r dyddiad ymuno gynnwys {0}
+partnerDateOfJoining.error.invalid = Mae’n rhaid i’r dyddiad ymuno fod yn ddyddiad go iawn
+partnerDateOfJoining.change.hidden = Beth yw dyddiad ymuno’r partner?
+partnerDateOfJoining.error.afterLatestDate = Mae’n rhaid i’r dyddiad ymuno fod cyn {0}
+partnerDateOfJoining.error.beforeRegistrationDate = Mae’n rhaid i’r dyddiad ymuno fod cyn {0}
 
 partnerDateOfIncorporation.title = Pryd oedd dyddiad ymgorffori’r partner?
 partnerDateOfIncorporation.heading = Pryd oedd dyddiad ymgorffori’r partner?
-partnerDateOfIncorporation.checkYourAnswersLabel = Pryd oedd dyddiad ymgorffori’r partner?
-partnerDateOfIncorporation.change.hidden = Pryd oedd dyddiad ymgorffori’r partner?
 partnerDateOfIncorporation.hint = Er enghraifft, 27 3 2007
+partnerDateOfIncorporation.checkYourAnswersLabel = Pryd oedd dyddiad ymgorffori’r partner?
 partnerDateOfIncorporation.error.required.all = Nodwch dyddiad ymgorffori ar gyfer y partner
-partnerDateOfIncorporation.error.required = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0}
 partnerDateOfIncorporation.error.required.two = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0} a {1}
+partnerDateOfIncorporation.error.required = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0}
 partnerDateOfIncorporation.error.invalid = Mae’n rhaid i’r dyddiad ymgorffori fod yn ddyddiad go iawn
+partnerDateOfIncorporation.change.hidden = Pryd oedd dyddiad ymgorffori’r partner?
 
 businessType.corporatebody = Corff corfforaethol
 businessType.llp = Partneriaeth atebolrwydd cyfyngedig

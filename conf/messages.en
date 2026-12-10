@@ -1291,7 +1291,7 @@ partnerDetailsAddCountryOfIncorporation.change.hidden = Which country is the par
 
 partnerDateOfJoining.title = When is the partner’s date of joining?
 partnerDateOfJoining.heading = When is the partner’s date of joining?
-partnerDateOfJoining.hint = The date of joining must be before {0}
+partnerDateOfJoining.hint = The date of joining must be before 28 10 2026
 partnerDateOfJoining.checkYourAnswersLabel = When is the partner’s date of joining?
 partnerDateOfJoining.error.required.all = Enter a date of joining for the partner
 partnerDateOfJoining.error.required.two = Date of joining must include a {0} and a {1}
