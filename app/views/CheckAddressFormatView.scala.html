@@ -47,7 +47,7 @@
         <br><br>
         @govukButton(
             ButtonViewModel(messages("checkAddressFormat.submit"))
-                .asLink(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onSubmit(id).url)
+                .asLink(controllers.licencespremises.routes.CheckPremisesAddressFormatController.callback(id).url)
         )
     </p>
 }

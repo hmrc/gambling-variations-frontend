@@ -61,12 +61,24 @@ class CheckPremisesAddressFormatController @Inject() (
         )
     }
 
-  def onSubmit(id: String): Action[AnyContent] =
+  def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
+      println("you actually made it to the controller")
       val ua = request.userAnswers
       val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
-      val continueUrl = controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
-
       addressLookupService
         .retrieveAddress(id)
         .flatMap(address =>
@@ -82,10 +94,9 @@ class CheckPremisesAddressFormatController @Inject() (
                                       )
             finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
             _            <- sessionRepository.set(finalAnswers)
-          } yield Redirect(continueUrl)
+          } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
         )
         .recover { case _ =>
-          logger.error("Failed to retrieve the address from the service using the provided id")
           Redirect(controllers.routes.SystemErrorController.onPageLoad())
         }
     }

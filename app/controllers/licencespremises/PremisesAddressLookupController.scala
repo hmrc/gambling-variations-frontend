@@ -47,8 +47,6 @@ class PremisesAddressLookupController @Inject() (
     with I18nSupport
     with Logging {
 
-  private val continueUrl = controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
-
   def initialise(premisesAddressIndex: Option[Int]): Action[AnyContent] = {
     (authorise andThen getData andThen requireData).async { implicit request =>
       // we save the url to use within the flatmap, so we can gracefully save the premises address list index then yield a redirect
@@ -80,15 +78,15 @@ class PremisesAddressLookupController @Inject() (
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       val ua = request.userAnswers
-      val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
       val index = ua.get(PremisesAddressIndexPage)
+      val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
       addressLookupService
         .retrieveAddress(id)
         .flatMap(address =>
           if (isAddressSuspectedFormatted(address)) {
             Future.successful(
               Redirect(
-                controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id, index).url
+                controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id, index).url.stripSuffix("?id=")
               )
             )
           } else {
@@ -104,11 +102,10 @@ class PremisesAddressLookupController @Inject() (
                                         )
               finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
               _            <- sessionRepository.set(finalAnswers)
-            } yield Redirect(continueUrl)
+            } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
           }
         )
         .recover { case _ =>
-          logger.error("Failed to retrieve the address from the service using the provided id")
           Redirect(controllers.routes.SystemErrorController.onPageLoad())
         }
     }
