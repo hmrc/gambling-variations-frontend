@@ -41,6 +41,9 @@ class GroupMemberDetailsNavigator @Inject() () {
     // TODO: Redirect to the group member address screen in the add journey and to GR-CYA in the change journey.
     case MemberDetailsVrnPage(_) =>
       _ => routes.PageNotFoundController.onPageLoad()
+    // TODO: Yes goes to GR-UTR. No goes to GR-VAT-SC in the add journey and to GR-CYA in the change journey.
+    case GroupMemberUtrScreenerPage(_) =>
+      _ => Call("GET", "#")
 
     // TODO: Go to GR-VAT-SC in the add journey and to GR-CYA in the change journey.
     case MemberDetailsUtrPage(_) =>
