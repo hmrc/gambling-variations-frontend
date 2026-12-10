@@ -137,7 +137,7 @@
 
             <tbody class="govuk-table__body">
 
-            @for(viewModel <- viewModel.pastPeriods) {
+            @for(viewModel <- viewModel.pastPeriods.reverse) {
 
                 <tr class="govuk-table__row">
 
@@ -158,26 +158,51 @@
         </table>
     }
 
-    @govukRadios(
-        if(viewModel.isInLastNonStandardReturnPeriod) {
-            RadiosViewModel(
-                field  = form("value"),
-                legend = LegendViewModel(Text(messages("returnPeriods.nonStandard.option.legend"))).withCssClass("govuk-fieldset__legend--m"),
-                items  = NonStandardReturnPeriodsOptions.options(viewModel.selectedMonths)
+@govukRadios(
+    if(viewModel.isInLastNonStandardReturnPeriod) {
+        RadiosViewModel(
+            field = form("value"),
+            legend = LegendViewModel(
+            Text(
+            messages(
+                if(viewModel.isCompletedSwitchToNonStandard)
+                    "returnPeriods.nonStandard.completed.option.legend"
+                    else
+                    "returnPeriods.nonStandard.option.legend"
+                )
             )
-        } else {
-            RadiosViewModel.yesNo(
-                field = form("value"),
-                legend = LegendViewModel(
-                    if (!viewModel.hasFuturePeriods) messages("returnPeriods.noUpcomingPeriods.caption")
-                    else messages("returnPeriods.nonStandard.switchToStandard.caption")
-                ).withCssClass("govuk-fieldset__legend--m")
+            ).withCssClass("govuk-fieldset__legend--m"),
+            items = NonStandardReturnPeriodsOptions.options(
+            viewModel.selectedMonths,
+            viewModel.isCompletedSwitchToNonStandard
+            )
+        )
+    } else {
+        RadiosViewModel.yesNo(
+            field = form("value"),
+            legend = LegendViewModel(
+            if (!viewModel.hasFuturePeriods)
+                messages("returnPeriods.noUpcomingPeriods.caption")
+            else
+                messages("returnPeriods.nonStandard.switchToStandard.caption")
+            ).withCssClass("govuk-fieldset__legend--m")
             )
             .withHint(
-                HintViewModel(messages("returnPeriods.nonStandard.switchToStandard.hint", viewModel.selectedMonths.map(messages.apply(_))*))
+                HintViewModel(
+                messages(
+                "returnPeriods.nonStandard.switchToStandard.hint",
+                viewModel.selectedMonths.map(messages.apply(_))*
+                )
             )
-        }
-    )
+        )
+    }
+)
+
+    @if(viewModel.isCompletedSwitchToNonStandard) {
+        @paragraph(
+        messages("returnPeriods.nonStandard.completed.p1")
+        )
+    }
 
     @govukButton(
         ButtonViewModel(messages("site.continue"))

@@ -48,6 +48,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsUtrPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO: Go to the next licence screen in the add journey and to GR-CYA in the change journey, when those screens exist.
+    case MemberDetailsLicenceHeldByLandlordPage(_) =>
+      _ => Call("GET", "#")
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }

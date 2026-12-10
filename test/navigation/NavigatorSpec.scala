@@ -323,8 +323,8 @@ class NavigatorSpec extends SpecBase {
               .value
 
           navigator.nextPage(NonStandardReturnPeriodsPage, NormalMode, answers) mustBe
-            controllers.returnperiods.routes.EnterNonStandardPeriodDateController
-              .onPageLoad(1, NormalMode)
+            controllers.returnperiods.routes.ChooseReturnPeriodsController
+              .onPageLoad(NormalMode)
         }
 
         "should route NonStandardReturnPeriodsPage to ChangeRegistrationDetails when KeepNonStandard is selected" in {
