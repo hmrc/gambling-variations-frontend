@@ -1933,7 +1933,7 @@ groupMemberUtr.error.length = The group member’s Unique Taxpayer Reference (UT
 groupMemberUtr.error.invalid = Enter a real Unique Taxpayer Reference (UTR)
 
 checkAddressFormat.title = Check the formatting of the address
-checkAddressFormat.head = Check the formatting of the address
+checkAddressFormat.heading = Check the formatting of the address
 checkAddressFormat.body = We have changed some address lines to fit our format restrictions.
 checkAddressFormat.link.prelude = Confirm that you accept the format changes or
 checkAddressFormat.link.a = start again and enter the address manually.

@@ -47,7 +47,6 @@ class PremisesAddressLookupController @Inject() (
     with I18nSupport
     with Logging {
 
-  private val callbackUrl = appConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id=")
   private val continueUrl = controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
 
   def initialise(premisesAddressIndex: Option[Int]): Action[AnyContent] = {
@@ -56,7 +55,7 @@ class PremisesAddressLookupController @Inject() (
       val addressLookupUrl: Future[String] = addressLookupService
         .initJourney(
           SectionConfig(
-            callback = callbackUrl,
+            callback = appConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id="),
             labels   = AddressLookupSectionLabels.premisesAddress,
             booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
           )

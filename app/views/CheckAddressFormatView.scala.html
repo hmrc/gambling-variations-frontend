@@ -19,8 +19,10 @@
 
 @this(
     layout: templates.Layout,
+    caption: Caption,
     h1: H1,
     p: Paragraph,
+    break: SectionBreakNoLine,
     link: Link,
     govukButton: GovukButton
 )
@@ -33,17 +35,15 @@
     @h1(messages("checkAddressFormat.heading"))
 
     <p class="govuk-body">
-        messages("checkAddressFormat.body")
+        @(messages("checkAddressFormat.body"))
         <br><br>
-        Seq(
-        Some(address.address1),
-        address.address2,
-        address.address3,
-        address.address4,
-        address.postcode
-        ).flatten.mkString("<br>")
-        <br><br>
-        s"${messages("checkAddressFormat.link.prelude")} ${@link("checkAddressFormat.link.a", addressLookupUrl)}"
+        @(Some(address.address1))<br>
+        @(address.address2)@if(address.address2){<br>}
+        @(address.address3)@if(address.address3){<br>}
+        @(address.address4)@if(address.address4){<br>}
+        @(address.postcode)@if(address.postcode){<br>}
+        <br>
+        <span>@(messages("checkAddressFormat.link.prelude")) @link("checkAddressFormat.link.a", addressLookupUrl, paragraphWrapped = false)</span>
         <br><br>
         @govukButton(
             ButtonViewModel(messages("checkAddressFormat.submit"))
