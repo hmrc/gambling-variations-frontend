@@ -50,7 +50,7 @@ final case class UserAnswers(
     val json = Json.toJson(value)
 
     val updatedAnswers = page match {
-      case _: Flag => flags.set(page.path, json).map(updatedFlags => copy(flags = updatedFlags))
+      case _: Flag => flags.setForPage(page.path, json, data).map(updatedFlags => copy(flags = updatedFlags))
       case _       => AnswerStore.write(data, page.path, json).flatMap(withAssertion(page.path, _))
     }
 
@@ -201,9 +201,10 @@ object UserAnswers {
         (__ \ "flags").read[FlagAnswers] and
         (__ \ "lastUpdated").read[Instant] and
         (__ \ "submitVariationsResponse").readNullable[SubmitVariationsResponse]
-    )((id, original, loaded, modified, flags, lastUpdated, response) =>
-      new UserAnswers(id, OriginalAnswers(original, loaded), modified, flags, lastUpdated, response)
-    )
+    ) { (id, original, loaded, modified, flags, lastUpdated, response) =>
+      val answers = new UserAnswers(id, OriginalAnswers(original, loaded), modified, flags, lastUpdated, response)
+      answers.copy(flags = flags.migrateNewMemberFlags(answers.data))
+    }
 
   val writes: OWrites[UserAnswers] =
     (

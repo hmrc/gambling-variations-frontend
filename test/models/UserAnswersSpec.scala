@@ -21,6 +21,7 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.{OptionValues, TryValues}
 import pages.QuestionPage
 import pages.contactdetails.*
+import pages.groupmemberdetails.{GroupMemberVatScreenerPage, MemberDetailsBusinessNamePage, RemoveTradingNameForGroupMemberPage, TradingNameForGroupMemberPage}
 import play.api.libs.json.*
 import queries.{Gettable, Settable}
 import uk.gov.hmrc.mongo.play.json.formats.MongoJavatimeFormats
@@ -140,6 +141,21 @@ class UserAnswersSpec extends AnyFreeSpec with Matchers with TryValues with Opti
       answers.flags.data mustBe Json.obj("businessContactDetailsSection" -> Json.obj("submitted" -> true))
       answers.data mustBe loadedAnswers.data
       answers.modified.data mustBe Json.obj()
+    }
+
+    "must keep new group member flags aligned when a later member answers first" in {
+      val details = UserAnswers("id")
+        .set(MemberDetailsBusinessNamePage(0), "First business")
+        .flatMap(_.set(MemberDetailsBusinessNamePage(1), "Second business"))
+        .success
+        .value
+
+      val answers = details.set(TradingNameForGroupMemberPage(1), true).success.value
+      answers.get(TradingNameForGroupMemberPage(0)) mustBe None
+      answers.set(GroupMemberVatScreenerPage(0), true).success.value.flags.data mustBe Json.obj(
+        "newGroupMemberDetailsSection" -> Json.arr(Json.obj("vrnScreener" -> true), Json.obj("tradingNameForGroupMember" -> true))
+      )
+      answers.modified mustBe details.modified
     }
   }
 
@@ -310,6 +326,38 @@ class UserAnswersSpec extends AnyFreeSpec with Matchers with TryValues with Opti
       (json \ "original").as[JsObject] mustBe loadedAnswers.original.data
       (json \ "loaded" \ section.key).as[Instant](MongoJavatimeFormats.instantFormat) mustBe loadedAt
       (json \ "modified").as[JsObject] mustBe contactDetails("businessFaxNumber" -> JsNull)
+    }
+
+    "must read keyed new group member flags and write them back as array entries" in {
+      val details = UserAnswers("id").set(MemberDetailsBusinessNamePage(0), "Business").success.value
+      val businessPartnerNumber = "0012345678"
+      val existingMemberFlags = Json.obj(businessPartnerNumber -> Json.obj("tradingNameForGroupMember" -> false))
+      val sourceFlags = Json.obj(
+        "groupMemberDetailsSection"    -> existingMemberFlags,
+        "newGroupMemberDetailsSection" -> Json.obj("0" -> Json.obj("tradingNameForGroupMember" -> true, "removeTradingNameForGroupMember" -> false))
+      )
+      val reloaded = (Json.toJsObject(details) + ("flags" -> sourceFlags)).as[UserAnswers]
+
+      reloaded.get(TradingNameForGroupMemberPage(0)) mustBe Some(true)
+      reloaded.get(RemoveTradingNameForGroupMemberPage(0)) mustBe Some(false)
+      reloaded.get(TradingNameForGroupMemberPage(businessPartnerNumber)) mustBe Some(false)
+      reloaded.modified mustBe details.modified
+      (Json.toJson(reloaded) \ "flags").as[JsObject] mustBe Json.obj(
+        "groupMemberDetailsSection"    -> existingMemberFlags,
+        "newGroupMemberDetailsSection" -> Json.arr(Json.obj("tradingNameForGroupMember" -> true, "removeTradingNameForGroupMember" -> false))
+      )
+    }
+
+    "must merge dedicated trading name flags with VAT flags already stored in the array" in {
+      val sourceFlags = Json.obj(
+        "newGroupMemberDetailsSection"   -> Json.arr(Json.obj("vrnScreener" -> true)),
+        "newGroupMemberTradingNameFlags" -> Json.obj("0" -> Json.obj("tradingNameForGroupMember" -> false))
+      )
+      val reloaded = (Json.toJsObject(UserAnswers("id")) + ("flags" -> sourceFlags)).as[UserAnswers]
+
+      reloaded.flags.data mustBe Json.obj(
+        "newGroupMemberDetailsSection" -> Json.arr(Json.obj("vrnScreener" -> true, "tradingNameForGroupMember" -> false))
+      )
     }
 
     "must write and readback the submission response" in {

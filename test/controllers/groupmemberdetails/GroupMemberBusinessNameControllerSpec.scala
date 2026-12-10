@@ -116,7 +116,7 @@ class GroupMemberBusinessNameControllerSpec extends SpecBase with MockitoSugar w
 
       "onSubmit" - {
 
-        "must update UserAnswers and redirect to the next page when valid data is submitted" in {
+        "must save the business name and continue to the trading name screener for the same new member" in {
 
           val mockSessionRepository = mock[SessionRepository]
 
@@ -125,7 +125,6 @@ class GroupMemberBusinessNameControllerSpec extends SpecBase with MockitoSugar w
           val application =
             applicationBuilder(userAnswers = Some(userAnswersOfNewGroupMemberDetails))
               .overrides(
-                bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
                 bind[SessionRepository].toInstance(mockSessionRepository)
               )
               .build()
@@ -154,7 +153,9 @@ class GroupMemberBusinessNameControllerSpec extends SpecBase with MockitoSugar w
 
             status(result) mustBe SEE_OTHER
 
-            redirectLocation(result).value mustBe onwardRoute.url
+            val screener = routes.TradingNameForGroupMemberController.onPageLoad(newMemberIndex1.toString, NormalMode, remove = false)
+            redirectLocation(result).value mustBe screener.url
+            status(route(application, FakeRequest(screener)).value) mustBe OK
 
             verify(mockSessionRepository).set(expectedAnswers)
           }
