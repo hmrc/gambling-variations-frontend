@@ -81,7 +81,13 @@ class ControllingBodyForeignCorpRefController @Inject() (
             updatedAnswersWithSubmitted <- Future.fromTry(updatedAnswers.set(ControllingBodySubmittedPage, true))
             finalAnswers                <- Future.fromTry(updatedAnswersWithSubmitted.set(ControllingBodyChangesPage, isChanged))
             _                           <- sessionRepository.set(finalAnswers)
-          } yield Redirect(navigator.nextPage(ControllingBodyForeignCorpRefPage, mode, finalAnswers))
+          } yield Redirect(
+            navigator.nextPage(ControllingBodyForeignCorpRefPage,
+                               mode,
+                               finalAnswers,
+                               isPageChanged = !request.userAnswers.get(ControllingBodyForeignCorpRefPage).contains(value)
+                              )
+          )
       )
   }
 }

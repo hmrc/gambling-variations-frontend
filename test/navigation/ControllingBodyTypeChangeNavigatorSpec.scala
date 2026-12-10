@@ -20,8 +20,12 @@ import base.SpecBase
 import controllers.controllingbody.routes as controllingBodyRoutes
 import controllers.routes
 import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership, Partnership, Soleproprietor, Unincorporatedbody}
-import models.{BusinessType, CheckMode, NormalMode, UserAnswers}
+import models.{Address, BusinessType, CheckMode, ContactNumber, NormalMode, SoleProprietorName, UserAnswers}
+import pages.Page
 import pages.controllingbody.*
+
+import java.time.LocalDate
+import scala.util.Try
 
 class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
 
@@ -408,6 +412,83 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
 
       navigator.nextPage(ControllingBodyUtrPage, NormalMode, changed) mustBe
         controllingBodyRoutes.ControllingBodyVATScreenerController.onPageLoad()
+    }
+  }
+
+  // Answers in which no detail that CB-CYA asks for is missing, whatever the type of the controlling body
+  private def complete(current: BusinessType, previous: Option[BusinessType], isUkIncorporated: Boolean = true): UserAnswers =
+    (for {
+      answers <- Try(answers(current, previous))
+      answers <- answers.set(ControllingBodyBusinessNamePage, "Name")
+      answers <- answers.set(ControllingBodySoleProprietorPage, SoleProprietorName("Mr", "Tom", None, "Smith"))
+      answers <- answers.set(ControllingBodyDateOfBirthPage, LocalDate.of(1980, 4, 1))
+      answers <- answers.set(ControllingBodyAddNINumberYesNoPage, true)
+      answers <- answers.set(ControllingBodyNinoPage, "QQ123456C")
+      answers <- answers.set(ControllingBodyIsUkIncorporatedPage, isUkIncorporated)
+      answers <- answers.set(ControllingBodyDateOfIncorporationPage, LocalDate.of(2000, 1, 1))
+      answers <- answers.set(ControllingBodyCrnPage, "CR345678")
+      answers <- answers.set(ControllingBodyCountryOfIncorporationPage, "FR")
+      answers <- answers.set(ControllingBodyForeignCorpRefPage, "FCR123")
+      answers <- answers.set(ControllingBodyUtrPage, "1234567890")
+      answers <- answers.set(ControllingBodyAddressPage, Address("1 High Street", None, None, None, Some("AA1 1AA"), None))
+      answers <- answers.set(ControllingBodyContactDetailsPage, ContactNumber(Some("01234567890"), None))
+    } yield answers).success.value
+
+  // The pages of each mini-flow, with the type changed to and from, and whether the body is incorporated in the UK
+  private val miniFlowPages: Seq[(BusinessType, BusinessType, Boolean, Page)] =
+    Seq(ControllingBodySoleProprietorPage, ControllingBodyDateOfBirthPage, ControllingBodyAddNINumberYesNoPage, ControllingBodyNinoPage)
+      .map((Soleproprietor, Corporatebody, true, _)) ++
+      Seq((Soleproprietor, Partnership, true, ControllingBodyUtrPage)) ++
+      Seq(ControllingBodyBusinessNamePage, ControllingBodyDateOfIncorporationPage, ControllingBodyCrnPage)
+        .map((LimitedLiabilityPartnership, Corporatebody, true, _)) ++
+      Seq((LimitedLiabilityPartnership, Partnership, true, ControllingBodyUtrPage)) ++
+      Seq(ControllingBodyBusinessNamePage, ControllingBodyIsUkIncorporatedPage, ControllingBodyDateOfIncorporationPage, ControllingBodyCrnPage)
+        .map((Corporatebody, Soleproprietor, true, _)) ++
+      Seq(ControllingBodyCountryOfIncorporationPage, ControllingBodyForeignCorpRefPage).map((Corporatebody, Soleproprietor, false, _)) ++
+      Seq(ControllingBodyBusinessNamePage, ControllingBodyUtrPage).map((Unincorporatedbody, Partnership, true, _))
+
+  "Navigator, when a page of a mini-flow is continued from without a change" - {
+
+    miniFlowPages.foreach { case (current, previous, isUkIncorporated, page) =>
+      s"$page, changing from $previous to $current" - {
+
+        val completed = complete(current, Some(previous), isUkIncorporated)
+
+        "must route to CB-CYA when no mandatory detail is missing" in {
+          navigator.nextPage(page, NormalMode, completed, isPageChanged = false) mustBe
+            controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+        }
+
+        "must keep the route of the mini-flow when a mandatory detail is missing" in {
+          val incomplete = completed.remove(ControllingBodyAddressPage).success.value
+
+          navigator.nextPage(page, NormalMode, incomplete, isPageChanged = false) mustBe
+            navigator.nextPage(page, NormalMode, incomplete, isPageChanged = true)
+        }
+      }
+    }
+
+    "must keep the route of the mini-flow when the answer was changed" in {
+      val completed = complete(LimitedLiabilityPartnership, Some(Corporatebody))
+
+      navigator.nextPage(ControllingBodyBusinessNamePage, NormalMode, completed, isPageChanged = true) mustBe
+        controllingBodyRoutes.DateOfIncorporationController.onPageLoad()
+    }
+
+    "must keep the normal route of a page outside the mini-flow" in {
+      val completed = complete(Soleproprietor, Some(Corporatebody))
+
+      navigator.nextPage(ControllingBodyUtrPage, NormalMode, completed, isPageChanged = false) mustBe
+        controllingBodyRoutes.ControllingBodyVATScreenerController.onPageLoad()
+    }
+
+    "must keep the normal routes when the type of the controlling body is not changed" in {
+      Seq(None, Some(Soleproprietor)).foreach { previous =>
+        val completed = complete(Soleproprietor, previous)
+
+        navigator.nextPage(ControllingBodySoleProprietorPage, NormalMode, completed, isPageChanged = false) mustBe
+          controllingBodyRoutes.ControllingBodySoleProprietorDobController.onPageLoad()
+      }
     }
   }
 

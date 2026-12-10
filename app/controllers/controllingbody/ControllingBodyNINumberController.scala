@@ -76,7 +76,13 @@ class ControllingBodyNINumberController @Inject() (
             updatedAnswers <- Future.fromTry(updatedAnswers.set(ControllingBodySubmittedPage, true))
             updatedAnswers <- Future.fromTry(updatedAnswers.set(ControllingBodyChangesPage, isChanged))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(ControllingBodyNinoPage, mode, updatedAnswers))
+          } yield Redirect(
+            navigator.nextPage(ControllingBodyNinoPage,
+                               mode,
+                               updatedAnswers,
+                               isPageChanged = !request.userAnswers.get(ControllingBodyNinoPage).contains(value)
+                              )
+          )
       )
   }
 }

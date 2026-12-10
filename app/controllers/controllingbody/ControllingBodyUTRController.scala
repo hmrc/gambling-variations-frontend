@@ -72,7 +72,10 @@ class ControllingBodyUTRController @Inject() (
             updatedAnswersWithSubmitted <- Future.fromTry(updatedAnswers.set(ControllingBodySubmittedPage, true))
             finalAnswers                <- Future.fromTry(updatedAnswersWithSubmitted.set(ControllingBodyChangesPage, isChanged))
             _                           <- sessionRepository.set(finalAnswers)
-          } yield Redirect(navigator.nextPage(ControllingBodyUtrPage, mode, finalAnswers))
+          } yield Redirect(
+            navigator
+              .nextPage(ControllingBodyUtrPage, mode, finalAnswers, isPageChanged = !request.userAnswers.get(ControllingBodyUtrPage).contains(value))
+          )
       )
   }
 }

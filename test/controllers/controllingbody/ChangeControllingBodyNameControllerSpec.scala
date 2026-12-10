@@ -61,7 +61,7 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
     when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.failed(new RuntimeException("Backend unavailable"))
     val navigator = mock[Navigator]
     when(repository.set(any())) thenReturn Future.successful(saved)
-    when(navigator.nextPage(any(), any(), any())) thenReturn onwardRoute
+    when(navigator.nextPage(any(), any(), any(), any())) thenReturn onwardRoute
     val application = applicationBuilder(userAnswers)
       .overrides(bind[SessionRepository].toInstance(repository), bind[Navigator].toInstance(navigator), bind[GamblingConnector].toInstance(connector))
       .build()
@@ -107,7 +107,7 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
             verify(repository).set(captor.capture())
             val savedAnswers = captor.getValue
             savedAnswers mustEqual userAnswers.set(ControllingBodyBusinessNamePage, "Updated Name").success.value
-            verify(navigator).nextPage(ControllingBodyBusinessNamePage, NormalMode, savedAnswers)
+            verify(navigator).nextPage(ControllingBodyBusinessNamePage, NormalMode, savedAnswers, isPageChanged = true)
           }
         }
 
@@ -194,7 +194,7 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
               .set(ControllingBodySoleProprietorPage, SoleProprietorName("Ms", "Jane", middleName, "Jones"))
               .success
               .value
-            verify(navigator).nextPage(ControllingBodySoleProprietorPage, NormalMode, savedAnswers)
+            verify(navigator).nextPage(ControllingBodySoleProprietorPage, NormalMode, savedAnswers, isPageChanged = true)
           }
         }
       }
