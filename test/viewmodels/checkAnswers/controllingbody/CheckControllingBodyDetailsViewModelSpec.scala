@@ -17,7 +17,7 @@
 package viewmodels.checkAnswers.controllingbody
 
 import base.SpecBase
-import controllers.controllingbody.routes
+import controllers.controllingbody.{LoadedControllingBody, routes}
 import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership, Partnership, Soleproprietor, Unincorporatedbody}
 import models.{Address, ContactNumber, SoleProprietorName}
 import org.jsoup.Jsoup
@@ -51,8 +51,6 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
     addVrn              = Some(true),
     vrn                 = Some("123456789"),
     address             = Some(address),
-    addAdditionalInfo   = Some(true),
-    additionalInfo      = Some("4th floor, CMC Building"),
     phoneNumber         = Some("0191 202 2500"),
     mobilePhoneNumber   = Some("07890 123 456"),
     addFaxNumber        = Some(true),
@@ -75,9 +73,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
     dateOfIncorporation = None,
     crn                 = None,
     addVrn              = Some(false),
-    vrn                 = None,
-    addAdditionalInfo   = Some(false),
-    additionalInfo      = None
+    vrn                 = None
   )
 
   private val change: Content = Text(msgs("site.change"))
@@ -126,7 +122,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       }
 
       "must show the address and contact details rows in order" in {
-        keys(corporateBody.addressDetails) mustEqual Seq(key("address"), key("addAddrInfo"), key("addAdditionalInfo"))
+        keys(corporateBody.addressDetails) mustEqual Seq(key("address"))
         keys(corporateBody.contactDetails) mustEqual Seq(
           key("contactNumbers"),
           key("addFaxNumber"),
@@ -153,8 +149,6 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         val addressList = corporateBody.addressDetails
 
         valueHtml(rowFor(addressList, "address")) mustEqual "18 Arundel Mews<br>Worthing<br>BN11 5RG<br>United Kingdom"
-        valueText(rowFor(addressList, "addAddrInfo")) mustEqual msgs("site.yes")
-        valueText(rowFor(addressList, "addAdditionalInfo")) mustEqual "4th floor, CMC Building"
 
         val contact = corporateBody.contactDetails
 
@@ -178,8 +172,6 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         hrefs(rowFor(business, "companyRegNumber")) mustEqual Seq(routes.ControllingBodyCompanyRegistrationNumberController.onPageLoad().url)
         hrefs(rowFor(business, "addVat")) mustEqual Seq(routes.ControllingBodyVATScreenerController.onPageLoad().url)
         hrefs(rowFor(business, "vat")) mustEqual Seq(routes.ControllingBodyVatRegistrationNumberController.onPageLoad().url, "#")
-        hrefs(rowFor(corporateBody.addressDetails, "addAddrInfo")) mustEqual
-          Seq(routes.ControllingBodyAdditionalAddressInformationYesNoController.onPageLoad().url)
         hrefs(rowFor(corporateBody.contactDetails, "addFaxNumber")) mustEqual Seq(routes.ControllingBodyAddFaxNumberYesNoController.onPageLoad().url)
         hrefs(rowFor(corporateBody.contactDetails, "faxNumber")) mustEqual Seq(routes.ControllingBodyFaxNumberController.onPageLoad().url, "#")
         hrefs(rowFor(corporateBody.contactDetails, "addEmailAddress")) mustEqual
@@ -188,9 +180,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
           Seq(routes.ControllingBodyEmailAddressController.onPageLoad().url, "#")
 
         hrefs(rowFor(business, "utr")) mustEqual Seq("#")
-        Seq("address", "addAdditionalInfo").foreach { name =>
-          hrefs(rowFor(corporateBody.addressDetails, name)) mustEqual Seq("#")
-        }
+        hrefs(rowFor(corporateBody.addressDetails, "address")) mustEqual Seq("#")
         hrefs(rowFor(corporateBody.contactDetails, "contactNumbers")) mustEqual Seq("#")
       }
 
@@ -206,6 +196,15 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         hiddenTexts(rowFor(corporateBody.businessDetails, "isIncorporated")) mustEqual Seq(key("isIncorporated.hidden"))
         hiddenTexts(rowFor(corporateBody.contactDetails, "emailAddress")) mustEqual
           Seq(key("emailAddress.hidden"), key("emailAddress.hidden"))
+      }
+
+      "must not end any visually hidden text with a question mark" in {
+        (allRows(corporateBody) ++ allRows(soleProprietor)).flatMap(hiddenTexts).foreach { hidden =>
+          hidden must not endWith "?"
+        }
+        hiddenTexts(rowFor(corporateBody.businessDetails, "addTradingName")) mustEqual Seq("add trading name")
+        hiddenTexts(rowFor(soleProprietor.businessDetails, "addNino")) mustEqual Seq("add National Insurance number")
+        hiddenTexts(rowFor(corporateBody.businessDetails, "isIncorporated")) mustEqual Seq("is this business incorporated in the UK")
       }
 
       "must only offer to remove the trading name, VAT number, fax number and email address" in {
@@ -256,7 +255,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         hrefs(rowFor(business, "soleProprietorDOB")) mustEqual Seq(routes.ControllingBodySoleProprietorDobController.onPageLoad().url)
         hrefs(rowFor(business, "addNino")) mustEqual Seq(routes.ControllingBodyAddNINumberYesNoController.onPageLoad().url)
         hrefs(rowFor(business, "nino")) mustEqual Seq("#")
-        keys(soleProprietor.addressDetails) mustEqual Seq(key("address"), key("addAddrInfo"))
+        keys(soleProprietor.addressDetails) mustEqual Seq(key("address"))
         soleProprietor.isMissingMandatoryDetails mustBe false
       }
     }
@@ -358,18 +357,16 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
 
       "must be hidden until answered, while the details are shown with not provided in place of missing data" in {
         val viewModel = corporateBody.copy(
-          addTradingName    = None,
-          addVrn            = None,
-          vrn               = None,
-          addAdditionalInfo = None,
-          addFaxNumber      = None,
-          addEmailAddress   = None,
-          emailAddress      = None
+          addTradingName  = None,
+          addVrn          = None,
+          vrn             = None,
+          addFaxNumber    = None,
+          addEmailAddress = None,
+          emailAddress    = None
         )
 
         keys(viewModel.businessDetails) must contain allOf (key("tradingName"), key("vat"))
         keys(viewModel.businessDetails) must contain noneOf (key("addTradingName"), key("addVat"))
-        keys(viewModel.addressDetails) mustEqual Seq(key("address"), key("addAdditionalInfo"))
         keys(viewModel.contactDetails) mustEqual Seq(key("contactNumbers"), key("faxNumber"), key("emailAddress"))
         valueText(rowFor(viewModel.businessDetails, "tradingName")) mustEqual "Controlling Traders"
         valueText(rowFor(viewModel.businessDetails, "vat")) mustEqual msgs("site.notProvided")
@@ -387,26 +384,23 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
 
       "must hide the detail when answered no" in {
         val viewModel = corporateBody.copy(
-          addTradingName    = Some(false),
-          addVrn            = Some(false),
-          addAdditionalInfo = Some(false),
-          addFaxNumber      = Some(false),
-          addEmailAddress   = Some(false)
+          addTradingName  = Some(false),
+          addVrn          = Some(false),
+          addFaxNumber    = Some(false),
+          addEmailAddress = Some(false)
         )
 
         keys(viewModel.businessDetails) must contain allOf (key("addTradingName"), key("addVat"))
         keys(viewModel.businessDetails) must contain noneOf (key("tradingName"), key("vat"))
-        keys(viewModel.addressDetails) mustEqual Seq(key("address"), key("addAddrInfo"))
         keys(viewModel.contactDetails) mustEqual Seq(key("contactNumbers"), key("addFaxNumber"), key("addEmailAddress"))
         valueText(rowFor(viewModel.businessDetails, "addTradingName")) mustEqual msgs("site.no")
       }
 
       "must show the detail as not provided when answered yes without data" in {
-        val viewModel = corporateBody.copy(tradingName = None, vrn = None, additionalInfo = None, faxNumber = None, emailAddress = None)
+        val viewModel = corporateBody.copy(tradingName = None, vrn = None, faxNumber = None, emailAddress = None)
 
         valueText(rowFor(viewModel.businessDetails, "tradingName")) mustEqual msgs("site.notProvided")
         valueText(rowFor(viewModel.businessDetails, "vat")) mustEqual msgs("site.notProvided")
-        valueText(rowFor(viewModel.addressDetails, "addAdditionalInfo")) mustEqual msgs("site.notProvided")
         valueText(rowFor(viewModel.contactDetails, "faxNumber")) mustEqual msgs("site.notProvided")
         valueText(rowFor(viewModel.contactDetails, "emailAddress")) mustEqual msgs("site.notProvided")
         viewModel.isMissingMandatoryDetails mustBe false
@@ -509,7 +503,11 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
 
     "when there is a business partner number" - {
 
-      val withBpn = corporateBody.copy(hasBusinessPartnerNumber = true)
+      val withBpn =
+        corporateBody.copy(
+          hasBusinessPartnerNumber = true,
+          lockedPages              = Set(ControllingBodyIsUkIncorporatedPage, ControllingBodyDateOfIncorporationPage, ControllingBodyCrnPage)
+        )
 
       "must show the incorporation details of a corporate body without any actions" in {
         Seq("isIncorporated", "dateOfInc", "companyRegNumber").foreach { name =>
@@ -524,7 +522,8 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       }
 
       "must show the date of birth and National Insurance number of a sole proprietor without any actions" in {
-        val locked = soleProprietor.copy(hasBusinessPartnerNumber = true)
+        val locked =
+          soleProprietor.copy(hasBusinessPartnerNumber = true, lockedPages = Set(ControllingBodyDateOfBirthPage, ControllingBodyNinoPage))
 
         Seq("soleProprietorDOB", "nino").foreach { name =>
           rowFor(locked.businessDetails, name).actions mustBe None
@@ -532,15 +531,25 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       }
 
       "must show the VAT number of a partnership without any actions" in {
-        rowFor(corporateBody.copy(businessType = Some(Partnership), hasBusinessPartnerNumber = true).businessDetails, "vat").actions mustBe None
+        val locked =
+          corporateBody.copy(businessType = Some(Partnership), hasBusinessPartnerNumber = true, lockedPages = Set(ControllingBodyVrnPage))
+
+        rowFor(locked.businessDetails, "vat").actions mustBe None
       }
 
       "must still let a business that is not a partnership change and remove its VAT number" in {
         actionTexts(rowFor(withBpn.businessDetails, "vat")) mustEqual Seq(change, remove)
       }
 
+      "must let a detail that is not locked be changed" in {
+        val addedInSession = soleProprietor.copy(hasBusinessPartnerNumber = true, lockedPages = Set(ControllingBodyDateOfBirthPage))
+
+        rowFor(addedInSession.businessDetails, "soleProprietorDOB").actions mustBe None
+        actionTexts(rowFor(addedInSession.businessDetails, "nino")) mustEqual Seq(change)
+      }
+
       "must still let the other details be changed, and the removable ones be removed" in {
-        Seq("typeOfBusiness", "corporateBodyName", "addTradingName", "utr", "addVat").foreach { name =>
+        Seq("corporateBodyName", "addTradingName", "utr", "addVat").foreach { name =>
           actionTexts(rowFor(withBpn.businessDetails, name)) mustEqual Seq(change)
         }
         actionTexts(rowFor(withBpn.businessDetails, "tradingName")) mustEqual Seq(change, remove)
@@ -605,6 +614,13 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         )
       }
 
+      "must not be shown for an existing controlling body" in {
+        val viewModel = corporateBody.copy(hasBusinessPartnerNumber = true)
+
+        keys(viewModel.businessDetails) must not contain key("typeOfBusiness")
+        keys(viewModel.businessDetails).head mustEqual key("corporateBodyName")
+      }
+
       "must still count towards the missing mandatory details once hidden" in {
         val viewModel = corporateBody.copy(businessType = None, hasContinued = true)
 
@@ -635,11 +651,9 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
           answers <- answers.set(ControllingBodyVATScreenerPage, true)
           answers <- answers.set(ControllingBodyVrnPage, "123456789")
           answers <- answers.set(ControllingBodyAddressPage, address)
-          answers <- answers.set(ControllingBodyAdditionalInfoPage, "4th floor, CMC Building")
           answers <- answers.set(ControllingBodyContactDetailsPage, ContactNumber(Some("0191 202 2500"), Some("07890 123 456")))
           answers <- answers.set(ControllingBodyFaxNumberPage, "020 7844 4444")
           answers <- answers.set(ControllingBodyEmailPage, "abc.def@gmail.com")
-          answers <- answers.set(ControllingBodyAdditionalAddressInformationYesNoPage, true)
           answers <- answers.set(ControllingBodyAddFaxNumberYesNoPage, false)
           answers <- answers.set(ControllingBodyAddEmailAddressYesNoPage, true)
         } yield answers).success.value
@@ -648,7 +662,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
           soleProprietorName     = Some(SoleProprietorName("Mr", "Allan", None, "Warren")),
           dateOfBirth            = Some(LocalDate.of(1980, 4, 1)),
           addNino                = Some(true),
-          nino                   = Some("QQ123456C"),
+          nino                   = Some("QQ 12 34 56 C"),
           isUkIncorporated       = Some(false),
           countryOfIncorporation = Some("Spain"),
           foreignCorporateRef    = Some("ES123"),
@@ -672,6 +686,31 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         viewModel.tradingName mustBe None
         viewModel.address mustBe None
         viewModel.phoneNumber mustBe None
+      }
+
+      "must show the National Insurance number in the standard format" in {
+        def ninoFrom(stored: String): Option[String] =
+          CheckControllingBodyDetailsViewModel.from(emptyUserAnswers.set(ControllingBodyNinoPage, stored).success.value).nino
+
+        ninoFrom("QQ123456C") mustBe Some("QQ 12 34 56 C")
+        ninoFrom("qq 12 34 56 c") mustBe Some("QQ 12 34 56 C")
+        ninoFrom("QQ123456 ") mustBe Some("QQ 12 34 56")
+        ninoFrom("NOT A NINO") mustBe Some("NOT A NINO")
+      }
+
+      "must lock the details of an existing controlling body that the backend returned, but not those added in this session" in {
+        val answers = (for {
+          answers <- LoadedControllingBody(userAnswersId).setOriginal(ControllingBodyBusinessPartnerNumberPage, "0123456789")
+          answers <- answers.setOriginal(ControllingBodyBusinessTypePage, Soleproprietor)
+          answers <- answers.setOriginal(ControllingBodyDateOfBirthPage, LocalDate.of(1980, 4, 1))
+          answers <- answers.set(ControllingBodyNinoPage, "QQ123456C")
+        } yield answers).success.value
+
+        val viewModel = CheckControllingBodyDetailsViewModel.from(answers)
+
+        viewModel.lockedPages mustEqual Set(ControllingBodyDateOfBirthPage)
+        rowFor(viewModel.businessDetails, "soleProprietorDOB").actions mustBe None
+        actionTexts(rowFor(viewModel.businessDetails, "nino")) mustEqual Seq(change)
       }
 
       "must treat a business partner number as present when it holds a value" in {

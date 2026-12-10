@@ -288,11 +288,11 @@ partnerDetailsRemoveVRNYesNo.checkYourAnswersLabel = cy: Are you sure you want t
 partnerDetailsRemoveVRNYesNo.error.required = cy: Select yes if you want to remove this partner’ VAT registration number
 partnerDetailsRemoveVRNYesNo.change.hidden = cy: Are you sure you want to remove this partner’ VAT registration number?
 
-partnerDetailsBusinessType.title = cy: What type of business is the partner?
-partnerDetailsBusinessType.heading = cy: What type of business is the partner?
-partnerDetailsBusinessType.checkYourAnswersLabel = cy: What type of business is the partner?
-partnerDetailsBusinessType.error.required = cy: Select the type of business for the partner
-partnerDetailsBusinessType.change.hidden = cy: What type of business is the partner?
+partnerDetailsBusinessType.title = Pa fath o fusnes yw’r partner?
+partnerDetailsBusinessType.heading = Pa fath o fusnes yw’r partner?
+partnerDetailsBusinessType.checkYourAnswersLabel = Pa fath o fusnes yw’r partner?
+partnerDetailsBusinessType.error.required = Dewiswch y math o fusnes ar gyfer y partner
+partnerDetailsBusinessType.change.hidden = Pa fath o fusnes yw’r partner?
 
 # Licences & Premises
 licenceNumber.title = cy: What is the Gambling Commission operating or personal licence number?
@@ -463,14 +463,6 @@ controllingBodyChangeScreener.provideNew = cy: Provide a new controlling body
 controllingBodyChangeScreener.keepSame = cy: Keep controlling body the same
 controllingBodyChangeScreener.error.required = cy: Select what you want to do with your controlling body
 
-partnerDetailsAddCountryOfIncorporation.title = cy: Which country is the partner’s business incorporated in?
-partnerDetailsAddCountryOfIncorporation.heading = cy: Which country is the partner’s business incorporated in?
-partnerDetailsAddCountryOfIncorporation.checkYourAnswersLabel = cy: Which country is the partner’s business incorporated in?
-partnerDetailsAddCountryOfIncorporation.error.required = cy: Enter the country the partner’s business is incorporated in
-partnerDetailsAddCountryOfIncorporation.error.invalid = cy: The country must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
-partnerDetailsAddCountryOfIncorporation.error.length = cy: The country must be 100 characters or less
-partnerDetailsAddCountryOfIncorporation.change.hidden = cy: Which country is the partner’s business incorporated in?
-
 controllingBodyAddTradingNameYesNo.title = cy: Do you want to add a trading name for the controlling body?
 controllingBodyAddTradingNameYesNo.heading = cy: Do you want to add a trading name for the controlling body?
 controllingBodyAddTradingNameYesNo.error.required = cy: Select yes if you want to add a trading name for the controlling body
@@ -509,16 +501,16 @@ checkControllingBodyDetails.soleProprietorDOB = cy: Sole proprietor’s date of 
 checkControllingBodyDetails.soleProprietorDOB.add = cy: Add sole proprietor’s date of birth
 checkControllingBodyDetails.soleProprietorDOB.hidden = cy: sole proprietor’s date of birth
 checkControllingBodyDetails.addTradingName = cy: Add trading name?
-checkControllingBodyDetails.addTradingName.hidden = cy: add trading name?
+checkControllingBodyDetails.addTradingName.hidden = cy: add trading name
 checkControllingBodyDetails.tradingName = cy: Trading name
 checkControllingBodyDetails.tradingName.hidden = cy: trading name
 checkControllingBodyDetails.addNino = cy: Add National Insurance number?
-checkControllingBodyDetails.addNino.hidden = cy: add National Insurance number?
+checkControllingBodyDetails.addNino.hidden = cy: add National Insurance number
 checkControllingBodyDetails.nino = cy: National Insurance number
 checkControllingBodyDetails.nino.hidden = cy: National Insurance number
 checkControllingBodyDetails.isIncorporated = cy: Is this business incorporated in the UK?
 checkControllingBodyDetails.isIncorporated.add = cy: Add is the business incorporated in the UK
-checkControllingBodyDetails.isIncorporated.hidden = cy: is this business incorporated in the UK?
+checkControllingBodyDetails.isIncorporated.hidden = cy: is this business incorporated in the UK
 checkControllingBodyDetails.countryOfIncorporation = cy: Country of incorporation
 checkControllingBodyDetails.countryOfIncorporation.add = cy: Add country of incorporation
 checkControllingBodyDetails.countryOfIncorporation.hidden = cy: country of incorporation
@@ -542,10 +534,6 @@ checkControllingBodyDetails.h2.address = cy: Address
 checkControllingBodyDetails.address = cy: Address
 checkControllingBodyDetails.address.add = cy: Add address
 checkControllingBodyDetails.address.hidden = cy: address
-checkControllingBodyDetails.addAddrInfo = cy: Add additional information for address?
-checkControllingBodyDetails.addAddrInfo.hidden = cy: add additional information for address
-checkControllingBodyDetails.addAdditionalInfo = cy: Additional information
-checkControllingBodyDetails.addAdditionalInfo.hidden = cy: additional information
 checkControllingBodyDetails.h2.contactDetails = cy: Contact details
 checkControllingBodyDetails.contactNumbers = cy: Contact numbers
 checkControllingBodyDetails.contactNumbers.add = cy: Add contact numbers
@@ -677,3 +665,138 @@ groupMemberBusinessName.error.required = cy: Enter the group member’s business
 groupMemberBusinessName.error.length = cy: The group member’s business name must be 160 characters or less
 groupMemberBusinessName.error.invalid = cy: The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = cy: What is the group member’s business name?
+
+groupMemberCrn.title = cy: Tell us the group member’s company registration number
+groupMemberCrn.heading = cy: Tell us the group member’s company registration number
+groupMemberCrn.p1 = cy: You can find this by
+groupMemberCrn.link = cy: searching for the company on the Companies House register (opens in new tab)
+groupMemberCrn.label = cy: What is the company registration number?
+groupMemberCrn.hint = cy: It can be up to 8 numbers, or start with 2 letters followed by up to 6 letters or numbers, for example AC123456, IPCFGEDT or 000123
+groupMemberCrn.error.required = cy: Enter the group member’s company registration number
+groupMemberCrn.error.invalid.characters = cy: The group member’s company registration number must only include letters a to z and numbers 0 to 9
+groupMemberCrn.error.invalid.format = cy: The group member’s company registration number must be in the correct format
+groupMemberDateOfJoining.title = cy: When is the group member’s date of joining?
+groupMemberDateOfJoining.heading = cy: When is the group member’s date of joining?
+groupMemberDateOfJoining.hint = cy: The date of joining must be before {0}
+groupMemberDateOfJoining.error.required.all = cy: Enter a date of joining for the group member
+groupMemberDateOfJoining.error.required.two = cy: Date of joining must include a {0} and a {1}
+groupMemberDateOfJoining.error.required = cy: Date of joining must include a {0}
+groupMemberDateOfJoining.error.invalid = cy: Date of joining must be a real date
+groupMemberDateOfJoining.error.afterLatestDate = cy: Date of joining must be before {0}
+groupMemberVatScreener.title = cy: Do you want to add a VAT registration number for the group member?
+groupMemberVatScreener.heading = cy: Do you want to add a VAT registration number for the group member?
+groupMemberVatScreener.error.required = cy: Select yes to add a VAT registration number for the group member
+groupMemberVatRegNumber.title = cy: What is the group member’s VAT registration number?
+groupMemberVatRegNumber.heading = cy: What is the group member’s VAT registration number?
+groupMemberVatRegNumber.paragraph = cy: You can find it on their VAT registration certificate.
+groupMemberVatRegNumber.hint = cy: It must be 9 digits long, for example 123456789
+groupMemberVatRegNumber.error.required = cy: Enter the group member’s VAT registration number
+groupMemberVatRegNumber.error.invalid.characters = cy: The VAT registration number must only include numbers 0 to 9
+groupMemberVatRegNumber.error.length = cy: The VAT registration number must be 9 characters
+groupMemberVatRegNumber.error.invalid = cy: Enter a real VAT registration number
+changeBusinessName.title.corporatebody = Beth yw enw''r corff corfforaethol?
+changeBusinessName.error.required.corporatebody = Nodwch enw''r corff corfforaethol
+changeBusinessName.error.invalid.corporatebody = Mae''n rhaid i enw''r corff corfforaethol gynnwys y llythrennau a i z, y rhifau 0 i 9, bylchau, cysylltnodau a chollnodau yn unig
+changeBusinessName.error.length.corporatebody = Mae''n rhaid i enw''r corff corfforaethol fod yn 160 o gymeriadau neu lai
+
+changeBusinessName.title.soleproprietor = Beth yw enw''r berchnogaeth unigol?
+soleProprietorName.title.label = Teitl
+soleProprietorName.firstName.label = Enw cyntaf
+soleProprietorName.middleName.label = Enwau canol (dewisol)
+soleProprietorName.lastName.label = Enw olaf
+
+soleProprietorName.error.title.required = Nodwch deitl y berchnogaeth unigol
+soleProprietorName.error.title.invalid = Mae''n rhaid i deitl y berchnogaeth unigol gynnwys y llythrennau a i z, collnodau, cysylltnodau neu fylchau yn unig
+soleProprietorName.error.title.length = Mae''n rhaid i deitl y berchnogaeth unigol fod yn 20 o gymeriadau neu lai
+soleProprietorName.error.firstName.required = Nodwch enw cyntaf y berchnogaeth unigol
+soleProprietorName.error.firstName.invalid = Rhaid i enw cyntaf y berchnogaeth unigol gynnwys dim ond y llythrennau a i z, rhifau 0 i 9, bylchau, cysylltnodau a chollnodau
+soleProprietorName.error.firstName.length = Rhaid i enw cyntaf y berchnogaeth unigol fod yn 100 o gymeriadau neu lai
+soleProprietorName.error.middleName.invalid = Rhaid i enwau canol y berchnogaeth unigol gynnwys dim ond y llythrennau a i z, rhifau 0 i 9, bylchau, cysylltnodau a chollnodau
+soleProprietorName.error.middleName.length = Mae''n rhaid i enwau canol y berchnogaeth unigol fod yn 100 o gymeriadau neu lai
+soleProprietorName.error.lastName.required = Nodwch enw olaf y berchnogaeth unigol
+soleProprietorName.error.lastName.invalid = Rhaid i enw olaf y berchnogaeth unigol gynnwys dim ond y llythrennau a i z, rhifau 0 i 9, bylchau, cysylltnodau a chollnodau
+soleProprietorName.error.lastName.length = Rhaid i enw olaf y berchnogaeth unigol fod yn 100 o gymeriadau neu lai
+
+changeBusinessName.title.llp = Beth yw enw''r bartneriaeth atebolrwydd cyfyngedig?
+changeBusinessName.heading.llp = Beth yw enw''r bartneriaeth atebolrwydd cyfyngedig?
+changeBusinessName.error.required.llp = Nodwch enw''r bartneriaeth atebolrwydd cyfyngedig
+changeBusinessName.error.invalid.llp = Mae''n rhaid i enw''r bartneriaeth atebolrwydd cyfyngedig gynnwys y llythrennau a i z, y rhifau 0 i 9, ampersandau (&), collnodau, cromfachau, comas, ebychnodau, cysylltnodau, blaenslaesau a bylchau yn unig
+changeBusinessName.error.length.llp = Mae''n rhaid i enw''r bartneriaeth atebolrwydd cyfyngedig fod yn 160 o gymeriadau neu lai
+
+changeBusinessName.title.unincorporatedbody = Beth yw enw''r corff anghorfforedig?
+changeBusinessName.error.required.unincorporatedbody = Nodwch enw''r corff anghorfforedig
+changeBusinessName.error.invalid.unincorporatedbody = Mae''n rhaid i enw''r corff anghorfforedig gynnwys y llythrennau a i z, y rhifau 0 i 9, bylchau, cysylltnodau a chollnodau yn unig
+changeBusinessName.error.length.unincorporatedbody = Mae''n rhaid i enw''r corff anghorfforedig fod yn 160 o gymeriadau neu lai
+
+changeBusinessName.title.partnership = Beth yw enw''r bartneriaeth?
+changeBusinessName.error.required.partnership = Nodwch enw''r bartneriaeth
+changeBusinessName.error.invalid.partnership = Mae''n rhaid i enw''r bartneriaeth gynnwys y llythrennau a i z, y rhifau 0 i 9, ampersandau (&), collnodau, cromfachau, comas, ebychnodau, cysylltnodau, blaenslaesau a bylchau yn unig
+changeBusinessName.error.length.partnership = Mae''n rhaid i enw''r bartneriaeth fod yn 34 o gymeriadau neu lai
+
+partnerContactDetails.title = Pa rifau cyswllt y dylem eu defnyddio ar gyfer y partner?
+partnerContactDetails.heading = Pa rifau cyswllt y dylem eu defnyddio ar gyfer y partner?
+partnerContactDetails.paragraph = Mae’n rhaid i chi roi o leiaf un rhif cyswllt.
+partnerContactDetails.phoneNumber = Rhif ffôn
+partnerContactDetails.mobilePhoneNumber = Rhif ffôn symudol
+partnerContactDetails.error.phoneNumber.missing = Nodwch y rhif ffôn ar gyfer y partner
+partnerContactDetails.error.phoneNumber.invalid = Mae’n rhaid i’r rhif ffôn gynnwys rhifau 0 i 9 a bylchau yn unig
+partnerContactDetails.error.phoneNumber.length = Mae’n rhaid i’r rhif ffôn gynnwys rhifau 0 i 9 a bylchau yn unig
+partnerContactDetails.error.mobileNumber.invalid = Mae’n rhaid i’r rhif ffôn symudol gynnwys rhifau 0 i 9 a bylchau yn unig
+partnerContactDetails.error.mobileNumber.length = Mae’n rhaid i'r rhif ffôn symudol fod yn 20 o gymeriadau neu lai
+
+partnerDetailsAddCountryOfIncorporation.title = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
+partnerDetailsAddCountryOfIncorporation.heading = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
+partnerDetailsAddCountryOfIncorporation.checkYourAnswersLabel = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
+partnerDetailsAddCountryOfIncorporation.change.hidden = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
+partnerDetailsAddCountryOfIncorporation.error.required = Nodwch y wlad mae busnes y partner wedi’i ymgorffori
+partnerDetailsAddCountryOfIncorporation.error.invalid = Mae’n rhaid i’r wlad gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau a bylchau yn unig
+partnerDetailsAddCountryOfIncorporation.error.length = Mae’n rhaid i’r wlad fod yn 100 o gymeriadau neu lai
+
+partnerDateOfJoining.error.invalid = Mae’n rhaid i’r dyddiad ymuno fod yn ddyddiad go iawn
+
+partnerDateOfJoining.title = Beth yw dyddiad ymuno’r partner?
+partnerDateOfJoining.heading = Beth yw dyddiad ymuno’r partner?
+partnerDateOfJoining.checkYourAnswersLabel = Beth yw dyddiad ymuno’r partner?
+partnerDateOfJoining.hint = Mae’n rhaid i’r dyddiad ymuno fod cyn 28 10 2026
+partnerDateOfJoining.error.required.all = Nodwch dyddiad ymuno ar gyfer y partner
+partnerDateOfJoining.error.required = Mae’n rhaid i’r dyddiad ymuno gynnwys {0}
+partnerDateOfJoining.error.required.two = Mae’n rhaid i’r dyddiad ymuno gynnwys {0} a {1}
+partnerDateOfJoining.hint = Mae’n rhaid i’r dyddiad ymuno fod cyn {0}
+
+partnerDateOfIncorporation.title = Pryd oedd dyddiad ymgorffori’r partner?
+partnerDateOfIncorporation.heading = Pryd oedd dyddiad ymgorffori’r partner?
+partnerDateOfIncorporation.checkYourAnswersLabel = Pryd oedd dyddiad ymgorffori’r partner?
+partnerDateOfIncorporation.change.hidden = Pryd oedd dyddiad ymgorffori’r partner?
+partnerDateOfIncorporation.hint = Er enghraifft, 27 3 2007
+partnerDateOfIncorporation.error.required.all = Nodwch dyddiad ymgorffori ar gyfer y partner
+partnerDateOfIncorporation.error.required = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0}
+partnerDateOfIncorporation.error.required.two = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0} a {1}
+partnerDateOfIncorporation.error.invalid = Mae’n rhaid i’r dyddiad ymgorffori fod yn ddyddiad go iawn
+
+businessType.corporatebody = Corff corfforaethol
+businessType.llp = Partneriaeth atebolrwydd cyfyngedig
+businessType.partnership = Partneriaeth
+businessType.soleproprietor = Unig berchennog
+businessType.unincorporatedbody = Corff anghorfforedig
+
+
+partnerDetailsCompanyRegistrationNumber.title = Rhoi gwybod i ni am rif cofrestru cwmni’r partner
+partnerDetailsCompanyRegistrationNumber.heading = Rhoi gwybod i ni am rif cofrestru cwmni’r partner
+partnerDetailsCompanyRegistrationNumber.paragraph = Beth yw rhif cofrestru’r cwmni?
+partnerDetailsCompanyRegistrationNumber.hint = Gall gynnwys hyd at 8 rhif, neu gall ddechrau â 2 lythyren ac yna hyd at 6 llythyren neu rif, er enghraifft AC123456, IPCFGEDT neu 000123
+partnerDetailsCompanyRegistrationNumber.error.required = Nodwch rif cofrestru cwmni’r partner
+partnerDetailsCompanyRegistrationNumber.error.invalid.characters = Mae’n rhaid i rif cofrestru cwmni’r parner gynnwys y llythrennau a i z a’r rhifau 0 i 9 yn unig
+partnerDetailsCompanyRegistrationNumber.error.invalid.format = Mae’n rhaid i rif cofrestru cwmni’r partner fod yn y fformat cywir
+partnerDetailsCompanyRegistrationNumber.p1 = Gallwch ddod o hyd i hyn drwy
+partnerDetailsCompanyRegistrationNumber.link = chwilio am y cwmni ar gofrestr Tŷ’r Cwmnïau (yn agor tab newydd)
+
+groupMemberUtr.title = cy: Tell us the group member’s Unique Taxpayer Reference
+groupMemberUtr.heading = cy: Tell us the group member’s Unique Taxpayer Reference (UTR)
+groupMemberUtr.paragraph = cy: You can find this in your Business Tax Account, the HMRC app or on tax returns and other documents from HMRC. It might be called ‘reference’, ‘UTR’ or ‘official use’.
+groupMemberUtr.linkText = cy: Get more help to find your UTR (opens in new tab).
+groupMemberUtr.label = cy: What is the Unique Taxpayer Reference?
+groupMemberUtr.hint = cy: It must be 10 digits long, for example 1234567890
+groupMemberUtr.error.required = cy: Enter the group member’s Unique Taxpayer Reference (UTR)
+groupMemberUtr.error.invalid.characters = cy: The group member’s Unique Taxpayer Reference must only include numbers 0 to 9
+groupMemberUtr.error.length = cy: The group member’s Unique Taxpayer Reference (UTR) must be 10 digits long
+groupMemberUtr.error.invalid = cy: Enter a real Unique Taxpayer Reference (UTR)
