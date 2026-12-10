@@ -18,8 +18,9 @@ package services
 
 import models.{Section, UserAnswers}
 import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressIsleMOrChannelFlagPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage}
-import pages.contactdetails.BusinessContactDetailsSection
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
+import pages.contactdetails.BusinessContactDetailsSection
+import pages.licencespremises.LicencesPremisesSection
 import queries.Gettable
 
 /** Determines which sections the user has changed, and needs to be submitted to the backend, by comparing user answers with what was loaded.
@@ -43,6 +44,8 @@ object VariationChanges {
   )
 
   def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
+
+  def licencesPremises(answers: UserAnswers): Boolean = whole(answers, LicencesPremisesSection)
 
   // Anything in the section differs from what was loaded: a removed value counts, a value changed back does not.
   // Flags are not answers, so they never count.

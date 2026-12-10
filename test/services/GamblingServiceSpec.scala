@@ -19,6 +19,7 @@ package services
 import base.LoadedSectionDetails
 import connectors.GamblingConnector
 import models.BusinessType.{Corporatebody, Soleproprietor}
+import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import models.submissions.*
 import models.{Address, ContactNumber, SoleProprietorName, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
@@ -32,6 +33,7 @@ import org.scalatestplus.mockito.MockitoSugar.mock
 import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage, BusinessUKAddrScreenerPage}
 import pages.businessname.*
 import pages.contactdetails.{BusinessContactDetailsSection, BusinessContactNumberPage, BusinessEmailAddressPage, BusinessFaxNumberPage}
+import pages.licencespremises.{LicenceBingoPage, LicenceClubGamingPage, LicencesPremisesPage, LicencesPremisesSection, PremisesPage}
 import play.api.libs.json.{JsObject, Json}
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 
@@ -86,6 +88,28 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
   private def loadedContactDetails(section: JsObject = originalContactDetails): UserAnswers =
     LoadedSectionDetails(mgdRegNum, Json.obj("businessContactDetailsSection" -> section), BusinessContactDetailsSection)
+
+  private val loadedPremises = Address("1 Main Street", Some("Newcastle"), None, None, Some("NE1 1AA"), None)
+
+  private val loadedLicences: UserAnswers =
+    LoadedSectionDetails(
+      mgdRegNum,
+      Json.obj(
+        "licencesPremisesSection" -> Json.obj(
+          "haveGamblingLicenceNo" -> false,
+          "clubGaming"            -> true,
+          "bingo"                 -> false,
+          "premisesDetails"       -> Json.obj("premises" -> Json.arr(loadedPremises))
+        )
+      ),
+      LicencesPremisesSection
+    )
+
+  private val loadedLicencesAnswers = SubmittedLicences(
+    haveGamblingLicenceNo = Some(false),
+    clubGaming            = Some(true),
+    bingo                 = Some(false)
+  )
 
   private def submittedRequest(variations: SubmitVariationsRequest): Unit =
     verify(mockConnector)
@@ -334,6 +358,63 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       "must submit nothing when the section cannot be read" in {
 
         val answers = loadedContactDetails(Json.obj("businessFaxNumber" -> 2)).set(BusinessEmailAddressPage, "test@hmrc.gov.uk").success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+    }
+
+    "licences and premises" - {
+      "must submit the licences and the premises when only a licence has changed" in {
+        val answers = loadedLicences.set(LicenceBingoPage, true).success.value
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+
+        submittedRequest(
+          SubmitVariationsRequest(licencesPremises =
+            Some(
+              SubmittedLicencesPremises(loadedLicencesAnswers.copy(bingo = Some(true)), Seq(SubmittedPremises(mgdRegNum, loadedPremises)), "online")
+            )
+          )
+        )
+      }
+
+      "must submit an added premises with licences" in {
+        val added = Address("2 main street", Some("Newcastle"), None, None, Some("NE1 1AA"), None)
+        val answers = loadedLicences.set(PremisesPage, Premises(Seq(loadedPremises, added))).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(
+          SubmitVariationsRequest(licencesPremises =
+            Some(
+              SubmittedLicencesPremises(loadedLicencesAnswers,
+                                        Seq(SubmittedPremises(mgdRegNum, loadedPremises), SubmittedPremises(mgdRegNum, added)),
+                                        "online"
+                                       )
+            )
+          )
+        )
+      }
+
+      "must submit, by post, with no premises, when they were all removed" in {
+        val answers =
+          loadedLicences.remove(PremisesPage).success.value.set(LicencesPremisesPage, LicencesAndPremisesRadioOptions.ByPost).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(SubmitVariationsRequest(licencesPremises = Some(SubmittedLicencesPremises(loadedLicencesAnswers, Nil, "byPost"))))
+      }
+
+      "must not submit when only the online/by post field is chosen" in {
+        val answers = loadedLicences.set(LicencesPremisesPage, LicencesAndPremisesRadioOptions.Online).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+
+      "must submit nothing when the section cannot be read" in {
+        val answers = LoadedSectionDetails(mgdRegNum, Json.obj("licencesPremisesSection" -> Json.obj("bingo" -> "yes")), LicencesPremisesSection)
+          .set(LicenceClubGamingPage, true)
+          .success
+          .value
 
         service.submitVariations(mgdRegNum, answers).futureValue mustBe None
         nothingSubmitted()
