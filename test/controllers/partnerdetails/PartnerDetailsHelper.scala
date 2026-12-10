@@ -218,7 +218,6 @@ trait PartnerDetailsHelper {
     soleProprietorDob: Option[String] = None,
     soleProprietorDetails: JsObject = JsObject.empty
   ): JsObject = Json.obj(
-    "partnersSection" -> Json.obj(),
     "newPartnersSection" -> Json.arr(
       Json.obj(
         "partnerDetailsMgdRegNumber"  -> mgdRegNumber,
@@ -280,7 +279,6 @@ trait PartnerDetailsHelper {
     businessType: Int,
     isIncorporatedInTheUK: Boolean = true
   ): JsObject = Json.obj(
-    "partnersSection" -> Json.obj(),
     "newPartnersSection" -> Json.arr(
       Json.obj(
         "partnerDetailsMgdRegNumber"             -> mgdRegNumber,

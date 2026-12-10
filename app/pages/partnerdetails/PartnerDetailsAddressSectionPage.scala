@@ -16,22 +16,22 @@
 
 package pages.partnerdetails
 
-import models.NewCorrespondenceDetails
+import models.Address
 import pages.{BusinessNumberOrIndex, QuestionPage}
 import play.api.libs.json.JsPath
 
-case class PartnerDetailsNewCorrespondenceDetailsSectionPage(businessNumberOrIndex: BusinessNumberOrIndex)
-    extends QuestionPage[NewCorrespondenceDetails] {
+case class PartnerDetailsAddressSectionPage(businessNumberOrIndex: BusinessNumberOrIndex) extends QuestionPage[Address] {
 
   override val path: JsPath = businessNumberOrIndex match {
-    case key: String => ExistingPartnerDetailsSection.path \ key \ toString
-    case index: Int  => NewPartnerDetailsSection.path \ index \ toString
+    case key: String => ExistingPartnerDetailsSection.path \ key \ toString \ subPath
+    case index: Int  => NewPartnerDetailsSection.path \ index \ toString \ subPath
   }
 
   override def toString: String = "partnerDetailsCorrespondenceDetailsSection"
+  def subPath: String = "correspondenceAddress"
 }
 
-object PartnerDetailsNewCorrespondenceDetailsSectionPage {
-  def apply(index: Int) = new PartnerDetailsNewCorrespondenceDetailsSectionPage(index)
-  def apply(partnerDetailsBusinessNumber: String) = new PartnerDetailsNewCorrespondenceDetailsSectionPage(partnerDetailsBusinessNumber)
+object PartnerDetailsAddressSectionPage {
+  def apply(index: Int) = new PartnerDetailsAddressSectionPage(index)
+  def apply(partnerDetailsBusinessNumber: String) = new PartnerDetailsAddressSectionPage(partnerDetailsBusinessNumber)
 }

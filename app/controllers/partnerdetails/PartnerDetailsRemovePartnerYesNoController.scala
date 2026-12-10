@@ -19,14 +19,13 @@ package controllers.partnerdetails
 import controllers.actions.*
 import forms.partnerdetails.PartnerDetailsRemovePartnerYesNoFormProvider
 import models.{Mode, UserAnswers}
-import navigation.Navigator
 import pages.BusinessNumberOrIndex
 import pages.partnerdetails.{PartnerDetailsBusinessNamePage, PartnerDetailsChosenPartnerToRemovePage, PartnerDetailsRemovePartnerYesNoPage, PartnerDetailsSoleProprietorPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.libs.json.JsArray
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import queries.NewPartnersQuery
+import queries.{NewPartnersQuery, NewPartnersQueryFlags}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.PartnerUtils
@@ -39,7 +38,6 @@ import scala.util.{Failure, Try}
 class PartnerDetailsRemovePartnerYesNoController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
-  navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: PartnerDetailsDataRequiredAction,
@@ -51,11 +49,6 @@ class PartnerDetailsRemovePartnerYesNoController @Inject() (
     with I18nSupport {
 
   val form: Form[Boolean] = formProvider()
-
-  private def partnerName(userAnswers: UserAnswers, index: BusinessNumberOrIndex): Option[String] =
-    userAnswers
-      .get(PartnerDetailsBusinessNamePage(index))
-      .orElse(userAnswers.get(PartnerDetailsSoleProprietorPage(index)).map(_.fullName))
 
   def onPageLoad(index: String, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
     val newIndex = PartnerUtils.parseIndex(index, mode)
@@ -69,45 +62,55 @@ class PartnerDetailsRemovePartnerYesNoController @Inject() (
     }
   }
 
-  def onSubmit(index: String, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
-    val newIndex = PartnerUtils.parseIndex(index, mode)
+  def onSubmit(index: String, mode: Mode): Action[AnyContent] =
+    (authorise andThen getData andThen requireData).async { implicit request =>
+      val newIndex = PartnerUtils.parseIndex(index, mode)
+      val backToList = Redirect(controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None))
 
-    partnerName(request.userAnswers, newIndex) match {
-      case None =>
-        Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
+      partnerName(request.userAnswers, newIndex) match {
+        case None =>
+          Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
 
-      case Some(name) =>
-        form
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode, name))),
-            wantToRemove =>
-              if (!wantToRemove)
-                Future.successful(Redirect(navigator.nextPage(PartnerDetailsRemovePartnerYesNoPage(newIndex), mode, request.userAnswers)))
-              else
-                newIndex match {
-                  case businessNumber: String =>
-                    for {
-                      updated <- Future.fromTry(request.userAnswers.set(PartnerDetailsChosenPartnerToRemovePage, businessNumber))
-                      _       <- sessionRepository.set(updated)
-                    } yield Redirect(navigator.nextPage(PartnerDetailsRemovePartnerYesNoPage(newIndex), mode, updated))
-
-                  case newPartnerIndex: Int =>
-                    for {
-                      updated <- Future.fromTry(removeNewPartner(request.userAnswers, newPartnerIndex))
-                      _       <- sessionRepository.set(updated)
-                    } yield Redirect(navigator.nextPage(PartnerDetailsRemovePartnerYesNoPage(newPartnerIndex), mode, updated))
-                }
-          )
+        case Some(name) =>
+          form
+            .bindFromRequest()
+            .fold(
+              formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode, name))),
+              wantToRemove =>
+                if (!wantToRemove) Future.successful(backToList)
+                else
+                  for {
+                    updated <- Future.fromTry(removePartner(request.userAnswers, newIndex))
+                    _       <- sessionRepository.set(updated)
+                  } yield backToList
+            )
+      }
     }
-  }
+
+  private def partnerName(userAnswers: UserAnswers, index: BusinessNumberOrIndex): Option[String] =
+    userAnswers
+      .get(PartnerDetailsBusinessNamePage(index))
+      .orElse(userAnswers.get(PartnerDetailsSoleProprietorPage(index)).map(_.fullName))
+
+  private def removePartner(userAnswers: UserAnswers, index: String | Int): Try[UserAnswers] =
+    index match {
+      case businessNumber: String => userAnswers.set(PartnerDetailsChosenPartnerToRemovePage, businessNumber)
+      case newPartnerIndex: Int   => removeNewPartner(userAnswers, newPartnerIndex)
+    }
 
   private def removeNewPartner(userAnswers: UserAnswers, index: Int): Try[UserAnswers] = {
     val newPartners = userAnswers.get(NewPartnersQuery).getOrElse(JsArray())
+    val newFlags = userAnswers.get(NewPartnersQueryFlags).getOrElse(JsArray())
 
-    if (index < 0 || index >= newPartners.value.size)
+    if (!newPartners.value.indices.contains(index))
       Failure(new IndexOutOfBoundsException(s"No new partner at index $index"))
     else
-      userAnswers.set(NewPartnersQuery, JsArray(newPartners.value.patch(index, Nil, 1)))
+      for {
+        withoutPartner <- userAnswers.set(NewPartnersQuery, removeAt(newPartners, index))
+        withoutFlag    <- withoutPartner.set(NewPartnersQueryFlags, removeAt(newFlags, index))
+      } yield withoutFlag
   }
+
+  private def removeAt(array: JsArray, index: Int): JsArray =
+    JsArray(array.value.patch(index, Nil, 1))
 }
