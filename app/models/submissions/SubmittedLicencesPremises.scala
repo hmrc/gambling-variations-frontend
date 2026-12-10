@@ -24,7 +24,7 @@ final case class SubmittedLicencesPremises(
   licencesPremises: String
 )
 
-// essentially writes one flat object to go under licencesPremisesSection
+// Writes one flat object under licencesPremisesSection
 object SubmittedLicencesPremises {
   given writes: OWrites[SubmittedLicencesPremises] = OWrites { section =>
     Json.toJsObject(section.licences) ++ SubmittedPremises.premisesDetails(section.premises) ++ Json.obj(

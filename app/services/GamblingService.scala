@@ -72,7 +72,7 @@ class GamblingService @Inject() (
       userAnswers.data.asOpt(BusinessContactDetailsSection.path.read[SubmittedContactDetails])
     else None
 
-  // Licences and Premises whole as any change sends both. Each premise carries the reg number.
+  // Licences and Premises whole as any change sends both. Each of the premises carries the reg number.
   private def licencesPremises(mgdRegNumber: String, userAnswers: UserAnswers): Option[SubmittedLicencesPremises] =
     if (VariationChanges.licencesPremises(userAnswers))
       userAnswers.data.asOpt(LicencesPremisesSection.path.read[SubmittedLicences]).map { licences =>
