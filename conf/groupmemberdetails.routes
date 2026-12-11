@@ -69,3 +69,10 @@ POST    /trading-name/:index                 controllers.groupmemberdetails.Grou
 
 GET     /change-trading-name/:index          controllers.groupmemberdetails.GroupMemberTradingNameController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-trading-name/:index          controllers.groupmemberdetails.GroupMemberTradingNameController.onSubmit(index: String, mode: Mode = CheckMode)
+
+
+GET     /foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = CheckMode)

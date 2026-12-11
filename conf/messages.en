@@ -1958,3 +1958,11 @@ groupMemberTradingName.heading = What is the group member’s trading name?
 groupMemberTradingName.error.required = Enter the group member''s trading name
 groupMemberTradingName.error.invalid = The group member''s trading name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens, slashes or spaces
 groupMemberTradingName.error.length = The group member''s trading name must be 100 characters or less
+
+groupMemberAddForeignCorporateReference.title = What is the group member''s foreign corporate reference?
+groupMemberAddForeignCorporateReference.heading = What is the group member''s foreign corporate reference?
+groupMemberAddForeignCorporateReference.checkYourAnswersLabel = What is the group member''s foreign corporate reference?
+groupMemberAddForeignCorporateReference.error.required = Enter the group member''s foreign corporate reference
+groupMemberAddForeignCorporateReference.error.invalid = The group member''s foreign corporate reference must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
+groupMemberAddForeignCorporateReference.error.length = The group member''s foreign corporate reference must be 100 characters or less
+groupMemberAddForeignCorporateReference.change.hidden = What is the group member''s foreign corporate reference?
