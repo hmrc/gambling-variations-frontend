@@ -785,7 +785,6 @@ businessType.partnership = Partneriaeth
 businessType.soleproprietor = Unig berchennog
 businessType.unincorporatedbody = Corff anghorfforedig
 
-
 partnerDetailsCompanyRegistrationNumber.title = Rhoi gwybod i ni am rif cofrestru cwmni’r partner
 partnerDetailsCompanyRegistrationNumber.heading = Rhoi gwybod i ni am rif cofrestru cwmni’r partner
 partnerDetailsCompanyRegistrationNumber.paragraph = Beth yw rhif cofrestru’r cwmni?
@@ -813,3 +812,61 @@ groupMemberUtr.error.invalid = cy: Enter a real Unique Taxpayer Reference (UTR)
 tradingNameForGroupMember.title = cy: Do you want to add a trading name for the group member?
 tradingNameForGroupMember.heading = cy: Do you want to add a trading name for the group member?
 tradingNameForGroupMember.error.required = cy: Select yes if you want to add a trading name for the group member
+
+partnerSoleProprietorDob.title = Beth yw dyddiad geni''r unig berchennog?
+partnerSoleProprietorDob.heading = Beth yw dyddiad geni''r unig berchennog?
+partnerSoleProprietorDob.checkYourAnswersLabel = Beth yw dyddiad geni''r unig berchennog?
+partnerSoleProprietorDob.change.hidden = Beth yw dyddiad geni''r unig berchennog?
+partnerSoleProprietorDob.hint = Er enghraifft, 31 3 1980
+partnerSoleProprietorDob.error.required.all = Nodwch ddyddiad geni ar gyfer yr unig berchennog
+partnerSoleProprietorDob.error.required.two = Mae''n rhaid i''r dyddiad geni gynnwys {0} a {1}
+partnerSoleProprietorDob.error.required = Mae''n rhaid i''r dyddiad geni gynnwys {0}
+partnerSoleProprietorDob.error.invalid = Mae''n rhaid i''r dyddiad geni fod yn ddyddiad go iawn
+partnerSoleProprietorDob.error.afterLatestDate = Mae’n rhaid i’r dyddiad geni fod yr un peth â {0} neu cyn hynny
+
+partnerEmailAddress.title = Beth yw cyfeiriad e-bost y partner?
+partnerEmailAddress.heading = Beth yw cyfeiriad e-bost y partner?
+partnerEmailAddress.change.hidden = Beth yw cyfeiriad e-bost y partner?
+partnerEmailAddress.error.required = Nodwch gyfeiriad e-bost y partner
+partnerEmailAddress.error.invalid = Mae''n rhaid i''r cyfeiriad e-bost gynnwys y llythrennau a i z, y rhifau 0 i 9, dotiau, cysylltnodau neu danlinellau, gydag un symbol @ yn y canol yn unig. Er enghraifft enw@enghraifft.com
+partnerEmailAddress.error.length = Mae''n rhaid i''r cyfeiriad e-bost fod yn 70 o gymeriadau neu lai
+
+partnerDetailsRemoveEmailAddressYesNo.title = A ydych yn siŵr eich bod am dynnu cyfeiriad e-bost y partner hwn?
+partnerDetailsRemoveEmailAddressYesNo.checkYourAnswersLabel = A ydych yn siŵr eich bod am dynnu cyfeiriad e-bost y partner hwn?
+partnerDetailsRemoveEmailAddressYesNo.heading = A ydych yn siŵr eich bod am dynnu {0} fel cyfeiriad e-bost y partner hwn?
+partnerDetailsRemoveEmailAddressYesNo.change.hidden = A ydych yn siŵr eich bod am dynnu {0} fel cyfeiriad e-bost y partner hwn?
+partnerDetailsRemoveEmailAddressYesNo.error.required = Dewiswch Iawn os ydych chi am dynnu cyfeiriad e-bost y partner hwn
+
+partnerAddEmailAddressYesNoPage.title = A ydych am ychwanegu cyfeiriad e-bost ar gyfer y partner?
+partnerAddEmailAddressYesNoPage.heading = A ydych am ychwanegu cyfeiriad e-bost ar gyfer y partner?
+partnerAddEmailAddressYesNoPage.checkYourAnswersLabel = A ydych am ychwanegu cyfeiriad e-bost ar gyfer y partner?
+partnerAddEmailAddressYesNoPage.change.hidden = A ydych am ychwanegu cyfeiriad e-bost ar gyfer y partner?
+partnerAddEmailAddressYesNoPage.error.required = Dewiswch Iawn i ychwanegu cyfeiriad e-bost ar gyfer y partner
+
+partnerDetailsForeignCorporateReference.title = Beth yw cyfeirnod corfforaethol tramor y partner?
+partnerDetailsForeignCorporateReference.heading = Beth yw cyfeirnod corfforaethol tramor y partner?
+partnerDetailsForeignCorporateReference.checkYourAnswersLabel = Beth yw cyfeirnod corfforaethol tramor y partner?
+partnerDetailsForeignCorporateReference.change.hidden = Beth yw cyfeirnod corfforaethol tramor y partner?
+partnerDetailsForeignCorporateReference.error.required = Nodwch gyfeirnod corfforaethol tramor y partner
+partnerDetailsForeignCorporateReference.error.invalid = Mae''n rhaid i gyfeirnod corfforaethol tramor y partner gynnwys y llythrennau a i z, rhifau 0 i 9, bylchau, cysylltnodau a chollnodau yn unig
+partnerDetailsForeignCorporateReference.error.length = Mae''n rhaid i gyfeirnod corfforaethol tramor y partner fod yn 100 o gymeriadau neu lai
+
+partnerDetailsFaxNumber.title = Beth yw rhif ffacs y partner?
+partnerDetailsFaxNumber.heading = Beth yw rhif ffacs y partner?
+partnerDetailsFaxNumber.checkYourAnswersLabel = Beth yw rhif ffacs y partner?
+partnerDetailsFaxNumber.change.hidden = Beth yw rhif ffacs y partner?
+partnerDetailsFaxNumber.error.required = Nodwch rif ffacs y partner
+partnerDetailsFaxNumber.error.invalid.characters = Mae''n rhaid i''r rhif ffacs gynnwys y rhifau 0 i 9 a bylchau yn unig
+partnerDetailsFaxNumber.error.length = Mae''n rhaid i''r rhif ffacs fod yn 20 o gymeriadau neu lai
+
+partnerDetailsRemoveFaxNumberYesNo.title = A ydych yn siŵr eich bod am dynnu rhif ffacs y partner hwn?
+partnerDetailsRemoveFaxNumberYesNo.heading = A ydych yn siŵr eich bod am dynnu {0} fel rhif ffacs y partner hwn?
+partnerDetailsRemoveFaxNumberYesNo.checkYourAnswersLabel = A ydych yn siŵr eich bod am dynnu rhif ffacs y partner hwn?
+partnerDetailsRemoveFaxNumberYesNo.change.hidden = A ydych yn siŵr eich bod am dynnu {0} fel rhif ffacs y partner hwn?
+partnerDetailsRemoveFaxNumberYesNo.error.required = Dewiswch Iawn os ydych am dynnu rhif ffacs y partner hwn
+
+partnerAddFaxNumberYesNo.title = A ydych am ychwanegu rhif ffacs ar gyfer y partner?
+partnerAddFaxNumberYesNo.heading = A ydych am ychwanegu rhif ffacs ar gyfer y partner?
+partnerAddFaxNumberYesNo.checkYourAnswersLabel = A ydych am ychwanegu rhif ffacs ar gyfer y partner?
+partnerAddFaxNumberYesNo.change.hidden = A ydych am ychwanegu rhif ffacs ar gyfer y partner?
+partnerAddFaxNumberYesNo.error.required = Dewiswch ‘Iawn’ os ydych am ychwanegu rhif ffacs y partner hwn
