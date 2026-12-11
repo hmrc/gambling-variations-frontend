@@ -18,7 +18,7 @@ package services
 
 import base.LoadedSectionDetails
 import models.licencespremises.LicencesAndPremisesRadioOptions
-import models.{Address, ContactNumber, UserAnswers}
+import models.{Address, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, StandardReturnPeriodsOptions, UserAnswers}
 import org.scalatest.TryValues
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
@@ -26,7 +26,11 @@ import pages.businessaddress.*
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.*
 import pages.licencespremises.{LicenceBingoPage, LicencesPremisesPage, LicencesPremisesSection}
+import pages.returnperiods.{GamblingReturnPeriodsPage, NonStandardNotLastReturnPeriodsYesNoPage, NonStandardNotSubmittedReturnPeriodsPage, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
 import play.api.libs.json.{JsObject, Json}
+import services.VariationChanges.ReturnPeriodsChange
+
+import scala.util.Try
 
 class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
 
@@ -79,6 +83,13 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
       ),
       LicencesPremisesSection
     )
+
+  private def loadedPeriods: UserAnswers = UserAnswers(mgdRegNumber)
+    .setOriginal(GamblingReturnPeriodsPage,
+                 GamblingReturnPeriods(mgdRegNumber, Some(3), None, None, None, None, None, None, None, None, Some(false), Some(false), Some(false))
+                )
+    .success
+    .value
 
   "VariationChanges.businessName" - {
 
@@ -232,6 +243,74 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
 
     "must be false when only the online/by post flag is changed" in {
       VariationChanges.licencesPremises(loadedLicences.set(LicencesPremisesPage, LicencesAndPremisesRadioOptions.Online).success.value) mustBe false
+    }
+  }
+
+  "VariationChanges.returnPeriods" - {
+
+    val cases: Seq[(String, UserAnswers => Try[UserAnswers], Option[ReturnPeriodsChange])] = Seq(
+      ("switching non-standard to standard",
+       _.set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.SwitchToStandard),
+       Some(ReturnPeriodsChange.CeaseNonStandard)
+      ),
+      ("not in last period, switching to standard",
+       _.set(NonStandardNotLastReturnPeriodsYesNoPage, true),
+       Some(ReturnPeriodsChange.CeaseNonStandard)
+      ),
+      ("not submitted, switching to standard",
+       _.set(NonStandardNotSubmittedReturnPeriodsPage, NonStandardNotSubmittedReturnPeriodsOptions.SwitchToStandard),
+       Some(ReturnPeriodsChange.CeaseNonStandard)
+      ),
+      ("changing the standard months",
+       _.set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.ChangeMonthsStandardPeriodCover),
+       Some(ReturnPeriodsChange.ChangeStandard)
+      ),
+      ("no periods set, choosing standard", _.set(ReturnPeriodsChoicePage, NoReturnPeriodsSet.Standard), Some(ReturnPeriodsChange.ChangeStandard)),
+      ("switching standard to non-standard",
+       _.set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.SwitchToNonStandard),
+       Some(ReturnPeriodsChange.ChangeNonStandard)
+      ),
+      ("keeping non-standard and changing the dates",
+       _.set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates),
+       Some(ReturnPeriodsChange.ChangeNonStandard)
+      ),
+      ("not submitted, changing non-standard",
+       _.set(NonStandardNotSubmittedReturnPeriodsPage, NonStandardNotSubmittedReturnPeriodsOptions.ChangeNonStandard),
+       Some(ReturnPeriodsChange.ChangeNonStandard)
+      ),
+      ("no periods set, choosing non-standard",
+       _.set(ReturnPeriodsChoicePage, NoReturnPeriodsSet.Nonstandard),
+       Some(ReturnPeriodsChange.ChangeNonStandard)
+      ),
+      ("keeping the standard periods", _.set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.KeepStandardReturnPeriod), None),
+      ("keeping non-standard", _.set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.KeepNonStandard), None),
+      ("in the last period, not switching", _.set(NonStandardNotLastReturnPeriodsYesNoPage, false), None),
+      ("not submitted, keeping non-standard",
+       _.set(NonStandardNotSubmittedReturnPeriodsPage, NonStandardNotSubmittedReturnPeriodsOptions.KeepNonStandard),
+       None
+      )
+    )
+
+    cases.foreach { case (journey, answer, expected) =>
+      s"must be $expected when $journey" in {
+        VariationChanges.returnPeriods(answer(loadedPeriods).success.value) mustBe expected
+      }
+    }
+
+    "must be None when nothing was answered" in {
+      VariationChanges.returnPeriods(loadedPeriods) mustBe None
+    }
+
+    "must cease non-standard periods when a switch to standard follows changing the dates" in {
+      val answers = loadedPeriods
+        .set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates)
+        .success
+        .value
+        .set(NonStandardNotLastReturnPeriodsYesNoPage, true)
+        .success
+        .value
+
+      VariationChanges.returnPeriods(answers) mustBe Some(ReturnPeriodsChange.CeaseNonStandard)
     }
   }
 

@@ -40,12 +40,18 @@ trait GroupMemberDetailsHelper {
   val newMemberBusinessName1: String = "Name0"
   val newMemberBusinessName2: String = "Name1"
 
+  val countryOfIncorporation1: String = "ValidCountry1"
+  val countryOfIncorporation2: String = "ValidCountry2"
+  val newMemberCountryOfIncorporation1: String = "ValidCountry3"
+  val newMemberCountryOfIncorporation2: String = "ValidCountry4"
+
+
   val foreignCorporateReference1: String = "ValidRef1"
   val foreignCorporateReference2: String = "ValidRef2"
   val newMemberForeignCorporateReference1: String = "ValidRef3"
   val newMemberForeignCorporateReference2: String = "ValidRef4"
-  
-  
+
+
 
   val emptyData: JsObject = Json.obj()
 
@@ -68,7 +74,18 @@ trait GroupMemberDetailsHelper {
       Json.obj("businessName" -> businessName2)
     )
   )
-  
+
+  val existingCountryMemberData: JsObject = Json.obj(
+    "groupMemberDetailsSection" -> Json.obj(
+      businessPartnerNumber1 -> Json.obj(
+        "countryOfIncorporation" -> countryOfIncorporation1
+      ),
+      businessPartnerNumber2 -> Json.obj(
+        "countryOfIncorporation" -> countryOfIncorporation2
+      )
+    )
+  )
+
   val existingCorpRefMemberData: JsObject = Json.obj(
     "groupMemberDetailsSection" -> Json.obj(
       businessPartnerNumber1 -> Json.obj(
@@ -77,6 +94,13 @@ trait GroupMemberDetailsHelper {
       businessPartnerNumber2 -> Json.obj(
         "foreignCorporateRef" -> foreignCorporateReference2
       )
+    )
+  )
+
+  val newCountryMemberData: JsObject = Json.obj(
+    "newGroupMemberDetailsSection" -> Json.arr(
+      Json.obj("countryOfIncorporation" -> newMemberCountryOfIncorporation1),
+      Json.obj("countryOfIncorporation" -> newMemberCountryOfIncorporation2)
     )
   )
 

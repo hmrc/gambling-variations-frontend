@@ -1945,6 +1945,20 @@ removeTradingNameForGroupMember.title = Are you sure you want to remove this gro
 removeTradingNameForGroupMember.heading = Are you sure you want to remove this group member’s trading name?
 removeTradingNameForGroupMember.error.required = Select yes if you want to remove this group member’s trading name
 
+groupMemberAddCountryOfIncorporation.title = Which country is the group member''s business incorporated in?
+groupMemberAddCountryOfIncorporation.heading = Which country is the group member''s business incorporated in?
+groupMemberAddCountryOfIncorporation.checkYourAnswersLabel = Which country is the group member''s business incorporated in?
+groupMemberAddCountryOfIncorporation.error.required = Enter the country the group member''s business is incorporated in
+groupMemberAddCountryOfIncorporation.error.invalid = The country must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
+groupMemberAddCountryOfIncorporation.error.length = The country must be 100 characters or less
+groupMemberAddCountryOfIncorporation.change.hidden = Which country is the group member''s business incorporated in?
+
+groupMemberTradingName.title = What is the group member’s trading name?
+groupMemberTradingName.heading = What is the group member’s trading name?
+groupMemberTradingName.error.required = Enter the group member''s trading name
+groupMemberTradingName.error.invalid = The group member''s trading name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens, slashes or spaces
+groupMemberTradingName.error.length = The group member''s trading name must be 100 characters or less
+
 groupMemberAddForeignCorporateReference.title = What is the group member''s foreign corporate reference?
 groupMemberAddForeignCorporateReference.heading = What is the group member''s foreign corporate reference?
 groupMemberAddForeignCorporateReference.checkYourAnswersLabel = What is the group member''s foreign corporate reference?
