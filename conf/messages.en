@@ -1985,8 +1985,8 @@ groupMemberAddForeignCorporateReference.error.invalid = The group member''s fore
 groupMemberAddForeignCorporateReference.error.length = The group member''s foreign corporate reference must be 100 characters or less
 groupMemberAddForeignCorporateReference.change.hidden = What is the group member''s foreign corporate reference?
 
-groupMemberDateOfIncorporation.title = When was the group member's date of incorporation?
-groupMemberDateOfIncorporation.heading = When was the group member's date of incorporation?
+groupMemberDateOfIncorporation.title = When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.heading = When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.hint = For example, 27 3 2007
 groupMemberDateOfIncorporation.checkYourAnswersLabel = When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.error.required = Enter a date of incorporation for the group member
