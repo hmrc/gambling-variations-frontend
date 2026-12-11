@@ -187,7 +187,6 @@ businessTradingName.heading = What is the business trading name?
 businessTradingName.error.required = Enter the business trading name
 businessTradingName.error.invalid = The business trading name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 businessTradingName.error.length = The business trading name must be 100 characters or less
-businessTradingName.hint = The business trading name should not include ‘Ltd’, ‘Limited’, ‘PLC’ or ‘LLP’. These terms are legally protected, which could cause investigation and delays.
 
 # Change Business Name
 changeBusinessName.title.soleproprietor=What is the sole proprietor’s name?
@@ -1453,7 +1452,6 @@ controllingBodySameAsRepYesNo.error.required = Select yes if you want to provide
 controllingBodyTradingName.title = What is the controlling body’s trading name?
 controllingBodyTradingName.heading = What is the controlling body’s trading name?
 controllingBodyTradingName.checkYourAnswersLabel = What is the controlling body’s trading name?
-controllingBodyTradingName.hint = The controlling body’s trading name should not include ’Ltd’, ’Limited’, ’PLC’ or ’LLP’. These terms are legally protected, which could cause investigation and delays.
 controllingBodyTradingName.error.required = Enter the controlling body’s trading name
 controllingBodyTradingName.error.length = The controlling body’s trading name must be 100 characters or less
 controllingBodyTradingName.error.invalid = The controlling body’s trading name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens, slashes or spaces
@@ -1890,6 +1888,10 @@ groupMemberBusinessName.error.length = The group member’s business name must b
 groupMemberBusinessName.error.invalid = The group member’s business name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberBusinessName.change.hidden = What is the group member’s business name?
 
+groupMemberBusinessUKIncorporated.title = Is the group member’s business incorporated in the UK?
+groupMemberBusinessUKIncorporated.heading = Is the group member’s business incorporated in the UK?
+groupMemberBusinessUKIncorporated.error.required = Select yes if the group member’s business is incorporated in the UK
+
 groupMemberCrn.title = Tell us the group member’s company registration number
 groupMemberCrn.heading = Tell us the group member’s company registration number
 groupMemberCrn.p1 = You can find this by
@@ -1918,6 +1920,9 @@ groupMemberVatRegNumber.error.required = Enter the group member’s VAT registra
 groupMemberVatRegNumber.error.invalid.characters = The VAT registration number must only include numbers 0 to 9
 groupMemberVatRegNumber.error.length = The VAT registration number must be 9 characters
 groupMemberVatRegNumber.error.invalid = Enter a real VAT registration number
+groupMemberUtrScreener.title = Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
+groupMemberUtrScreener.heading = Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
+groupMemberUtrScreener.error.required = Select yes to add a Unique Taxpayer Reference (UTR) for the group member
 
 
 
@@ -1931,6 +1936,14 @@ groupMemberUtr.error.required = Enter the group member’s Unique Taxpayer Refer
 groupMemberUtr.error.invalid.characters = The group member’s Unique Taxpayer Reference must only include numbers 0 to 9
 groupMemberUtr.error.length = The group member’s Unique Taxpayer Reference (UTR) must be 10 digits long
 groupMemberUtr.error.invalid = Enter a real Unique Taxpayer Reference (UTR)
+
+tradingNameForGroupMember.title = Do you want to add a trading name for the group member?
+tradingNameForGroupMember.heading = Do you want to add a trading name for the group member?
+tradingNameForGroupMember.error.required = Select yes if you want to add a trading name for the group member
+
+removeTradingNameForGroupMember.title = Are you sure you want to remove this group member’s trading name?
+removeTradingNameForGroupMember.heading = Are you sure you want to remove this group member’s trading name?
+removeTradingNameForGroupMember.error.required = Select yes if you want to remove this group member’s trading name
 
 groupMemberAddCountryOfIncorporation.title = Which country is the group member''s business incorporated in?
 groupMemberAddCountryOfIncorporation.heading = Which country is the group member''s business incorporated in?
