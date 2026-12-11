@@ -813,3 +813,11 @@ groupMemberUtr.error.invalid = cy: Enter a real Unique Taxpayer Reference (UTR)
 tradingNameForGroupMember.title = cy: Do you want to add a trading name for the group member?
 tradingNameForGroupMember.heading = cy: Do you want to add a trading name for the group member?
 tradingNameForGroupMember.error.required = cy: Select yes if you want to add a trading name for the group member
+
+groupMemberLicenceNumber.title = cy: What is the group member’s Gambling Commission operating or personal licence number?
+groupMemberLicenceNumber.heading = cy: What is the group member’s Gambling Commission operating or personal licence number?
+groupMemberLicenceNumber.checkYourAnswersLabel = cy: What is the group member’s Gambling Commission operating or personal licence number?
+groupMemberLicenceNumber.hint = cy: It is 23 characters long, including the hyphens, like 003-123456-N-987654-001
+groupMemberLicenceNumber.error.required = cy: Enter the group member’s Gambling Commission operating or personal licence number
+groupMemberLicenceNumber.error.invalidCharacters = cy: The group member’s Gambling Commission operating or personal licence number must only include numbers 0 to 9, letters a to z and hyphens
+groupMemberLicenceNumber.error.invalidFormat = cy: The group member’s Gambling Commission operating or personal licence number must be in the correct format

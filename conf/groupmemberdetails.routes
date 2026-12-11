@@ -56,3 +56,9 @@ POST       /business-incorporated-uk/:index                      controllers.gro
 
 GET        /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST       /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET        /add-licence-number/:index                   controllers.groupmemberdetails.GroupMemberLicenceNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST       /add-licence-number/:index                   controllers.groupmemberdetails.GroupMemberLicenceNumberController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET        /change-licence-number/:index                   controllers.groupmemberdetails.GroupMemberLicenceNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST       /change-licence-number/:index                   controllers.groupmemberdetails.GroupMemberLicenceNumberController.onSubmit(index: String, mode: Mode = CheckMode)
