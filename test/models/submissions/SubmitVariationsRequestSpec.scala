@@ -167,6 +167,10 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
       Json.toJson(SubmitVariationsRequest(licencesPremises = Some(section))) mustBe
         Json.obj("licencesPremisesSection" -> Json.obj("bingo" -> true, "licencesPremises" -> "byPost"))
     }
+
+    "write the return periods at the top level" in {
+      Json.toJson(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.Standard(1)))) mustBe Json.obj("chooseReturnPeriods" -> 1)
+    }
   }
 
   "SubmitVariationsRequest.isEmpty" - {
@@ -193,6 +197,10 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
     "be false when licences and premises are set" in {
       SubmitVariationsRequest(licencesPremises = Some(SubmittedLicencesPremises(SubmittedLicences(), Nil, "online"))).isEmpty mustBe false
+    }
+
+    "be false when return periods are set" in {
+      SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.CeaseNonStandard)).isEmpty mustBe false
     }
   }
 }
