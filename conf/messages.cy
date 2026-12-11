@@ -814,10 +814,10 @@ tradingNameForGroupMember.title = cy: Do you want to add a trading name for the 
 tradingNameForGroupMember.heading = cy: Do you want to add a trading name for the group member?
 tradingNameForGroupMember.error.required = cy: Select yes if you want to add a trading name for the group member
 
-groupMemberDateOfIncorporation.title = cy: When was the group member's date of incorporation?
-groupMemberDateOfIncorporation.heading = cy: When was the group member's date of incorporation?
+groupMemberDateOfIncorporation.title = cy: When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.heading = cy: When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.hint = cy: For example, 27 3 2007
-groupMemberDateOfIncorporation.checkYourAnswersLabel = cy: When was the group member's date of incorporation?
+groupMemberDateOfIncorporation.checkYourAnswersLabel = cy: When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.error.required = cy: Enter a date of incorporation for the group member
 groupMemberDateOfIncorporation.error.required.one = cy: Date of incorporation must include a {0}
 groupMemberDateOfIncorporation.error.required.two = cy: Date of incorporation must include a {0} and a {1}
