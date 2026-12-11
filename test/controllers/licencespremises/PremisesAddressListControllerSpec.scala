@@ -26,12 +26,11 @@ import org.scalatestplus.mockito.MockitoSugar
 import pages.licencespremises.{AddPremisesAddressPage, PremisesPage}
 import play.api.inject.bind
 import play.api.libs.json.Json
-import repositories.SessionRepository
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
+import repositories.SessionRepository
 import views.html.licencespremises.PremisesAddressListView
 
-import java.time.LocalDate
 import scala.concurrent.Future
 
 class PremisesAddressListControllerSpec extends SpecBase with MockitoSugar {

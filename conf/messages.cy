@@ -134,7 +134,6 @@ businessTradingName.heading = Beth yw enw masnachu’r busnes?
 businessTradingName.error.required = Nodwch enw masnachu’r busnes
 businessTradingName.error.invalid = Mae’n rhaid i enw masnachu’r busnes gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau a bylchau yn unig
 businessTradingName.error.length = Mae’n rhaid i enw masnachu’r busnes fod yn 100 o gymeriadau neu lai
-businessTradingName.hint = Ni ddylai enw masnachu’r busnes gynnwys ‘Ltd’, ‘Limited’, ‘PLC’ na ‘LLP’. Mae’r termau hyn wedi’u diogelu o dan y gyfraith, a allai achosi ymchwiliad ac oedi.
 
 businessChangeAddrScreener.title = cy: How do you want to change your business address?
 businessChangeAddrScreener.heading = cy: How do you want to change your business address?
@@ -738,40 +737,47 @@ partnerContactDetails.heading = Pa rifau cyswllt y dylem eu defnyddio ar gyfer y
 partnerContactDetails.paragraph = Mae’n rhaid i chi roi o leiaf un rhif cyswllt.
 partnerContactDetails.phoneNumber = Rhif ffôn
 partnerContactDetails.mobilePhoneNumber = Rhif ffôn symudol
-partnerContactDetails.error.phoneNumber.missing = Nodwch y rhif ffôn ar gyfer y partner
+
+partnerContactDetails.error.phoneNumber.length = Mae’n rhaid i’r rhif ffôn fod yn 20 o gymeriadau neu lai
+partnerContactDetails.error.mobileNumber.length = Mae’n rhaid i’r rhif ffôn symudol fod yn 20 o gymeriadau neu lai
+
 partnerContactDetails.error.phoneNumber.invalid = Mae’n rhaid i’r rhif ffôn gynnwys rhifau 0 i 9 a bylchau yn unig
-partnerContactDetails.error.phoneNumber.length = Mae’n rhaid i’r rhif ffôn gynnwys rhifau 0 i 9 a bylchau yn unig
 partnerContactDetails.error.mobileNumber.invalid = Mae’n rhaid i’r rhif ffôn symudol gynnwys rhifau 0 i 9 a bylchau yn unig
-partnerContactDetails.error.mobileNumber.length = Mae’n rhaid i'r rhif ffôn symudol fod yn 20 o gymeriadau neu lai
+
+partnerContactDetails.error.phoneNumber.required = cy: Enter valid phone number
+partnerContactDetails.error.mobileNumber.required = cy: Enter valid mobile number
+
+partnerContactDetails.error.phoneNumber.missing = Nodwch y rhif ffôn ar gyfer y partner
 
 partnerDetailsAddCountryOfIncorporation.title = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
 partnerDetailsAddCountryOfIncorporation.heading = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
 partnerDetailsAddCountryOfIncorporation.checkYourAnswersLabel = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
-partnerDetailsAddCountryOfIncorporation.change.hidden = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
 partnerDetailsAddCountryOfIncorporation.error.required = Nodwch y wlad mae busnes y partner wedi’i ymgorffori
 partnerDetailsAddCountryOfIncorporation.error.invalid = Mae’n rhaid i’r wlad gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau a bylchau yn unig
 partnerDetailsAddCountryOfIncorporation.error.length = Mae’n rhaid i’r wlad fod yn 100 o gymeriadau neu lai
-
-partnerDateOfJoining.error.invalid = Mae’n rhaid i’r dyddiad ymuno fod yn ddyddiad go iawn
+partnerDetailsAddCountryOfIncorporation.change.hidden = Ym mha wlad y mae busnes y partner wedi’i ymgorffori?
 
 partnerDateOfJoining.title = Beth yw dyddiad ymuno’r partner?
 partnerDateOfJoining.heading = Beth yw dyddiad ymuno’r partner?
-partnerDateOfJoining.checkYourAnswersLabel = Beth yw dyddiad ymuno’r partner?
-partnerDateOfJoining.hint = Mae’n rhaid i’r dyddiad ymuno fod cyn 28 10 2026
-partnerDateOfJoining.error.required.all = Nodwch dyddiad ymuno ar gyfer y partner
-partnerDateOfJoining.error.required = Mae’n rhaid i’r dyddiad ymuno gynnwys {0}
-partnerDateOfJoining.error.required.two = Mae’n rhaid i’r dyddiad ymuno gynnwys {0} a {1}
 partnerDateOfJoining.hint = Mae’n rhaid i’r dyddiad ymuno fod cyn {0}
+partnerDateOfJoining.checkYourAnswersLabel = Beth yw dyddiad ymuno’r partner?
+partnerDateOfJoining.error.required.all = Nodwch dyddiad ymuno ar gyfer y partner
+partnerDateOfJoining.error.required.two = Mae’n rhaid i’r dyddiad ymuno gynnwys {0} a {1}
+partnerDateOfJoining.error.required = Mae’n rhaid i’r dyddiad ymuno gynnwys {0}
+partnerDateOfJoining.error.invalid = Mae’n rhaid i’r dyddiad ymuno fod yn ddyddiad go iawn
+partnerDateOfJoining.change.hidden = Beth yw dyddiad ymuno’r partner?
+partnerDateOfJoining.error.afterLatestDate = Mae’n rhaid i’r dyddiad ymuno fod cyn {0}
+partnerDateOfJoining.error.beforeRegistrationDate = Mae’n rhaid i’r dyddiad ymuno fod cyn {0}
 
 partnerDateOfIncorporation.title = Pryd oedd dyddiad ymgorffori’r partner?
 partnerDateOfIncorporation.heading = Pryd oedd dyddiad ymgorffori’r partner?
-partnerDateOfIncorporation.checkYourAnswersLabel = Pryd oedd dyddiad ymgorffori’r partner?
-partnerDateOfIncorporation.change.hidden = Pryd oedd dyddiad ymgorffori’r partner?
 partnerDateOfIncorporation.hint = Er enghraifft, 27 3 2007
+partnerDateOfIncorporation.checkYourAnswersLabel = Pryd oedd dyddiad ymgorffori’r partner?
 partnerDateOfIncorporation.error.required.all = Nodwch dyddiad ymgorffori ar gyfer y partner
-partnerDateOfIncorporation.error.required = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0}
 partnerDateOfIncorporation.error.required.two = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0} a {1}
+partnerDateOfIncorporation.error.required = Mae’n rhaid i’r dyddiad ymgorffori gynnwys {0}
 partnerDateOfIncorporation.error.invalid = Mae’n rhaid i’r dyddiad ymgorffori fod yn ddyddiad go iawn
+partnerDateOfIncorporation.change.hidden = Pryd oedd dyddiad ymgorffori’r partner?
 
 businessType.corporatebody = Corff corfforaethol
 businessType.llp = Partneriaeth atebolrwydd cyfyngedig
@@ -789,6 +795,9 @@ partnerDetailsCompanyRegistrationNumber.error.invalid.characters = Mae’n rhaid
 partnerDetailsCompanyRegistrationNumber.error.invalid.format = Mae’n rhaid i rif cofrestru cwmni’r partner fod yn y fformat cywir
 partnerDetailsCompanyRegistrationNumber.p1 = Gallwch ddod o hyd i hyn drwy
 partnerDetailsCompanyRegistrationNumber.link = chwilio am y cwmni ar gofrestr Tŷ’r Cwmnïau (yn agor tab newydd)
+groupMemberUtrScreener.title = cy: Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
+groupMemberUtrScreener.heading = cy: Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
+groupMemberUtrScreener.error.required = cy: Select yes to add a Unique Taxpayer Reference (UTR) for the group member
 
 groupMemberUtr.title = cy: Tell us the group member’s Unique Taxpayer Reference
 groupMemberUtr.heading = cy: Tell us the group member’s Unique Taxpayer Reference (UTR)
@@ -800,3 +809,7 @@ groupMemberUtr.error.required = cy: Enter the group member’s Unique Taxpayer R
 groupMemberUtr.error.invalid.characters = cy: The group member’s Unique Taxpayer Reference must only include numbers 0 to 9
 groupMemberUtr.error.length = cy: The group member’s Unique Taxpayer Reference (UTR) must be 10 digits long
 groupMemberUtr.error.invalid = cy: Enter a real Unique Taxpayer Reference (UTR)
+
+tradingNameForGroupMember.title = cy: Do you want to add a trading name for the group member?
+tradingNameForGroupMember.heading = cy: Do you want to add a trading name for the group member?
+tradingNameForGroupMember.error.required = cy: Select yes if you want to add a trading name for the group member

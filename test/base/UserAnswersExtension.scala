@@ -18,7 +18,6 @@ package base
 
 import models.{Section, UserAnswers}
 import pages.tradingdetails.TradingDetailsSection
-import models.{Section, UserAnswers}
 
 import java.time.Instant
 

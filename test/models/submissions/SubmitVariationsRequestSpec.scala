@@ -160,6 +160,13 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
       )
       Json.toJson(submission) mustBe Json.obj()
     }
+
+    "write the licences and premises under licencesPremisesSection" in {
+      val section = SubmittedLicencesPremises(SubmittedLicences(bingo = Some(true)), Nil, "byPost")
+
+      Json.toJson(SubmitVariationsRequest(licencesPremises = Some(section))) mustBe
+        Json.obj("licencesPremisesSection" -> Json.obj("bingo" -> true, "licencesPremises" -> "byPost"))
+    }
   }
 
   "SubmitVariationsRequest.isEmpty" - {
@@ -182,6 +189,10 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
     "be false when contact details are set" in {
       SubmitVariationsRequest(contactDetails = Some(SubmittedContactDetails(businessEmailAddress = Some("new@hmrc.gov.uk")))).isEmpty mustBe false
+    }
+
+    "be false when licences and premises are set" in {
+      SubmitVariationsRequest(licencesPremises = Some(SubmittedLicencesPremises(SubmittedLicences(), Nil, "online"))).isEmpty mustBe false
     }
   }
 }

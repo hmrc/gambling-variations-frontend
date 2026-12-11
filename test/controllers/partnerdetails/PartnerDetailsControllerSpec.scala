@@ -19,7 +19,7 @@ package controllers.partnerdetails
 import base.SpecBase
 import controllers.businesscontactdetails.LoadedPartnerDetails
 import forms.partnerdetails.AddAnotherPartnerFormProvider
-import models.{BusinessType, CheckMode, NormalMode, UserAnswers}
+import models.{BusinessType, CheckMode, Mode, NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{atLeastOnce, never, verify, when}
@@ -92,11 +92,11 @@ class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with Partn
       )
       .url
 
-  private lazy val onRemoveRoute =
+  private def onRemoveRoute(mode: Mode) =
     routes.PartnerDetailsController
       .onRemove(
         businessNumber1,
-        CheckMode
+        mode
       )
       .url
 
@@ -1131,7 +1131,7 @@ class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with Partn
           val request =
             FakeRequest(
               GET,
-              onRemoveRoute
+              onRemoveRoute(CheckMode)
             )
 
           val result =
@@ -1145,6 +1145,68 @@ class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with Partn
           redirectLocation(result).value mustEqual
             routes.PartnerDetailsDeleteDateController
               .onPageLoad()
+              .url
+
+          val capturedAnswers =
+            ArgumentCaptor.forClass(
+              classOf[UserAnswers]
+            )
+
+          verify(
+            mockSessionRepository
+          ).set(
+            capturedAnswers.capture()
+          )
+
+          capturedAnswers.getValue
+            .get(
+              PartnerDetailsChosenPartnerToRemovePage
+            ) mustEqual Some(businessNumber1)
+        }
+      }
+
+      "must save the selected partner and redirect to the delete date page in NormalMode" in {
+
+        val mockSessionRepository =
+          mock[SessionRepository]
+
+        when(
+          mockSessionRepository.set(
+            any[UserAnswers]
+          )
+        ).thenReturn(
+          Future.successful(true)
+        )
+
+        val application =
+          applicationBuilder(
+            userAnswers = Some(userAnswersWithPartner)
+          )
+            .overrides(
+              bind[SessionRepository]
+                .toInstance(mockSessionRepository)
+            )
+            .build()
+
+        running(application) {
+
+          val request =
+            FakeRequest(
+              GET,
+              onRemoveRoute(NormalMode)
+            )
+
+          val result =
+            route(
+              application,
+              request
+            ).value
+
+          status(result) mustEqual SEE_OTHER
+
+          redirectLocation(result).value mustEqual
+            routes.PartnerDetailsRemovePartnerYesNoController
+              .onPageLoad(businessNumber1, NormalMode)
               .url
 
           val capturedAnswers =
