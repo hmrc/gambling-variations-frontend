@@ -17,24 +17,34 @@
 package views.groupmemberdetails
 
 import base.SpecBase
-import forms.controllingbody.DateOfIncorporationFormProvider
+import forms.groupmemberdetails.GroupMemberDateOfIncorporationFormProvider
+import models.{CheckMode, Mode, NormalMode}
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import play.api.data.Form
+import play.api.i18n.Messages
 import play.api.test.FakeRequest
 import play.api.test.Helpers.running
-import views.html.controllingbody.GroupMemberDateOfIncorporationView
+import views.html.groupmemberdetails.GroupMemberDateOfIncorporationView
+
+import java.time.LocalDate
 
 class GroupMemberDateOfIncorporationViewSpec extends SpecBase {
   "GroupMemberDateOfIncorporationView" - {
+
+    val mode = NormalMode
+    val index = "0"
+
     "render the caption, heading, hint and date fields from the design" in {
       val application = applicationBuilder().build()
       running(application) {
         val view = application.injector.instanceOf[GroupMemberDateOfIncorporationView]
         val form = new GroupMemberDateOfIncorporationFormProvider()()(messages(application))
-        val document = Jsoup.parse(view(form)(FakeRequest(), messages(application)).toString)
+        val document = Jsoup.parse(view(form, mode, index)(FakeRequest(), messages(application)).toString)
 
         document.select(".govuk-caption-l").text() mustEqual "Change registration details"
-        document.select("h1").text() mustEqual "When was the controlling body’s date of incorporation?"
-        document.title() must include("When was the controlling body’s date of incorporation?")
+        document.select("h1").text() mustEqual "When was the group member’s date of incorporation?"
+        document.title() must include("When was the group member’s date of incorporation?")
         document.title() must include("Change registration details")
         document.select("#value-hint").text() mustEqual "For example, 27 3 2007"
         document.select(".govuk-date-input label").eachText().toArray.toSeq mustEqual Seq("Day", "Month", "Year")
@@ -44,11 +54,11 @@ class GroupMemberDateOfIncorporationViewSpec extends SpecBase {
           input.attr("value") mustEqual ""
         }
         document.select("form").attr("action") mustEqual
-          controllers.controllingbody.routes.GroupMemberDateOfIncorporationController.onSubmit().url
+          controllers.groupmemberdetails.routes.GroupMemberDateOfIncorporationController.onSubmit("0", NormalMode).url
         document.select(".govuk-button").text() mustEqual "Continue"
 
         val errors = form.bind(Map("value.day" -> "", "value.month" -> "", "value.year" -> ""))
-        val errorDocument = Jsoup.parse(view(errors)(FakeRequest(), messages(application)).toString)
+        val errorDocument = Jsoup.parse(view(errors, mode, index)(FakeRequest(), messages(application)).toString)
         errorDocument.select(".govuk-error-summary").size() mustEqual 1
         errorDocument.select(".govuk-error-summary a").attr("href") mustEqual "#value.day"
         errorDocument.select("#value-hint").text() mustEqual "For example, 27 3 2007"
@@ -61,7 +71,7 @@ class GroupMemberDateOfIncorporationViewSpec extends SpecBase {
         val view = application.injector.instanceOf[GroupMemberDateOfIncorporationView]
         val form = new GroupMemberDateOfIncorporationFormProvider()()(messages(application))
         val cases = Seq(
-          ("", "", "", "Enter a date of incorporation for the controlling body"),
+          ("", "", "", "Enter a date of incorporation for the group member"),
           ("", "3", "2007", "Date of incorporation must include a day"),
           ("27", "", "2007", "Date of incorporation must include a month"),
           ("27", "3", "", "Date of incorporation must include a year"),
@@ -75,7 +85,7 @@ class GroupMemberDateOfIncorporationViewSpec extends SpecBase {
         )
         cases.foreach { case (day, month, year, expected) =>
           val boundForm = form.bind(Map("value.day" -> day, "value.month" -> month, "value.year" -> year))
-          val document = Jsoup.parse(view(boundForm)(FakeRequest(), messages(application)).toString)
+          val document = Jsoup.parse(view(boundForm, mode, index)(FakeRequest(), messages(application)).toString)
           withClue(s"Date $day/$month/$year: ") {
             document.select(".govuk-error-summary a").text() mustEqual expected
             document.select(".govuk-error-message").text() mustEqual s"Error: $expected"
@@ -98,7 +108,7 @@ class GroupMemberDateOfIncorporationViewSpec extends SpecBase {
         )
         cases.foreach { case (day, month, year, invalidFields) =>
           val boundForm = form.bind(Map("value.day" -> day, "value.month" -> month, "value.year" -> year))
-          val document = Jsoup.parse(view(boundForm)(FakeRequest(), messages(application)).toString)
+          val document = Jsoup.parse(view(boundForm, mode, index)(FakeRequest(), messages(application)).toString)
           val highlightedFields =
             Seq("day", "month", "year").filter(part => document.getElementById(s"value.$part").hasClass("govuk-input--error"))
           withClue(s"Date $day/$month/$year: ") {
@@ -112,4 +122,60 @@ class GroupMemberDateOfIncorporationViewSpec extends SpecBase {
       }
     }
   }
+
+  private def render(form: Messages => Form[LocalDate], mode: Mode, index: String): Document = {
+    val application = applicationBuilder().build()
+    running(application) {
+      implicit val msgs: Messages = messages(application)
+      val view = application.injector.instanceOf[GroupMemberDateOfIncorporationView]
+      Jsoup.parse(view(form(msgs), mode, index)(FakeRequest(), msgs).toString)
+    }
+  }
+
+  private def emptyForm(msgs: Messages): Form[LocalDate] = new GroupMemberDateOfIncorporationFormProvider()()(msgs)
+
+  private def boundForm(day: String, month: String, year: String)(msgs: Messages): Form[LocalDate] =
+    emptyForm(msgs).bind(Map("value.day" -> day, "value.month" -> month, "value.year" -> year))
+
+  "GroupMemberDateOfIncorporationView" - {
+
+    "must show the question as the page heading, with the caption" in {
+      val document = render(emptyForm, NormalMode, "0")
+
+      document.title() must startWith("When was the group member’s date of incorporation? - Change registration details - ")
+      document.select("h1").text() mustBe "When was the group member’s date of incorporation?"
+      document.select(".govuk-caption-l").text() mustBe "Change registration details"
+    }
+
+    "must show a date in the hint" in {
+      render(emptyForm, NormalMode, "0").getElementById("value-hint").text() mustBe "For example, 27 3 2007"
+    }
+
+    "must show day, month and year fields and a Continue button" in {
+      val document = render(emptyForm, NormalMode, "0")
+
+      Seq("value.day", "value.month", "value.year").foreach(id => Option(document.getElementById(id)) mustBe defined)
+      document.select("button.govuk-button").text() mustBe "Continue"
+      document.select(".govuk-error-summary").size() mustBe 0
+    }
+
+    "must post to the add journey's URL in NormalMode" in {
+      val document = render(emptyForm, NormalMode, "0")
+
+      document.select("form").attr("action") mustBe
+        controllers.groupmemberdetails.routes.GroupMemberDateOfIncorporationController.onSubmit("0", NormalMode).url
+      document.select("form").attr("autocomplete") mustBe "off"
+    }
+
+    "must post to the change journey's URL in CheckMode" in {
+      render(emptyForm, CheckMode, "0100001762").select("form").attr("action") mustBe
+        controllers.groupmemberdetails.routes.GroupMemberDateOfIncorporationController.onSubmit("0100001762", CheckMode).url
+    }
+
+    "must show the error for a date that does not exist" in {
+      render(boundForm("31", "9", "2024"), NormalMode, "0").select(".govuk-error-summary a").text() mustBe
+        "Date of incorporation must be a real date"
+    }
+  }
+
 }

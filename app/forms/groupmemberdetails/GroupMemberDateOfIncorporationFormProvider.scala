@@ -27,11 +27,11 @@ class GroupMemberDateOfIncorporationFormProvider @Inject() extends Mappings {
 
   def apply()(implicit messages: Messages): Form[LocalDate] =
     Form(
-      "dateOfIncorporation" -> localDate(
+      "value" -> localDate(
         invalidKey     = "groupMemberDateOfIncorporation.error.invalid",
-        allRequiredKey = "groupMemberDateOfIncorporation.error.required.all",
+        allRequiredKey = "groupMemberDateOfIncorporation.error.required",
         twoRequiredKey = "groupMemberDateOfIncorporation.error.required.two",
-        requiredKey    = "groupMemberDateOfIncorporation.error.required"
+        requiredKey    = "groupMemberDateOfIncorporation.error.required.one"
       )
     )
 }

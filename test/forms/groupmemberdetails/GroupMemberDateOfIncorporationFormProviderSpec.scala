@@ -17,7 +17,6 @@
 package forms.groupmemberdetails
 
 import forms.behaviours.DateBehaviours
-import forms.controllingbody.GroupMemberDateOfIncorporationFormProvider
 import play.api.data.FormError
 import play.api.i18n.Messages
 import play.api.test.Helpers.stubMessages
@@ -41,7 +40,7 @@ class GroupMemberDateOfIncorporationFormProviderSpec extends DateBehaviours {
     behave like mandatoryDateField(
       form,
       "value",
-      "groupMemberDateOfIncorporation.error.required.all"
+      "groupMemberDateOfIncorporation.error.required"
     )
 
     val validDate = Map(
@@ -62,7 +61,7 @@ class GroupMemberDateOfIncorporationFormProviderSpec extends DateBehaviours {
 
         val errorKey =
           if (missing.size == 1) {
-            "groupMemberDateOfIncorporation.error.required"
+            "groupMemberDateOfIncorporation.error.required.one"
           } else {
             "groupMemberDateOfIncorporation.error.required.two"
           }

@@ -18,21 +18,15 @@ package controllers.groupmemberdetails
 
 import controllers.actions.*
 import controllers.routes
-import forms.controllingbody.DateOfIncorporationFormProvider
 import forms.groupmemberdetails.GroupMemberDateOfIncorporationFormProvider
-import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership}
-import models.{Mode, NormalMode}
-import navigation.{GroupMemberDetailsNavigator, Navigator}
-import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodyChangesPage, ControllingBodyDateOfIncorporationPage, ControllingBodySubmittedPage}
+import models.Mode
+import navigation.GroupMemberDetailsNavigator
 import pages.groupmemberdetails.MemberDetailsDateOfIncorporationPage
-import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.FlagsUtil.checkIfChanged
 import utils.PartnerUtils
-import views.html.controllingbody.DateOfIncorporationView
 import views.html.groupmemberdetails.GroupMemberDateOfIncorporationView
 
 import javax.inject.Inject
@@ -50,13 +44,11 @@ class GroupMemberDateOfIncorporationController @Inject() (
   view: GroupMemberDateOfIncorporationView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
-    with I18nSupport
-    with Logging {
+    with I18nSupport {
 
   def onPageLoad(index: String, mode: Mode): Action[AnyContent] = {
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
     (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
-
       val page = MemberDetailsDateOfIncorporationPage(businessNumberOrIndex)
       val form = formProvider()
 
