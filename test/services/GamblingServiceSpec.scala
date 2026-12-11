@@ -21,7 +21,7 @@ import connectors.GamblingConnector
 import models.BusinessType.{Corporatebody, Soleproprietor}
 import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import models.submissions.*
-import models.{Address, ContactNumber, SoleProprietorName, UserAnswers}
+import models.{Address, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardReturnPeriodsOptions, SoleProprietorName, StandardReturnPeriodsOptions, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
@@ -34,9 +34,11 @@ import pages.businessaddress.{BusinessAddressAdditionalInformationPage, Business
 import pages.businessname.*
 import pages.contactdetails.{BusinessContactDetailsSection, BusinessContactNumberPage, BusinessEmailAddressPage, BusinessFaxNumberPage}
 import pages.licencespremises.{LicenceBingoPage, LicenceClubGamingPage, LicencesPremisesPage, LicencesPremisesSection, PremisesPage}
+import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDate1Page, NonStandardPeriodDate2Page, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
 import play.api.libs.json.{JsObject, Json}
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 
+import java.time.LocalDate
 import scala.concurrent.{ExecutionContext, Future}
 
 class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures with BeforeAndAfterEach {
@@ -110,6 +112,18 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
     clubGaming            = Some(true),
     bingo                 = Some(false)
   )
+
+  private def registeredPeriods(stagger: Option[Int]): UserAnswers = UserAnswers(mgdRegNum)
+    .setOriginal(GamblingReturnPeriodsPage,
+                 GamblingReturnPeriods(mgdRegNum, stagger, None, None, None, None, None, None, None, None, Some(false), Some(false), Some(false))
+                )
+    .success
+    .value
+
+  private val loadedPeriods: UserAnswers = registeredPeriods(Some(3))
+
+  private val periodEnd1 = LocalDate.of(2027, 1, 31)
+  private val periodEnd2 = LocalDate.of(2027, 4, 30)
 
   private def submittedRequest(variations: SubmitVariationsRequest): Unit =
     verify(mockConnector)
@@ -419,6 +433,102 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
         service.submitVariations(mgdRegNum, answers).futureValue mustBe None
         nothingSubmitted()
       }
+    }
+
+    "return periods" - {
+
+      "must submit ceasing non-standard periods on its own, no end dates" in {
+        val answers = loadedPeriods
+          .set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.SwitchToStandard)
+          .success
+          .value
+          .set(NonStandardPeriodDate1Page, periodEnd1)
+          .success
+          .value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.CeaseNonStandard)))
+      }
+
+      "must submit the chosen stagger when the standard months changed" in {
+        val answers = loadedPeriods
+          .set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.ChangeMonthsStandardPeriodCover)
+          .success
+          .value
+          .set(ChooseReturnPeriodsPage, 1)
+          .success
+          .value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.Standard(1))))
+      }
+
+      "must submit the registered stagger with the new end dates when keeping non-standard and changing the dates" in {
+        val answers = loadedPeriods
+          .set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates)
+          .success
+          .value
+          .set(NonStandardPeriodDate1Page, periodEnd1)
+          .success
+          .value
+          .set(NonStandardPeriodDate2Page, periodEnd2)
+          .success
+          .value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.NonStandard(3, Seq(periodEnd1, periodEnd2)))))
+      }
+
+      "must submit the chosen stagger, not the registered one, with the end dates when switching to non-standard" in {
+        val answers = loadedPeriods
+          .set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.SwitchToNonStandard)
+          .success
+          .value
+          .set(ChooseReturnPeriodsPage, 1)
+          .success
+          .value
+          .set(NonStandardPeriodDate1Page, periodEnd1)
+          .success
+          .value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.NonStandard(1, Seq(periodEnd1)))))
+      }
+
+      "must submit the chosen stagger where no periods were set" in {
+        val answers = registeredPeriods(None)
+          .set(ReturnPeriodsChoicePage, NoReturnPeriodsSet.Standard)
+          .success
+          .value
+          .set(ChooseReturnPeriodsPage, 2)
+          .success
+          .value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.Standard(2))))
+      }
+
+      "must not submit when switching to non-standard without an end date" in {
+        val answers = loadedPeriods.set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.SwitchToNonStandard).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+
+      "must not submit when there is no stagger, chosen or registered" in {
+        val answers = registeredPeriods(None).set(ReturnPeriodsChoicePage, NoReturnPeriodsSet.Standard).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+
+      "must submit nothing when keeping the standard periods" in {
+        val answers = loadedPeriods.set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.KeepStandardReturnPeriod).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+
     }
 
     "must fail when the backend call fails" in {
