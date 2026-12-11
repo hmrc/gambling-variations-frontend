@@ -21,6 +21,9 @@ import pages.businessaddress.{BusinessAddressAdditionalInformationPage, Business
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.licencespremises.LicencesPremisesSection
+import pages.tradingdetails.{IsSeasonalBusinessPage, TradingDetailsSection}
+import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
+import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
 import queries.Gettable
 
 /** Determines which sections the user has changed, and needs to be submitted to the backend, by comparing user answers with what was loaded.
@@ -46,6 +49,10 @@ object VariationChanges {
   def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
 
   def licencesPremises(answers: UserAnswers): Boolean = whole(answers, LicencesPremisesSection)
+
+  def tradingDetails(answers: UserAnswers): Boolean =
+    parts(answers, TradingDetailsSection, IsSeasonalBusinessPage, PreviousRegistrationNumbersListPage, AssociatedRegistrationNumbersPage) ||
+      answers.get(UnsubmittedPreviousRegNumbersPage).exists(_.nonEmpty)
 
   // Anything in the section differs from what was loaded: a removed value counts, a value changed back does not.
   // Flags are not answers, so they never count.

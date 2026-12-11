@@ -19,12 +19,15 @@ package services
 import connectors.GamblingConnector
 import models.UserAnswers
 import models.licencespremises.LicencesPremisesAnswers.provideAddressesAnswer
-import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedLicences, SubmittedLicencesPremises, SubmittedPremises, SubmittedTradingName}
+import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedLicences, SubmittedLicencesPremises, SubmittedPremises, SubmittedTradingDetails, SubmittedTradingName}
 import pages.BusinessTypePage
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
+import pages.tradingdetails.IsSeasonalBusinessPage
+import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
+import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
 import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
@@ -41,6 +44,7 @@ class GamblingService @Inject() (
       tradingName      = tradingName(userAnswers),
       businessAddress  = businessAddress(userAnswers),
       contactDetails   = contactDetails(userAnswers),
+      tradingDetails   = tradingDetails(userAnswers),
       licencesPremises = licencesPremises(mgdRegNumber, userAnswers)
     )
 
@@ -71,6 +75,16 @@ class GamblingService @Inject() (
     if (VariationChanges.contactDetails(userAnswers))
       userAnswers.data.asOpt(BusinessContactDetailsSection.path.read[SubmittedContactDetails])
     else None
+
+  private def tradingDetails(userAnswers: UserAnswers): Option[SubmittedTradingDetails] =
+    Option.when(VariationChanges.tradingDetails(userAnswers))(
+      SubmittedTradingDetails(
+        isBusinessSeasonal = userAnswers.get(IsSeasonalBusinessPage).contains(true),
+        previousRegistrationNumbers =
+          userAnswers.get(PreviousRegistrationNumbersListPage).getOrElse(Nil) ++ userAnswers.get(UnsubmittedPreviousRegNumbersPage).getOrElse(Nil),
+        associatedRegistrationNumbers = userAnswers.get(AssociatedRegistrationNumbersPage).getOrElse(Nil)
+      )
+    )
 
   // Licences and Premises whole as any change sends both. Each of the premises carries the reg number.
   private def licencesPremises(mgdRegNumber: String, userAnswers: UserAnswers): Option[SubmittedLicencesPremises] =
