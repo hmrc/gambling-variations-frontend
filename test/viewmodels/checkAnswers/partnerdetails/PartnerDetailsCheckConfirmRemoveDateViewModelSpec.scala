@@ -17,14 +17,9 @@
 package viewmodels.checkAnswers.partnerdetails
 
 import base.SpecBase
-import models.UserAnswers
-import pages.partnerdetails.PartnerDetailsChosenPartnerToRemovePage
-import pages.partnerdetails.PartnerDetailsBusinessNamePage
-import pages.partnerdetails.PartnerDetailsDateOfLeavingPage
-import pages.partnerdetails.PartnerDetailsMgdRegNumberPage
-import pages.partnerdetails.PartnerDetailsTradingNamePage
-import play.api.i18n.Messages
-import play.api.i18n.MessagesApi
+import models.{BusinessType, SoleProprietorName, UserAnswers}
+import pages.partnerdetails.*
+import play.api.i18n.{Messages, MessagesApi}
 import play.api.test.FakeRequest
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 
@@ -47,6 +42,13 @@ class PartnerDetailsCheckConfirmRemoveDateViewModelSpec extends SpecBase {
 
   private val tradingName: String =
     "XYZ Trading"
+
+  private val solePropName: SoleProprietorName = SoleProprietorName(
+    title      = "Mr",
+    firstName  = "Tom",
+    middleName = Some("Bob"),
+    lastName   = "Smith"
+  )
 
   private val businessName: String =
     "XYZ Business"
@@ -101,8 +103,14 @@ class PartnerDetailsCheckConfirmRemoveDateViewModelSpec extends SpecBase {
       val answers =
         baseUserAnswers
           .set(
-            PartnerDetailsTradingNamePage(partnerIndex),
-            tradingName
+            PartnerDetailsBusinessTypePage(partnerIndex),
+            BusinessType.Soleproprietor
+          )
+          .success
+          .value
+          .set(
+            PartnerDetailsSoleProprietorPage(partnerIndex),
+            solePropName
           )
           .success
           .value
@@ -129,7 +137,7 @@ class PartnerDetailsCheckConfirmRemoveDateViewModelSpec extends SpecBase {
         )
 
       partnerNameRow.value.content mustBe
-        Text(tradingName)
+        Text(solePropName.fullName)
 
       partnerNameRow.actions mustBe None
     }
@@ -226,84 +234,6 @@ class PartnerDetailsCheckConfirmRemoveDateViewModelSpec extends SpecBase {
 
       viewModel.rows(1).value.content mustBe
         Text("19 Sep 2026")
-    }
-
-    "use the trading name when both trading name and business name are present" in {
-
-      val answers =
-        baseUserAnswers
-          .set(
-            PartnerDetailsTradingNamePage(partnerIndex),
-            tradingName
-          )
-          .success
-          .value
-          .set(
-            PartnerDetailsBusinessNamePage(partnerIndex),
-            businessName
-          )
-          .success
-          .value
-          .set(
-            PartnerDetailsDateOfLeavingPage(partnerIndex),
-            dateToRemove
-          )
-          .success
-          .value
-
-      val viewModel =
-        PartnerDetailsCheckConfirmRemoveDateViewModel.from(
-          answers
-        )
-
-      viewModel.rows.head.value.content mustBe
-        Text(tradingName)
-    }
-
-    "use the business name when the trading name is absent" in {
-
-      val answers =
-        baseUserAnswers
-          .set(
-            PartnerDetailsBusinessNamePage(partnerIndex),
-            businessName
-          )
-          .success
-          .value
-          .set(
-            PartnerDetailsDateOfLeavingPage(partnerIndex),
-            dateToRemove
-          )
-          .success
-          .value
-
-      val viewModel =
-        PartnerDetailsCheckConfirmRemoveDateViewModel.from(
-          answers
-        )
-
-      viewModel.rows.head.value.content mustBe
-        Text(businessName)
-    }
-
-    "use the MGD registration number when trading name and business name are absent" in {
-
-      val answers =
-        baseUserAnswers
-          .set(
-            PartnerDetailsDateOfLeavingPage(partnerIndex),
-            dateToRemove
-          )
-          .success
-          .value
-
-      val viewModel =
-        PartnerDetailsCheckConfirmRemoveDateViewModel.from(
-          answers
-        )
-
-      viewModel.rows.head.value.content mustBe
-        Text(mgdRegNumber)
     }
 
     "display Not provided when the partner name and MGD registration number are absent" in {
@@ -456,6 +386,18 @@ class PartnerDetailsCheckConfirmRemoveDateViewModelSpec extends SpecBase {
 
       val answers =
         emptyUserAnswers
+          .set(
+            PartnerDetailsBusinessTypePage(selectedPartnerIndex),
+            BusinessType.LimitedLiabilityPartnership
+          )
+          .success
+          .value
+          .set(
+            PartnerDetailsBusinessNamePage(selectedPartnerIndex),
+            selectedPartnerName
+          )
+          .success
+          .value
           .set(
             PartnerDetailsMgdRegNumberPage(index),
             "XWM00000000001"
