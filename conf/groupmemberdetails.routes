@@ -56,3 +56,10 @@ POST       /business-incorporated-uk/:index                      controllers.gro
 
 GET        /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST       /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = CheckMode)
+
+
+GET     /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = CheckMode)
