@@ -19,12 +19,15 @@ package services
 import connectors.GamblingConnector
 import models.UserAnswers
 import models.licencespremises.LicencesPremisesAnswers.provideAddressesAnswer
-import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedLicences, SubmittedLicencesPremises, SubmittedPremises, SubmittedTradingName}
+import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedLicences, SubmittedLicencesPremises, SubmittedPartner, SubmittedPremises, SubmittedTradingName}
 import pages.BusinessTypePage
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
+import pages.partnerdetails.ExistingPartnerDetailsSection
+import play.api.libs.json.JsObject
+import queries.NewPartnersQuery
 import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
@@ -41,7 +44,8 @@ class GamblingService @Inject() (
       tradingName      = tradingName(userAnswers),
       businessAddress  = businessAddress(userAnswers),
       contactDetails   = contactDetails(userAnswers),
-      licencesPremises = licencesPremises(mgdRegNumber, userAnswers)
+      licencesPremises = licencesPremises(mgdRegNumber, userAnswers),
+      partners         = partners(userAnswers)
     )
 
     if (request.isEmpty) Future.successful(None)
@@ -83,4 +87,23 @@ class GamblingService @Inject() (
         )
       }
     else None
+
+  // Every partner once any changed (Confluence point 5): changed and new ones whole, the others without
+  // their business details. A new partner has no business partner number.
+  private def partners(userAnswers: UserAnswers): Option[Seq[SubmittedPartner]] =
+    Option.when(VariationChanges.partners(userAnswers)) {
+      val changed = VariationChanges.changedPartners(userAnswers).toSet
+      val existing = ExistingPartnerDetailsSection.path
+        .asSingleJson(userAnswers.data)
+        .asOpt[JsObject]
+        .toSeq
+        .flatMap(_.fields)
+        .flatMap { case (bpn, json) =>
+          json.asOpt[SubmittedPartner].map(partner => if (changed(bpn)) partner else partner.withoutBusinessDetails)
+        }
+      val newPartners = userAnswers.get(NewPartnersQuery).map(_.value).getOrElse(Nil)
+      val added = VariationChanges.completedNewPartners(userAnswers).flatMap(index => newPartners(index).asOpt[SubmittedPartner])
+
+      existing ++ added
+    }
 }

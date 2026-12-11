@@ -28,6 +28,7 @@ import pages.licencespremises.LicencesPremisesDetailsChangesPage
 import pages.tradingdetails.TradingDetailsChangesPage
 import pages.controllingbody.*
 import play.api.i18n.Messages
+import services.VariationChanges
 
 final case class ChangeRegistrationDetailsViewModel(
   mgdRegNumber: String,
@@ -108,7 +109,7 @@ object ChangeRegistrationDetailsViewModel {
           RegistrationSectionRow(
             messages("changeRegistrationDetails.partnerDetails"),
             controllers.partnerdetails.routes.PartnerDetailsController.onPageLoad(None).url,
-            NoDetailsChanged
+            if (VariationChanges.partners(userAnswers)) ChangesReadyToSubmit else NoDetailsChanged
           )
         ),
         Some(

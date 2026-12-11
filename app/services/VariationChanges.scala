@@ -16,12 +16,15 @@
 
 package services
 
+import models.submissions.SubmittedPartner
 import models.{Section, UserAnswers}
 import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressIsleMOrChannelFlagPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage}
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.licencespremises.LicencesPremisesSection
-import queries.Gettable
+import pages.partnerdetails.{ExistingPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
+import play.api.libs.json.{JsObject, JsPath}
+import queries.{Gettable, NewPartnersQuery}
 
 /** Determines which sections the user has changed, and needs to be submitted to the backend, by comparing user answers with what was loaded.
   *
@@ -46,6 +49,33 @@ object VariationChanges {
   def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
 
   def licencesPremises(answers: UserAnswers): Boolean = whole(answers, LicencesPremisesSection)
+
+  def partners(answers: UserAnswers): Boolean = changedPartners(answers).nonEmpty || completedNewPartners(answers).nonEmpty
+
+  // Existing partners whose details, as the backend reads them, differ from the loaded ones;
+  // a deleted one has a dateof leaving.
+  // can't use whole and parts here - session-only answers are QuestionPages and would count as changes.
+  def changedPartners(answers: UserAnswers): Seq[String] =
+    ExistingPartnerDetailsSection.path
+      .asSingleJson(answers.changes(ExistingPartnerDetailsSection))
+      .asOpt[JsObject]
+      .toSeq
+      .flatMap(_.keys)
+      .filter { bpn =>
+        val path = ExistingPartnerDetailsSection.path \ bpn
+        partnerAt(answers.original.data, path) != partnerAt(answers.data, path)
+      }
+
+  // Partners added in the session, once finished; a removed one is no longer in the list
+  def completedNewPartners(answers: UserAnswers): Seq[Int] =
+    answers
+      .get(NewPartnersQuery)
+      .toSeq
+      .flatMap(_.value.indices)
+      .filter(index => answers.get(PartnerDetailsAddPartnerCompletedPage(index)).contains(true))
+
+  private def partnerAt(data: JsObject, path: JsPath): Option[SubmittedPartner] =
+    path.asSingleJson(data).asOpt[SubmittedPartner]
 
   // Anything in the section differs from what was loaded: a removed value counts, a value changed back does not.
   // Flags are not answers, so they never count.
