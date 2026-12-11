@@ -58,6 +58,20 @@ object ControllingBodyTypeChangeNavigator {
   private def changeToUnincorporatedBodyRoutes(previous: BusinessType, answers: UserAnswers): PartialFunction[Page, Call] = {
     case ControllingBodyBusinessNamePage if isUtrPageRequired(previous, answers) =>
       controllingBodyRoutes.ControllingBodyUTRController.onPageLoad()
+    case ControllingBodyAddTradingNameYesNoPage
+        if answers.get(ControllingBodyAddTradingNameYesNoPage).contains(false)
+          && isUtrPageRequired(previous, answers) =>
+      controllingBodyRoutes.ControllingBodyUTRController.onPageLoad()
+
+    case ControllingBodyAddTradingNameYesNoPage if answers.get(ControllingBodyAddTradingNameYesNoPage).contains(false) =>
+      controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+
+    case ControllingBodyTradingNamePage if isUtrPageRequired(previous, answers) =>
+      controllingBodyRoutes.ControllingBodyUTRController.onPageLoad()
+
+    case ControllingBodyTradingNamePage =>
+      controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+
     case ControllingBodyUtrPage if previous == Partnership =>
       controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
   }
@@ -73,7 +87,8 @@ object ControllingBodyTypeChangeNavigator {
       controllingBodyRoutes.ControllingBodyAddNINumberYesNoController.onPageLoad()
     case ControllingBodyAddNINumberYesNoPage if answers.get(ControllingBodyAddNINumberYesNoPage).contains(true) =>
       controllingBodyRoutes.ControllingBodyNINumberController.onPageLoad()
-    case ControllingBodyAddNINumberYesNoPage if answers.get(ControllingBodyAddNINumberYesNoPage).contains(false) && isUtrPageRequired(previous, answers) =>
+    case ControllingBodyAddNINumberYesNoPage
+        if answers.get(ControllingBodyAddNINumberYesNoPage).contains(false) && isUtrPageRequired(previous, answers) =>
       controllingBodyRoutes.ControllingBodyUTRController.onPageLoad()
     case ControllingBodyAddNINumberYesNoPage =>
       controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
