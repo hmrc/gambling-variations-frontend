@@ -30,7 +30,7 @@ class GroupMemberDetailsNavigator @Inject() () {
 
   private val normalRoutes: Page => UserAnswers => Call = {
 
-    // TODO: Go to  in the add journey and to GR-CYA in the change journey.
+    // TODO: Go to GR-CR in the add journey and to GR-CYA in the change journey.
     case MemberDetailsDateOfIncorporationPage(_) =>
       _ => Call("GET", "#")
 
