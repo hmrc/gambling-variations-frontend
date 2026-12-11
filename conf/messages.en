@@ -1952,3 +1952,9 @@ groupMemberAddCountryOfIncorporation.error.required = Enter the country the grou
 groupMemberAddCountryOfIncorporation.error.invalid = The country must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberAddCountryOfIncorporation.error.length = The country must be 100 characters or less
 groupMemberAddCountryOfIncorporation.change.hidden = Which country is the group member''s business incorporated in?
+
+groupMemberTradingName.title = What is the group member’s trading name?
+groupMemberTradingName.heading = What is the group member’s trading name?
+groupMemberTradingName.error.required = Enter the group member''s trading name
+groupMemberTradingName.error.invalid = The group member''s trading name must only include letters a to z, numbers 0 to 9, apostrophes, hyphens, slashes or spaces
+groupMemberTradingName.error.length = The group member''s trading name must be 100 characters or less

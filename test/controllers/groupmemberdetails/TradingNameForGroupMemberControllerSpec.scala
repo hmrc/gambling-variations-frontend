@@ -112,7 +112,7 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
         }
 
         Seq(true, false).foreach { answer =>
-          s"must save $answer in Check mode and return to change registration details" in {
+          s"must save $answer for the selected existing member and redirect" in {
             val repository = mock[SessionRepository]
             val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
             when(repository.set(any())).thenReturn(Future.successful(true))
@@ -126,7 +126,10 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
               val result = route(application, request).value
 
               status(result) mustEqual SEE_OTHER
-              redirectLocation(result).value mustEqual controllers.routes.ChangeRegistrationDetailsController.onPageLoad().url
+              val nextPage =
+                if (!remove && answer) routes.GroupMemberTradingNameController.onPageLoad(businessPartnerNumber, CheckMode)
+                else controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
+              redirectLocation(result).value mustEqual nextPage.url
               verify(repository).set(savedAnswers.capture())
 
               val saved = Json.toJsObject(savedAnswers.getValue)

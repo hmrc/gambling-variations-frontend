@@ -21,7 +21,7 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.{OptionValues, TryValues}
 import pages.QuestionPage
 import pages.contactdetails.*
-import pages.groupmemberdetails.{GroupMemberVatScreenerPage, MemberDetailsBusinessNamePage, RemoveTradingNameForGroupMemberPage, TradingNameForGroupMemberPage}
+import pages.groupmemberdetails.{GroupMemberVatScreenerPage, MemberDetailsBusinessNamePage, MemberDetailsTradingNamePage, RemoveTradingNameForGroupMemberPage, TradingNameForGroupMemberPage}
 import play.api.libs.json.*
 import queries.{Gettable, Settable}
 import uk.gov.hmrc.mongo.play.json.formats.MongoJavatimeFormats
@@ -357,6 +357,24 @@ class UserAnswersSpec extends AnyFreeSpec with Matchers with TryValues with Opti
 
       reloaded.flags.data mustBe Json.obj(
         "newGroupMemberDetailsSection" -> Json.arr(Json.obj("vrnScreener" -> true, "tradingNameForGroupMember" -> false))
+      )
+    }
+
+    "must keep the trading name flag and the actual trading name in their respective stores after reload" in {
+      val answers = UserAnswers("id")
+        .set(MemberDetailsTradingNamePage(0), "Actual trading name")
+        .flatMap(_.set(TradingNameForGroupMemberPage(0), true))
+        .success
+        .value
+      val reloaded = Json.toJson(answers).as[UserAnswers]
+
+      reloaded.get(TradingNameForGroupMemberPage(0)) mustBe Some(true)
+      reloaded.get(MemberDetailsTradingNamePage(0)) mustBe Some("Actual trading name")
+      reloaded.flags.data mustBe Json.obj(
+        "newGroupMemberDetailsSection" -> Json.arr(Json.obj("tradingNameForGroupMember" -> true))
+      )
+      reloaded.modified.data mustBe Json.obj(
+        "newGroupMemberDetailsSection" -> Json.arr(Json.obj("tradingName" -> "Actual trading name"))
       )
     }
 
