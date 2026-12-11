@@ -25,7 +25,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.groupmemberdetails.{MemberDetailsIsUkIncorporatedPage, GroupMemberDetailsSection, MemberDetailsCountryOfIncorporationPage}
+import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsCountryOfIncorporationPage, MemberDetailsIsUkIncorporatedPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.libs.json.{JsNull, Json}
@@ -61,7 +61,6 @@ class GroupMemberBusinessUKIncorporatedControllerSpec extends SpecBase with Mock
     sessionRepository
   }
 
-
   "GroupMemberBusinessUKIncorporatedController" - {
 
     "for a new member" - {
@@ -94,7 +93,6 @@ class GroupMemberBusinessUKIncorporatedControllerSpec extends SpecBase with Mock
           contentAsString(result) mustBe view(form.fill(true), NormalMode, newMemberIndex)(request, messages(application)).toString
         }
       }
-
 
       "must return a Bad Request and not save when nothing is selected" in {
 
@@ -146,7 +144,6 @@ class GroupMemberBusinessUKIncorporatedControllerSpec extends SpecBase with Mock
           contentAsString(result) mustBe view(form, CheckMode, businessPartnerNumber1)(request, messages(application)).toString
         }
       }
-
 
       "must return a Bad Request and not save when nothing is selected" in {
 

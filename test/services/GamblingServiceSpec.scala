@@ -18,6 +18,7 @@ package services
 
 import base.LoadedSectionDetails
 import connectors.GamblingConnector
+import controllers.businesscontactdetails.LoadedPartnerDetails
 import models.BusinessType.{Corporatebody, Soleproprietor}
 import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import models.submissions.*
@@ -30,13 +31,15 @@ import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import org.scalatestplus.mockito.MockitoSugar.mock
-import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage, BusinessUKAddrScreenerPage}
+import pages.businessaddress.*
 import pages.businessname.*
 import pages.contactdetails.{BusinessContactDetailsSection, BusinessContactNumberPage, BusinessEmailAddressPage, BusinessFaxNumberPage}
-import pages.licencespremises.{LicenceBingoPage, LicenceClubGamingPage, LicencesPremisesPage, LicencesPremisesSection, PremisesPage}
+import pages.licencespremises.*
+import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsTradingNamePage}
 import play.api.libs.json.{JsObject, Json}
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 
+import java.time.LocalDate
 import scala.concurrent.{ExecutionContext, Future}
 
 class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures with BeforeAndAfterEach {
@@ -418,6 +421,83 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
         service.submitVariations(mgdRegNum, answers).futureValue mustBe None
         nothingSubmitted()
+      }
+    }
+
+    "partner details" - {
+      "load details" in {
+        val answers: UserAnswers = LoadedPartnerDetails
+          .apply(
+            "id",
+            Json.obj(
+              "partnersSection" -> Json.obj(
+                "0100017841" -> Json.obj(
+                  "partnerDetailsMgdRegNumber"          -> "XGM00000001784",
+                  "partnerDetailsTradingName"           -> "Corporate Trading Name",
+                  "partnerDetailsBusinessType"          -> 2,
+                  "partnerDetailsBusinessPartnerNumber" -> "0100017841",
+                  "partnerDetailsDateOfJoining"         -> "2013-02-01",
+                  "partnerDetailsCorrespondenceDetailsSection" -> Json.obj(
+                    "mgdRegNumber" -> "XGM00000001784",
+                    "correspondenceAddress" -> Json.obj(
+                      "address1" -> "1 address",
+                      "address2" -> "2 address",
+                      "postcode" -> "AD34 4FD"
+                    ),
+                    "additionalInformation" -> "add",
+                    "iomOrCiFlag"           -> "N"
+                  ),
+                  "partnerDetailsDateOfIncorporation" -> "2012-10-29",
+                  "partnerDetailsUtr"                 -> "4444444444",
+                  "partnerDetailsCrn"                 -> "01234556",
+                  "partnerDetailsIsFutureLeaveDate"   -> false,
+                  "partnerDetailsIsFutureJoinDate"    -> false,
+                  "partnerDetailsBusinessName"        -> "Corporate Body Name"
+                )
+              )
+            ),
+            ExistingPartnerDetailsSection,
+            NewPartnerDetailsSection
+          )
+          .set(PartnerDetailsTradingNamePage("0100017841"), "Corporate")
+          .success
+          .value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+
+        val expectedPartners = Some(
+          List(
+            SubmittedPartner(
+              Some("0100017841"),
+              Some(Corporatebody),
+              None,
+              Some("Corporate Body Name"),
+              Some("Corporate"),
+              None,
+              None,
+              Some("4444444444"),
+              None,
+              Some("01234556"),
+              None,
+              Some(LocalDate.of(2012, 10, 29)),
+              None,
+              None,
+              Some(LocalDate.of(2013, 2, 1)),
+              None,
+              Some(
+                SubmittedPartnerContact(Some(Address("1 address", Some("2 address"), None, None, Some("AD34 4FD"), None)),
+                                        Some("add"),
+                                        Some("N"),
+                                        None,
+                                        None,
+                                        None
+                                       )
+              )
+            )
+          )
+        )
+        submittedRequest(SubmitVariationsRequest(partners = expectedPartners))
+
       }
     }
 
