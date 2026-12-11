@@ -44,8 +44,7 @@ trait GroupMemberDetailsHelper {
   val countryOfIncorporation2: String = "ValidCountry2"
   val newMemberCountryOfIncorporation1: String = "ValidCountry3"
   val newMemberCountryOfIncorporation2: String = "ValidCountry4"
-  
-  
+
   val emptyData: JsObject = Json.obj()
 
   lazy val onwardRoute: Call = Call("GET", "/foo")
@@ -67,7 +66,7 @@ trait GroupMemberDetailsHelper {
       Json.obj("businessName" -> businessName2)
     )
   )
-  
+
   val existingCountryMemberData: JsObject = Json.obj(
     "groupMemberDetailsSection" -> Json.obj(
       businessPartnerNumber1 -> Json.obj(

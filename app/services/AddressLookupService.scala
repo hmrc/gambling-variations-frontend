@@ -18,7 +18,7 @@ package services
 
 import config.FrontendAppConfig
 import connectors.AddressLookupConnector
-import models.Address
+import models.{Address, AddressWithOrganisation}
 import models.addresslookup.*
 import play.api.i18n.Messages
 import uk.gov.hmrc.http.HeaderCarrier
@@ -34,7 +34,7 @@ class AddressLookupService @Inject() (
   def initJourney(sectionConfig: SectionConfig)(implicit hc: HeaderCarrier, messages: Messages): Future[String] =
     connector.initJourney(configureAddressLookup(sectionConfig))
 
-  def retrieveAddress(id: String)(implicit hc: HeaderCarrier): Future[Address] =
+  def retrieveAddress(id: String)(implicit hc: HeaderCarrier): Future[Address | AddressWithOrganisation] =
     connector.retrieveAddress(id)
 
   private def configureAddressLookup(sectionConfig: SectionConfig)(implicit messages: Messages): AddressLookupConfigSettings =
