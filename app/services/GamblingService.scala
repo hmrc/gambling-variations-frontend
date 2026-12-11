@@ -19,7 +19,7 @@ package services
 import connectors.GamblingConnector
 import models.UserAnswers
 import models.licencespremises.LicencesPremisesAnswers.provideAddressesAnswer
-import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedLicences, SubmittedLicencesPremises, SubmittedPremises, SubmittedReturnPeriods, SubmittedTradingName}
+import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedContactNumber, SubmittedCorrespondenceDetails, SubmittedLicences, SubmittedLicencesPremises, SubmittedPremises, SubmittedReturnPeriods, SubmittedTradingName}
 import pages.BusinessTypePage
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
