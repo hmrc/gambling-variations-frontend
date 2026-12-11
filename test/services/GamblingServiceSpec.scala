@@ -454,6 +454,36 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
                   "partnerDetailsIsFutureJoinDate"    -> false,
                   "partnerDetailsBusinessName"        -> "Corporate Body Name"
                 )
+              ),
+              "newPartnersSection" -> Json.arr(
+                Json.obj(
+                  "partnerDetailsMgdRegNumber"        -> "XGM00000001784",
+                  "partnerDetailsBusinessType"        -> 4,
+                  "partnerDetailsBusinessName"        -> "Hello 1",
+                  "partnerDetailsDateOfJoining"       -> "1111-01-01",
+                  "partnerDetailsUtr"                 -> "111",
+                  "partnerDetailsCrn"                 -> "111",
+                  "partnerDetailsAddPartnerCompleted" -> true,
+                  "partnerDetailsCorrespondenceDetailsSection" -> Json.obj(
+                    "contactNumber" -> Json.obj(
+                      "phoneNumber" -> "111"
+                    )
+                  )
+                ),
+                Json.obj(
+                  "partnerDetailsMgdRegNumber"        -> "XGM00000001784",
+                  "partnerDetailsBusinessType"        -> 4,
+                  "partnerDetailsBusinessName"        -> "Hello 2",
+                  "partnerDetailsDateOfJoining"       -> "1111-01-01",
+                  "partnerDetailsUtr"                 -> "222",
+                  "partnerDetailsCrn"                 -> "222",
+                  "partnerDetailsAddPartnerCompleted" -> true,
+                  "partnerDetailsCorrespondenceDetailsSection" -> Json.obj(
+                    "contactNumber" -> Json.obj(
+                      "phoneNumber" -> "222"
+                    )
+                  )
+                )
               )
             ),
             ExistingPartnerDetailsSection,

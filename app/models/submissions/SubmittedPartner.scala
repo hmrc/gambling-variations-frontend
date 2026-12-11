@@ -43,20 +43,66 @@ final case class SubmittedPartner(
   partnerDetailsDateOfLeaving: Option[LocalDate] = None,
   partnerDetailsCorrespondenceDetailsSection: Option[SubmittedPartnerContact] = None
 ) {
-  def withoutBusinessDetails: SubmittedPartner = copy(
-    partnerDetailsBusinessType             = None,
-    partnerDetailsSoleProprietor           = None,
-    partnerDetailsBusinessName             = None,
-    partnerDetailsDateOfBirth              = None,
-    partnerDetailsNino                     = None,
-    partnerDetailsCrn                      = None,
-    partnerDetailsIsBusinessIncorporatedUk = None,
-    partnerDetailsDateOfIncorporation      = None,
-    partnerDetailsCountryOfIncorporation   = None,
-    partnerDetailsForeignCorporateRef      = None
-  )
+  def withoutBusinessDetails: SubmittedPartner =
+    SubmittedPartner.clearBusinessDetails(this)
+
+  def cleanUp: Option[SubmittedPartner] =
+    partnerDetailsBusinessType.map { businessType =>
+      SubmittedPartner.clearIrrelevantFields(
+        businessType,
+        ukIncorporated = partnerDetailsIsBusinessIncorporatedUk.contains(true)
+      )(this)
+    }
 }
 
 object SubmittedPartner {
+  private type Clear = SubmittedPartner => SubmittedPartner
+
+  private def all(clears: Clear*): Clear = clears.reduce(_ andThen _)
+
+  // Field groups
+  private val individual: Clear =
+    _.copy(partnerDetailsSoleProprietor = None, partnerDetailsDateOfBirth = None)
+
+  private val incorporatedUkFlag: Clear =
+    _.copy(partnerDetailsIsBusinessIncorporatedUk = None)
+
+  private val ukIncorporation: Clear =
+    _.copy(partnerDetailsDateOfIncorporation = None, partnerDetailsCrn = None)
+
+  private val foreignIncorporation: Clear =
+    _.copy(partnerDetailsCountryOfIncorporation = None, partnerDetailsForeignCorporateRef = None)
+
+  private val unincorporated: Clear =
+    all(individual, incorporatedUkFlag, ukIncorporation, foreignIncorporation)
+
+  private val clearBusinessDetails: Clear = all(
+    individual,
+    incorporatedUkFlag,
+    ukIncorporation,
+    foreignIncorporation,
+    _.copy(
+      partnerDetailsBusinessType = None,
+      partnerDetailsBusinessName = None,
+      partnerDetailsNino         = None
+    )
+  )
+
+  private def clearIrrelevantFields(businessType: BusinessType, ukIncorporated: Boolean): Clear =
+    businessType match {
+      case BusinessType.Soleproprietor =>
+        all(incorporatedUkFlag, ukIncorporation, foreignIncorporation)
+      case BusinessType.Corporatebody if ukIncorporated =>
+        all(individual, foreignIncorporation)
+      case BusinessType.Corporatebody =>
+        all(individual, ukIncorporation)
+      case BusinessType.Unincorporatedbody =>
+        unincorporated
+      case BusinessType.Partnership =>
+        all(unincorporated, _.copy(partnerDetailsUtr = None))
+      case BusinessType.LimitedLiabilityPartnership =>
+        all(individual, incorporatedUkFlag, foreignIncorporation)
+    }
+
   given format: OFormat[SubmittedPartner] = Json.format[SubmittedPartner]
 }

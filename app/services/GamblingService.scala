@@ -17,9 +17,9 @@
 package services
 
 import connectors.GamblingConnector
-import models.UserAnswers
 import models.licencespremises.LicencesPremisesAnswers.provideAddressesAnswer
-import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedLicences, SubmittedLicencesPremises, SubmittedPartner, SubmittedPremises, SubmittedTradingName}
+import models.submissions.*
+import models.{BusinessType, UserAnswers}
 import pages.BusinessTypePage
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
@@ -104,6 +104,7 @@ class GamblingService @Inject() (
       val newPartners = userAnswers.get(NewPartnersQuery).map(_.value).getOrElse(Nil)
       val added = VariationChanges.completedNewPartners(userAnswers).flatMap(index => newPartners(index).asOpt[SubmittedPartner])
 
-      existing ++ added
+      existing ++ added.flatMap(_.cleanUp)
+
     }
 }
