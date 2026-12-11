@@ -29,6 +29,11 @@ import javax.inject.{Inject, Singleton}
 class GroupMemberDetailsNavigator @Inject() () {
 
   private val normalRoutes: Page => UserAnswers => Call = {
+
+    // TODO: Go to GR-CR in the add journey and to GR-CYA in the change journey.
+    case MemberDetailsDateOfIncorporationPage(_) =>
+      _ => Call("GET", "#")
+
     // TODO: Go to GR-UTR-SC in the add journey and to GR-CYA in the change journey.
     case MemberDetailsCrnPage(_) =>
       _ => Call("GET", "#")

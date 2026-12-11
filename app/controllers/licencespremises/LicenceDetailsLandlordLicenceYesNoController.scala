@@ -22,7 +22,6 @@ import models.licencespremises.LicencesPremisesAnswers.*
 import models.{LicensePremisesJourney, Mode}
 import navigation.Navigator
 import pages.licencespremises.LicenceHeldByLandlordPage
-import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
