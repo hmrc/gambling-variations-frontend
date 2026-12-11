@@ -1945,8 +1945,8 @@ removeTradingNameForGroupMember.title = Are you sure you want to remove this gro
 removeTradingNameForGroupMember.heading = Are you sure you want to remove this group member’s trading name?
 removeTradingNameForGroupMember.error.required = Select yes if you want to remove this group member’s trading name
 
-groupMemberDateOfIncorporation.title = When was the group member's date of incorporation?
-groupMemberDateOfIncorporation.heading = When was the group member's date of incorporation?
+groupMemberDateOfIncorporation.title = When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.heading = When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.hint = For example, 27 3 2007
 groupMemberDateOfIncorporation.checkYourAnswersLabel = When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.error.required = Enter a date of incorporation for the group member
