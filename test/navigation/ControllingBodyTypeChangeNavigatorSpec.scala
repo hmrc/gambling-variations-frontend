@@ -105,6 +105,20 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
       navigator.nextPage(ControllingBodyBusinessNamePage, CheckMode, changed) mustBe
         routes.ChangeRegistrationDetailsController.onPageLoad()
     }
+
+    "when UTR already exists" - {
+
+      val changed = answers(LimitedLiabilityPartnership, Some(Partnership))
+        .set(ControllingBodyUtrPage, "1234567890")
+        .success
+        .value
+
+      "must route CB-CR directly to CB-CYA" in {
+        navigator.nextPage(ControllingBodyCrnPage, NormalMode, changed) mustBe
+          controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+      }
+
+    }
   }
 
   "Navigator, when an existing controlling body is changed to an unincorporated body" - {
@@ -155,6 +169,20 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
 
       navigator.nextPage(ControllingBodyBusinessNamePage, CheckMode, changed) mustBe
         routes.ChangeRegistrationDetailsController.onPageLoad()
+    }
+
+    "when UTR already exists" - {
+
+      val changed = answers(Unincorporatedbody, Some(Partnership))
+        .set(ControllingBodyUtrPage, "1234567890")
+        .success
+        .value
+
+      "must route CB-BN-UB directly to CB-CYA" in {
+        navigator.nextPage(ControllingBodyBusinessNamePage, NormalMode, changed) mustBe
+          controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+      }
+
     }
   }
 
@@ -248,6 +276,29 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
     "must not change the routes in check mode" in {
       navigator.nextPage(ControllingBodyBusinessNamePage, CheckMode, changedTo(Partnership, true)) mustBe
         routes.ChangeRegistrationDetailsController.onPageLoad()
+    }
+
+    "when UTR already exists" - {
+
+      def changedTo(isUkIncorporated: Boolean): UserAnswers =
+        answers(Corporatebody, Some(Partnership))
+          .set(ControllingBodyUtrPage, "1234567890")
+          .success
+          .value
+          .set(ControllingBodyIsUkIncorporatedPage, isUkIncorporated)
+          .success
+          .value
+
+      "must route CB-CR directly to CB-CYA" in {
+        navigator.nextPage(ControllingBodyCrnPage, NormalMode, changedTo(true)) mustBe
+          controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+      }
+
+      "must route CB-FOR directly to CB-CYA" in {
+        navigator.nextPage(ControllingBodyForeignCorpRefPage, NormalMode, changedTo(false)) mustBe
+          controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+      }
+
     }
   }
 
@@ -408,6 +459,40 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
 
       navigator.nextPage(ControllingBodyUtrPage, NormalMode, changed) mustBe
         controllingBodyRoutes.ControllingBodyVATScreenerController.onPageLoad()
+    }
+
+    "when UTR already exists" - {
+
+      val changed = answers(Soleproprietor, Some(Partnership))
+        .set(ControllingBodyUtrPage, "1234567890")
+        .success
+        .value
+
+      "must route CB-NI-SC to CB-NI when Yes is selected" in {
+        val answersWithYes = changed
+          .set(ControllingBodyAddNINumberYesNoPage, true)
+          .success
+          .value
+
+        navigator.nextPage(ControllingBodyAddNINumberYesNoPage, NormalMode, answersWithYes) mustBe
+          controllingBodyRoutes.ControllingBodyNINumberController.onPageLoad()
+      }
+
+      "must route CB-NI-SC directly to CB-CYA when No is selected" in {
+        val answersWithNo = changed
+          .set(ControllingBodyAddNINumberYesNoPage, false)
+          .success
+          .value
+
+        navigator.nextPage(ControllingBodyAddNINumberYesNoPage, NormalMode, answersWithNo) mustBe
+          controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+      }
+
+      "must route CB-NI directly to CB-CYA" in {
+        navigator.nextPage(ControllingBodyNinoPage, NormalMode, changed) mustBe
+          controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+      }
+
     }
   }
 
