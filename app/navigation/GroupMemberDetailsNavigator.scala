@@ -16,7 +16,7 @@
 
 package navigation
 
-import controllers.groupmemberdetails.routes.{GroupMemberTradingNameController, TradingNameForGroupMemberController}
+import controllers.groupmemberdetails.routes.{GroupMemberDetailsLandlordLicenceYesNoController, GroupMemberTradingNameController, TradingNameForGroupMemberController}
 import controllers.routes
 import models.{Mode, NormalMode, UserAnswers}
 import pages.Page
@@ -49,6 +49,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsUtrPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO: Yes goes to GR-LI-GC, when that screen exists.
+    case MemberDetailsHaveGamblingLicenceNoPage(_) =>
+      _ => routes.PageNotFoundController.onPageLoad()
+
     // TODO: Go to the next licence screen in the add journey and to GR-CYA in the change journey, when those screens exist.
     case MemberDetailsLicenceHeldByLandlordPage(_) =>
       _ => Call("GET", "#")
@@ -64,6 +68,9 @@ class GroupMemberDetailsNavigator @Inject() () {
 
       case (screener @ TradingNameForGroupMemberPage(index), _) if userAnswers.get(screener).contains(true) =>
         GroupMemberTradingNameController.onPageLoad(index.toString, mode)
+
+      case (screener @ MemberDetailsHaveGamblingLicenceNoPage(businessNumberOrIndex), _) if userAnswers.get(screener).contains(false) =>
+        GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(businessNumberOrIndex.toString, mode)
 
       case _ =>
         normalRoutes(page)(userAnswers)
