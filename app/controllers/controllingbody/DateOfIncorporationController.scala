@@ -75,7 +75,14 @@ class DateOfIncorporationController @Inject() (
                 updatedAnswers <- Future.fromTry(updatedAnswers.set(ControllingBodySubmittedPage, true))
                 updatedAnswers <- Future.fromTry(updatedAnswers.set(ControllingBodyChangesPage, isChanged))
                 _              <- sessionRepository.set(updatedAnswers)
-              } yield Redirect(navigator.nextPage(ControllingBodyDateOfIncorporationPage, NormalMode, updatedAnswers))
+              } yield Redirect(
+                navigator.nextPage(
+                  ControllingBodyDateOfIncorporationPage,
+                  NormalMode,
+                  updatedAnswers,
+                  isPageChanged = !request.userAnswers.get(ControllingBodyDateOfIncorporationPage).contains(value)
+                )
+              )
           )
 
       case _ => Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad()))

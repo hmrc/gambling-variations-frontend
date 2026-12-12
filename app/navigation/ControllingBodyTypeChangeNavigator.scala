@@ -22,6 +22,7 @@ import models.{BusinessType, UserAnswers}
 import pages.Page
 import pages.controllingbody.*
 import play.api.mvc.Call
+import viewmodels.checkAnswers.controllingbody.CheckControllingBodyDetailsViewModel
 
 /** The mini-flows that follow when the user changes the type of an existing controlling body.
   *
@@ -38,6 +39,22 @@ object ControllingBodyTypeChangeNavigator {
       case (Some(previous), Some(Corporatebody)) if previous != Corporatebody           => changeToCorporateBodyRoutes(previous, answers)
       case _                                                                            => PartialFunction.empty
     }
+
+  /** Back to CB-CYA from a page of the mini-flow that the user continued from without changing its answer, once no mandatory detail is missing.
+    *
+    * The page may have been opened from CB-CYA only to see or confirm an answer, and the rest of the mini-flow has nothing to ask then. The mandatory
+    * details are the ones CB-CYA shows as missing.
+    */
+  def unchangedPageRoutes(answers: UserAnswers): PartialFunction[Page, Call] = {
+    case page if isMiniFlowPage(page, answers) && !CheckControllingBodyDetailsViewModel.from(answers).isMissingMandatoryDetails =>
+      controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+  }
+
+  // The name of a sole proprietor leads to CB-DOB by its normal route, so it belongs to the mini-flow whenever CB-DOB does
+  private def isMiniFlowPage(page: Page, answers: UserAnswers): Boolean = {
+    val routes = typeChangeRoutes(answers)
+    routes.isDefinedAt(page) || (page == ControllingBodySoleProprietorPage && routes.isDefinedAt(ControllingBodyDateOfBirthPage))
+  }
 
   // CB-BN-LLP, CB-DIN and CB-CR, then CB-UTR only when the previous type was a partnership, and then CB-CYA.
   private def changeToLlpRoutes(previous: BusinessType): PartialFunction[Page, Call] = {
