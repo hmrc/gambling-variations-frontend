@@ -20,9 +20,12 @@ import base.SpecBase
 import controllers.routes
 import forms.controllingbody.ControllingBodyVATScreenerFormProvider
 import navigation.{FakeNavigator, Navigator}
+import models.UserAnswers
+import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
+import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
+import pages.controllingbody.{ControllingBodySection, ControllingBodyVrnPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.libs.json.{JsObject, Json}
@@ -87,6 +90,40 @@ class ControllingBodyVATScreenerControllerSpec extends SpecBase with MockitoSuga
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
+      }
+    }
+
+    "must remove the VAT registration number loaded from the backend on No, so that it does not show again" in {
+
+      val loaded = LoadedControllingBody("id", requiredAnswer).setOriginal(ControllingBodyVrnPage, "123456789").success.value
+
+      val mockSessionRepository = mock[SessionRepository]
+      val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
+
+      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+      val application =
+        applicationBuilder(userAnswers = Some(loaded))
+          .overrides(
+            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+            bind[SessionRepository].toInstance(mockSessionRepository)
+          )
+          .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, controllingBodyVATScreenerRoute)
+            .withFormUrlEncodedBody(("value", "false"))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        verify(mockSessionRepository).set(savedAnswersCaptor.capture())
+
+        val savedAnswers = savedAnswersCaptor.getValue
+        savedAnswers.get(ControllingBodyVrnPage) mustBe None
+        savedAnswers.original.get[String](ControllingBodyVrnPage.path).value mustEqual "123456789"
+        savedAnswers.hasChanges(ControllingBodySection) mustBe true
       }
     }
 

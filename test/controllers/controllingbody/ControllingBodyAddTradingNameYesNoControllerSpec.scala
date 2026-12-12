@@ -24,7 +24,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyAddTradingNameYesNoPage, ControllingBodyBusinessTypePage}
+import pages.controllingbody.{ControllingBodyAddTradingNameYesNoPage, ControllingBodyBusinessTypePage, ControllingBodySection, ControllingBodyTradingNamePage}
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -83,6 +83,24 @@ class ControllingBodyAddTradingNameYesNoControllerSpec extends SpecBase with Moc
           verify(repository).set(captor.capture())
           captor.getValue mustBe answers.set(ControllingBodyAddTradingNameYesNoPage, choice).success.value
         }
+      }
+    }
+
+    "remove the trading name loaded from the backend on No, so that it does not show again" in {
+      val loaded = answers.setOriginal(ControllingBodyTradingNamePage, "Controlling Traders").success.value
+      val repository = mock[SessionRepository]
+      when(repository.set(any())) thenReturn Future.successful(true)
+      val application = applicationBuilder(Some(loaded))
+        .overrides(bind[SessionRepository].toInstance(repository), bind[Navigator].toInstance(new FakeNavigator(Call("GET", "/next"))))
+        .build()
+      running(application) {
+        val result = route(application, FakeRequest(POST, url).withFormUrlEncodedBody("value" -> "false")).value
+        status(result) mustBe SEE_OTHER
+        val captor = ArgumentCaptor.forClass(classOf[models.UserAnswers])
+        verify(repository).set(captor.capture())
+        captor.getValue.get(ControllingBodyTradingNamePage) mustBe None
+        captor.getValue.original.get[String](ControllingBodyTradingNamePage.path).value mustBe "Controlling Traders"
+        captor.getValue.hasChanges(ControllingBodySection) mustBe true
       }
     }
 

@@ -16,19 +16,91 @@
 
 package pages.controllingbody
 
-import org.scalatestplus.play.PlaySpec
-import play.api.libs.json.JsPath
+import base.SpecBase
+import controllers.controllingbody.LoadedControllingBody
+import models.{BusinessType, UserAnswers}
+import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership, Partnership, Soleproprietor, Unincorporatedbody}
+import pages.QuestionPage
+import play.api.libs.json.{JsNull, JsPath}
 
-class ControllingBodyBusinessTypePageSpec extends PlaySpec {
+class ControllingBodyBusinessTypePageSpec extends SpecBase {
 
-  "ControllingBodyBusinessTypePage" must {
+  private val soleProprietorDetails = Seq(ControllingBodySoleProprietorPage, ControllingBodyNinoPage, ControllingBodyDateOfBirthPage)
 
-    "have the correct path" in {
+  // The details that do not apply to each type, as in the table "Fields availability across different controlling body
+  // types" in the specification of the page to check the controlling body details. For a corporate body, the answer to
+  // whether it is incorporated in the UK decides about the rest.
+  private val notApplicable: Map[BusinessType, Seq[QuestionPage[?]]] = Map(
+    Soleproprietor -> Seq(
+      ControllingBodyBusinessNamePage,
+      ControllingBodyIsUkIncorporatedPage,
+      ControllingBodyDateOfIncorporationPage,
+      ControllingBodyCrnPage,
+      ControllingBodyCountryOfIncorporationPage,
+      ControllingBodyForeignCorpRefPage
+    ),
+    Corporatebody -> soleProprietorDetails,
+    Unincorporatedbody -> (soleProprietorDetails ++ Seq(
+      ControllingBodyIsUkIncorporatedPage,
+      ControllingBodyDateOfIncorporationPage,
+      ControllingBodyCrnPage,
+      ControllingBodyCountryOfIncorporationPage,
+      ControllingBodyForeignCorpRefPage
+    )),
+    Partnership -> (soleProprietorDetails ++ Seq(
+      ControllingBodyUtrPage,
+      ControllingBodyIsUkIncorporatedPage,
+      ControllingBodyDateOfIncorporationPage,
+      ControllingBodyCrnPage,
+      ControllingBodyCountryOfIncorporationPage,
+      ControllingBodyForeignCorpRefPage
+    )),
+    LimitedLiabilityPartnership -> (soleProprietorDetails ++ Seq(
+      ControllingBodyIsUkIncorporatedPage,
+      ControllingBodyCountryOfIncorporationPage,
+      ControllingBodyForeignCorpRefPage
+    ))
+  )
+
+  private def detailsIn(answers: UserAnswers): Set[QuestionPage[?]] =
+    ControllingBodyDetailsPages.all.filter(page => page.path.asSingleJson(answers.data).isDefined).toSet
+
+  "ControllingBodyBusinessTypePage" - {
+
+    "must have the correct path" in {
       ControllingBodyBusinessTypePage.path mustEqual (JsPath \ "controllingBodyDetails" \ "typeOfControllingBody")
     }
 
-    "have the correct toString value" in {
+    "must have the correct toString value" in {
       ControllingBodyBusinessTypePage.toString mustEqual "typeOfControllingBody"
+    }
+
+    "must remove the details that do not apply to the type that is set, and keep every other detail" in {
+      for {
+        businessType <- BusinessType.values
+        previousType = BusinessType.values.filterNot(_ == businessType).head
+      } withClue(s"from $previousType to $businessType: ") {
+        val loaded = LoadedControllingBody.withEveryDetail(userAnswersId, previousType)
+        val answers = loaded.set(ControllingBodyBusinessTypePage, businessType).success.value
+
+        detailsIn(answers) mustBe detailsIn(loaded) -- notApplicable(businessType)
+      }
+    }
+
+    "must assert the removal of a detail loaded from the backend, so that it does not show again" in {
+      val loaded = LoadedControllingBody.withEveryDetail(userAnswersId, Soleproprietor)
+      val answers = loaded.set(ControllingBodyBusinessTypePage, Corporatebody).success.value
+
+      answers.get(ControllingBodyNinoPage) mustBe None
+      answers.original.get[String](ControllingBodyNinoPage.path).value mustBe "QQ123456C"
+      ControllingBodyNinoPage.path.asSingleJson(answers.changes(ControllingBodySection)).toOption.value mustBe JsNull
+    }
+
+    "must keep every detail when the type is removed" in {
+      val loaded = LoadedControllingBody.withEveryDetail(userAnswersId, Soleproprietor)
+
+      detailsIn(loaded.remove(ControllingBodyBusinessTypePage).success.value) mustBe
+        detailsIn(loaded) - ControllingBodyBusinessTypePage
     }
   }
 }
