@@ -652,9 +652,9 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
           answers <- answers.set(ControllingBodyVrnPage, "123456789")
           answers <- answers.set(ControllingBodyAddressPage, address)
           answers <- answers.set(ControllingBodyContactDetailsPage, ContactNumber(Some("0191 202 2500"), Some("07890 123 456")))
+          answers <- answers.set(ControllingBodyAddFaxNumberYesNoPage, false)
           answers <- answers.set(ControllingBodyFaxNumberPage, "020 7844 4444")
           answers <- answers.set(ControllingBodyEmailPage, "abc.def@gmail.com")
-          answers <- answers.set(ControllingBodyAddFaxNumberYesNoPage, false)
           answers <- answers.set(ControllingBodyAddEmailAddressYesNoPage, true)
         } yield answers).success.value
 

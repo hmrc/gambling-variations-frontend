@@ -26,7 +26,7 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import org.mockito.ArgumentCaptor
-import pages.controllingbody.{ControllingBodyBusinessPartnerNumberPage, ControllingBodyBusinessTypePage, ControllingBodyChangesPage, ControllingBodyPreviousBusinessTypePage, ControllingBodySubmittedPage}
+import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessPartnerNumberPage, ControllingBodyBusinessTypePage, ControllingBodyChangesPage, ControllingBodyCrnPage, ControllingBodyDateOfBirthPage, ControllingBodyDateOfIncorporationPage, ControllingBodyNinoPage, ControllingBodyPreviousBusinessTypePage, ControllingBodySection, ControllingBodySoleProprietorPage, ControllingBodySubmittedPage, ControllingBodyUtrPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.libs.json.Json
@@ -218,6 +218,28 @@ class ControllingBodyBusinessTypeControllerSpec extends SpecBase with MockitoSug
         val saved = submit(firstTimeSetup, LimitedLiabilityPartnership)
 
         saved.get(ControllingBodyPreviousBusinessTypePage) mustBe None
+      }
+
+      "must remove the details loaded from the backend that do not apply to the new type, so that they do not show again" in {
+        val saved = submit(LoadedControllingBody.withEveryDetail(mgdRegNum, Soleproprietor), LimitedLiabilityPartnership)
+
+        saved.get(ControllingBodySoleProprietorPage) mustBe None
+        saved.get(ControllingBodyNinoPage) mustBe None
+        saved.get(ControllingBodyDateOfBirthPage) mustBe None
+        saved.original.get[String](ControllingBodyNinoPage.path).value mustEqual "QQ123456C"
+        saved.get(ControllingBodyDateOfIncorporationPage) mustBe defined
+        saved.get(ControllingBodyCrnPage) mustBe defined
+        saved.get(ControllingBodyUtrPage) mustBe defined
+      }
+
+      "must keep the details loaded from the backend when the same type is submitted" in {
+        val loaded = LoadedControllingBody.withEveryDetail(mgdRegNum, Soleproprietor)
+
+        val saved = submit(loaded, Soleproprietor)
+
+        saved.get(ControllingBodyBusinessNamePage) mustBe loaded.get(ControllingBodyBusinessNamePage)
+        saved.get(ControllingBodyDateOfIncorporationPage) mustBe loaded.get(ControllingBodyDateOfIncorporationPage)
+        saved.hasChanges(ControllingBodySection) mustBe false
       }
 
       "must return BAD_REQUEST and errors when invalid data is submitted" in {

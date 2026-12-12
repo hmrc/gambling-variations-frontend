@@ -68,7 +68,7 @@ class ControllingBodyBusinessTypeController @Inject() (
           val isChanged = checkIfChanged(businessType, ua, ControllingBodyBusinessTypePage, ControllingBodyChangesPage)
           for {
             withPreviousType            <- Future.fromTry(recordPreviousBusinessType(ua, businessType))
-            updatedAnswers              <- Future.fromTry(withPreviousType.set(ControllingBodyBusinessTypePage, businessType))
+            updatedAnswers              <- Future.fromTry(setChangedBusinessType(withPreviousType, businessType))
             updatedAnswersWithSubmitted <- Future.fromTry(updatedAnswers.set(ControllingBodySubmittedPage, true))
             finalAnswers                <- Future.fromTry(updatedAnswersWithSubmitted.set(ControllingBodyChangesPage, isChanged))
             _                           <- sessionRepository.set(finalAnswers)
@@ -88,4 +88,10 @@ class ControllingBodyBusinessTypeController @Inject() (
       case _ =>
         Success(ua)
     }
+
+  // Setting the type removes the details that do not apply to it. The same type again is no change, and keeps the
+  // details the backend returned with it.
+  private def setChangedBusinessType(ua: UserAnswers, businessType: BusinessType): Try[UserAnswers] =
+    if (ua.get(ControllingBodyBusinessTypePage).contains(businessType)) Success(ua)
+    else ua.set(ControllingBodyBusinessTypePage, businessType)
 }
