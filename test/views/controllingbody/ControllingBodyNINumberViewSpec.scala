@@ -36,9 +36,9 @@ class ControllingBodyNINumberViewSpec extends SpecBase {
       doc.title must include(messages("controllingBodyAddNino.title"))
       doc.select(".govuk-caption-l").text mustEqual messages("changeRegistrationDetails.caption")
       doc.select("h1 label[for=value]").text mustEqual messages("controllingBodyAddNino.heading")
-      doc.select("label.govuk-visually-hidden").size() mustEqual 0
-      doc.select(".govuk-hint").text mustEqual
-        s"${messages("controllingBodyAddNino.paragraph")} ${messages("controllingBodyAddNino.hint")}"
+      doc.select("label").size() mustEqual 1
+      doc.select("h1 + p.govuk-body").text mustEqual messages("controllingBodyAddNino.paragraph")
+      doc.select(".govuk-hint").text mustEqual messages("controllingBodyAddNino.hint")
 
       doc.select("form").attr("action") mustEqual controllers.controllingbody.routes.ControllingBodyNINumberController.onSubmit().url
 

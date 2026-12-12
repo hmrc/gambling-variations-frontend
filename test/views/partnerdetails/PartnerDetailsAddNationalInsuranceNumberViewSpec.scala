@@ -69,12 +69,16 @@ class PartnerDetailsAddNationalInsuranceNumberViewSpec extends SpecBase {
         .text mustBe messages("partnerDetailsAddNino.heading")
 
       doc
-        .select("label.govuk-visually-hidden")
-        .size() mustEqual 0
+        .select("label")
+        .size() mustEqual 1
+
+      doc
+        .select("h1 + p.govuk-body")
+        .text mustBe messages("partnerDetailsAddNino.paragraph")
 
       doc
         .select(".govuk-hint")
-        .text mustBe s"${messages("partnerDetailsAddNino.paragraph")} ${messages("partnerDetailsAddNino.hint")}"
+        .text mustBe messages("partnerDetailsAddNino.hint")
 
       doc
         .select("input[name=value]")

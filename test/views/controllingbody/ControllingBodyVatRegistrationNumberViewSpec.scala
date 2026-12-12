@@ -61,10 +61,11 @@ class ControllingBodyVatRegistrationNumberViewSpec extends SpecBase {
 
       doc.select(s"h1 label[for=$fieldName]").text mustBe messages("controllingBodyVatRegNumber.heading")
 
-      doc.select("label.govuk-visually-hidden").size() mustEqual 0
+      doc.select("label").size() mustEqual 1
 
-      doc.select(".govuk-hint").text mustBe
-        s"${messages("controllingBodyVatRegNumber.paragraph")} ${messages("controllingBodyVatRegNumber.hint")}"
+      doc.select("h1 + p.govuk-body").text mustBe messages("controllingBodyVatRegNumber.paragraph")
+
+      doc.select(".govuk-hint").text mustBe messages("controllingBodyVatRegNumber.hint")
 
       doc.select("button.govuk-button").text must include(messages("site.continue"))
 
