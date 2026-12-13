@@ -17,6 +17,7 @@
 package forms.licencespremises
 
 import forms.behaviours.BooleanFieldBehaviours
+import models.LicensePremisesJourney
 import play.api.data.FormError
 
 class PremisesNotCoveredYesNoFormProviderSpec extends BooleanFieldBehaviours {
@@ -24,7 +25,7 @@ class PremisesNotCoveredYesNoFormProviderSpec extends BooleanFieldBehaviours {
   val requiredKey = "premisesNotCoveredYesNo.error.required"
   val invalidKey = "error.boolean"
 
-  val form = new PremisesNotCoveredYesNoFormProvider()()
+  val form = new PremisesNotCoveredYesNoFormProvider()(LicensePremisesJourney)
 
   ".value" - {
 
