@@ -20,12 +20,13 @@ import javax.inject.Inject
 
 import forms.mappings.Mappings
 import play.api.data.Form
+import models.Journey
 import models.licencespremises.LicencesAndPremisesRadioOptions
 
 class LicencesPremisesFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[LicencesAndPremisesRadioOptions] =
+  def apply(journey: Journey): Form[LicencesAndPremisesRadioOptions] =
     Form(
-      "value" -> enumerable[LicencesAndPremisesRadioOptions]("licencesPremises.error.required")
+      "value" -> enumerable[LicencesAndPremisesRadioOptions](journey.messageKey("LicencesPremises.error.required"))
     )
 }

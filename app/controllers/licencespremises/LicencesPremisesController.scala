@@ -19,7 +19,7 @@ package controllers.licencespremises
 import controllers.actions.*
 import forms.licencespremises.LicencesPremisesFormProvider
 import javax.inject.Inject
-import models.NormalMode
+import models.{LicensePremisesJourney, NormalMode}
 import models.licencespremises.LicencesAndPremisesRadioOptions
 import models.licencespremises.LicencesAndPremisesRadioOptions.ByPost
 import models.licencespremises.LicencesPremisesAnswers.*
@@ -48,13 +48,13 @@ class LicencesPremisesController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  private val form: Form[LicencesAndPremisesRadioOptions] = formProvider()
+  private val form: Form[LicencesAndPremisesRadioOptions] = formProvider(LicensePremisesJourney)
 
   def onPageLoad(): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
 
     val preparedForm = form.fill(request.userAnswers.provideAddressesAnswer)
 
-    Ok(view(preparedForm))
+    Ok(view(preparedForm, LicensePremisesJourney, routes.LicencesPremisesController.onSubmit()))
   }
 
   def onSubmit(): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
@@ -62,7 +62,7 @@ class LicencesPremisesController @Inject() (
     form
       .bindFromRequest()
       .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors))),
+        formWithErrors => Future.successful(BadRequest(view(formWithErrors, LicensePremisesJourney, routes.LicencesPremisesController.onSubmit()))),
         value =>
           // Choosing by post would remove the premises already provided, so the user must confirm that first and nothing is saved until then
           if (value == ByPost && request.userAnswers.premisesCount > 0) {

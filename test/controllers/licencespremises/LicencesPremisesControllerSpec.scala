@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.LicencesPremisesFormProvider
-import models.{Address, UserAnswers}
+import models.{Address, LicensePremisesJourney, UserAnswers}
 import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
@@ -43,7 +43,7 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
   lazy val licencesPremisesRoute = routes.LicencesPremisesController.onPageLoad().url
 
   val formProvider = new LicencesPremisesFormProvider()
-  val form = formProvider()
+  val form = formProvider(LicensePremisesJourney)
 
   private val emptyLicencesPremisesAnswers =
     LoadedLicencesPremises(userAnswersId, Json.obj())
@@ -64,7 +64,10 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[LicencesPremisesView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(LicencesAndPremisesRadioOptions.ByPost))(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(LicencesAndPremisesRadioOptions.ByPost),
+                                               LicensePremisesJourney,
+                                               routes.LicencesPremisesController.onSubmit()
+                                              )(request, messages(application)).toString
       }
     }
 
@@ -85,7 +88,10 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[LicencesPremisesView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(LicencesAndPremisesRadioOptions.Online))(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(LicencesAndPremisesRadioOptions.Online),
+                                               LicensePremisesJourney,
+                                               routes.LicencesPremisesController.onSubmit()
+                                              )(request, messages(application)).toString
       }
     }
 
@@ -106,7 +112,10 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(LicencesAndPremisesRadioOptions.values.head))(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(LicencesAndPremisesRadioOptions.values.head),
+                                               LicensePremisesJourney,
+                                               routes.LicencesPremisesController.onSubmit()
+                                              )(request, messages(application)).toString
       }
     }
 
@@ -271,7 +280,9 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(boundForm, LicensePremisesJourney, routes.LicencesPremisesController.onSubmit())(request,
+                                                                                                                                messages(application)
+                                                                                                                               ).toString
         contentAsString(result) must include("Select how you will provide premises addresses")
       }
     }

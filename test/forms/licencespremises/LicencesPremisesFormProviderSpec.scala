@@ -17,12 +17,13 @@
 package forms.licencespremises
 
 import forms.behaviours.OptionFieldBehaviours
+import models.{GroupMembersJourney, LicensePremisesJourney}
 import models.licencespremises.LicencesAndPremisesRadioOptions
 import play.api.data.FormError
 
 class LicencesPremisesFormProviderSpec extends OptionFieldBehaviours {
 
-  val form = new LicencesPremisesFormProvider()()
+  val form = new LicencesPremisesFormProvider()(LicensePremisesJourney)
 
   ".value" - {
 
@@ -41,5 +42,14 @@ class LicencesPremisesFormProviderSpec extends OptionFieldBehaviours {
       fieldName,
       requiredError = FormError(fieldName, requiredKey)
     )
+
+    "in the group member journey" - {
+
+      behave like mandatoryField(
+        new LicencesPremisesFormProvider()(GroupMembersJourney),
+        fieldName,
+        requiredError = FormError(fieldName, "groupMemberDetailsLicencesPremises.error.required")
+      )
+    }
   }
 }
