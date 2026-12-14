@@ -813,6 +813,11 @@ tradingNameForGroupMember.title = cy: Do you want to add a trading name for the 
 tradingNameForGroupMember.heading = cy: Do you want to add a trading name for the group member?
 tradingNameForGroupMember.error.required = cy: Select yes if you want to add a trading name for the group member
 
+groupMemberDetailsPremisesNotCoveredYesNo.title = cy: Does the group member have any other premises that are not covered by licences or permits?
+groupMemberDetailsPremisesNotCoveredYesNo.heading = cy: Does the group member have any other premises that are not covered by licences or permits?
+groupMemberDetailsPremisesNotCoveredYesNo.hint = cy: If you select yes, you must provide details of these premises
+groupMemberDetailsPremisesNotCoveredYesNo.error.required = cy: Select yes if the group member has any other premises that are not covered by licences or permits
+
 partnerSoleProprietorDob.title = Beth yw dyddiad geni''r unig berchennog?
 partnerSoleProprietorDob.heading = Beth yw dyddiad geni''r unig berchennog?
 partnerSoleProprietorDob.checkYourAnswersLabel = Beth yw dyddiad geni''r unig berchennog?

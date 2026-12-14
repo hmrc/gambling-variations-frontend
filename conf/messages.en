@@ -1024,6 +1024,11 @@ groupMemberDetailsLandlordLicenceYesNo.checkYourAnswersLabel = Is the group memb
 groupMemberDetailsLandlordLicenceYesNo.error.required = Select yes if the group member is a pub tenant whose landlord holds the alcohol licence
 groupMemberDetailsLandlordLicenceYesNo.change.hidden = Is the group member a pub tenant whose landlord holds the alcohol licence?
 
+groupMemberDetailsPremisesNotCoveredYesNo.title = Does the group member have any other premises that are not covered by licences or permits?
+groupMemberDetailsPremisesNotCoveredYesNo.heading = Does the group member have any other premises that are not covered by licences or permits?
+groupMemberDetailsPremisesNotCoveredYesNo.hint = If you select yes, you must provide details of these premises
+groupMemberDetailsPremisesNotCoveredYesNo.error.required = Select yes if the group member has any other premises that are not covered by licences or permits
+
 partnerSoleProprietorDob.title = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.heading = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.hint = For example, 31 3 1980

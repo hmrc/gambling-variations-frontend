@@ -16,7 +16,7 @@
 
 package forms.mappings
 
-import play.api.data.FormError
+import play.api.data.{FieldMapping, Form, FormError}
 import play.api.data.format.Formatter
 import play.api.i18n.Messages
 
@@ -234,4 +234,15 @@ private class MonthFormatter(invalidKey: String, args: Seq[String] = Seq.empty) 
 
   override def unbind(key: String, value: Int): Map[String, String] =
     Map(key -> value.toString)
+}
+
+object LocalDateFormatter {
+
+  /** The keys of the fields of the form that are bound by a LocalDateFormatter, that is, the fields shown as a date input with one input for each
+    * part of the date.
+    */
+  def dateFieldKeys(form: Form[?]): Seq[String] =
+    form.mapping.mappings.collect {
+      case field: FieldMapping[?] if field.binder.isInstanceOf[LocalDateFormatter] => field.key
+    }
 }
