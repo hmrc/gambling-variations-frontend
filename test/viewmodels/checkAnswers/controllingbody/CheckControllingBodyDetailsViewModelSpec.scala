@@ -548,9 +548,11 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       }
 
       "must let a detail that is not locked be changed" in {
-        val addedInSession = soleProprietor.copy(hasBusinessPartnerNumber = true, lockedPages = Set(ControllingBodyDateOfBirthPage),
-          addTradingName = Some(true), tradingName = Some("Test Trading Name")
-        )
+        val addedInSession = soleProprietor.copy(hasBusinessPartnerNumber = true,
+                                                 lockedPages              = Set(ControllingBodyDateOfBirthPage),
+                                                 addTradingName           = Some(true),
+                                                 tradingName              = Some("Test Trading Name")
+                                                )
 
         rowFor(addedInSession.businessDetails, "soleProprietorDOB").actions mustBe None
         actionTexts(rowFor(addedInSession.businessDetails, "tradingName")) mustEqual Seq(change, remove)
@@ -588,7 +590,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       "must let a NINO added in the current session be changed when a business partner number is present" in {
         val answers = (for {
           answers <- LoadedControllingBody(userAnswersId)
-            .setOriginal(ControllingBodyBusinessPartnerNumberPage, "0123456789")
+                       .setOriginal(ControllingBodyBusinessPartnerNumberPage, "0123456789")
           answers <- answers.setOriginal(ControllingBodyBusinessTypePage, Soleproprietor)
           answers <- answers.setOriginal(ControllingBodyDateOfBirthPage, LocalDate.of(1980, 4, 1))
           answers <- answers.set(ControllingBodyAddNINumberYesNoPage, true)
@@ -620,7 +622,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       "must let an existing NINO be changed" in {
         val answers = (for {
           answers <- LoadedControllingBody(userAnswersId)
-            .setOriginal(ControllingBodyBusinessTypePage, Soleproprietor)
+                       .setOriginal(ControllingBodyBusinessTypePage, Soleproprietor)
           answers <- answers.setOriginal(ControllingBodyNinoPage, "QQ123456C")
         } yield answers).success.value
 
@@ -748,7 +750,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
 
         val viewModel = CheckControllingBodyDetailsViewModel.from(answers)
 
-        viewModel.lockedPages mustEqual Set(ControllingBodyDateOfBirthPage,ControllingBodyNinoPage)
+        viewModel.lockedPages mustEqual Set(ControllingBodyDateOfBirthPage, ControllingBodyNinoPage)
         rowFor(viewModel.businessDetails, "soleProprietorDOB").actions mustBe None
         rowFor(viewModel.businessDetails, "nino").actions mustBe None
         actionTexts(rowFor(viewModel.businessDetails, "tradingName")) mustEqual Seq(change, remove)

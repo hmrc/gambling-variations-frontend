@@ -25,7 +25,7 @@ import pages.businessname.{BusinessNameChangesPage, BusinessNameSubmittedPage}
 import pages.contactdetails.{BusinessContactDetailsSubmittedPage, ContactDetailsChangesPage}
 import pages.correspondencedetails.{CorrespondenceDetailsChangesPage, CorrespondenceDetailsSubmittedPage}
 import pages.licencespremises.LicencesPremisesDetailsChangesPage
-import pages.partnerdetails.{PartnerDetailsAddFaxNumberYesNoPage, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsContactNumberPage, PartnerDetailsSubmittedPage}
+import pages.partnerdetails.{PartnerDetailsAddFaxNumberYesNoPage, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsContactNumberPage}
 import pages.tradingdetails.{TradingDetailsChangesPage, TradingDetailsSubmittedPage}
 import play.api.Application
 import play.api.i18n.Messages

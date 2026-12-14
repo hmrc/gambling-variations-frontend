@@ -16,16 +16,14 @@
 
 package services
 
-import models.{NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, Section, StandardReturnPeriodsOptions, UserAnswers}
 import models.submissions.SubmittedPartner
-import models.{Section, UserAnswers}
-import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressIsleMOrChannelFlagPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage}
+import models.{NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, Section, StandardReturnPeriodsOptions, UserAnswers}
+import pages.businessaddress.*
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.licencespremises.LicencesPremisesSection
-import pages.returnperiods.*
-import queries.Gettable
 import pages.partnerdetails.{ExistingPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
+import pages.returnperiods.*
 import play.api.libs.json.{JsObject, JsPath}
 import queries.{Gettable, NewPartnersQuery}
 

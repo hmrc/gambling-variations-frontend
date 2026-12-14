@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package pages.groupmemberdetails
 
 import pages.{BusinessNumberOrIndex, QuestionPage}
@@ -40,4 +39,3 @@ object MemberDetailsForeignCorporateRefPage {
   def apply(partnerBusinessNumber: String): MemberDetailsForeignCorporateRefPage =
     new MemberDetailsForeignCorporateRefPage(partnerBusinessNumber)
 }
-

@@ -18,14 +18,9 @@ package viewmodels.checkAnswers.partnerdetails
 
 import base.SpecBase
 import controllers.partnerdetails.PartnerDetailsHelper
-import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership, Partnership, Soleproprietor, Unincorporatedbody}
-import models.{ContactNumber, ModifiedAnswers, SoleProprietorName, UserAnswers}
+import models.{ModifiedAnswers, UserAnswers}
 import pages.BusinessNumberOrIndex
-import pages.partnerdetails.*
-import play.api.libs.json.Reads
 import viewmodels.checkAnswers.partnerdetails.PartnerMandatoryDetails.sharedMandatoryFields
-
-import java.time.LocalDate
 
 class PartnerMandatoryDetailsSpec extends SpecBase with PartnerDetailsHelper {
 
