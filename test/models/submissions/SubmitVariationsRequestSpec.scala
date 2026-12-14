@@ -128,7 +128,7 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
       )
     }
 
-    "write the business address under the mgdTradeDetailsSection" in {
+    "write trading details under the mgdTradeDetailsSection" in {
       val submission = SubmitVariationsRequest(
         tradingDetails = Some(
           SubmittedTradingDetails(true, Seq("xdg1"), Seq("xdd1"))

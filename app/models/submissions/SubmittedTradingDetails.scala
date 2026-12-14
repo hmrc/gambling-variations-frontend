@@ -16,7 +16,6 @@
 
 package models.submissions
 
-import play.api.libs.functional.syntax.*
 import play.api.libs.json.*
 
 final case class SubmittedTradingDetails(
@@ -35,10 +34,4 @@ object SubmittedTradingDetails {
       )
     )
   }
-
-  given reads: Reads[SubmittedTradingDetails] = (
-    (__ \ "isBusinessSeasonal").read[Boolean] and
-      (__ \ "previousRegNumbersSection" \ "previousRegistrationNumbers").read[Seq[String]] and
-      (__ \ "associatedRegNumbersSection" \ "associatedRegistrationNumbers").read[Seq[String]]
-  )(SubmittedTradingDetails.apply _)
 }
