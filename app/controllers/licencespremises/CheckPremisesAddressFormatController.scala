@@ -68,25 +68,23 @@ class CheckPremisesAddressFormatController @Inject() (
       addressLookupService.retrieveAddress(id) match
         case addressWithOrganisation: AddressWithOrganisation =>
           val address =
-          //we need to check if the second line is empty or not, and can move the details down accordingly
+            // we need to check if the second line is empty or not, and can move the details down accordingly
             if (addressWithOrganisation.isMandatoryEmpty) {
               addressWithOrganisation.mapOrganisationToSecondLineUk
             } else {
-             addressWithOrganisation.mapToUkAddress
+              addressWithOrganisation.mapToUkAddress
             }
         case address: Address =>
-
-
           for {
             // update the address list with the individual address
             newAddressList <- appendNewAddress(ua, premisesAddressList, address)
             isChanged      <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
             userAnswersWithAddress <- Future.fromTry(
-              ua.set(PremisesPage, Premises(newAddressList))
-                .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
-                .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
-                .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
-            )
+                                        ua.set(PremisesPage, Premises(newAddressList))
+                                          .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
+                                          .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
+                                          .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
+                                      )
             finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
             _            <- sessionRepository.set(finalAnswers)
           } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
@@ -105,7 +103,6 @@ class CheckPremisesAddressFormatController @Inject() (
             finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
             _            <- sessionRepository.set(finalAnswers)
           } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
-        )
     }
 }
 

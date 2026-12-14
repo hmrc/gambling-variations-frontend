@@ -58,7 +58,12 @@ case class AddressWithOrganisation(
 
   def mapOrganisationToSecondLineUk: Address = {
     Address(
-      address1, Some(organisation), address3, address4, postcode, country
+      address1,
+      Some(organisation),
+      address3,
+      address4,
+      postcode,
+      country
     )
   }
 
