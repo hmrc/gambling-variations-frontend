@@ -16,12 +16,14 @@
 
 package models.submissions
 
-import models.BusinessType.Corporatebody
+import models.BusinessType.{Corporatebody, Partnership}
 import models.{Address, BusinessType, SoleProprietorName}
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import play.api.libs.json.Json.*
 import play.api.libs.json.{JsNull, Json}
+
+import java.time.LocalDate
 
 class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
@@ -170,6 +172,89 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
     "write the return periods at the top level" in {
       Json.toJson(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.Standard(1)))) mustBe Json.obj("chooseReturnPeriods" -> 1)
+    }
+
+    "write partner details" in {
+
+      val contact = SubmittedPartnerContact(
+        Some(Address("1 address", Some("2 address"), None, None, Some("AD34 4FD"), None)),
+        Some("add"),
+        Some("N"),
+        Some(SubmittedContactNumber(Some("02071234567"), Some("07700123456"))),
+        Some("02071234568"),
+        Some("john.doe@example.com")
+      )
+
+      val firstPartner = SubmittedPartner(
+        partnerDetailsBusinessPartnerNumber        = Some("0100017841"),
+        partnerDetailsBusinessType                 = Some(Corporatebody),
+        partnerDetailsBusinessName                 = Some("Corporate Body Name"),
+        partnerDetailsTradingName                  = Some("Corporate Trading Name"),
+        partnerDetailsUtr                          = Some("4444444444"),
+        partnerDetailsCrn                          = Some("01234556"),
+        partnerDetailsDateOfIncorporation          = Some(LocalDate.of(2012, 10, 29)),
+        partnerDetailsDateOfJoining                = Some(LocalDate.of(2013, 2, 1)),
+        partnerDetailsCorrespondenceDetailsSection = Some(contact)
+      )
+
+      val secondPartner =
+        firstPartner.copy(partnerDetailsBusinessPartnerNumber = Some("0100017842")).withoutBusinessDetails
+
+      val newlyAddedPartner = firstPartner.copy(
+        partnerDetailsBusinessPartnerNumber = None,
+        partnerDetailsBusinessType          = Some(Partnership),
+        partnerDetailsUtr                   = None,
+        partnerDetailsCrn                   = None,
+        partnerDetailsDateOfIncorporation   = None
+      )
+
+      val request = SubmitVariationsRequest(
+        partners = Some(List(firstPartner, secondPartner, newlyAddedPartner))
+      )
+
+      // Fields written for every partner
+      val commonJson = Json.obj(
+        "partnerDetailsTradingName"   -> "Corporate Trading Name",
+        "partnerDetailsDateOfJoining" -> "2013-02-01",
+        "partnerDetailsCorrespondenceDetailsSection" -> Json.obj(
+          "correspondenceAddress" -> Json.obj(
+            "address1" -> "1 address",
+            "address2" -> "2 address",
+            "postcode" -> "AD34 4FD"
+          ),
+          "additionalInformation" -> "add",
+          "iomOrCiFlag"           -> "N",
+          "contactNumber" -> Json.obj(
+            "phoneNumber"       -> "02071234567",
+            "mobilePhoneNumber" -> "07700123456"
+          ),
+          "faxNumber" -> "02071234568",
+          "emailAddr" -> "john.doe@example.com"
+        )
+      )
+
+      val expected = Json.obj(
+        "partners" -> Json.arr(
+          commonJson ++ Json.obj(
+            "partnerDetailsBusinessPartnerNumber" -> "0100017841",
+            "partnerDetailsBusinessType"          -> 2,
+            "partnerDetailsBusinessName"          -> "Corporate Body Name",
+            "partnerDetailsUtr"                   -> "4444444444",
+            "partnerDetailsCrn"                   -> "01234556",
+            "partnerDetailsDateOfIncorporation"   -> "2012-10-29"
+          ),
+          commonJson ++ Json.obj(
+            "partnerDetailsBusinessPartnerNumber" -> "0100017842",
+            "partnerDetailsUtr"                   -> "4444444444"
+          ),
+          commonJson ++ Json.obj(
+            "partnerDetailsBusinessType" -> 4,
+            "partnerDetailsBusinessName" -> "Corporate Body Name"
+          )
+        )
+      )
+
+      Json.toJson(request) mustBe expected
     }
   }
 
