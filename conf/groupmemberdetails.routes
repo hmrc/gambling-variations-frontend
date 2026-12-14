@@ -36,8 +36,10 @@ POST    /vat-registration-number/:index                     controllers.groupmem
 
 GET     /change-vat-registration-number/:index              controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-vat-registration-number/:index              controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /unique-taxpayer-reference-yes-no/:index            controllers.groupmemberdetails.GroupMemberUtrScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /unique-taxpayer-reference-yes-no/:index            controllers.groupmemberdetails.GroupMemberUtrScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
+
 GET     /change-unique-taxpayer-reference-yes-no/:index     controllers.groupmemberdetails.GroupMemberUtrScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-unique-taxpayer-reference-yes-no/:index     controllers.groupmemberdetails.GroupMemberUtrScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
 
@@ -71,9 +73,8 @@ POST    /provide-addresses/:index                           controllers.groupmem
 GET     /change-provide-addresses/:index                    controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-provide-addresses/:index                    controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onSubmit(index: String, mode: Mode = CheckMode)
 
-
 GET     /business-incorporated-uk/:index                    controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /business-incorporated-uk/:index                    controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = NormalMode)
+POST    /business-incorporated-uk/:index                    controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = NormalMod)
 
 GET     /change-business-incorporated-uk/:index             controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-business-incorporated-uk/:index             controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = CheckMode)
