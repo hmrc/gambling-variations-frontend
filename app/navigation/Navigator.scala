@@ -24,7 +24,7 @@ import models.cancellation.ReasonForCancellation
 import models.cancellation.ReasonForCancellation.BusinessIsPartOfTheGroup
 import models.controllingbody.ControllingBodyChangeOption.*
 import models.licencespremises.LicencesPremisesAnswers.*
-import navigation.ControllingBodyTypeChangeNavigator.typeChangeRoutes
+import navigation.ControllingBodyTypeChangeNavigator.{typeChangeRoutes, unchangedPageRoutes}
 import navigation.PartnerDetailsNavigator.{partnerDetailsCheckRoutes, partnerDetailsNormalRoutes}
 import pages.*
 import pages.businessaddress.*
@@ -308,9 +308,17 @@ class Navigator @Inject() () {
     partnerDetailsCheckRoutes orElse checkRouteMap
 
   def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call =
+    nextPage(page, mode, userAnswers, isPageChanged = true)
+
+  /** The next page, for a page whose controller tells whether the user changed its answer. Some routes lead elsewhere when the answer is unchanged.
+    */
+  def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers, isPageChanged: Boolean): Call =
     mode match {
       case NormalMode =>
-        typeChangeRoutes(userAnswers).applyOrElse(page, combinedNormalRoutes(_)(userAnswers))
+        val miniFlowRoutes =
+          if (isPageChanged) typeChangeRoutes(userAnswers)
+          else unchangedPageRoutes(userAnswers) orElse typeChangeRoutes(userAnswers)
+        miniFlowRoutes.applyOrElse(page, combinedNormalRoutes(_)(userAnswers))
       case CheckMode =>
         combinedCheckRouteMap(page)(userAnswers)
     }

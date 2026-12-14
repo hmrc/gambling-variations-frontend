@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.PremisesNotCoveredYesNoFormProvider
-import models.{NormalMode, UserAnswers}
+import models.{LicensePremisesJourney, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
@@ -39,9 +39,11 @@ import scala.concurrent.Future
 class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
 
   val formProvider = new PremisesNotCoveredYesNoFormProvider()
-  val form: Form[Boolean] = formProvider()
+  val form: Form[Boolean] = formProvider(LicensePremisesJourney)
 
   lazy val onwardRoute: Call = Call("GET", "/foo")
+
+  lazy val submitCall: Call = controllers.licencespremises.routes.PremisesNotCoveredYesNoController.onSubmit()
 
   lazy val addRoute: String =
     controllers.licencespremises.routes.PremisesNotCoveredYesNoController.onPageLoad().url
@@ -65,7 +67,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
           val view = application.injector.instanceOf[PremisesNotCoveredYesNoView]
 
           status(result) mustBe OK
-          contentAsString(result) mustBe view(form, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustBe view(form, LicensePremisesJourney, NormalMode, submitCall)(request, messages(application)).toString
         }
       }
 
@@ -86,7 +88,9 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustBe OK
-          contentAsString(result) mustBe view(form.fill(true), NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustBe view(form.fill(true), LicensePremisesJourney, NormalMode, submitCall)(request,
+                                                                                                               messages(application)
+                                                                                                              ).toString
         }
       }
 
@@ -107,7 +111,9 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustBe OK
-          contentAsString(result) mustBe view(form.fill(false), NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustBe view(form.fill(false), LicensePremisesJourney, NormalMode, submitCall)(request,
+                                                                                                                messages(application)
+                                                                                                               ).toString
         }
       }
 
@@ -292,7 +298,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustBe BAD_REQUEST
-          contentAsString(result) mustBe view(boundForm, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustBe view(boundForm, LicensePremisesJourney, NormalMode, submitCall)(request, messages(application)).toString
           verify(mockSessionRepository, never()).set(any())
         }
       }

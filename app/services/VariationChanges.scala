@@ -16,12 +16,15 @@
 
 package services
 
+import models.{NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, Section, StandardReturnPeriodsOptions, UserAnswers}
 import models.submissions.SubmittedPartner
 import models.{Section, UserAnswers}
 import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressIsleMOrChannelFlagPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage}
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.licencespremises.LicencesPremisesSection
+import pages.returnperiods.*
+import queries.Gettable
 import pages.partnerdetails.{ExistingPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
 import play.api.libs.json.{JsObject, JsPath}
 import queries.{Gettable, NewPartnersQuery}
@@ -49,6 +52,37 @@ object VariationChanges {
   def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
 
   def licencesPremises(answers: UserAnswers): Boolean = whole(answers, LicencesPremisesSection)
+
+  enum ReturnPeriodsChange {
+    case CeaseNonStandard, ChangeStandard, ChangeNonStandard
+  }
+
+  // Use journey's answers rather than the loaded ones: three flags, and "keep" is no change.
+  // Any swithc to standard ceases non-standard periods; then changing the standard stagger; then switching to, or changing,
+  // non-standard periods; else choice made where no periods set.
+  def returnPeriods(answers: UserAnswers): Option[ReturnPeriodsChange] = {
+    val standard = answers.get(StandardReturnPeriodsPage)
+    val nonStandard = answers.get(NonStandardReturnPeriodsPage)
+    val notSubmitted = answers.get(NonStandardNotSubmittedReturnPeriodsPage)
+
+    // TODO: simplify? complicated - too many conditions but follows confluence!
+    if (
+      nonStandard.contains(NonStandardReturnPeriodsOptions.SwitchToStandard) ||
+      answers.get(NonStandardNotLastReturnPeriodsYesNoPage).contains(true) ||
+      notSubmitted.contains(NonStandardNotSubmittedReturnPeriodsOptions.SwitchToStandard)
+    ) Some(ReturnPeriodsChange.CeaseNonStandard)
+    else if (standard.contains(StandardReturnPeriodsOptions.ChangeMonthsStandardPeriodCover)) Some(ReturnPeriodsChange.ChangeStandard)
+    else if (
+      standard.contains(StandardReturnPeriodsOptions.SwitchToNonStandard) ||
+      nonStandard.contains(NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates) ||
+      notSubmitted.contains(NonStandardNotSubmittedReturnPeriodsOptions.ChangeNonStandard)
+    ) Some(ReturnPeriodsChange.ChangeNonStandard)
+    else
+      answers.get(ReturnPeriodsChoicePage).map {
+        case NoReturnPeriodsSet.Standard    => ReturnPeriodsChange.ChangeStandard
+        case NoReturnPeriodsSet.Nonstandard => ReturnPeriodsChange.ChangeNonStandard
+      }
+  }
 
   def partners(answers: UserAnswers): Boolean = changedPartners(answers).nonEmpty || completedNewPartners(answers).nonEmpty
 

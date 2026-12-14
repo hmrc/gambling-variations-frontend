@@ -73,7 +73,14 @@ class ControllingBodyAddNINumberYesNoController @Inject() (
             saved          <- sessionRepository.set(updatedAnswers)
           } yield {
             saved match {
-              case true  => Redirect(navigator.nextPage(ControllingBodyAddNINumberYesNoPage, mode, updatedAnswers))
+              case true =>
+                Redirect(
+                  navigator.nextPage(ControllingBodyAddNINumberYesNoPage,
+                                     mode,
+                                     updatedAnswers,
+                                     isPageChanged = !request.userAnswers.get(ControllingBodyAddNINumberYesNoPage).contains(value)
+                                    )
+                )
               case false => Redirect(controllers.routes.SystemErrorController.onPageLoad())
             }
           }

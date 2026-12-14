@@ -50,9 +50,35 @@ POST    /pub-tenant/:index           controllers.groupmemberdetails.GroupMemberD
 GET     /change-pub-tenant/:index    controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-pub-tenant/:index    controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index: String, mode: Mode = CheckMode)
 
+GET     /premises-not-covered/:index           controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /premises-not-covered/:index           controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-premises-not-covered/:index    controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-premises-not-covered/:index    controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onSubmit(index: String, mode: Mode = CheckMode)
+
 
 GET        /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST       /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = NormalMode)
 
 GET        /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST       /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = CheckMode)
+
+
+GET     /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET     /trading-name/:index                 controllers.groupmemberdetails.GroupMemberTradingNameController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /trading-name/:index                 controllers.groupmemberdetails.GroupMemberTradingNameController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-trading-name/:index          controllers.groupmemberdetails.GroupMemberTradingNameController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-trading-name/:index          controllers.groupmemberdetails.GroupMemberTradingNameController.onSubmit(index: String, mode: Mode = CheckMode)
+
+
+GET     /foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = CheckMode)

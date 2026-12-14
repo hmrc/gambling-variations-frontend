@@ -25,6 +25,8 @@ import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
+import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDatePages}
+import services.VariationChanges.ReturnPeriodsChange
 import pages.partnerdetails.ExistingPartnerDetailsSection
 import play.api.libs.json.JsObject
 import queries.NewPartnersQuery
@@ -45,6 +47,7 @@ class GamblingService @Inject() (
       businessAddress  = businessAddress(userAnswers),
       contactDetails   = contactDetails(userAnswers),
       licencesPremises = licencesPremises(mgdRegNumber, userAnswers),
+      returnPeriods    = returnPeriods(userAnswers),
       partners         = partners(userAnswers)
     )
 
@@ -87,6 +90,21 @@ class GamblingService @Inject() (
         )
       }
     else None
+
+  // The stagger chosen, else the registered one (extending non-standard periods goes straight to the end dates).
+  // Non-standard periods without an end date are not sent: the backend would read them as a standard stagger.
+  // TODO: frontend pages and logic seem overly complicated - check with Ashutosh.
+  private def returnPeriods(userAnswers: UserAnswers): Option[SubmittedReturnPeriods] = {
+    def stagger = userAnswers.get(ChooseReturnPeriodsPage).orElse(userAnswers.get(GamblingReturnPeriodsPage).flatMap(_.returnPeriodsId))
+    def periodEndDates = (1 to 8).flatMap(period => userAnswers.get(NonStandardPeriodDatePages(period)))
+
+    VariationChanges.returnPeriods(userAnswers).flatMap {
+      case ReturnPeriodsChange.CeaseNonStandard => Some(SubmittedReturnPeriods.CeaseNonStandard)
+      case ReturnPeriodsChange.ChangeStandard   => stagger.map(SubmittedReturnPeriods.Standard(_))
+      case ReturnPeriodsChange.ChangeNonStandard =>
+        Option.when(periodEndDates.nonEmpty)(periodEndDates).flatMap(dates => stagger.map(SubmittedReturnPeriods.NonStandard(_, dates)))
+    }
+  }
 
   // Every partner once any changed (Confluence point 5): changed and new ones whole, the others without
   // their business details. A new partner has no business partner number.
