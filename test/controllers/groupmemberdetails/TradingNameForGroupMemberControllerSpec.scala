@@ -58,6 +58,45 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
 
   "TradingNameForGroupMemberController" - {
 
+    "must show the new member’s trading name and the required error in Welsh when no option is selected" in {
+      val answers = emptyUserAnswers.set(MemberDetailsTradingNamePage(0), "Gambletastic").success.value
+      val application = applicationBuilder(userAnswers = Some(answers)).build()
+
+      running(application) {
+        val request = FakeRequest(controller.onSubmit("0", NormalMode, remove = true))
+          .withHeaders(ACCEPT_LANGUAGE -> "cy")
+          .withFormUrlEncodedBody()
+        val result = route(application, request).value
+
+        status(result) mustEqual BAD_REQUEST
+        val document = Jsoup.parse(contentAsString(result))
+        document.title() must include("A ydych yn siŵr eich bod am dynnu enw masnachu’r aelod hwn o’r grŵp?")
+        document.select("h1").text() mustEqual "A ydych yn siŵr eich bod am dynnu Gambletastic fel enw masnachu’r aelod hwn o’r grŵp?"
+        document.select(".govuk-error-summary__list a").text() mustEqual "Dewiswch ‘Iawn’ os ydych am dynnu enw masnachu’r aelod hwn o’r grŵp"
+      }
+    }
+
+    "must keep a new member’s trading name when removal is declined" in {
+      val namePage = MemberDetailsTradingNamePage(0)
+      val answers = emptyUserAnswers.set(namePage, tradingName).success.value
+      val repository = mock[SessionRepository]
+      val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
+      when(repository.set(any())).thenReturn(Future.successful(true))
+      val application = applicationBuilder(userAnswers = Some(answers)).overrides(bind[SessionRepository].toInstance(repository)).build()
+
+      running(application) {
+        val request = FakeRequest(controller.onSubmit("0", NormalMode, remove = true)).withFormUrlEncodedBody("value" -> "false")
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual "#"
+        verify(repository).set(savedAnswers.capture())
+        val reloaded = Json.toJson(savedAnswers.getValue).as[UserAnswers]
+        reloaded.get(RemoveTradingNameForGroupMemberPage(0)) mustBe Some(false)
+        reloaded.get(namePage) mustBe Some(tradingName)
+      }
+    }
+
     Seq(
       (false,
        "trading-name-yes-no",
@@ -75,6 +114,9 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
       s"at $path" - {
         def getCall = controller.onPageLoad(businessPartnerNumber, CheckMode, remove)
         def postCall = controller.onSubmit(businessPartnerNumber, CheckMode, remove)
+        def expectedHeading(name: String): String =
+          if (remove) s"Are you sure you want to remove $name as this group member’s trading name?"
+          else "Do you want to add a trading name for the group member?"
 
         "must load the selected member and render the question with no selection on a fresh session" in {
           val connector = mock[GamblingConnector]
@@ -91,6 +133,7 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
             val document = Jsoup.parse(contentAsString(result))
             document.select("form[method=POST]").attr("action") mustEqual postCall.url
             document.select(".govuk-radios__input[checked]") mustBe empty
+            document.select("h1").text() mustEqual expectedHeading(memberDetails.entity.tradingName.value)
           }
         }
 
@@ -126,10 +169,11 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
               val result = route(application, request).value
 
               status(result) mustEqual SEE_OTHER
-              val nextPage =
-                if (!remove && answer) routes.GroupMemberTradingNameController.onPageLoad(businessPartnerNumber, CheckMode)
-                else controllers.routes.ChangeRegistrationDetailsController.onPageLoad()
-              redirectLocation(result).value mustEqual nextPage.url
+              val nextUrl =
+                if (remove) "#"
+                else if (answer) routes.GroupMemberTradingNameController.onPageLoad(businessPartnerNumber, CheckMode).url
+                else controllers.routes.ChangeRegistrationDetailsController.onPageLoad().url
+              redirectLocation(result).value mustEqual nextUrl
               verify(repository).set(savedAnswers.capture())
 
               val saved = Json.toJsObject(savedAnswers.getValue)
@@ -143,9 +187,11 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
 
               if (answer == removalAnswer) {
                 reloaded.get(tradingNamePage) mustBe None
-                reloaded.changes(section) mustEqual Json.obj(
+                val removedName = Json.obj(
                   "groupMemberDetailsSection" -> Json.obj(businessPartnerNumber -> Json.obj("tradingName" -> JsNull))
                 )
+                reloaded.modified.data mustEqual removedName
+                reloaded.changes(section) mustEqual removedName
               } else {
                 reloaded.get(tradingNamePage) mustBe Some(tradingName)
                 reloaded.hasChanges(section) mustBe false
@@ -164,6 +210,7 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
           val userAnswers = emptyUserAnswers
             .set(GroupMemberVatScreenerPage(otherIndex), true)
             .flatMap(_.set(otherNewTradingNamePage, otherTradingName))
+            .flatMap(_.set(MemberDetailsBusinessNamePage(index), "Second business"))
             .flatMap(_.set(newTradingNamePage, tradingName))
             .success
             .value
@@ -183,13 +230,15 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
             status(pageResult) mustEqual OK
             newMemberGet.url mustEqual s"$basePath/$path/$index"
             newMemberPost.url mustEqual newMemberGet.url
-            Jsoup.parse(contentAsString(pageResult)).select("form[method=POST]").attr("action") mustEqual newMemberPost.url
+            val document = Jsoup.parse(contentAsString(pageResult))
+            document.select("form[method=POST]").attr("action") mustEqual newMemberPost.url
+            document.select("h1").text() mustEqual expectedHeading(tradingName)
 
             val request = FakeRequest(newMemberPost).withFormUrlEncodedBody("value" -> removalAnswer.toString)
             val result = route(application, request).value
 
             status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual controllers.routes.ChangeRegistrationDetailsController.onPageLoad().url
+            redirectLocation(result).value mustEqual (if (remove) "#" else controllers.routes.ChangeRegistrationDetailsController.onPageLoad().url)
             verifyNoInteractions(connector)
             verify(repository).set(savedAnswers.capture())
 
@@ -198,6 +247,9 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
             reloaded.get(otherMemberPage) mustBe None
             reloaded.get(newTradingNamePage) mustBe None
             reloaded.get(otherNewTradingNamePage) mustBe Some(otherTradingName)
+            reloaded.modified.data mustEqual Json.obj(
+              "newGroupMemberDetailsSection" -> Json.arr(Json.obj("tradingName" -> otherTradingName), Json.obj("businessName" -> "Second business"))
+            )
             reloaded.get(GroupMemberVatScreenerPage(otherIndex)) mustBe Some(true)
             reloaded.flags.data mustBe Json.obj(
               "newGroupMemberDetailsSection" -> Json.arr(Json.obj("vrnScreener" -> true), Json.obj(newMemberPage.toString -> removalAnswer))
@@ -226,7 +278,8 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
 
         "must render the required error for an empty submission" in {
           val repository = mock[SessionRepository]
-          val application = applicationBuilder(userAnswers = Some(loadedAnswers))
+          val answers = loadedAnswers.set(tradingNamePage, "Updated name").success.value
+          val application = applicationBuilder(userAnswers = Some(answers))
             .overrides(bind[SessionRepository].toInstance(repository))
             .build()
 
@@ -235,6 +288,7 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
 
             status(result) mustEqual BAD_REQUEST
             val document = Jsoup.parse(contentAsString(result))
+            document.select("h1").text() mustEqual expectedHeading("Updated name")
             document.select(".govuk-error-summary__list a").text() mustEqual requiredMessage
             document.select(".govuk-error-message").text() must include(requiredMessage)
             document.select("form[method=POST]").attr("action") mustEqual postCall.url

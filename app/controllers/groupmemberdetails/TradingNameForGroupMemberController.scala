@@ -18,7 +18,7 @@ package controllers.groupmemberdetails
 
 import controllers.actions.*
 import forms.groupmemberdetails.TradingNameForGroupMemberFormProvider
-import models.Mode
+import models.{Mode, UserAnswers}
 import navigation.GroupMemberDetailsNavigator
 import pages.{BusinessNumberOrIndex, FlagPage}
 import pages.groupmemberdetails.{MemberDetailsTradingNamePage, RemoveTradingNameForGroupMemberPage, TradingNameForGroupMemberPage}
@@ -53,7 +53,8 @@ class TradingNameForGroupMemberController @Inject() (
       val form = formProvider(page.toString)
       val preparedForm = request.userAnswers.get(page).fold(form)(form.fill)
 
-      Ok(view(preparedForm, page.toString, routes.TradingNameForGroupMemberController.onSubmit(index, mode, remove)))
+      val submitCall = routes.TradingNameForGroupMemberController.onSubmit(index, mode, remove)
+      Ok(view(preparedForm, page.toString, submitCall, tradingNameToRemove(page, request.userAnswers)))
     }
   }
 
@@ -66,7 +67,8 @@ class TradingNameForGroupMemberController @Inject() (
       formProvider(page.toString)
         .bindFromRequest()
         .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, page.toString, submitCall))),
+          formWithErrors =>
+            Future.successful(BadRequest(view(formWithErrors, page.toString, submitCall, tradingNameToRemove(page, request.userAnswers)))),
           value =>
             for {
               flaggedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
@@ -89,4 +91,9 @@ class TradingNameForGroupMemberController @Inject() (
 
   private def questionPage(businessNumberOrIndex: BusinessNumberOrIndex, remove: Boolean): FlagPage[Boolean] =
     if (remove) RemoveTradingNameForGroupMemberPage(businessNumberOrIndex) else TradingNameForGroupMemberPage(businessNumberOrIndex)
+
+  private def tradingNameToRemove(page: FlagPage[Boolean], answers: UserAnswers): Option[String] = page match {
+    case RemoveTradingNameForGroupMemberPage(index) => answers.get(MemberDetailsTradingNamePage(index))
+    case _                                          => None
+  }
 }
