@@ -49,6 +49,11 @@ POST    /licence-number-yes-no/:index           controllers.groupmemberdetails.G
 GET     /change-licence-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-licence-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
 
+GET     /remove-licence-number/:index           controllers.groupmemberdetails.GroupMemberRemoveLicenceNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /remove-licence-number/:index           controllers.groupmemberdetails.GroupMemberRemoveLicenceNumberController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-remove-licence-number/:index    controllers.groupmemberdetails.GroupMemberRemoveLicenceNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-remove-licence-number/:index    controllers.groupmemberdetails.GroupMemberRemoveLicenceNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /pub-tenant/:index           controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /pub-tenant/:index           controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index: String, mode: Mode = NormalMode)
 
