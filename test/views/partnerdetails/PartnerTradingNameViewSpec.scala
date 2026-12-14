@@ -61,6 +61,10 @@ class PartnerTradingNameViewSpec extends SpecBase {
 
         document.getElementById("partnerTradingName").attr("partnerTradingName") mustEqual ""
 
+        document.body().text() must include(
+          messages(application)("businessTradingName.hint")
+        )
+
         document.select(".govuk-button").text() mustEqual
           messages(application)("site.continue")
       }

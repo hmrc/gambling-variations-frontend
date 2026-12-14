@@ -66,6 +66,7 @@ class BusinessTradingNameViewSpec extends SpecBase {
 
       doc.select("h1").text must include(messages("businessTradingName.heading"))
 
+      doc.select(".govuk-hint").text must include(messages("businessTradingName.hint"))
     }
 
     "must contain continue button" in new Setup {

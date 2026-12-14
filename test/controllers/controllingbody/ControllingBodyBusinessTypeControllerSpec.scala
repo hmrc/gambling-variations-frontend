@@ -185,13 +185,8 @@ class ControllingBodyBusinessTypeControllerSpec extends SpecBase with MockitoSug
         }
       }
 
-      "must record the type of controlling body when it is changed" in {
-        val controllingBodyDetails = userAnswers
-          .remove(ControllingBodyBusinessPartnerNumberPage)
-          .success
-          .value
-
-        val saved = submit(controllingBodyDetails, LimitedLiabilityPartnership)
+      "must record the type of the existing controlling body when it is changed" in {
+        val saved = submit(userAnswers, LimitedLiabilityPartnership)
 
         saved.get(ControllingBodyBusinessTypePage).value mustEqual LimitedLiabilityPartnership
         saved.get(ControllingBodyPreviousBusinessTypePage).value mustEqual Soleproprietor
@@ -212,12 +207,15 @@ class ControllingBodyBusinessTypeControllerSpec extends SpecBase with MockitoSug
       }
 
       "must not record a previous type when the same type is submitted" in {
-        val answers = userAnswers
-          .remove(ControllingBodyPreviousBusinessTypePage)
-          .success
-          .value
+        val saved = submit(userAnswers, Soleproprietor)
 
-        val saved = submit(answers, Soleproprietor)
+        saved.get(ControllingBodyPreviousBusinessTypePage) mustBe None
+      }
+
+      "must not record a previous type when there is no existing controlling body" in {
+        val firstTimeSetup = userAnswers.remove(ControllingBodyBusinessPartnerNumberPage).success.value
+
+        val saved = submit(firstTimeSetup, LimitedLiabilityPartnership)
 
         saved.get(ControllingBodyPreviousBusinessTypePage) mustBe None
       }

@@ -145,7 +145,7 @@ class GamblingConnectorISpec extends AsyncWordSpec with Matchers with BeforeAndA
     }
   }
 
-  "GamblingConnector.getPartnerDetails" should {
+  "GamblingConnector.getParterDetails" should {
 
     "return partnerDetails when backend returns 200" in {
 

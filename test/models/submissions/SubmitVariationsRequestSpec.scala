@@ -102,6 +102,26 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
       )
     }
 
+    "write the business address under the mgdTradeDetailsSection" in {
+      val submission = SubmitVariationsRequest(
+        tradingDetails = Some(
+          SubmittedTradingDetails(true, Seq("xdg1"), Seq("xdd1"))
+        )
+      )
+
+      Json.toJson(submission) mustBe Json.obj(
+        "isBusinessSeasonal" -> true,
+        "mgdTradeDetailsSection" -> Json.obj(
+          "previousRegNumbersSection" -> Json.obj(
+            "previousRegistrationNumbers" -> Seq("xdg1")
+          ),
+          "associatedRegNumbersSection" -> Json.obj(
+            "associatedRegistrationNumbers" -> Seq("xdd1")
+          )
+        )
+      )
+    }
+
     "write the contact details under businessContactDetailsSection, the key the backend reads" in {
 
       val submission = SubmitVariationsRequest(
@@ -160,17 +180,6 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
       )
       Json.toJson(submission) mustBe Json.obj()
     }
-
-    "write the licences and premises under licencesPremisesSection" in {
-      val section = SubmittedLicencesPremises(SubmittedLicences(bingo = Some(true)), Nil, "byPost")
-
-      Json.toJson(SubmitVariationsRequest(licencesPremises = Some(section))) mustBe
-        Json.obj("licencesPremisesSection" -> Json.obj("bingo" -> true, "licencesPremises" -> "byPost"))
-    }
-
-    "write the return periods at the top level" in {
-      Json.toJson(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.Standard(1)))) mustBe Json.obj("chooseReturnPeriods" -> 1)
-    }
   }
 
   "SubmitVariationsRequest.isEmpty" - {
@@ -193,14 +202,6 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
     "be false when contact details are set" in {
       SubmitVariationsRequest(contactDetails = Some(SubmittedContactDetails(businessEmailAddress = Some("new@hmrc.gov.uk")))).isEmpty mustBe false
-    }
-
-    "be false when licences and premises are set" in {
-      SubmitVariationsRequest(licencesPremises = Some(SubmittedLicencesPremises(SubmittedLicences(), Nil, "online"))).isEmpty mustBe false
-    }
-
-    "be false when return periods are set" in {
-      SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.CeaseNonStandard)).isEmpty mustBe false
     }
   }
 }

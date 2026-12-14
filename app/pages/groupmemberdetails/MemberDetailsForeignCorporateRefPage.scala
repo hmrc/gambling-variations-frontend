@@ -14,30 +14,14 @@
  * limitations under the License.
  */
 
-
 package pages.groupmemberdetails
 
-import pages.{BusinessNumberOrIndex, QuestionPage}
+import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-final case class MemberDetailsForeignCorporateRefPage(businessNumberOrIndex: BusinessNumberOrIndex) extends QuestionPage[String] {
+final case class MemberDetailsForeignCorporateRefPage(businessPartnerNumber: String) extends QuestionPage[String] {
 
-  override val path: JsPath = businessNumberOrIndex match {
-    case businessPartnerNumber: String =>
-      GroupMemberDetailsSection(businessPartnerNumber).path \ toString
-
-    case index: Int =>
-      NewMemberDetailsSection.path \ index \ toString
-  }
+  override def path: JsPath = GroupMemberDetailsSection(businessPartnerNumber).path \ toString
 
   override def toString: String = "foreignCorporateRef"
 }
-
-object MemberDetailsForeignCorporateRefPage {
-  def apply(index: Int): MemberDetailsForeignCorporateRefPage =
-    new MemberDetailsForeignCorporateRefPage(index)
-
-  def apply(partnerBusinessNumber: String): MemberDetailsForeignCorporateRefPage =
-    new MemberDetailsForeignCorporateRefPage(partnerBusinessNumber)
-}
-

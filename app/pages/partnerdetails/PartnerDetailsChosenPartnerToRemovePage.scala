@@ -22,7 +22,7 @@ import play.api.libs.json.JsPath
 case object PartnerDetailsChosenPartnerToRemovePage extends FlagPage[String] {
 
   override def path: JsPath =
-    JsPath \ toString
+    JsPath \ "chosenPartnerToRemove"
 
   override def toString: String =
     "chosenPartnerToRemove"

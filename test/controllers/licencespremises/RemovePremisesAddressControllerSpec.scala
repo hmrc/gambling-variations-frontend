@@ -32,7 +32,9 @@ import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.licencespremises.RemovePremisesAddressView
 
+import java.time.LocalDate
 import scala.concurrent.Future
+import scala.util.Failure
 
 class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 

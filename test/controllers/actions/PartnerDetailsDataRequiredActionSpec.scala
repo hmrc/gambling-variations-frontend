@@ -137,7 +137,7 @@ class PartnerDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
           verify(gamblingConnector, times(1)).getPartnersDetails(any())(any())
         }
 
-        "getPartnersDetails throws an exception" in {
+        "getParternsDetails throws an exception" in {
 
           val request = FakeRequest()
           val sessionRepository = mock[SessionRepository]

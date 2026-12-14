@@ -80,15 +80,7 @@ class ChangeControllingBodyNameController @Inject() (
                   saved          <- sessionRepository.set(updatedAnswers)
                 } yield {
                   saved match {
-                    case true =>
-                      Redirect(
-                        navigator.nextPage(
-                          ControllingBodySoleProprietorPage,
-                          mode,
-                          updatedAnswers,
-                          isPageChanged = !request.userAnswers.get(ControllingBodySoleProprietorPage).contains(value)
-                        )
-                      )
+                    case true  => Redirect(navigator.nextPage(ControllingBodySoleProprietorPage, mode, updatedAnswers))
                     case false => Redirect(routes.SystemErrorController.onPageLoad())
                   }
                 }
@@ -105,15 +97,7 @@ class ChangeControllingBodyNameController @Inject() (
                   saved          <- sessionRepository.set(updatedAnswers)
                 } yield {
                   saved match {
-                    case true =>
-                      Redirect(
-                        navigator.nextPage(
-                          ControllingBodyBusinessNamePage,
-                          mode,
-                          updatedAnswers,
-                          isPageChanged = !request.userAnswers.get(ControllingBodyBusinessNamePage).contains(value)
-                        )
-                      )
+                    case true  => Redirect(navigator.nextPage(ControllingBodyBusinessNamePage, mode, updatedAnswers))
                     case false => Redirect(routes.SystemErrorController.onPageLoad())
                   }
                 }

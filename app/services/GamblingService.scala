@@ -18,15 +18,14 @@ package services
 
 import connectors.GamblingConnector
 import models.UserAnswers
-import models.licencespremises.LicencesPremisesAnswers.provideAddressesAnswer
-import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedLicences, SubmittedLicencesPremises, SubmittedPremises, SubmittedReturnPeriods, SubmittedTradingName}
+import models.submissions.*
 import pages.BusinessTypePage
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
-import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
-import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDatePages}
-import services.VariationChanges.ReturnPeriodsChange
+import pages.tradingdetails.IsSeasonalBusinessPage
+import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
+import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
 import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
@@ -39,12 +38,11 @@ class GamblingService @Inject() (
   // Posts sections the user changed. When nothing's changed, no need for a backend call.
   def submitVariations(mgdRegNumber: String, userAnswers: UserAnswers)(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] = {
     val request = SubmitVariationsRequest(
-      businessName     = businessName(userAnswers),
-      tradingName      = tradingName(userAnswers),
-      businessAddress  = businessAddress(userAnswers),
-      contactDetails   = contactDetails(userAnswers),
-      licencesPremises = licencesPremises(mgdRegNumber, userAnswers),
-      returnPeriods    = returnPeriods(userAnswers)
+      businessName    = businessName(userAnswers),
+      tradingName     = tradingName(userAnswers),
+      businessAddress = businessAddress(userAnswers),
+      contactDetails  = contactDetails(userAnswers),
+      tradingDetails  = tradingDetails(userAnswers)
     )
 
     if (request.isEmpty) Future.successful(None)
@@ -75,30 +73,13 @@ class GamblingService @Inject() (
       userAnswers.data.asOpt(BusinessContactDetailsSection.path.read[SubmittedContactDetails])
     else None
 
-  // Licences and Premises whole as any change sends both. Each of the premises carries the reg number.
-  private def licencesPremises(mgdRegNumber: String, userAnswers: UserAnswers): Option[SubmittedLicencesPremises] =
-    if (VariationChanges.licencesPremises(userAnswers))
-      userAnswers.data.asOpt(LicencesPremisesSection.path.read[SubmittedLicences]).map { licences =>
-        SubmittedLicencesPremises(
-          licences         = licences,
-          premises         = userAnswers.get(PremisesPage).toSeq.flatMap(_.premises).map(SubmittedPremises(mgdRegNumber, _)),
-          licencesPremises = userAnswers.provideAddressesAnswer.toString
-        )
-      }
-    else None
-
-  // The stagger chosen, else the registered one (extending non-standard periods goes straight to the end dates).
-  // Non-standard periods without an end date are not sent: the backend would read them as a standard stagger.
-  // TODO: frontend pages and logic seem overly complicated - check with Ashutosh.
-  private def returnPeriods(userAnswers: UserAnswers): Option[SubmittedReturnPeriods] = {
-    def stagger = userAnswers.get(ChooseReturnPeriodsPage).orElse(userAnswers.get(GamblingReturnPeriodsPage).flatMap(_.returnPeriodsId))
-    def periodEndDates = (1 to 8).flatMap(period => userAnswers.get(NonStandardPeriodDatePages(period)))
-
-    VariationChanges.returnPeriods(userAnswers).flatMap {
-      case ReturnPeriodsChange.CeaseNonStandard => Some(SubmittedReturnPeriods.CeaseNonStandard)
-      case ReturnPeriodsChange.ChangeStandard   => stagger.map(SubmittedReturnPeriods.Standard(_))
-      case ReturnPeriodsChange.ChangeNonStandard =>
-        Option.when(periodEndDates.nonEmpty)(periodEndDates).flatMap(dates => stagger.map(SubmittedReturnPeriods.NonStandard(_, dates)))
-    }
-  }
+  private def tradingDetails(userAnswers: UserAnswers): Option[SubmittedTradingDetails] =
+    Option.when(VariationChanges.tradingDetails(userAnswers))(
+      SubmittedTradingDetails(
+        isBusinessSeasonal = userAnswers.get(IsSeasonalBusinessPage).contains(true),
+        previousRegistrationNumbers =
+          userAnswers.get(PreviousRegistrationNumbersListPage).getOrElse(Nil) ++ userAnswers.get(UnsubmittedPreviousRegNumbersPage).getOrElse(Nil),
+        associatedRegistrationNumbers = userAnswers.get(AssociatedRegistrationNumbersPage).getOrElse(Nil)
+      )
+    )
 }

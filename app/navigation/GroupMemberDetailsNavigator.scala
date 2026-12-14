@@ -16,19 +16,21 @@
 
 package navigation
 
-import controllers.groupmemberdetails.routes.{GroupMemberTradingNameController, TradingNameForGroupMemberController}
 import controllers.routes
-import models.{Mode, NormalMode, UserAnswers}
+import models.{Mode, UserAnswers}
 import pages.Page
-import pages.groupmemberdetails.*
 import play.api.mvc.Call
+import pages.groupmemberdetails.*
 
 import javax.inject.{Inject, Singleton}
 
 @Singleton
 class GroupMemberDetailsNavigator @Inject() () {
 
-  private val normalRoutes: Page => UserAnswers => Call = {
+  private val normalRoutes: PartialFunction[Page, UserAnswers => Call] = {
+    case MemberDetailsBusinessNamePage(_) =>
+      _ => routes.ChangeRegistrationDetailsController.onPageLoad()
+
     // TODO: Go to GR-UTR-SC in the add journey and to GR-CYA in the change journey.
     case MemberDetailsCrnPage(_) =>
       _ => Call("GET", "#")
@@ -41,9 +43,6 @@ class GroupMemberDetailsNavigator @Inject() () {
     // TODO: Redirect to the group member address screen in the add journey and to GR-CYA in the change journey.
     case MemberDetailsVrnPage(_) =>
       _ => routes.PageNotFoundController.onPageLoad()
-    // TODO: Yes goes to GR-UTR. No goes to GR-VAT-SC in the add journey and to GR-CYA in the change journey.
-    case GroupMemberUtrScreenerPage(_) =>
-      _ => Call("GET", "#")
 
     // TODO: Go to GR-VAT-SC in the add journey and to GR-CYA in the change journey.
     case MemberDetailsUtrPage(_) =>
@@ -58,14 +57,7 @@ class GroupMemberDetailsNavigator @Inject() () {
   }
 
   def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call =
-    (page, mode) match {
-      case (MemberDetailsBusinessNamePage(index: Int), NormalMode) =>
-        TradingNameForGroupMemberController.onPageLoad(index.toString, NormalMode, remove = false)
-
-      case (screener @ TradingNameForGroupMemberPage(index), _) if userAnswers.get(screener).contains(true) =>
-        GroupMemberTradingNameController.onPageLoad(index.toString, mode)
-
-      case _ =>
-        normalRoutes(page)(userAnswers)
+    mode match {
+      case _ => normalRoutes.applyOrElse(page, (_: Page) => (_: UserAnswers) => routes.ChangeRegistrationDetailsController.onPageLoad())(userAnswers)
     }
 }

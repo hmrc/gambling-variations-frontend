@@ -25,6 +25,7 @@ import play.api.i18n.Messages
 import play.api.test.FakeRequest
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
+import viewmodels.businessaddress.HasUkPostcodeRow
 import viewmodels.govuk.all.{KeyViewModel, SummaryListRowViewModel, ValueViewModel}
 
 class HasUkPostcodeRowSpec extends SpecBase {

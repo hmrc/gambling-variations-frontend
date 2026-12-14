@@ -26,8 +26,7 @@ final case class NonStandardReturnPeriodsViewModel(
   isInLastNonStandardReturnPeriod: Boolean,
   selectedMonths: Seq[String],
   pastPeriods: Seq[NstpReturnPeriod],
-  futurePeriods: Seq[NstpReturnPeriod],
-  isCompletedSwitchToNonStandard: Boolean = false
+  futurePeriods: Seq[NstpReturnPeriod]
 ) {
   def hasPastPeriods: Boolean = pastPeriods.nonEmpty
   def hasFuturePeriods: Boolean = futurePeriods.nonEmpty

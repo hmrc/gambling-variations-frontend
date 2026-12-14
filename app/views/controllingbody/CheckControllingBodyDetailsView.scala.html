@@ -57,6 +57,7 @@
     @formHelper(action = controllers.controllingbody.routes.CheckControllingBodyDetailsController.onSubmit()) {
     @govukButton(
         ButtonViewModel(messages("site.continue"))
+            .asLink(viewModel.continueUrl)
     )
   }
 }

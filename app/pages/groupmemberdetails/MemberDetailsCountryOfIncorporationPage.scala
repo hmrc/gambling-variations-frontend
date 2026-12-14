@@ -16,27 +16,12 @@
 
 package pages.groupmemberdetails
 
-import pages.{BusinessNumberOrIndex, QuestionPage}
+import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-final case class MemberDetailsCountryOfIncorporationPage(businessNumberOrIndex: BusinessNumberOrIndex) extends QuestionPage[String] {
+final case class MemberDetailsCountryOfIncorporationPage(businessPartnerNumber: String) extends QuestionPage[String] {
 
-  override val path: JsPath = businessNumberOrIndex match {
-    case businessPartnerNumber: String =>
-      GroupMemberDetailsSection(businessPartnerNumber).path \ toString
-
-    case index: Int =>
-      NewMemberDetailsSection.path \ index \ toString
-  }
+  override def path: JsPath = GroupMemberDetailsSection(businessPartnerNumber).path \ toString
 
   override def toString: String = "countryOfIncorporation"
 }
-
-object MemberDetailsCountryOfIncorporationPage {
-  def apply(index: Int): MemberDetailsCountryOfIncorporationPage =
-    new MemberDetailsCountryOfIncorporationPage(index)
-
-  def apply(partnerBusinessNumber: String): MemberDetailsCountryOfIncorporationPage =
-    new MemberDetailsCountryOfIncorporationPage(partnerBusinessNumber)
-}
-

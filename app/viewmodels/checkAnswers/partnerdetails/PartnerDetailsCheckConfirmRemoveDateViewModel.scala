@@ -22,7 +22,6 @@ import pages.partnerdetails.*
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.*
 import utils.DateTimeFormats.shortDateDisplay
-import utils.PartnerUtils
 
 import java.time.LocalDate
 
@@ -45,8 +44,24 @@ object PartnerDetailsCheckConfirmRemoveDateViewModel {
           )
         )
 
-    val partnerName: String =
-      PartnerUtils.getPartnerDetailsName(partnerIndex, userAnswers).getOrElse(messages("partnerCheckConfirmRemoveDate.notProvided"))
+    val partnerName =
+      userAnswers
+        .get(PartnerDetailsTradingNamePage(partnerIndex))
+        .orElse(
+          userAnswers.get(
+            PartnerDetailsBusinessNamePage(partnerIndex)
+          )
+        )
+        .orElse(
+          userAnswers.get(
+            PartnerDetailsMgdRegNumberPage(partnerIndex)
+          )
+        )
+        .getOrElse(
+          messages(
+            "partnerCheckConfirmRemoveDate.notProvided"
+          )
+        )
 
     val dateToRemove =
       userAnswers.get(

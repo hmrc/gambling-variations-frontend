@@ -21,10 +21,9 @@ import models.*
 import models.BusinessType.*
 import models.CorrespondenceChangeAddrOption.*
 import models.cancellation.ReasonForCancellation
-import models.cancellation.ReasonForCancellation.BusinessIsPartOfTheGroup
 import models.controllingbody.ControllingBodyChangeOption.*
 import models.licencespremises.LicencesPremisesAnswers.*
-import navigation.ControllingBodyTypeChangeNavigator.{typeChangeRoutes, unchangedPageRoutes}
+import navigation.ControllingBodyTypeChangeNavigator.typeChangeRoutes
 import navigation.PartnerDetailsNavigator.{partnerDetailsCheckRoutes, partnerDetailsNormalRoutes}
 import pages.*
 import pages.businessaddress.*
@@ -273,19 +272,14 @@ class Navigator @Inject() () {
       _ => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
     case RegistrationCancellationDeclarationPage =>
       userAnswers => navigateRegistrationCancellationDeclarationPage(userAnswers)
-
     case DeclarationPage =>
       _ => routes.ChangesSubmittedController.onPageLoad()
 
-    // Default
     case _ =>
       _ => routes.PageNotFoundController.onPageLoad()
   }
 
   private val checkRouteMap: PartialFunction[Page, UserAnswers => Call] = {
-
-    case StandardReturnPeriodsPage =>
-      userAnswers => navigateReturnPeriodsPage(userAnswers)
 
     case ReturnPeriodsChoicePage =>
       userAnswers => controllers.returnperiods.routes.CheckReturnPeriodsController.onPageLoad()
@@ -308,17 +302,9 @@ class Navigator @Inject() () {
     partnerDetailsCheckRoutes orElse checkRouteMap
 
   def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call =
-    nextPage(page, mode, userAnswers, isPageChanged = true)
-
-  /** The next page, for a page whose controller tells whether the user changed its answer. Some routes lead elsewhere when the answer is unchanged.
-    */
-  def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers, isPageChanged: Boolean): Call =
     mode match {
       case NormalMode =>
-        val miniFlowRoutes =
-          if (isPageChanged) typeChangeRoutes(userAnswers)
-          else unchangedPageRoutes(userAnswers) orElse typeChangeRoutes(userAnswers)
-        miniFlowRoutes.applyOrElse(page, combinedNormalRoutes(_)(userAnswers))
+        typeChangeRoutes(userAnswers).applyOrElse(page, combinedNormalRoutes(_)(userAnswers))
       case CheckMode =>
         combinedCheckRouteMap(page)(userAnswers)
     }
@@ -327,42 +313,14 @@ class Navigator @Inject() () {
     userAnswers: UserAnswers
   ): Call =
     userAnswers.get(NonStandardReturnPeriodsPage) match {
-      case Some(NonStandardReturnPeriodsOptions.SwitchToStandard) =>
-        val isNoPeriodsToStandard =
-          userAnswers
-            .get(ReturnPeriodsChoicePage)
-            .contains(NoReturnPeriodsSet.Standard) &&
-            userAnswers
-              .get(GamblingReturnPeriodsPage)
-              .flatMap(_.returnPeriodsId)
-              .isEmpty
 
-        if (isNoPeriodsToStandard) {
-          controllers.returnperiods.routes.ChooseReturnPeriodsController
-            .onPageLoad(NormalMode)
-        } else {
-          controllers.routes.ChangeRegistrationDetailsController
-            .onPageLoad()
-        }
+      case Some(NonStandardReturnPeriodsOptions.SwitchToStandard) =>
+        controllers.routes.ChangeRegistrationDetailsController
+          .onPageLoad()
 
       case Some(NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates) =>
-        val hasCompletedDates =
-          userAnswers.get(NonStandardPeriodDate1Page).isDefined &&
-            userAnswers.get(NonStandardPeriodDate2Page).isDefined &&
-            userAnswers.get(NonStandardPeriodDate3Page).isDefined &&
-            userAnswers.get(NonStandardPeriodDate4Page).isDefined &&
-            userAnswers.get(NonStandardPeriodDate5Page).isDefined &&
-            userAnswers.get(NonStandardPeriodDate6Page).isDefined &&
-            userAnswers.get(NonStandardPeriodDate7Page).isDefined &&
-            userAnswers.get(NonStandardPeriodDate8Page).isDefined
-
-        if (hasCompletedDates) {
-          controllers.returnperiods.routes.CheckReturnPeriodsController
-            .onPageLoad()
-        } else {
-          controllers.returnperiods.routes.ChooseReturnPeriodsController
-            .onPageLoad(NormalMode)
-        }
+        controllers.returnperiods.routes.EnterNonStandardPeriodDateController
+          .onPageLoad(1, NormalMode)
 
       case Some(NonStandardReturnPeriodsOptions.KeepNonStandard) =>
         controllers.routes.ChangeRegistrationDetailsController
@@ -610,28 +568,16 @@ class Navigator @Inject() () {
 
   private def navigateReturnPeriodsPage(
     userAnswers: UserAnswers
-  ): Call =
-    userAnswers.get(StandardReturnPeriodsPage) match {
-
-      case Some(StandardReturnPeriodsOptions.ChangeMonthsStandardPeriodCover) =>
-        if (userAnswers.get(ChooseReturnPeriodsPage).isDefined) {
-          controllers.returnperiods.routes.CheckReturnPeriodsController
-            .onPageLoad()
-        } else {
-          controllers.returnperiods.routes.ChooseReturnPeriodsController
-            .onPageLoad(NormalMode)
-        }
-
-      case Some(StandardReturnPeriodsOptions.SwitchToNonStandard) =>
-        controllers.returnperiods.routes.ChooseReturnPeriodsController
-          .onPageLoad(NormalMode)
-
-      case Some(StandardReturnPeriodsOptions.KeepStandardReturnPeriod) =>
-        routes.ChangeRegistrationDetailsController.onPageLoad()
-
-      case None =>
-        routes.SystemErrorController.onPageLoad()
-    }
+  ): Call = userAnswers.get(StandardReturnPeriodsPage) match {
+    case Some(StandardReturnPeriodsOptions.ChangeMonthsStandardPeriodCover) =>
+      controllers.returnperiods.routes.ChooseReturnPeriodsController.onPageLoad(NormalMode)
+    case Some(StandardReturnPeriodsOptions.SwitchToNonStandard) =>
+      controllers.returnperiods.routes.ChooseReturnPeriodsController.onPageLoad(NormalMode)
+    case Some(StandardReturnPeriodsOptions.KeepStandardReturnPeriod) =>
+      routes.ChangeRegistrationDetailsController.onPageLoad()
+    case None =>
+      routes.SystemErrorController.onPageLoad()
+  }
 
   private def navigateControllingBodyAddNINumberYesNoPage(userAnswers: UserAnswers): Call =
     userAnswers
@@ -756,62 +702,32 @@ private def navigateReasonForCancellationPage(
       routes.SystemErrorController.onPageLoad()
   }
 
-private def byGroupMembership(
-  userAnswers: UserAnswers,
-  onGroup: => Call,
-  onNonGroup: => Call,
-  onMissing: => Call = routes.SystemErrorController.onPageLoad()
+private def navigateCancelRegistrationDatePage(
+  userAnswers: UserAnswers
 ): Call =
   userAnswers.get(GroupMemberPage) match {
-    case Some(true)  => onGroup
-    case Some(false) => onNonGroup
-    case None        => onMissing
+    case Some(true)  => controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup()
+    case Some(false) => controllers.cancellation.routes.ReasonForCancellationController.onPageLoad()
+    case _           => routes.SystemErrorController.onPageLoad()
   }
 
-private def checkDetailsPage(userAnswers: UserAnswers): Call =
-  byGroupMembership(
-    userAnswers,
-    onGroup    = controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup(),
-    onNonGroup = controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoad()
-  )
-
-private def hasAnsweredAllQuestions(userAnswers: UserAnswers): Boolean =
-  userAnswers.get(GroupMemberPage) match {
-    case Some(true) => userAnswers.get(CancelRegistrationDatePage).isDefined
-    case Some(false) =>
-      userAnswers.get(CancelRegistrationDatePage).isDefined &&
-      userAnswers.get(ReasonForCancellationPage).exists {
-        case BusinessIsPartOfTheGroup => userAnswers.get(ChangeGroupRegistrationNumberPage).isDefined
-        case _                        => true
-      }
-    case None => false
-  }
-
-private def nextOrCheckDetails(userAnswers: UserAnswers)(
-  onGroup: => Call,
-  onNonGroup: => Call
+private def navigateRegistrationCancellationCancelAgainYesNoPage(
+  userAnswers: UserAnswers
 ): Call =
-  if (hasAnsweredAllQuestions(userAnswers)) checkDetailsPage(userAnswers)
-  else byGroupMembership(userAnswers, onGroup, onNonGroup)
+  userAnswers.get(GroupMemberPage) match {
+    case Some(true)  => controllers.cancellation.routes.CancelRegistrationDateController.onPageLoadGroup()
+    case Some(false) => controllers.cancellation.routes.CancelRegistrationDateController.onPageLoad()
+    case _           => routes.SystemErrorController.onPageLoad()
+  }
 
-private def navigateCancelRegistrationDatePage(userAnswers: UserAnswers): Call =
-  nextOrCheckDetails(userAnswers)(
-    onGroup    = controllers.cancellation.routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup(),
-    onNonGroup = controllers.cancellation.routes.ReasonForCancellationController.onPageLoad()
-  )
-
-private def navigateRegistrationCancellationCancelAgainYesNoPage(userAnswers: UserAnswers): Call =
-  nextOrCheckDetails(userAnswers)(
-    onGroup    = controllers.cancellation.routes.CancelRegistrationDateController.onPageLoadGroup(),
-    onNonGroup = controllers.cancellation.routes.CancelRegistrationDateController.onPageLoad()
-  )
-
-private def navigateRegistrationCancellationDeclarationPage(userAnswers: UserAnswers): Call =
-  byGroupMembership(
-    userAnswers,
-    onGroup    = controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoadGroup(),
-    onNonGroup = controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
-  )
+private def navigateRegistrationCancellationDeclarationPage(
+  userAnswers: UserAnswers
+): Call =
+  userAnswers.get(GroupMemberPage) match {
+    case Some(true)  => controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoadGroup()
+    case Some(false) => controllers.cancellation.routes.RegistrationCancellationConfirmationController.onPageLoad()
+    case _           => routes.SystemErrorController.onPageLoad()
+  }
 
 private def navigateControllingBodyAddTradingNameYesNoPage(answers: UserAnswers): Call =
   answers.get(ControllingBodyAddTradingNameYesNoPage) match {

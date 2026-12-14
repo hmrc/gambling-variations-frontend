@@ -17,20 +17,17 @@
 package services
 
 import base.LoadedSectionDetails
-import models.licencespremises.LicencesAndPremisesRadioOptions
-import models.{Address, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, StandardReturnPeriodsOptions, UserAnswers}
+import models.{Address, ContactNumber, UserAnswers}
 import org.scalatest.TryValues
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import pages.businessaddress.*
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.*
-import pages.licencespremises.{LicenceBingoPage, LicencesPremisesPage, LicencesPremisesSection}
-import pages.returnperiods.{GamblingReturnPeriodsPage, NonStandardNotLastReturnPeriodsYesNoPage, NonStandardNotSubmittedReturnPeriodsPage, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
+import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
+import pages.tradingdetails.{IsSeasonalBusinessPage, TradingDetailsSection}
+import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
 import play.api.libs.json.{JsObject, Json}
-import services.VariationChanges.ReturnPeriodsChange
-
-import scala.util.Try
 
 class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
 
@@ -71,25 +68,22 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
     BusinessAddressSection
   )
 
-  private def loadedLicences: UserAnswers =
-    LoadedSectionDetails(
-      mgdRegNumber,
-      Json.obj(
-        "licencesPremisesSection" -> Json.obj(
-          "haveGamblingLicenceNo" -> false,
-          "bingo"                 -> false,
-          "clubGaming"            -> true
+  private val loadedTradingDetails: UserAnswers = LoadedSectionDetails(
+    mgdRegNumber,
+    Json.obj(
+      "mgdTradeDetailsSection" -> Json.obj(
+        "mgdRegNum"          -> mgdRegNumber,
+        "isBusinessSeasonal" -> true,
+        "previousRegNumbersSection" -> Json.obj(
+          "previousRegistrationNumbers" -> Seq("xdg1")
+        ),
+        "associatedRegNumbersSection" -> Json.obj(
+          "associatedRegistrationNumbers" -> Seq("xdd1")
         )
-      ),
-      LicencesPremisesSection
-    )
-
-  private def loadedPeriods: UserAnswers = UserAnswers(mgdRegNumber)
-    .setOriginal(GamblingReturnPeriodsPage,
-                 GamblingReturnPeriods(mgdRegNumber, Some(3), None, None, None, None, None, None, None, None, Some(false), Some(false), Some(false))
-                )
-    .success
-    .value
+      )
+    ),
+    TradingDetailsSection
+  )
 
   "VariationChanges.businessName" - {
 
@@ -221,99 +215,6 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
     }
   }
 
-  "VariationChanges.licencesPremises" - {
-
-    "must be false when nothing changes" in {
-      VariationChanges.licencesPremises(loadedLicences) mustBe false
-    }
-
-    "must be true when something changes" in {
-      VariationChanges.licencesPremises(loadedLicences.set(LicenceBingoPage, true).success.value) mustBe true
-    }
-
-    "must be true when a licence is removed" in {
-      VariationChanges.licencesPremises(loadedLicences.remove(LicenceBingoPage).success.value) mustBe true
-    }
-
-    "must be false when a licence is changed back to the original" in {
-      val answers = loadedLicences.set(LicenceBingoPage, true).success.value.set(LicenceBingoPage, false).success.value
-
-      VariationChanges.licencesPremises(answers) mustBe false
-    }
-
-    "must be false when only the online/by post flag is changed" in {
-      VariationChanges.licencesPremises(loadedLicences.set(LicencesPremisesPage, LicencesAndPremisesRadioOptions.Online).success.value) mustBe false
-    }
-  }
-
-  "VariationChanges.returnPeriods" - {
-
-    val cases: Seq[(String, UserAnswers => Try[UserAnswers], Option[ReturnPeriodsChange])] = Seq(
-      ("switching non-standard to standard",
-       _.set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.SwitchToStandard),
-       Some(ReturnPeriodsChange.CeaseNonStandard)
-      ),
-      ("not in last period, switching to standard",
-       _.set(NonStandardNotLastReturnPeriodsYesNoPage, true),
-       Some(ReturnPeriodsChange.CeaseNonStandard)
-      ),
-      ("not submitted, switching to standard",
-       _.set(NonStandardNotSubmittedReturnPeriodsPage, NonStandardNotSubmittedReturnPeriodsOptions.SwitchToStandard),
-       Some(ReturnPeriodsChange.CeaseNonStandard)
-      ),
-      ("changing the standard months",
-       _.set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.ChangeMonthsStandardPeriodCover),
-       Some(ReturnPeriodsChange.ChangeStandard)
-      ),
-      ("no periods set, choosing standard", _.set(ReturnPeriodsChoicePage, NoReturnPeriodsSet.Standard), Some(ReturnPeriodsChange.ChangeStandard)),
-      ("switching standard to non-standard",
-       _.set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.SwitchToNonStandard),
-       Some(ReturnPeriodsChange.ChangeNonStandard)
-      ),
-      ("keeping non-standard and changing the dates",
-       _.set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates),
-       Some(ReturnPeriodsChange.ChangeNonStandard)
-      ),
-      ("not submitted, changing non-standard",
-       _.set(NonStandardNotSubmittedReturnPeriodsPage, NonStandardNotSubmittedReturnPeriodsOptions.ChangeNonStandard),
-       Some(ReturnPeriodsChange.ChangeNonStandard)
-      ),
-      ("no periods set, choosing non-standard",
-       _.set(ReturnPeriodsChoicePage, NoReturnPeriodsSet.Nonstandard),
-       Some(ReturnPeriodsChange.ChangeNonStandard)
-      ),
-      ("keeping the standard periods", _.set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.KeepStandardReturnPeriod), None),
-      ("keeping non-standard", _.set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.KeepNonStandard), None),
-      ("in the last period, not switching", _.set(NonStandardNotLastReturnPeriodsYesNoPage, false), None),
-      ("not submitted, keeping non-standard",
-       _.set(NonStandardNotSubmittedReturnPeriodsPage, NonStandardNotSubmittedReturnPeriodsOptions.KeepNonStandard),
-       None
-      )
-    )
-
-    cases.foreach { case (journey, answer, expected) =>
-      s"must be $expected when $journey" in {
-        VariationChanges.returnPeriods(answer(loadedPeriods).success.value) mustBe expected
-      }
-    }
-
-    "must be None when nothing was answered" in {
-      VariationChanges.returnPeriods(loadedPeriods) mustBe None
-    }
-
-    "must cease non-standard periods when a switch to standard follows changing the dates" in {
-      val answers = loadedPeriods
-        .set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates)
-        .success
-        .value
-        .set(NonStandardNotLastReturnPeriodsYesNoPage, true)
-        .success
-        .value
-
-      VariationChanges.returnPeriods(answers) mustBe Some(ReturnPeriodsChange.CeaseNonStandard)
-    }
-  }
-
   "VariationChanges.whole" - {
 
     "must be true when anything in the section changed" in {
@@ -369,6 +270,81 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
         .value
 
       VariationChanges.parts(answers, BusinessNameSection, TradingNamePage) mustBe false
+    }
+  }
+
+  "VariationChanges.mtgTradingDetails" - {
+
+    "must be false when nothing in the trading details has changed" in {
+      VariationChanges.tradingDetails(loadedTradingDetails) mustBe false
+    }
+
+    "must be true when the unsubmitted previous reg numbers are non empty" in {
+      val answers = loadedTradingDetails
+        .set(
+          UnsubmittedPreviousRegNumbersPage,
+          Seq("reg1", "reg2")
+        )
+        .success
+        .value
+
+      VariationChanges.tradingDetails(answers) mustBe true
+    }
+
+    "must be true when isSeasonalBusiness in the section changed" in {
+      val answers = loadedTradingDetails.set(IsSeasonalBusinessPage, false).success.value
+
+      VariationChanges.tradingDetails(answers) mustBe true
+    }
+
+    "must be true when previousRegistrationNumbers in the section changed" in {
+      val answers = loadedTradingDetails.set(PreviousRegistrationNumbersListPage, Seq("new1", "new2")).success.value
+
+      VariationChanges.tradingDetails(answers) mustBe true
+    }
+
+    "must be true when associatedRegistrationNumbers in the section changed" in {
+      val answers = loadedTradingDetails.set(AssociatedRegistrationNumbersPage, Seq("new1", "new2")).success.value
+
+      VariationChanges.tradingDetails(answers) mustBe true
+    }
+
+    "must be false when the page is changed back to the loaded value" in {
+      val answers = loadedTradingDetails
+        .set(IsSeasonalBusinessPage, false)
+        .success
+        .value
+        .set(IsSeasonalBusinessPage, true)
+        .success
+        .value
+
+      VariationChanges.tradingDetails(answers) mustBe false
+    }
+
+    "must be true when a loaded field is removed" in {
+      val answers = loadedTradingDetails.remove(IsSeasonalBusinessPage).success.value
+
+      VariationChanges.tradingDetails(answers) mustBe true
+    }
+
+    "must be true when a field is added to trading details that hasn't been loaded with it" in {
+      val answers = LoadedSectionDetails(
+        mgdRegNumber,
+        Json.obj(
+          "mgdTradeDetailsSection" -> Json.obj(
+            "mgdRegNum"          -> mgdRegNumber,
+            "previousRegNumbersSection" -> Json.obj(
+              "previousRegistrationNumbers" -> Seq(".sa.sad.asd.")
+            ),
+            "associatedRegNumbersSection" -> Json.obj(
+              "associatedRegistrationNumbers" -> Seq(".sa.sad.asd.")
+            )
+          )
+        ),
+        TradingDetailsSection
+      ).set(IsSeasonalBusinessPage, true).success.value
+
+      VariationChanges.tradingDetails(answers) mustBe true
     }
   }
 }

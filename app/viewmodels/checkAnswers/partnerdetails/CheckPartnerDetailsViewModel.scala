@@ -607,7 +607,7 @@ object CheckPartnerDetailsViewModel {
   }
 
   private def correspondenceAddress(userAnswers: UserAnswers, index: BusinessNumberOrIndex): Option[Address] =
-    userAnswers.get(PartnerDetailsAddressSectionPage(index))
+    userAnswers.get(PartnerDetailsNewCorrespondenceDetailsSectionPage(index)).flatMap(_.correspondenceAddress)
 
   private def formatNino(nino: String): String = {
     val clean = nino.replaceAll("[^a-zA-Z0-9]", "").toUpperCase

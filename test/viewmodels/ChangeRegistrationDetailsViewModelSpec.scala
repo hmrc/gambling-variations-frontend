@@ -18,14 +18,13 @@ package viewmodels
 
 import base.SpecBase
 import controllers.routes
-import models.{BusinessType, ContactNumber, UserAnswers}
+import models.{BusinessType, UserAnswers}
 import pages.*
 import pages.businessaddress.*
 import pages.businessname.{BusinessNameChangesPage, BusinessNameSubmittedPage}
 import pages.contactdetails.{BusinessContactDetailsSubmittedPage, ContactDetailsChangesPage}
 import pages.correspondencedetails.{CorrespondenceDetailsChangesPage, CorrespondenceDetailsSubmittedPage}
 import pages.licencespremises.LicencesPremisesDetailsChangesPage
-import pages.partnerdetails.{PartnerDetailsAddFaxNumberYesNoPage, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsContactNumberPage, PartnerDetailsSubmittedPage}
 import pages.tradingdetails.{TradingDetailsChangesPage, TradingDetailsSubmittedPage}
 import play.api.Application
 import play.api.i18n.Messages
@@ -201,108 +200,6 @@ class ChangeRegistrationDetailsViewModelSpec extends SpecBase {
 
         vm.sections.filter(_.status == ChangesReadyToSubmit).map(_.name) mustEqual Seq(sectionName)
       }
-    }
-
-    "must mark existing partner details as ready to submit if a value is modified" in {
-      val partnerIndex = "0000001"
-
-      val userAnswers = partnershipAnswers
-        .set(PartnerDetailsContactNumberPage(partnerIndex),
-             ContactNumber(
-               phoneNumber       = Some("12345678"),
-               mobilePhoneNumber = None
-             )
-            )
-        .success
-        .value
-
-      val vm = viewModel(userAnswers, isGroupMember = false)
-
-      vm.sections.filter(_.status == ChangesReadyToSubmit).map(_.name) mustEqual Seq("Partner details")
-    }
-
-    "must not mark existing partner details as ready to submit if a flag is modified" in {
-      val partnerIndex = "0000001"
-
-      val userAnswers = partnershipAnswers.set(PartnerDetailsAddFaxNumberYesNoPage(partnerIndex), true).success.value
-
-      val vm = viewModel(userAnswers, isGroupMember = false)
-
-      vm.sections.filter(_.status == ChangesReadyToSubmit).map(_.name) mustEqual Seq.empty
-    }
-
-    "must mark new partner details as ready to submit if a value is modified and page is complete" in {
-      val partnerIndex = 0
-
-      val userAnswers = partnershipAnswers
-        .set(PartnerDetailsContactNumberPage(partnerIndex),
-             ContactNumber(
-               phoneNumber       = Some("12345678"),
-               mobilePhoneNumber = None
-             )
-            )
-        .success
-        .value
-        .set(PartnerDetailsAddPartnerCompletedPage(partnerIndex), true)
-        .success
-        .value
-
-      val vm = viewModel(userAnswers, isGroupMember = false)
-
-      vm.sections.filter(_.status == ChangesReadyToSubmit).map(_.name) mustEqual Seq("Partner details")
-    }
-
-    "must not mark new partner details as ready to submit if a value is modified and page is incomplete" in {
-      val partnerIndex = 0
-
-      val userAnswers = partnershipAnswers
-        .set(PartnerDetailsContactNumberPage(partnerIndex),
-             ContactNumber(
-               phoneNumber       = Some("12345678"),
-               mobilePhoneNumber = None
-             )
-            )
-        .success
-        .value
-        .set(PartnerDetailsAddPartnerCompletedPage(partnerIndex), false)
-        .success
-        .value
-
-      val vm = viewModel(userAnswers, isGroupMember = false)
-
-      vm.sections.filter(_.status == ChangesReadyToSubmit).map(_.name) mustEqual Seq.empty
-    }
-
-    "must not mark new partner details as ready to submit if a flag is modified and page is incomplete" in {
-      val partnerIndex = 0
-
-      val userAnswers = partnershipAnswers
-        .set(PartnerDetailsAddFaxNumberYesNoPage(partnerIndex), true)
-        .success
-        .value
-        .set(PartnerDetailsAddPartnerCompletedPage(partnerIndex), false)
-        .success
-        .value
-
-      val vm = viewModel(userAnswers, isGroupMember = false)
-
-      vm.sections.filter(_.status == ChangesReadyToSubmit).map(_.name) mustEqual Seq.empty
-    }
-
-    "must not mark new partner details as ready to submit if a flag is modified and page is complete" in {
-      val partnerIndex = 0
-
-      val userAnswers = partnershipAnswers
-        .set(PartnerDetailsAddFaxNumberYesNoPage(partnerIndex), true)
-        .success
-        .value
-        .set(PartnerDetailsAddPartnerCompletedPage(partnerIndex), true)
-        .success
-        .value
-
-      val vm = viewModel(userAnswers, isGroupMember = false)
-
-      vm.sections.filter(_.status == ChangesReadyToSubmit).map(_.name) mustEqual Seq.empty
     }
 
     "must ignore the submitted flags when working out the status" in {

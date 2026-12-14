@@ -17,6 +17,7 @@
 package models.groupmemberdetails
 
 import models.{Address, BusinessTradeClass}
+import models.licencespremises.Premises
 import play.api.libs.json.{JsObject, Json}
 
 import java.time.LocalDate

@@ -25,6 +25,7 @@ import play.api.i18n.Messages
 import play.api.test.FakeRequest
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
+import viewmodels.businessaddress.AddAddressAdditionalInfoRow
 import viewmodels.govuk.all.{KeyViewModel, SummaryListRowViewModel, ValueViewModel}
 
 class AddAddressAdditionalInfoRowSpec extends SpecBase {

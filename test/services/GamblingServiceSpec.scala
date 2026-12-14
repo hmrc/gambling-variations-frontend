@@ -19,9 +19,8 @@ package services
 import base.LoadedSectionDetails
 import connectors.GamblingConnector
 import models.BusinessType.{Corporatebody, Soleproprietor}
-import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import models.submissions.*
-import models.{Address, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardReturnPeriodsOptions, SoleProprietorName, StandardReturnPeriodsOptions, UserAnswers}
+import models.{Address, ContactNumber, SoleProprietorName, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
@@ -33,12 +32,11 @@ import org.scalatestplus.mockito.MockitoSugar.mock
 import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage, BusinessUKAddrScreenerPage}
 import pages.businessname.*
 import pages.contactdetails.{BusinessContactDetailsSection, BusinessContactNumberPage, BusinessEmailAddressPage, BusinessFaxNumberPage}
-import pages.licencespremises.{LicenceBingoPage, LicenceClubGamingPage, LicencesPremisesPage, LicencesPremisesSection, PremisesPage}
-import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDate1Page, NonStandardPeriodDate2Page, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
+import pages.tradingdetails.previousregnumbers.PreviousRegistrationNumbersListPage
+import pages.tradingdetails.{IsSeasonalBusinessPage, TradingDetailsSection}
 import play.api.libs.json.{JsObject, Json}
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 
-import java.time.LocalDate
 import scala.concurrent.{ExecutionContext, Future}
 
 class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures with BeforeAndAfterEach {
@@ -91,39 +89,22 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
   private def loadedContactDetails(section: JsObject = originalContactDetails): UserAnswers =
     LoadedSectionDetails(mgdRegNum, Json.obj("businessContactDetailsSection" -> section), BusinessContactDetailsSection)
 
-  private val loadedPremises = Address("1 Main Street", Some("Newcastle"), None, None, Some("NE1 1AA"), None)
-
-  private val loadedLicences: UserAnswers =
-    LoadedSectionDetails(
-      mgdRegNum,
-      Json.obj(
-        "licencesPremisesSection" -> Json.obj(
-          "haveGamblingLicenceNo" -> false,
-          "clubGaming"            -> true,
-          "bingo"                 -> false,
-          "premisesDetails"       -> Json.obj("premises" -> Json.arr(loadedPremises))
+  private val loadedTradingDetails: UserAnswers = LoadedSectionDetails(
+    mgdRegNum,
+    Json.obj(
+      "mgdTradeDetailsSection" -> Json.obj(
+        "mgdRegNum"          -> mgdRegNum,
+        "isBusinessSeasonal" -> true,
+        "previousRegNumbersSection" -> Json.obj(
+          "previousRegistrationNumbers" -> Seq("xdg1")
+        ),
+        "associatedRegNumbersSection" -> Json.obj(
+          "associatedRegistrationNumbers" -> Seq("xdd1")
         )
-      ),
-      LicencesPremisesSection
-    )
-
-  private val loadedLicencesAnswers = SubmittedLicences(
-    haveGamblingLicenceNo = Some(false),
-    clubGaming            = Some(true),
-    bingo                 = Some(false)
+      )
+    ),
+    TradingDetailsSection
   )
-
-  private def registeredPeriods(stagger: Option[Int]): UserAnswers = UserAnswers(mgdRegNum)
-    .setOriginal(GamblingReturnPeriodsPage,
-                 GamblingReturnPeriods(mgdRegNum, stagger, None, None, None, None, None, None, None, None, Some(false), Some(false), Some(false))
-                )
-    .success
-    .value
-
-  private val loadedPeriods: UserAnswers = registeredPeriods(Some(3))
-
-  private val periodEnd1 = LocalDate.of(2027, 1, 31)
-  private val periodEnd2 = LocalDate.of(2027, 4, 30)
 
   private def submittedRequest(variations: SubmitVariationsRequest): Unit =
     verify(mockConnector)
@@ -378,152 +359,43 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       }
     }
 
-    "licences and premises" - {
-      "must submit the licences and the premises when only a licence has changed" in {
-        val answers = loadedLicences.set(LicenceBingoPage, true).success.value
+    "trading details" - {
+
+      "must submit a changed field with the original values of the unchanged fields, and return an acknowledgement" in {
+        val answers = loadedTradingDetails.set(PreviousRegistrationNumbersListPage, Seq("new1")).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(
+          SubmitVariationsRequest(tradingDetails = Some(SubmittedTradingDetails(true, Seq("new1"), Seq("xdd1"))))
+        )
+      }
+
+      "must leave out a removed field" in {
+        val answers = loadedTradingDetails.remove(PreviousRegistrationNumbersListPage).success.value
         service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
 
         submittedRequest(
-          SubmitVariationsRequest(licencesPremises =
+          SubmitVariationsRequest(tradingDetails =
             Some(
-              SubmittedLicencesPremises(loadedLicencesAnswers.copy(bingo = Some(true)), Seq(SubmittedPremises(mgdRegNum, loadedPremises)), "online")
+              SubmittedTradingDetails(
+                isBusinessSeasonal            = true,
+                previousRegistrationNumbers   = Nil,
+                associatedRegistrationNumbers = Seq("xdd1")
+              )
             )
           )
         )
       }
 
-      "must submit an added premises with licences" in {
-        val added = Address("2 main street", Some("Newcastle"), None, None, Some("NE1 1AA"), None)
-        val answers = loadedLicences.set(PremisesPage, Premises(Seq(loadedPremises, added))).success.value
+      "must submit nothing when a field is changed back to the original loaded value" in {
 
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
-        submittedRequest(
-          SubmitVariationsRequest(licencesPremises =
-            Some(
-              SubmittedLicencesPremises(loadedLicencesAnswers,
-                                        Seq(SubmittedPremises(mgdRegNum, loadedPremises), SubmittedPremises(mgdRegNum, added)),
-                                        "online"
-                                       )
-            )
-          )
-        )
-      }
-
-      "must submit, by post, with no premises, when they were all removed" in {
-        val answers =
-          loadedLicences.remove(PremisesPage).success.value.set(LicencesPremisesPage, LicencesAndPremisesRadioOptions.ByPost).success.value
-
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
-        submittedRequest(SubmitVariationsRequest(licencesPremises = Some(SubmittedLicencesPremises(loadedLicencesAnswers, Nil, "byPost"))))
-      }
-
-      "must not submit when only the online/by post field is chosen" in {
-        val answers = loadedLicences.set(LicencesPremisesPage, LicencesAndPremisesRadioOptions.Online).success.value
-
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
-        nothingSubmitted()
-      }
-
-      "must submit nothing when the section cannot be read" in {
-        val answers = LoadedSectionDetails(mgdRegNum, Json.obj("licencesPremisesSection" -> Json.obj("bingo" -> "yes")), LicencesPremisesSection)
-          .set(LicenceClubGamingPage, true)
+        val answers = loadedTradingDetails
+          .set(IsSeasonalBusinessPage, false)
           .success
           .value
-
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
-        nothingSubmitted()
-      }
-    }
-
-    "return periods" - {
-
-      "must submit ceasing non-standard periods on its own, no end dates" in {
-        val answers = loadedPeriods
-          .set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.SwitchToStandard)
+          .set(IsSeasonalBusinessPage, true)
           .success
           .value
-          .set(NonStandardPeriodDate1Page, periodEnd1)
-          .success
-          .value
-
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
-        submittedRequest(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.CeaseNonStandard)))
-      }
-
-      "must submit the chosen stagger when the standard months changed" in {
-        val answers = loadedPeriods
-          .set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.ChangeMonthsStandardPeriodCover)
-          .success
-          .value
-          .set(ChooseReturnPeriodsPage, 1)
-          .success
-          .value
-
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
-        submittedRequest(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.Standard(1))))
-      }
-
-      "must submit the registered stagger with the new end dates when keeping non-standard and changing the dates" in {
-        val answers = loadedPeriods
-          .set(NonStandardReturnPeriodsPage, NonStandardReturnPeriodsOptions.KeepNonStandardAndChangeDates)
-          .success
-          .value
-          .set(NonStandardPeriodDate1Page, periodEnd1)
-          .success
-          .value
-          .set(NonStandardPeriodDate2Page, periodEnd2)
-          .success
-          .value
-
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
-        submittedRequest(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.NonStandard(3, Seq(periodEnd1, periodEnd2)))))
-      }
-
-      "must submit the chosen stagger, not the registered one, with the end dates when switching to non-standard" in {
-        val answers = loadedPeriods
-          .set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.SwitchToNonStandard)
-          .success
-          .value
-          .set(ChooseReturnPeriodsPage, 1)
-          .success
-          .value
-          .set(NonStandardPeriodDate1Page, periodEnd1)
-          .success
-          .value
-
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
-        submittedRequest(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.NonStandard(1, Seq(periodEnd1)))))
-      }
-
-      "must submit the chosen stagger where no periods were set" in {
-        val answers = registeredPeriods(None)
-          .set(ReturnPeriodsChoicePage, NoReturnPeriodsSet.Standard)
-          .success
-          .value
-          .set(ChooseReturnPeriodsPage, 2)
-          .success
-          .value
-
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
-        submittedRequest(SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.Standard(2))))
-      }
-
-      "must not submit when switching to non-standard without an end date" in {
-        val answers = loadedPeriods.set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.SwitchToNonStandard).success.value
-
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
-        nothingSubmitted()
-      }
-
-      "must not submit when there is no stagger, chosen or registered" in {
-        val answers = registeredPeriods(None).set(ReturnPeriodsChoicePage, NoReturnPeriodsSet.Standard).success.value
-
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
-        nothingSubmitted()
-      }
-
-      "must submit nothing when keeping the standard periods" in {
-        val answers = loadedPeriods.set(StandardReturnPeriodsPage, StandardReturnPeriodsOptions.KeepStandardReturnPeriod).success.value
 
         service.submitVariations(mgdRegNum, answers).futureValue mustBe None
         nothingSubmitted()

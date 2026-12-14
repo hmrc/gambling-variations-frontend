@@ -81,10 +81,7 @@ class ControllingBodyCompanyRegistrationNumberController @Inject() (
             updatedAnswersWithSubmitted <- Future.fromTry(updatedAnswers.set(ControllingBodySubmittedPage, true))
             finalAnswers                <- Future.fromTry(updatedAnswersWithSubmitted.set(ControllingBodyChangesPage, isChanged))
             _                           <- sessionRepository.set(finalAnswers)
-          } yield Redirect(
-            navigator
-              .nextPage(ControllingBodyCrnPage, mode, finalAnswers, isPageChanged = !request.userAnswers.get(ControllingBodyCrnPage).contains(value))
-          )
+          } yield Redirect(navigator.nextPage(ControllingBodyCrnPage, mode, finalAnswers))
       )
   }
 }
