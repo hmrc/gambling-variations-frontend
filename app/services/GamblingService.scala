@@ -105,6 +105,5 @@ class GamblingService @Inject() (
       val added = VariationChanges.completedNewPartners(userAnswers).flatMap(index => newPartners(index).asOpt[SubmittedPartner])
 
       existing ++ added.flatMap(_.cleanUp)
-
     }
 }
