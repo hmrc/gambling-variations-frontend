@@ -16,8 +16,8 @@
 
 package navigation
 
+import controllers.groupmemberdetails.routes.{GroupMemberTradingNameController, TradingNameForGroupMemberController}
 import controllers.routes
-import controllers.groupmemberdetails.routes.TradingNameForGroupMemberController
 import models.{Mode, NormalMode, UserAnswers}
 import pages.Page
 import pages.groupmemberdetails.*
@@ -61,6 +61,9 @@ class GroupMemberDetailsNavigator @Inject() () {
     (page, mode) match {
       case (MemberDetailsBusinessNamePage(index: Int), NormalMode) =>
         TradingNameForGroupMemberController.onPageLoad(index.toString, NormalMode, remove = false)
+
+      case (screener @ TradingNameForGroupMemberPage(index), _) if userAnswers.get(screener).contains(true) =>
+        GroupMemberTradingNameController.onPageLoad(index.toString, mode)
 
       case _ =>
         normalRoutes(page)(userAnswers)

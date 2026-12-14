@@ -76,14 +76,14 @@ class ControllingBodyBusinessTypeController @Inject() (
       )
   }
 
-  // Keeps the type the existing controlling body had before the first change, so that the navigation can follow the
+  // Keeps the type of controlling body had before the first change, so that the navigation can follow the
   // mini-flow for a change of type. A first-time setup has no business partner number and records nothing.
+  // Only records the previous type for a controlling body without a Business Partner Number.
   private def recordPreviousBusinessType(ua: UserAnswers, businessType: BusinessType): Try[UserAnswers] =
     ua.get(ControllingBodyBusinessTypePage) match {
       case Some(current)
           if current != businessType &&
-            ua.get(ControllingBodyPreviousBusinessTypePage).isEmpty &&
-            ua.get(ControllingBodyBusinessPartnerNumberPage).exists(_.trim.nonEmpty) =>
+            ua.get(ControllingBodyBusinessPartnerNumberPage).forall(_.trim.isEmpty) =>
         ua.set(ControllingBodyPreviousBusinessTypePage, current)
       case _ =>
         Success(ua)

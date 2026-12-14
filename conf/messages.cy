@@ -870,3 +870,9 @@ partnerAddFaxNumberYesNo.heading = A ydych am ychwanegu rhif ffacs ar gyfer y pa
 partnerAddFaxNumberYesNo.checkYourAnswersLabel = A ydych am ychwanegu rhif ffacs ar gyfer y partner?
 partnerAddFaxNumberYesNo.change.hidden = A ydych am ychwanegu rhif ffacs ar gyfer y partner?
 partnerAddFaxNumberYesNo.error.required = Dewiswch ‘Iawn’ os ydych am ychwanegu rhif ffacs y partner hwn
+
+groupMemberTradingName.title = Beth yw enw masnachu aelod y grŵp?
+groupMemberTradingName.heading = Beth yw enw masnachu aelod y grŵp?
+groupMemberTradingName.error.required = Nodwch enw masnachu aelod y grŵp
+groupMemberTradingName.error.invalid = Mae’n rhaid i enw masnachu aelod y grŵp gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau, blaenslaesau neu fylchau yn unig
+groupMemberTradingName.error.length = Mae’n rhaid i enw masnachu aelod y grŵp fod yn 100 o gymeriadau neu lai
