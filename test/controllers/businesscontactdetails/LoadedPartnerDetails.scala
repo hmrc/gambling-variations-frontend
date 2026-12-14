@@ -30,6 +30,6 @@ object LoadedPartnerDetails {
   def apply(id: String, data: JsObject, flags: JsObject, sections: Section*): UserAnswers =
     UserAnswers(id, OriginalAnswers(data, sections.map(section => section.key -> Instant.EPOCH).toMap), flags = FlagAnswers(flags))
 
-  def applyModified(id: String, data: JsObject, sections: Section*): UserAnswers =
-    UserAnswers(id, OriginalAnswers(data, sections.map(section => section.key -> Instant.EPOCH).toMap), ModifiedAnswers(data))
+  def applyModified(id: String, originalData: JsObject, modifiedData: JsObject, sections: Section*): UserAnswers =
+    UserAnswers(id, OriginalAnswers(originalData, sections.map(section => section.key -> Instant.EPOCH).toMap), ModifiedAnswers(modifiedData))
 }
