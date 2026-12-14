@@ -16,9 +16,9 @@
 
 package services
 
-import base.LoadedSectionDetails
+import base.UserAnswersExtension.newPartners
+import base.{LoadedSectionDetails, UserAnswersExtension}
 import connectors.GamblingConnector
-import controllers.businesscontactdetails.LoadedPartnerDetails
 import models.BusinessType.{Corporatebody, Partnership, Soleproprietor}
 import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import models.submissions.*
@@ -36,8 +36,8 @@ import pages.businessname.*
 import pages.contactdetails.{BusinessContactDetailsSection, BusinessContactNumberPage, BusinessEmailAddressPage, BusinessFaxNumberPage}
 import pages.licencespremises.*
 import pages.partnerdetails.*
-import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDate1Page, NonStandardPeriodDate2Page, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
-import play.api.libs.json.{JsArray, JsObject, JsString, Json}
+import pages.returnperiods.*
+import play.api.libs.json.{JsObject, Json}
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 
 import java.time.LocalDate
@@ -535,59 +535,6 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
     "partner details" - {
 
-      val partnerMgdRegNumber = "XGM00000001784"
-
-      val contactJson = Json.obj(
-        "mgdRegNumber" -> partnerMgdRegNumber,
-        "correspondenceAddress" -> Json.obj(
-          "address1" -> "1 address",
-          "address2" -> "2 address",
-          "postcode" -> "AD34 4FD"
-        ),
-        "contactNumber" -> Json.obj(
-          "phoneNumber"       -> "02071234567",
-          "mobilePhoneNumber" -> "07700123456"
-        ),
-        "faxNumber"             -> "02071234568",
-        "emailAddr"             -> "john.doe@example.com",
-        "additionalInformation" -> "add",
-        "iomOrCiFlag"           -> "N"
-      )
-
-      def partnerJson(bpn: Option[String], businessType: Int): JsObject = Json.obj(
-        "partnerDetailsBusinessType"                 -> businessType,
-        "partnerDetailsTradingName"                  -> "Corporate Trading Name",
-        "partnerDetailsBusinessName"                 -> "Corporate Body Name",
-        "partnerDetailsBusinessPartnerNumber"        -> bpn,
-        "partnerDetailsDateOfJoining"                -> "2013-02-01",
-        "partnerDetailsCorrespondenceDetailsSection" -> contactJson,
-        "partnerDetailsDateOfIncorporation"          -> "2012-10-29",
-        "partnerDetailsUtr"                          -> "4444444444",
-        "partnerDetailsCrn"                          -> "01234556"
-      )
-
-      def existingPartnerJson(bpn: Option[String]): JsObject =
-        partnerJson(bpn, businessType = 2) + ("partnerDetailsMgdRegNumber" -> JsString(partnerMgdRegNumber))
-
-      val existing = Json.obj(
-        "partnersSection" -> JsObject(
-          Seq("0100017841", "0100017842").map(bpn => bpn -> existingPartnerJson(Some(bpn)))
-        )
-      )
-
-      val newPartners = Json.obj(
-        "newPartnersSection" -> JsArray(Seq.fill(2)(partnerJson(None, businessType = 4)))
-      )
-
-      def answers(newPartnersJson: JsObject = JsObject.empty): UserAnswers =
-        LoadedPartnerDetails.applyModified(
-          mgdRegNum,
-          existing,
-          newPartnersJson,
-          ExistingPartnerDetailsSection,
-          NewPartnerDetailsSection
-        )
-
       val contact = SubmittedPartnerContact(
         Some(Address("1 address", Some("2 address"), None, None, Some("AD34 4FD"), None)),
         Some("add"),
@@ -623,13 +570,13 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       "existing partners" - {
 
         "must submit nothing when the contact details have not changed" in {
-          service.submitVariations(mgdRegNum, answers()).futureValue mustBe None
+          service.submitVariations(mgdRegNum, UserAnswersExtension.answers()).futureValue mustBe None
           nothingSubmitted()
         }
 
         "must submit a changed field with the original values of the unchanged fields, and return an acknowledgement" in {
           val changedAnswers = (for {
-            a1 <- answers().set(PartnerDetailsTradingNamePage("0100017841"), "Stylishly Trading Name")
+            a1 <- UserAnswersExtension.answers().set(PartnerDetailsTradingNamePage("0100017841"), "Stylishly Trading Name")
             a2 <- a1.set(PartnerDetailsContactNumberPage("0100017841"), ContactNumber(Some("02071234555"), None))
           } yield a2).success.value
 
@@ -649,7 +596,7 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
         "must submit nothing when a field is changed back to the original loaded value" in {
           val changedAnswers = (for {
-            a1 <- answers().set(PartnerDetailsTradingNamePage("0100017841"), "New Trading Name")
+            a1 <- UserAnswersExtension.answers().set(PartnerDetailsTradingNamePage("0100017841"), "New Trading Name")
             a2 <- a1.set(PartnerDetailsTradingNamePage("0100017841"), "Corporate Trading Name")
           } yield a2).success.value
 
@@ -660,7 +607,8 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
       "new partners" - {
         "must leave out removed additional information" in {
-          val changedAnswers = answers(newPartners)
+          val changedAnswers = UserAnswersExtension
+            .answers(newPartners)
             .set(PartnerDetailsAddPartnerCompletedPage(0), true)
             .success
             .value

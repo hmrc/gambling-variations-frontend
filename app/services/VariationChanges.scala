@@ -56,7 +56,7 @@ object VariationChanges {
   }
 
   // Use journey's answers rather than the loaded ones: three flags, and "keep" is no change.
-  // Any swithc to standard ceases non-standard periods; then changing the standard stagger; then switching to, or changing,
+  // Any switch to standard ceases non-standard periods; then changing the standard stagger; then switching to, or changing,
   // non-standard periods; else choice made where no periods set.
   def returnPeriods(answers: UserAnswers): Option[ReturnPeriodsChange] = {
     val standard = answers.get(StandardReturnPeriodsPage)

@@ -26,10 +26,4 @@ object LoadedPartnerDetails {
   // Answers in which the partner details have already been loaded from the backend, with the given original data
   def apply(id: String, data: JsObject, sections: Section*): UserAnswers =
     UserAnswers(id, OriginalAnswers(data, sections.map(section => section.key -> Instant.EPOCH).toMap))
-
-  def apply(id: String, data: JsObject, flags: JsObject, sections: Section*): UserAnswers =
-    UserAnswers(id, OriginalAnswers(data, sections.map(section => section.key -> Instant.EPOCH).toMap), flags = FlagAnswers(flags))
-
-  def applyModified(id: String, originalData: JsObject, modifiedData: JsObject, sections: Section*): UserAnswers =
-    UserAnswers(id, OriginalAnswers(originalData, sections.map(section => section.key -> Instant.EPOCH).toMap), ModifiedAnswers(modifiedData))
 }
