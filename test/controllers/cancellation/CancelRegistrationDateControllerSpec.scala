@@ -580,7 +580,6 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
     }
   }
 
-  // TODO the group one copied from another controller
   "CancelGroupRegistrationDate Controller" - {
 
     val fixedInstant = Instant.parse("2026-11-03T12:00:00Z")
