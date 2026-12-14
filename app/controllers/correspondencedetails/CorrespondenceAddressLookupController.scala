@@ -61,24 +61,28 @@ class CorrespondenceAddressLookupController @Inject() (
 
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      for {
-        address <- addressLookupService.retrieveAddress(id)
-        isChanged = checkIfChanged(
-                      address,
-                      request.userAnswers,
-                      CorrespondenceAddressUkPage,
-                      CorrespondenceDetailsChangesPage
-                    )
-        userAnswersWithAddress <- Future.fromTry(
-                                    request.userAnswers
-                                      .set(CorrespondenceAddressUkPage, address)
-                                      .flatMap(_.remove(CorrespondenceAddressNonUkPage))
-                                      .flatMap(_.set(CorrespondenceAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
-                                      .flatMap(_.set(CorrespondenceDetailsSubmittedPage, true))
-                                      .flatMap(_.set(CorrespondenceDetailsChangesPage, isChanged))
-                                  )
-        _ <- sessionRepository.set(userAnswersWithAddress)
-      } yield Redirect(controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad())
+      addressLookupService
+        .retrieveAddress(id)
+        .flatMap(address =>
+          for {
+            formattedAddress <- Future.successful(address.mapToUkAddress)
+            isChanged = checkIfChanged(
+                          formattedAddress,
+                          request.userAnswers,
+                          CorrespondenceAddressUkPage,
+                          CorrespondenceDetailsChangesPage
+                        )
+            userAnswersWithAddress <- Future.fromTry(
+                                        request.userAnswers
+                                          .set(CorrespondenceAddressUkPage, formattedAddress)
+                                          .flatMap(_.remove(CorrespondenceAddressNonUkPage))
+                                          .flatMap(_.set(CorrespondenceAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
+                                          .flatMap(_.set(CorrespondenceDetailsSubmittedPage, true))
+                                          .flatMap(_.set(CorrespondenceDetailsChangesPage, isChanged))
+                                      )
+            _ <- sessionRepository.set(userAnswersWithAddress)
+          } yield Redirect(controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad())
+        )
     }
 
   private def isIomOrCiAddress(address: Address): Boolean =

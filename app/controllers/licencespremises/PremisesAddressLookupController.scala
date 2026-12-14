@@ -78,30 +78,40 @@ class PremisesAddressLookupController @Inject() (
 
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-
       val ua = request.userAnswers
       val index = ua.get(PremisesAddressIndexPage)
       val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
+
       addressLookupService
-        .retrieveAddress(id) match
-        case _: AddressWithOrganisation =>
-          Future.successful(
-            Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id, index).url.stripSuffix("?id="))
-          )
-        case address: Address =>
-          for {
-            // update the address list with the individual address
-            newAddressList <- appendNewAddress(ua, premisesAddressList, address)
-            isChanged      <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
-            userAnswersWithAddress <- Future.fromTry(
-                                        ua.set(PremisesPage, Premises(newAddressList))
-                                          .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
-                                          .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
-                                          .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
-                                      )
-            finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
-            _            <- sessionRepository.set(finalAnswers)
-          } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
+        .retrieveAddress(id)
+        .flatMap(rawAddress =>
+          /** we check if the raw address has an organisation, and, if so, we redirect to the format page to warn the user the organisation has been
+            * formatted out
+            */
+          if (rawAddress.organisation.nonEmpty) {
+            Future.successful(
+              Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id, index).url.stripSuffix("?id="))
+            )
+          } else {
+            for {
+              // first we format to the address class with the method mapToUkAddress
+              formattedAddress <- Future.successful(rawAddress.mapToUkAddress)
+              // then update the address list with the individual address
+              newAddressList <- appendNewAddress(ua, premisesAddressList, formattedAddress)
+              // then the standard address checks
+              isChanged <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
+              // then we add the address to session and set the associated flags
+              userAnswersWithAddress <- Future.fromTry(
+                                          ua.set(PremisesPage, Premises(newAddressList))
+                                            .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
+                                            .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
+                                            .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
+                                        )
+              finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
+              _            <- sessionRepository.set(finalAnswers)
+            } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
+          }
+        )
     }
 
   private def isIomOrCiAddress(address: Address): Boolean =

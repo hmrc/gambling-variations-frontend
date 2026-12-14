@@ -45,7 +45,7 @@ case class Address(
 }
 
 case class AddressWithOrganisation(
-  organisation: String,
+  organisation: Option[String],
   address1: String,
   address2: Option[String],
   address3: Option[String],
@@ -56,21 +56,9 @@ case class AddressWithOrganisation(
   def isMandatoryEmpty: Boolean =
     address2.isEmpty
 
-  def mapOrganisationToSecondLineUk: Address = {
-    Address(
-      address1,
-      Some(organisation),
-      address3,
-      address4,
-      postcode,
-      country
-    )
-  }
-
   def mapToUkAddress: Address = {
     Address(address1, address2, address3, address4, postcode, country)
   }
-
 }
 
 object Address {
