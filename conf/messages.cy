@@ -839,6 +839,12 @@ groupMemberDetailsLicencesPremises.byPost = cy: By post
 groupMemberDetailsLicencesPremises.byPost.hint = cy: Providing premises addresses by post will delay updates to your records
 groupMemberDetailsLicencesPremises.error.required = cy: Select how you will provide the group member’s premises addresses
 
+groupMemberDetailsRemovePremisesDetailsYesNo.title = cy: This change will remove the group member’s premises details
+groupMemberDetailsRemovePremisesDetailsYesNo.heading = cy: This change will remove the group member’s premises details
+groupMemberDetailsRemovePremisesDetailsYesNo.p1 = cy: If you submit this change, HMRC will remove the premises details that have been provided.
+groupMemberDetailsRemovePremisesDetailsYesNo.confirmationPrompt = cy: Are you sure you want to make this change?
+groupMemberDetailsRemovePremisesDetailsYesNo.error.required = cy: Select yes if you want to make this change
+
 partnerSoleProprietorDob.title = Beth yw dyddiad geni''r unig berchennog?
 partnerSoleProprietorDob.heading = Beth yw dyddiad geni''r unig berchennog?
 partnerSoleProprietorDob.checkYourAnswersLabel = Beth yw dyddiad geni''r unig berchennog?

@@ -77,6 +77,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsLicencesPremisesPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO: Goes to GR-CYA when that screen exists.
+    case MemberDetailsRemovePremisesDetailsYesNoPage(_) =>
+      _ => Call("GET", "#")
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }

@@ -19,6 +19,7 @@ package controllers.groupmemberdetails
 import controllers.actions.*
 import forms.licencespremises.LicencesPremisesFormProvider
 import models.licencespremises.LicencesAndPremisesRadioOptions
+import models.licencespremises.LicencesAndPremisesRadioOptions.ByPost
 import models.{GroupMembersJourney, Mode, UserAnswers}
 import navigation.GroupMemberDetailsNavigator
 import pages.BusinessNumberOrIndex
@@ -60,8 +61,6 @@ class GroupMemberDetailsLicencesPremisesController @Inject() (
     }
   }
 
-  // TODO: In the Licences and Premises section, choosing by post when premises have been provided asks first for a confirmation
-  // that they are removed. Decide whether the group member journey needs the same, as no such screen is specified for it yet.
   def onSubmit(index: String, mode: Mode): Action[AnyContent] = {
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
     (authorise andThen getData andThen requireData(businessNumberOrIndex)).async { implicit request =>
@@ -76,21 +75,31 @@ class GroupMemberDetailsLicencesPremisesController @Inject() (
               BadRequest(view(formWithErrors, GroupMembersJourney, routes.GroupMemberDetailsLicencesPremisesController.onSubmit(index, mode)))
             ),
           value =>
-            for {
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
-              _              <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))
+            // Choosing by post would remove the premises already provided, so the user must confirm that first and nothing is saved until then
+            if (value == ByPost && premisesCount(request.userAnswers, businessNumberOrIndex) > 0) {
+              Future.successful(Redirect(routes.GroupMemberDetailsRemovePremisesDetailsYesNoController.onPageLoad(index, mode)))
+            } else {
+              for {
+                updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
+                saved          <- sessionRepository.set(updatedAnswers)
+              } yield
+                if (saved) Redirect(navigator.nextPage(page, mode, updatedAnswers))
+                else Redirect(controllers.routes.SystemErrorController.onPageLoad())
+            }
         )
     }
   }
 
   // The method is derived from the premises when it has not been answered, as in the Licences and Premises section, so that by post
   // is preselected when the member has no premises. Only an existing member can have premises, a new member has none yet.
-  private def provideAddressesAnswer(answers: UserAnswers, businessNumberOrIndex: BusinessNumberOrIndex): LicencesAndPremisesRadioOptions = {
-    val premisesCount = businessNumberOrIndex match {
+  private def provideAddressesAnswer(answers: UserAnswers, businessNumberOrIndex: BusinessNumberOrIndex): LicencesAndPremisesRadioOptions =
+    answers
+      .get(MemberDetailsLicencesPremisesPage(businessNumberOrIndex))
+      .getOrElse(LicencesAndPremisesRadioOptions.derivedFrom(premisesCount(answers, businessNumberOrIndex)))
+
+  private def premisesCount(answers: UserAnswers, businessNumberOrIndex: BusinessNumberOrIndex): Int =
+    businessNumberOrIndex match {
       case businessPartnerNumber: String => answers.get(MemberDetailsPremisesPage(businessPartnerNumber)).map(_.premises.size).getOrElse(0)
       case _: Int                        => 0
     }
-    answers.get(MemberDetailsLicencesPremisesPage(businessNumberOrIndex)).getOrElse(LicencesAndPremisesRadioOptions.derivedFrom(premisesCount))
-  }
 }
