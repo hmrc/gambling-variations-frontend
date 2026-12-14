@@ -38,18 +38,20 @@ class AddressLookupConnector @Inject() (
     extends HttpReadsInstances
     with Logging {
 
-  private implicit val confirmedAddressReads: Reads[Address] = (
-    (__ \ "address" \ "lines").readNullable[Seq[String]].map(_.getOrElse(Seq.empty)) and
+  private implicit val confirmedAddressReads: Reads[AddressWithOrganisation] = (
+    (__ \ "address" \ "organisation").readNullable[String] and
+      (__ \ "address" \ "lines").readNullable[Seq[String]].map(_.getOrElse(Seq.empty)) and
       (__ \ "address" \ "postcode").readNullable[String] and
       (__ \ "address" \ "country" \ "code").readNullable[String]
-  ) { (lines, postcode, country) =>
-    Address(
-      address1 = lines.headOption.getOrElse(""),
-      address2 = lines.lift(1),
-      address3 = lines.lift(2),
-      address4 = lines.lift(3),
-      postcode = postcode,
-      country  = country
+  ) { (organisation, lines, postcode, country) =>
+    AddressWithOrganisation(
+      organisation = organisation,
+      address1     = lines.headOption.getOrElse(""),
+      address2     = lines.lift(1),
+      address3     = lines.lift(2),
+      address4     = lines.lift(3),
+      postcode     = postcode,
+      country      = country
     )
   }
 
