@@ -27,7 +27,7 @@
     govukButton: GovukButton
 )
 
-@(id: String, address: Address | AddressWithOrganisation, addressLookupUrl: String)(implicit request: Request[_], messages: Messages)
+@(id: String, address: Address, addressLookupUrl: String)(implicit request: Request[_], messages: Messages)
 
 @layout(
     pageTitle = titleNoForm(messages("checkAddressFormat.panel.title"), Some(messages("changeRegistrationDetails.caption")))) {
@@ -37,7 +37,6 @@
     <p class="govuk-body">
         @(messages("checkAddressFormat.body"))
         <br><br>
-        @(address.organisation)@if(address.organisation){<br>}
         @(Some(address.address1))<br>
         @(address.address2)@if(address.address2){<br>}
         @(address.address3)@if(address.address3){<br>}

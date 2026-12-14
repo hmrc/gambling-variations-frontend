@@ -67,7 +67,7 @@ case class AddressWithOrganisation(
     )
   }
 
-  def mapToUkAddress(addressWithOrganisation: AddressWithOrganisation): Address = {
+  def mapToUkAddress: Address = {
     Address(address1, address2, address3, address4, postcode, country)
   }
 

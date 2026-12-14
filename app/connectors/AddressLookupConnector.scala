@@ -17,7 +17,7 @@
 package connectors
 
 import config.FrontendAppConfig
-import models.{Address, AddressWithOrganisation}
+import models.Address
 import models.addresslookup.AddressLookupConfigSettings
 import play.api.Logging
 import play.api.http.HeaderNames
@@ -91,7 +91,7 @@ class AddressLookupConnector @Inject() (
 
   def retrieveAddress(
     id: String
-  )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Address | AddressWithOrganisation] = {
+  )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Address] = {
     val fullUrl = s"${config.retrieveAddressUrl}?id=$id"
 
     logger.info(s"[AddressLookup]: Retrieving confirmed address using endpoint ${config.retrieveAddressUrl}")
@@ -101,12 +101,9 @@ class AddressLookupConnector @Inject() (
       .execute[HttpResponse]
       .map { response =>
         logger.info("[AddressLookup]: RESPONSE BODY")
-//        val json = response.json
-//        val address = (json \ "address")
-//        val addressWithOrganisation = (json \ "address")
         println("==================================================")
         println("==================================================")
-        println(response.json)
+        println(response.body)
         println("==================================================")
         println("==================================================")
       }

@@ -17,7 +17,7 @@
 package controllers.licencespremises
 
 import controllers.actions.*
-import models.{Address, AddressWithOrganisation, UserAnswers}
+import models.{Address, UserAnswers}
 import models.licencespremises.Premises
 import pages.licencespremises.*
 import play.api.Logging
@@ -65,16 +65,9 @@ class CheckPremisesAddressFormatController @Inject() (
     (authorise andThen getData andThen requireData).async { implicit request =>
       val ua = request.userAnswers
       val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
-      addressLookupService.retrieveAddress(id) match
-        case addressWithOrganisation: AddressWithOrganisation =>
-          val address =
-            // we need to check if the second line is empty or not, and can move the details down accordingly
-            if (addressWithOrganisation.isMandatoryEmpty) {
-              addressWithOrganisation.mapOrganisationToSecondLineUk
-            } else {
-              addressWithOrganisation.mapToUkAddress
-            }
-        case address: Address =>
+      addressLookupService
+        .retrieveAddress(id)
+        .flatMap(address =>
           for {
             // update the address list with the individual address
             newAddressList <- appendNewAddress(ua, premisesAddressList, address)
@@ -88,37 +81,24 @@ class CheckPremisesAddressFormatController @Inject() (
             finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
             _            <- sessionRepository.set(finalAnswers)
           } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
-
-        case address: Address =>
-          for {
-            // update the address list with the individual address
-            newAddressList <- appendNewAddress(ua, premisesAddressList, address)
-            isChanged      <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
-            userAnswersWithAddress <- Future.fromTry(
-                                        ua.set(PremisesPage, Premises(newAddressList))
-                                          .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
-                                          .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
-                                          .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
-                                      )
-            finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
-            _            <- sessionRepository.set(finalAnswers)
-          } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
+        )
     }
+
+  private def isIomOrCiAddress(address: Address): Boolean =
+    address.postcode.exists { postcode =>
+      val normalised = postcode.trim.toUpperCase
+
+      normalised.startsWith("IM") ||
+      normalised.startsWith("JE") ||
+      normalised.startsWith("GY")
+    }
+
+  /** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
+    */
+  def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Future[Seq[Address]] =
+    ua.get(PremisesAddressIndexPage)
+      .fold(
+        Future.successful(addressList :+ address)
+      )(index => Future.successful(addressList.updated(index, address)))
+
 }
-
-private def isIomOrCiAddress(address: Address): Boolean =
-  address.postcode.exists { postcode =>
-    val normalised = postcode.trim.toUpperCase
-
-    normalised.startsWith("IM") ||
-    normalised.startsWith("JE") ||
-    normalised.startsWith("GY")
-  }
-
-/** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
-  */
-private def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Future[Seq[Address]] =
-  ua.get(PremisesAddressIndexPage)
-    .fold(
-      Future.successful(addressList :+ address)
-    )(index => Future.successful(addressList.updated(index, address)))
