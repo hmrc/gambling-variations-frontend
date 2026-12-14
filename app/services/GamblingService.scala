@@ -19,11 +19,12 @@ package services
 import connectors.GamblingConnector
 import models.UserAnswers
 import models.licencespremises.LicencesPremisesAnswers.provideAddressesAnswer
-import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedLicences, SubmittedLicencesPremises, SubmittedPremises, SubmittedReturnPeriods, SubmittedTradingName}
+import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedControllingBody, SubmittedLicences, SubmittedLicencesPremises, SubmittedPremises, SubmittedReturnPeriods, SubmittedTradingName}
 import pages.BusinessTypePage
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
+import pages.controllingbody.ControllingBodySection
 import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
 import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDatePages}
 import services.VariationChanges.ReturnPeriodsChange
@@ -44,7 +45,8 @@ class GamblingService @Inject() (
       businessAddress  = businessAddress(userAnswers),
       contactDetails   = contactDetails(userAnswers),
       licencesPremises = licencesPremises(mgdRegNumber, userAnswers),
-      returnPeriods    = returnPeriods(userAnswers)
+      returnPeriods    = returnPeriods(userAnswers),
+      controllingBody  = controllingBody(userAnswers)
     )
 
     if (request.isEmpty) Future.successful(None)
@@ -73,6 +75,15 @@ class GamblingService @Inject() (
   private def contactDetails(userAnswers: UserAnswers): Option[SubmittedContactDetails] =
     if (VariationChanges.contactDetails(userAnswers))
       userAnswers.data.asOpt(BusinessContactDetailsSection.path.read[SubmittedContactDetails])
+    else None
+
+  // controlling body
+  // The complete controlling body section, including unchanged original values.
+  private def controllingBody(userAnswers: UserAnswers): Option[SubmittedControllingBody] =
+    if (VariationChanges.controllingBody(userAnswers))
+      userAnswers.data.asOpt(
+        ControllingBodySection.path.read[SubmittedControllingBody]
+      )
     else None
 
   // Licences and Premises whole as any change sends both. Each of the premises carries the reg number.

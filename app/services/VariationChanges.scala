@@ -20,6 +20,7 @@ import models.{NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, 
 import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressIsleMOrChannelFlagPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage}
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
+import pages.controllingbody.ControllingBodySection
 import pages.licencespremises.LicencesPremisesSection
 import pages.returnperiods.*
 import queries.Gettable
@@ -45,6 +46,9 @@ object VariationChanges {
   )
 
   def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
+
+  def controllingBody(answers: UserAnswers): Boolean =
+    whole(answers, ControllingBodySection)
 
   def licencesPremises(answers: UserAnswers): Boolean = whole(answers, LicencesPremisesSection)
 

@@ -56,7 +56,6 @@ class GroupMemberForeignCorporateReferenceFormProviderSpec extends StringFieldBe
       result.value.value mustEqual validString
     }
 
-
     "accept every documented character" in {
       val validString = "ABC abc 123 - '"
       val result = form.bind(Map(fieldName -> validString))
@@ -80,7 +79,7 @@ class GroupMemberForeignCorporateReferenceFormProviderSpec extends StringFieldBe
         "ABC    123    Ref"   -> "ABC 123 Ref",
         "ABC\t\t123\t\tRef"   -> "ABC 123 Ref",
         "ABC\t\n123\n\n\tRef" -> "ABC 123 Ref",
-        "AB\t\n123"               -> "AB 123"
+        "AB\t\n123"           -> "AB 123"
       ).foreach { case (input, expected) =>
         val result = form.bind(Map(fieldName -> input))
 

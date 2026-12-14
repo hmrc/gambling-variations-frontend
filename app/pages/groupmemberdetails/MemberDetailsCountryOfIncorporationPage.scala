@@ -39,4 +39,3 @@ object MemberDetailsCountryOfIncorporationPage {
   def apply(partnerBusinessNumber: String): MemberDetailsCountryOfIncorporationPage =
     new MemberDetailsCountryOfIncorporationPage(partnerBusinessNumber)
 }
-
