@@ -36,6 +36,8 @@ import pages.contactdetails.{BusinessContactDetailsSection, BusinessContactNumbe
 import pages.correspondencedetails.{CorrespondenceAddressIsleMOrChannelFlagPage, CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceContactNumberPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSection, CorrespondenceEmailPage, CorrespondenceFaxNumberPage, CorrespondenceNamePage}
 import pages.licencespremises.{LicenceBingoPage, LicenceClubGamingPage, LicencesPremisesPage, LicencesPremisesSection, PremisesPage}
 import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDate1Page, NonStandardPeriodDate2Page, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
+import pages.tradingdetails.previousregnumbers.PreviousRegistrationNumbersListPage
+import pages.tradingdetails.{IsSeasonalBusinessPage, TradingDetailsSection}
 import play.api.libs.json.{JsObject, Json}
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 
@@ -152,6 +154,23 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
   private val periodEnd1 = LocalDate.of(2027, 1, 31)
   private val periodEnd2 = LocalDate.of(2027, 4, 30)
+
+  private val loadedTradingDetails: UserAnswers = LoadedSectionDetails(
+    mgdRegNum,
+    Json.obj(
+      "mgdTradeDetailsSection" -> Json.obj(
+        "mgdRegNum"          -> mgdRegNum,
+        "isBusinessSeasonal" -> true,
+        "previousRegNumbersSection" -> Json.obj(
+          "previousRegistrationNumbers" -> Seq("xdg1")
+        ),
+        "associatedRegNumbersSection" -> Json.obj(
+          "associatedRegistrationNumbers" -> Seq("xdd1")
+        )
+      )
+    ),
+    TradingDetailsSection
+  )
 
   private def submittedRequest(variations: SubmitVariationsRequest): Unit =
     verify(mockConnector)
@@ -509,6 +528,49 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
       "must not submit when the flags are changed and nothing else" in {
         val answers = loadedCorrespondence.set(CorrespondenceDetailsChangesPage, true).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+    }
+
+    "trading details" - {
+
+      "must submit a changed field with the original values of the unchanged fields, and return an acknowledgement" in {
+        val answers = loadedTradingDetails.set(PreviousRegistrationNumbersListPage, Seq("new1")).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(
+          SubmitVariationsRequest(tradingDetails = Some(SubmittedTradingDetails(true, Seq("new1"), Seq("xdd1"))))
+        )
+      }
+
+      "must leave out a removed field" in {
+        val answers = loadedTradingDetails.remove(PreviousRegistrationNumbersListPage).success.value
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+
+        submittedRequest(
+          SubmitVariationsRequest(tradingDetails =
+            Some(
+              SubmittedTradingDetails(
+                isBusinessSeasonal            = true,
+                previousRegistrationNumbers   = Nil,
+                associatedRegistrationNumbers = Seq("xdd1")
+              )
+            )
+          )
+        )
+      }
+
+      "must submit nothing when a field is changed back to the original loaded value" in {
+
+        val answers = loadedTradingDetails
+          .set(IsSeasonalBusinessPage, false)
+          .success
+          .value
+          .set(IsSeasonalBusinessPage, true)
+          .success
+          .value
 
         service.submitVariations(mgdRegNum, answers).futureValue mustBe None
         nothingSubmitted()

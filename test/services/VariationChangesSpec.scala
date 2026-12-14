@@ -28,6 +28,9 @@ import pages.contactdetails.*
 import pages.correspondencedetails.{CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSection, CorrespondenceFaxNumberPage, CorrespondenceNamePage, CorrespondenceUKAddrScreenerPage}
 import pages.licencespremises.{LicenceBingoPage, LicencesPremisesPage, LicencesPremisesSection}
 import pages.returnperiods.{GamblingReturnPeriodsPage, NonStandardNotLastReturnPeriodsYesNoPage, NonStandardNotSubmittedReturnPeriodsPage, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
+import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
+import pages.tradingdetails.{IsSeasonalBusinessPage, TradingDetailsSection}
+import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
 import play.api.libs.json.{JsObject, Json}
 import services.VariationChanges.ReturnPeriodsChange
 
@@ -108,6 +111,23 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
                 )
     .success
     .value
+
+  private val loadedTradingDetails: UserAnswers = LoadedSectionDetails(
+    mgdRegNumber,
+    Json.obj(
+      "mgdTradeDetailsSection" -> Json.obj(
+        "mgdRegNum"          -> mgdRegNumber,
+        "isBusinessSeasonal" -> true,
+        "previousRegNumbersSection" -> Json.obj(
+          "previousRegistrationNumbers" -> Seq("xdg1")
+        ),
+        "associatedRegNumbersSection" -> Json.obj(
+          "associatedRegistrationNumbers" -> Seq("xdd1")
+        )
+      )
+    ),
+    TradingDetailsSection
+  )
 
   "VariationChanges.businessName" - {
 
@@ -370,6 +390,81 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
         .value
 
       VariationChanges.returnPeriods(answers) mustBe Some(ReturnPeriodsChange.CeaseNonStandard)
+    }
+  }
+
+  "VariationChanges.mtgTradingDetails" - {
+
+    "must be false when nothing in the trading details has changed" in {
+      VariationChanges.tradingDetails(loadedTradingDetails) mustBe false
+    }
+
+    "must be true when the unsubmitted previous reg numbers are non empty" in {
+      val answers = loadedTradingDetails
+        .set(
+          UnsubmittedPreviousRegNumbersPage,
+          Seq("reg1", "reg2")
+        )
+        .success
+        .value
+
+      VariationChanges.tradingDetails(answers) mustBe true
+    }
+
+    "must be true when isSeasonalBusiness in the section changed" in {
+      val answers = loadedTradingDetails.set(IsSeasonalBusinessPage, false).success.value
+
+      VariationChanges.tradingDetails(answers) mustBe true
+    }
+
+    "must be true when previousRegistrationNumbers in the section changed" in {
+      val answers = loadedTradingDetails.set(PreviousRegistrationNumbersListPage, Seq("new1", "new2")).success.value
+
+      VariationChanges.tradingDetails(answers) mustBe true
+    }
+
+    "must be true when associatedRegistrationNumbers in the section changed" in {
+      val answers = loadedTradingDetails.set(AssociatedRegistrationNumbersPage, Seq("new1", "new2")).success.value
+
+      VariationChanges.tradingDetails(answers) mustBe true
+    }
+
+    "must be false when the page is changed back to the loaded value" in {
+      val answers = loadedTradingDetails
+        .set(IsSeasonalBusinessPage, false)
+        .success
+        .value
+        .set(IsSeasonalBusinessPage, true)
+        .success
+        .value
+
+      VariationChanges.tradingDetails(answers) mustBe false
+    }
+
+    "must be true when a loaded field is removed" in {
+      val answers = loadedTradingDetails.remove(IsSeasonalBusinessPage).success.value
+
+      VariationChanges.tradingDetails(answers) mustBe true
+    }
+
+    "must be true when a field is added to trading details that hasn't been loaded with it" in {
+      val answers = LoadedSectionDetails(
+        mgdRegNumber,
+        Json.obj(
+          "mgdTradeDetailsSection" -> Json.obj(
+            "mgdRegNum" -> mgdRegNumber,
+            "previousRegNumbersSection" -> Json.obj(
+              "previousRegistrationNumbers" -> Seq(".sa.sad.asd.")
+            ),
+            "associatedRegNumbersSection" -> Json.obj(
+              "associatedRegistrationNumbers" -> Seq(".sa.sad.asd.")
+            )
+          )
+        ),
+        TradingDetailsSection
+      ).set(IsSeasonalBusinessPage, true).success.value
+
+      VariationChanges.tradingDetails(answers) mustBe true
     }
   }
 
