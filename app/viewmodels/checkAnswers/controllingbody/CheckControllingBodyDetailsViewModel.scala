@@ -173,7 +173,7 @@ case class CheckControllingBodyDetailsViewModel(
         optionalRow("tradingName", addTradingName, tradingName, tradingNameUrl, Some(removeTradingNameUrl)),
         Option.when(isSoleProprietor)(screenerRow("addNino", addNino, addNinoUrl)).flatten,
         Option
-          .when(isSoleProprietor)(optionalRow("nino", addNino, nino, ninoUrl, locked = lockedPages.contains(ControllingBodyNinoPage)))
+          .when(isSoleProprietor)(optionalRow("nino", addNino, nino, ninoUrl, removeHref = Option.when(isChangeFlow)(removeNinoUrl), locked = lockedPages.contains(ControllingBodyNinoPage)))
           .flatten,
         isUkIncorporatedDetail.map(_.row),
         countryOfIncorporationDetail.map(_.row),
@@ -255,17 +255,18 @@ object CheckControllingBodyDetailsViewModel {
   private def emailAddressUrl: String = routes.ControllingBodyEmailAddressController.onPageLoad().url
 
   // Screens that are not built yet, named by their codes in the specification
-  private val ninoUrl = "#" // CB-NI
-  private val countryOfIncorporationUrl = "#" // CB-COU
-  private val foreignCorporateRefUrl = "#" // CB-FOR
-  private val utrUrl = "#" // CB-UTR
+  private val ninoUrl = routes.ControllingBodyNINumberController.onPageLoad().url
+  private val countryOfIncorporationUrl = routes.ControllingBodyCountryOfIncorporationController.onPageLoad().url
+  private val foreignCorporateRefUrl = routes.ControllingBodyForeignCorpRefController.onPageLoad().url
+  private val utrUrl = routes.ControllingBodyUTRController.onPageLoad().url
   private val addressUrl = "#" // CB-ADLK-S
-  private val contactNumbersUrl = "#" // CB-CN
+  private val contactNumbersUrl = routes.ControllingBodyContactDetailsController.onPageLoad().url
 
-  private val removeTradingNameUrl = "#"
-  private val removeVrnUrl = "#"
-  private val removeFaxNumberUrl = "#"
-  private val removeEmailAddressUrl = "#"
+  private val removeTradingNameUrl = routes.RemoveControllingBodyTradeNameController.onPageLoad().url
+  private val removeVrnUrl = routes.ControllingBodyRemoveVATRegistrationNumberController.onPageLoad().url
+  private val removeFaxNumberUrl = routes.RemoveControllingBodyFaxNumberController.onPageLoad().url
+  private val removeEmailAddressUrl = routes.RemoveControllingBodyEmailController.onPageLoad().url
+  private val removeNinoUrl = routes.RemoveControllingBodyNINumberController.onPageLoad().url
 
   // A detail that must be provided before the controlling body can be submitted, shown as a link to add it while it is missing.
   // A locked detail is shown without any actions once it holds data, so it cannot be changed.
