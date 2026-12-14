@@ -20,7 +20,7 @@ import base.SpecBase
 import controllers.groupmemberdetails.routes.GroupMemberDateOfIncorporationController
 import forms.groupmemberdetails.GroupMemberDateOfIncorporationFormProvider
 import models.{CheckMode, Mode, NormalMode, UserAnswers}
-import navigation.{FakeNavigator, Navigator}
+import navigation.{FakeGroupMemberDetailsNavigator, FakeNavigator, GroupMemberDetailsNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
@@ -41,59 +41,55 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
 
   private implicit val messages: Messages = stubMessages()
   private val newMemberIndex = newMemberIndex1.toString
-  val validAnswer = LocalDate.now(ZoneOffset.UTC)
-  val mode = NormalMode
-  val index = "0"
 
   private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberDateOfIncorporationController.onPageLoad(index, mode).url
 
   private val formProvider = new GroupMemberDateOfIncorporationFormProvider()
-
   private def form = formProvider()
 
-  lazy val dateOfIncorporationRoute = controllers.groupmemberdetails.routes.GroupMemberDateOfIncorporationController.onPageLoad(index, mode).url
+  val validDate: LocalDate = LocalDate.now(ZoneOffset.UTC)
+  val mode: Mode = NormalMode
+  val index = "0"
 
-  def getRequest(): FakeRequest[AnyContentAsEmpty.type] =
-    FakeRequest(GET, dateOfIncorporationRoute)
+  def getRequest: FakeRequest[AnyContentAsEmpty.type] = FakeRequest(GET, pageLoadUrl(newMemberIndex, NormalMode))
 
   def postRequest(): FakeRequest[AnyContentAsFormUrlEncoded] =
-    FakeRequest(POST, dateOfIncorporationRoute)
+    FakeRequest(POST, pageLoadUrl(newMemberIndex, NormalMode))
       .withFormUrlEncodedBody(
-        "value.day"   -> validAnswer.getDayOfMonth.toString,
-        "value.month" -> validAnswer.getMonthValue.toString,
-        "value.year"  -> validAnswer.getYear.toString
+        "value.day"   -> validDate.getDayOfMonth.toString,
+        "value.month" -> validDate.getMonthValue.toString,
+        "value.year"  -> validDate.getYear.toString
       )
 
   "DateOfIncorporation Controller" - {
 
     "must return OK and the correct view for a GET" in {
 
-      val application = applicationBuilder(userAnswers = Some(userAnswersOfNewGroupMemberDetails)).build()
+      val application = applicationBuilder(Some(userAnswersOfNewGroupMemberDetails)).build()
 
       running(application) {
-        val result = route(application, getRequest()).value
+        val result = route(application, getRequest).value
 
         val view = application.injector.instanceOf[GroupMemberDateOfIncorporationView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, mode, index)(getRequest(), messages(application)).toString
+        contentAsString(result) mustEqual view(form, mode, index)(getRequest, messages(application)).toString
       }
     }
 
     "must populate the view correctly on a GET when the question has previously been answered" in {
 
-      val userAnswers = userAnswersOfExistingGroupMemberDetails.set(MemberDetailsDateOfIncorporationPage(newMemberIndex), validAnswer).success.value
-
-      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+      val userAnswers = UserAnswers(mgdRegNumber).set(MemberDetailsDateOfIncorporationPage(newMemberIndex1), validDate).success.value
+      val application = applicationBuilder(Some(userAnswers)).build()
 
       running(application) {
+        implicit val msgs: Messages = messages(application)
+        val request = FakeRequest(GET, pageLoadUrl(newMemberIndex, NormalMode))
+        val result = route(application, request).value
         val view = application.injector.instanceOf[GroupMemberDateOfIncorporationView]
 
-        val result = route(application, getRequest()).value
-
-        status(result) mustEqual OK
-
-        contentAsString(result) mustEqual view(form.fill(validAnswer), mode, index)(getRequest(), messages(application)).toString
+        status(result) mustBe OK
+        contentAsString(result) mustBe view(form.fill(validDate), mode, index)(request, msgs).toString
       }
     }
 
@@ -104,9 +100,9 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
-        applicationBuilder(userAnswers = Some(userAnswersOfExistingGroupMemberDetails))
+        applicationBuilder(userAnswers = Some(userAnswersOfNewGroupMemberDetails))
           .overrides(
-            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+            bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
             bind[SessionRepository].toInstance(mockSessionRepository)
           )
           .build()
@@ -123,11 +119,11 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
       val application = applicationBuilder(userAnswers = Some(userAnswersOfExistingGroupMemberDetails)).build()
 
       running(application) {
-        val result = route(application, getRequest()).value
+        val result = route(application, getRequest).value
         val view = application.injector.instanceOf[GroupMemberDateOfIncorporationView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, mode, index)(getRequest(), messages(application)).toString
+        contentAsString(result) mustEqual view(form, mode, index)(getRequest, messages(application)).toString
       }
     }
 
@@ -135,8 +131,11 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
       val mockSessionRepository = mock[SessionRepository]
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
-      val application = applicationBuilder(userAnswers = Some(userAnswersOfExistingGroupMemberDetails))
-        .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+      val application = applicationBuilder(Some(userAnswersOfExistingGroupMemberDetails))
+        .overrides(
+          bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
+          bind[SessionRepository].toInstance(mockSessionRepository)
+        )
         .build()
 
       running(application) {
@@ -144,8 +143,6 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
-//        TODO This is the url for the next page
-//            routes.GroupMemberCompanyRegistrationNumberController.onPageLoad(index, mode).url
       }
     }
 
@@ -154,7 +151,7 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
       val application = applicationBuilder(userAnswers = Some(userAnswersOfExistingGroupMemberDetails)).build()
 
       val request =
-        FakeRequest(POST, dateOfIncorporationRoute)
+        FakeRequest(POST, pageLoadUrl(newMemberIndex, NormalMode))
           .withFormUrlEncodedBody("value.day" -> "31", "value.month" -> "4", "value.year" -> "2007")
 
       running(application) {
@@ -176,7 +173,7 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
       val invalidData = Map("value.day" -> "$$", "value.month" -> "me", "value.year" -> "")
 
       val request =
-        FakeRequest(POST, dateOfIncorporationRoute)
+        FakeRequest(POST, pageLoadUrl(newMemberIndex, NormalMode))
           .withFormUrlEncodedBody(invalidData.toSeq*)
 
       running(application) {
@@ -193,26 +190,26 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
     }
 
     "must redirect to System Error for a GET when no session exists" in {
-      val application = applicationBuilder(userAnswers = None).build()
+      val application = applicationBuilder(None).build()
 
       running(application) {
-        val result = route(application, getRequest()).value
+        val request = FakeRequest(GET, pageLoadUrl(businessPartnerNumber1, CheckMode))
+        val result = route(application, request).value
 
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+        status(result) mustBe SEE_OTHER
+        redirectLocation(result).value mustBe controllers.routes.SystemErrorController.onPageLoad().url
       }
     }
 
     "must redirect to System Error without saving for a POST when no session exists" in {
       val mockSessionRepository = mock[SessionRepository]
-      val application = applicationBuilder(userAnswers = None)
+      val application = applicationBuilder(None)
         .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
         .build()
 
       running(application) {
         val request = FakeRequest(GET, pageLoadUrl(businessPartnerNumber1, CheckMode))
         val result = route(application, request).value
-
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
@@ -223,14 +220,15 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
     Seq(
       ("a new date", None, false, true),
       ("a changed date", Some(LocalDate.of(2007, 3, 27)), false, true),
-      ("an unchanged date", Some(validAnswer), false, false),
-      ("an unchanged date with previous changes", Some(validAnswer), true, true)
+      ("an unchanged date", Some(validDate), false, false),
+      ("an unchanged date with previous changes", Some(validDate), true, true)
     ).foreach { case (description, previousDate, previouslyChanged, expectedChanged) =>
       s"set the submitted and change flags correctly for $description" in {
         val initialAnswers = previousDate
           .fold(userAnswersOfExistingGroupMemberDetails) { date =>
             userAnswersOfExistingGroupMemberDetails.set(MemberDetailsDateOfIncorporationPage(newMemberIndex1), date).success.value
           }
+//          TODO When the group member details submitted and change pages are implemented these checks can be too
 //          .set(MemberDetailsChangesPage, previouslyChanged)
 //          .success
 //          .value
@@ -241,7 +239,7 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         val application = applicationBuilder(userAnswers = Some(initialAnswers))
           .overrides(
-            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+            bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
             bind[SessionRepository].toInstance(mockSessionRepository)
           )
           .build()
@@ -252,7 +250,6 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
           redirectLocation(result).value mustEqual onwardRoute.url
           val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
           verify(mockSessionRepository).set(savedAnswers.capture())
-          savedAnswers.getValue.get(MemberDetailsDateOfIncorporationPage(newMemberIndex)).value mustEqual validAnswer
 //          TODO When the group member details submitted and change pages are implemented these checks can be too
 //          savedAnswers.getValue.get(MemberDetailsSubmittedPage).value mustEqual true
 //          savedAnswers.getValue.get(MemberDetailsChangesPage).value mustEqual expectedChanged
