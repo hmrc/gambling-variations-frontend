@@ -35,8 +35,8 @@ import pages.businessaddress.*
 import pages.businessname.*
 import pages.contactdetails.{BusinessContactDetailsSection, BusinessContactNumberPage, BusinessEmailAddressPage, BusinessFaxNumberPage}
 import pages.licencespremises.*
-import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsTradingNamePage}
-import play.api.libs.json.{JsObject, Json}
+import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsContactNumberPage, PartnerDetailsTradingNamePage}
+import play.api.libs.json.{JsArray, JsObject, Json}
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 
 import java.time.LocalDate
@@ -425,110 +425,191 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
     }
 
     "partner details" - {
-      "load details" in {
-        val answers: UserAnswers = LoadedPartnerDetails
-          .apply(
-            "id",
-            Json.obj(
-              "partnersSection" -> Json.obj(
-                "0100017841" -> Json.obj(
-                  "partnerDetailsMgdRegNumber"          -> "XGM00000001784",
-                  "partnerDetailsTradingName"           -> "Corporate Trading Name",
-                  "partnerDetailsBusinessType"          -> 2,
-                  "partnerDetailsBusinessPartnerNumber" -> "0100017841",
-                  "partnerDetailsDateOfJoining"         -> "2013-02-01",
-                  "partnerDetailsCorrespondenceDetailsSection" -> Json.obj(
-                    "mgdRegNumber" -> "XGM00000001784",
-                    "correspondenceAddress" -> Json.obj(
-                      "address1" -> "1 address",
-                      "address2" -> "2 address",
-                      "postcode" -> "AD34 4FD"
-                    ),
-                    "additionalInformation" -> "add",
-                    "iomOrCiFlag"           -> "N"
-                  ),
-                  "partnerDetailsDateOfIncorporation" -> "2012-10-29",
-                  "partnerDetailsUtr"                 -> "4444444444",
-                  "partnerDetailsCrn"                 -> "01234556",
-                  "partnerDetailsIsFutureLeaveDate"   -> false,
-                  "partnerDetailsIsFutureJoinDate"    -> false,
-                  "partnerDetailsBusinessName"        -> "Corporate Body Name"
-                )
-              ),
-              "newPartnersSection" -> Json.arr(
-                Json.obj(
-                  "partnerDetailsMgdRegNumber"        -> "XGM00000001784",
-                  "partnerDetailsBusinessType"        -> 4,
-                  "partnerDetailsBusinessName"        -> "Hello 1",
-                  "partnerDetailsDateOfJoining"       -> "1111-01-01",
-                  "partnerDetailsUtr"                 -> "111",
-                  "partnerDetailsCrn"                 -> "111",
-                  "partnerDetailsAddPartnerCompleted" -> true,
-                  "partnerDetailsCorrespondenceDetailsSection" -> Json.obj(
-                    "contactNumber" -> Json.obj(
-                      "phoneNumber" -> "111"
-                    )
-                  )
-                ),
-                Json.obj(
-                  "partnerDetailsMgdRegNumber"        -> "XGM00000001784",
-                  "partnerDetailsBusinessType"        -> 4,
-                  "partnerDetailsBusinessName"        -> "Hello 2",
-                  "partnerDetailsDateOfJoining"       -> "1111-01-01",
-                  "partnerDetailsUtr"                 -> "222",
-                  "partnerDetailsCrn"                 -> "222",
-                  "partnerDetailsAddPartnerCompleted" -> true,
-                  "partnerDetailsCorrespondenceDetailsSection" -> Json.obj(
-                    "contactNumber" -> Json.obj(
-                      "phoneNumber" -> "222"
-                    )
-                  )
-                )
-              )
-            ),
-            ExistingPartnerDetailsSection,
-            NewPartnerDetailsSection
+      val newPartners = Json.arr(
+        Json.obj(
+          "partnerDetailsMgdRegNumber"        -> "XGM00000001784",
+          "partnerDetailsBusinessType"        -> 4,
+          "partnerDetailsBusinessName"        -> "Hello 1",
+          "partnerDetailsDateOfJoining"       -> "1111-01-01",
+          "partnerDetailsUtr"                 -> "111",
+          "partnerDetailsCrn"                 -> "111",
+          "partnerDetailsAddPartnerCompleted" -> true,
+          "partnerDetailsCorrespondenceDetailsSection" -> Json.obj(
+            "contactNumber" -> Json.obj(
+              "phoneNumber" -> "111"
+            )
           )
-          .set(PartnerDetailsTradingNamePage("0100017841"), "Corporate")
-          .success
-          .value
-
-        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
-
-        val expectedPartners = Some(
-          List(
-            SubmittedPartner(
-              Some("0100017841"),
-              Some(Corporatebody),
-              None,
-              Some("Corporate Body Name"),
-              Some("Corporate"),
-              None,
-              None,
-              Some("4444444444"),
-              None,
-              Some("01234556"),
-              None,
-              Some(LocalDate.of(2012, 10, 29)),
-              None,
-              None,
-              Some(LocalDate.of(2013, 2, 1)),
-              None,
-              Some(
-                SubmittedPartnerContact(Some(Address("1 address", Some("2 address"), None, None, Some("AD34 4FD"), None)),
-                                        Some("add"),
-                                        Some("N"),
-                                        None,
-                                        None,
-                                        None
-                                       )
-              )
+        ),
+        Json.obj(
+          "partnerDetailsMgdRegNumber"        -> "XGM00000001784",
+          "partnerDetailsBusinessType"        -> 4,
+          "partnerDetailsBusinessName"        -> "Hello 2",
+          "partnerDetailsDateOfJoining"       -> "1111-01-01",
+          "partnerDetailsUtr"                 -> "222",
+          "partnerDetailsCrn"                 -> "222",
+          "partnerDetailsAddPartnerCompleted" -> true,
+          "partnerDetailsCorrespondenceDetailsSection" -> Json.obj(
+            "contactNumber" -> Json.obj(
+              "phoneNumber" -> "222"
             )
           )
         )
-        submittedRequest(SubmitVariationsRequest(partners = expectedPartners))
+      )
+
+      def parnterDetails(newPartners: JsArray) = Json.obj(
+        "partnersSection" -> Json.obj(
+          "0100017841" -> Json.obj(
+            "partnerDetailsMgdRegNumber"          -> "XGM00000001784",
+            "partnerDetailsTradingName"           -> "Corporate Trading Name",
+            "partnerDetailsBusinessType"          -> 2,
+            "partnerDetailsBusinessPartnerNumber" -> "0100017841",
+            "partnerDetailsDateOfJoining"         -> "2013-02-01",
+            "partnerDetailsCorrespondenceDetailsSection" -> Json.obj(
+              "mgdRegNumber" -> "XGM00000001784",
+              "correspondenceAddress" -> Json.obj(
+                "address1" -> "1 address",
+                "address2" -> "2 address",
+                "postcode" -> "AD34 4FD"
+              ),
+              "contactNumber" -> Json.obj(
+                "phoneNumber"       -> "02071234567",
+                "mobilePhoneNumber" -> "07700123456"
+              ),
+              "faxNumber"             -> "02071234568",
+              "emailAddr"             -> "john.doe@example.com",
+              "additionalInformation" -> "add",
+              "iomOrCiFlag"           -> "N"
+            ),
+            "partnerDetailsDateOfIncorporation" -> "2012-10-29",
+            "partnerDetailsUtr"                 -> "4444444444",
+            "partnerDetailsCrn"                 -> "01234556",
+            "partnerDetailsIsFutureLeaveDate"   -> false,
+            "partnerDetailsIsFutureJoinDate"    -> false,
+            "partnerDetailsBusinessName"        -> "Corporate Body Name"
+          )
+        ),
+        "newPartnersSection" -> newPartners
+      )
+
+      def answers(newPartners: JsArray = JsArray.empty): UserAnswers = LoadedPartnerDetails
+        .apply(
+          "id",
+          parnterDetails(JsArray.empty),
+          ExistingPartnerDetailsSection,
+          NewPartnerDetailsSection
+        )
+
+      "existing partners" - {
+        "must submit nothing when the contact details have not changed" in {
+          service.submitVariations(mgdRegNum, answers()).futureValue mustBe None
+          nothingSubmitted()
+        }
+
+        "must submit a changed field with the original values of the unchanged fields, and return an acknowledgement" in {
+          val changedAnswered = answers()
+            .set(PartnerDetailsTradingNamePage("0100017841"), "New Trading Name")
+            .success
+            .value
+
+          service.submitVariations(mgdRegNum, changedAnswered).futureValue mustBe Some(backendResponse)
+
+          val expectedPartners = Some(
+            List(
+              SubmittedPartner(
+                Some("0100017841"),
+                Some(Corporatebody),
+                None,
+                Some("Corporate Body Name"),
+                Some("New Trading Name"),
+                None,
+                None,
+                Some("4444444444"),
+                None,
+                Some("01234556"),
+                None,
+                Some(LocalDate.of(2012, 10, 29)),
+                None,
+                None,
+                Some(LocalDate.of(2013, 2, 1)),
+                None,
+                Some(
+                  SubmittedPartnerContact(
+                    Some(Address("1 address", Some("2 address"), None, None, Some("AD34 4FD"), None)),
+                    Some("add"),
+                    Some("N"),
+                    Some(SubmittedContactNumber(Some("02071234567"), Some("07700123456"))),
+                    Some("02071234568"),
+                    Some("john.doe@example.com")
+                  )
+                )
+              )
+            )
+          )
+          submittedRequest(SubmitVariationsRequest(partners = expectedPartners))
+
+        }
+
+        "must submit nothing when a field is changed back to the original loaded value" in {
+          val changedAnswered = answers()
+            .set(PartnerDetailsTradingNamePage("0100017841"), "New Trading Name")
+            .success
+            .value
+            .set(PartnerDetailsTradingNamePage("0100017841"), "Corporate Trading Name")
+            .success
+            .value
+
+          service.submitVariations(mgdRegNum, changedAnswered).futureValue mustBe None
+
+          nothingSubmitted()
+
+        }
+
+        "must submit the phone number as entered, leaving out the mobile number the user has cleared" in {
+          val changedAnswered = answers()
+            .set(PartnerDetailsContactNumberPage("0100017841"), ContactNumber(Some("02071234555"), None))
+            .success
+            .value
+
+          service.submitVariations(mgdRegNum, changedAnswered).futureValue mustBe Some(backendResponse)
+
+          val expectedPartners = Some(
+            List(
+              SubmittedPartner(
+                Some("0100017841"),
+                Some(Corporatebody),
+                None,
+                Some("Corporate Body Name"),
+                Some("Corporate Trading Name"),
+                None,
+                None,
+                Some("4444444444"),
+                None,
+                Some("01234556"),
+                None,
+                Some(LocalDate.of(2012, 10, 29)),
+                None,
+                None,
+                Some(LocalDate.of(2013, 2, 1)),
+                None,
+                Some(
+                  SubmittedPartnerContact(
+                    Some(Address("1 address", Some("2 address"), None, None, Some("AD34 4FD"), None)),
+                    Some("add"),
+                    Some("N"),
+                    Some(SubmittedContactNumber(Some("02071234555"), None)),
+                    Some("02071234568"),
+                    Some("john.doe@example.com")
+                  )
+                )
+              )
+            )
+          )
+          submittedRequest(SubmitVariationsRequest(partners = expectedPartners))
+
+        }
 
       }
+
     }
 
     "must fail when the backend call fails" in {
