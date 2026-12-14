@@ -36,7 +36,7 @@ object UserAnswersExtension {
       userAnswers.copy(
         original = userAnswers.original.copy(userAnswers.original.data, userAnswers.original.loaded ++ Map(section.key -> Instant.EPOCH))
       )
-    
+
     def withTradingDetailsSectionLoaded: UserAnswers =
       userAnswers.copy(
         original =
@@ -55,25 +55,25 @@ object UserAnswersExtension {
       "postcode" -> "AD34 4FD"
     ),
     "contactNumber" -> Json.obj(
-      "phoneNumber" -> "02071234567",
+      "phoneNumber"       -> "02071234567",
       "mobilePhoneNumber" -> "07700123456"
     ),
-    "faxNumber" -> "02071234568",
-    "emailAddr" -> "john.doe@example.com",
+    "faxNumber"             -> "02071234568",
+    "emailAddr"             -> "john.doe@example.com",
     "additionalInformation" -> "add",
-    "iomOrCiFlag" -> "N"
+    "iomOrCiFlag"           -> "N"
   )
 
   def partnerJson(bpn: Option[String], businessType: Int): JsObject = Json.obj(
-    "partnerDetailsBusinessType" -> businessType,
-    "partnerDetailsTradingName" -> "Corporate Trading Name",
-    "partnerDetailsBusinessName" -> "Corporate Body Name",
-    "partnerDetailsBusinessPartnerNumber" -> bpn,
-    "partnerDetailsDateOfJoining" -> "2013-02-01",
+    "partnerDetailsBusinessType"                 -> businessType,
+    "partnerDetailsTradingName"                  -> "Corporate Trading Name",
+    "partnerDetailsBusinessName"                 -> "Corporate Body Name",
+    "partnerDetailsBusinessPartnerNumber"        -> bpn,
+    "partnerDetailsDateOfJoining"                -> "2013-02-01",
     "partnerDetailsCorrespondenceDetailsSection" -> contactJson,
-    "partnerDetailsDateOfIncorporation" -> "2012-10-29",
-    "partnerDetailsUtr" -> "4444444444",
-    "partnerDetailsCrn" -> "01234556"
+    "partnerDetailsDateOfIncorporation"          -> "2012-10-29",
+    "partnerDetailsUtr"                          -> "4444444444",
+    "partnerDetailsCrn"                          -> "01234556"
   )
 
   def existingPartnerJson(bpn: Option[String]): JsObject =
@@ -100,5 +100,5 @@ object UserAnswersExtension {
       ExistingPartnerDetailsSection,
       NewPartnerDetailsSection
     )
-  
+
 }
