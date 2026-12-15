@@ -109,44 +109,6 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
           .getGamblingReturnPeriods(any())(any())
       }
 
-      "redirect to SystemError when User Answers cannot be saved" in {
-
-        val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
-        val gamblingConnector = mock[GamblingConnector]
-
-        when(sessionRepository.set(any())) thenReturn Future(false)
-
-        when(
-          gamblingConnector.getGamblingReturnPeriods(any())(any())
-        ) thenReturn Future(gamblingReturnPeriods)
-
-        val action =
-          new Harness(sessionRepository, gamblingConnector, clock)
-
-        val result: Either[Result, DataRequest[AnyContent]] =
-          action
-            .callRefine(
-              OptionalDataRequest(
-                request,
-                mgdRegNum,
-                None
-              )
-            )
-            .futureValue
-
-        result mustBe Left(
-          Redirect(
-            controllers.routes.SystemErrorController.onPageLoad()
-          )
-        )
-
-        verify(sessionRepository, times(1)).set(any())
-
-        verify(gamblingConnector, times(1))
-          .getGamblingReturnPeriods(any())(any())
-      }
-
       "redirect to SystemError when getGamblingReturnPeriods throws an exception" in {
 
         val request = FakeRequest()
@@ -291,54 +253,6 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
                 .get
                 .data
           }
-
-          verify(sessionRepository, times(1)).set(any())
-
-          verify(gamblingConnector, times(1))
-            .getGamblingReturnPeriods(any())(any())
-        }
-
-        "redirect to SystemError when User Answers cannot be saved" in {
-
-          val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
-          val gamblingConnector = mock[GamblingConnector]
-
-          when(sessionRepository.set(any())) thenReturn Future(false)
-
-          when(
-            gamblingConnector.getGamblingReturnPeriods(any())(any())
-          ) thenReturn Future(gamblingReturnPeriods)
-
-          val existingUserAnswers =
-            UserAnswers(
-              mgdRegNum,
-              play.api.libs.json.Json.obj(
-                "businessNameSection" -> play.api.libs.json.Json.obj(
-                  "mgdRegNum" -> "ABC12345678901"
-                )
-              )
-            )
-
-          val action =
-            new Harness(sessionRepository, gamblingConnector, clock)
-
-          val result: Either[Result, DataRequest[AnyContent]] =
-            action
-              .callRefine(
-                OptionalDataRequest(
-                  request,
-                  mgdRegNum,
-                  Some(existingUserAnswers)
-                )
-              )
-              .futureValue
-
-          result mustBe Left(
-            Redirect(
-              controllers.routes.SystemErrorController.onPageLoad()
-            )
-          )
 
           verify(sessionRepository, times(1)).set(any())
 

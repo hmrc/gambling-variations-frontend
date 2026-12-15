@@ -217,21 +217,6 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
       }
 
       "redirect to SystemError " - {
-        "User Answers cannot be saved" in {
-          val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
-          val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(false)
-          when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk)
-          val action = new Harness(sessionRepository, gamblingConnector, clock)
-
-          val result: Either[Result, DataRequest[AnyContent]] =
-            action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
-
-          result mustBe Left(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
-          verify(sessionRepository, times(1)).set(any())
-          verify(gamblingConnector, times(1)).getBusinessAddress(any())(any())
-        }
 
         "getBusinessAddress throws an exception" in {
 

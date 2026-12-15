@@ -75,14 +75,8 @@ class TradingNameForGroupMemberController @Inject() (
                                 } else {
                                   Future.successful(flaggedAnswers)
                                 }
-              saved <- sessionRepository.set(updatedAnswers)
-            } yield {
-              if (saved) {
-                Redirect(navigator.nextPage(page, mode, updatedAnswers))
-              } else {
-                Redirect(controllers.routes.SystemErrorController.onPageLoad())
-              }
-            }
+              _ <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))
         )
     }
   }

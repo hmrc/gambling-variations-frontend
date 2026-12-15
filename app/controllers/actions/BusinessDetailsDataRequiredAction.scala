@@ -88,22 +88,16 @@ class BusinessDetailsDataRequiredActionImpl @Inject() (
         setBusinessDetails(details, answers) match {
 
           case scala.util.Success(updatedAnswers) =>
-            sessionRepository.set(updatedAnswers).map {
+            sessionRepository.set(updatedAnswers).map { _ =>
+              logger.info("BusinessDetails successfully saved into UserAnswers")
 
-              case true =>
-                logger.info("BusinessDetails successfully saved into UserAnswers")
-
-                Right(
-                  DataRequest(
-                    request.request,
-                    request.mgdRegNum,
-                    updatedAnswers
-                  )
+              Right(
+                DataRequest(
+                  request.request,
+                  request.mgdRegNum,
+                  updatedAnswers
                 )
-
-              case false =>
-                logger.error("Failed to persist UserAnswers")
-                Left(Redirect(routes.SystemErrorController.onPageLoad()))
+              )
             }
 
           case scala.util.Failure(ex) =>

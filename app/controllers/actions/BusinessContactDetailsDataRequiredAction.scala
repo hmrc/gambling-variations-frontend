@@ -68,13 +68,9 @@ class BusinessContactDetailsDataRequiredActionImpl @Inject() (
 
       setBusinessContactDetails(contact, answers) map { updatedAnswers =>
         logger.info("User Answers updated with Business Contact Details. Saving User Answers")
-        sessionRepository.set(updatedAnswers) map {
-          case true =>
-            logger.info("User Answers saved.")
-            Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))
-          case false =>
-            logger.info("User Answers failed.")
-            Left(Redirect(routes.SystemErrorController.onPageLoad()))
+        sessionRepository.set(updatedAnswers) map { _ =>
+          logger.info("User Answers saved.")
+          Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))
         }
       } getOrElse Future.successful(Left(Redirect(routes.SystemErrorController.onPageLoad())))
 
