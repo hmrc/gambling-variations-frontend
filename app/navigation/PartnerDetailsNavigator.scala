@@ -80,8 +80,7 @@ object PartnerDetailsNavigator {
         index,
         PartnerDetailsVatRegistrationNumberYesNoPage(index),
         ifYes = partnerRoutes.PartnerDetailsVatRegistrationNumberController.onPageLoad(key(index), mode(index)),
-        // TODO -> this should go to address lookup
-        ifNo = to(partnerRoutes.PartnerDetailsAdditionalAddressInfoYesNoController.onPageLoad(key(index)))
+        ifNo  = to(partnerRoutes.PartnerDetailsAddressLookupController.initialise())
       )
 
     case PartnerDetailsAdditionalAddressInfoYesNoPage(index) =>

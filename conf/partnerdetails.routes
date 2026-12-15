@@ -2,6 +2,9 @@
 GET        /                            controllers.partnerdetails.PartnerDetailsController.onPageLoad(page: Option[Int])
 POST       /                            controllers.partnerdetails.PartnerDetailsController.onSubmit(page: Option[Int])
 
+GET        /address-lookup                          controllers.partnerdetails.PartnerDetailsAddressLookupController.initialise()
+GET        /address-lookup/callback                 controllers.partnerdetails.PartnerDetailsAddressLookupController.callback(id: String)
+
 #Yes/No pages
 GET        /fax-number-yes-no/:index                        controllers.partnerdetails.PartnerDetailsAddFaxNumberYesNoController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST       /fax-number-yes-no/:index                        controllers.partnerdetails.PartnerDetailsAddFaxNumberYesNoController.onSubmit(index: String, mode: Mode = NormalMode)

@@ -1311,6 +1311,31 @@ partnerDetailsRemovePartnerYesNo.checkYourAnswersLabel = Are you sure you want t
 partnerDetailsRemovePartnerYesNo.removeNow = Yes, remove this partner now
 partnerDetailsRemovePartnerYesNo.error.required = Select yes if you want to remove this partner now
 
+partnerDetailsSelectAddress.title = Select the correspondence address
+partnerDetailsSelectAddress.heading = Select the correspondence address
+partnerDetailsSelectAddress.headingWithPostcode = Select the correspondence address
+partnerDetailsSelectAddress.proposalListLabel = Select an address
+partnerDetailsSelectAddress.submit = Continue
+partnerDetailsSelectAddress.searchAgain = Search again
+partnerDetailsSelectAddress.manualAddress = Enter the address manually
+partnerDetailsLookupAddress.title = Find the correspondence address
+partnerDetailsLookupAddress.heading = Find the correspondence address
+partnerDetailsLookupAddress.filter = Property name or number (optional)
+partnerDetailsLookupAddress.postcode = Postcode
+partnerDetailsLookupAddress.submit = Continue
+partnerDetailsLookupAddress.noResults = We could not find any results to match that postcode
+partnerDetailsLookupAddress.tooManyResults = There were too many results, add additional details to limit the number of results
+partnerDetailsConfirmAddress.title = Confirm the correspondence address
+partnerDetailsConfirmAddress.heading = Review and confirm the correspondence address
+partnerDetailsConfirmAddress.change = Edit address
+partnerDetailsConfirmAddress.submit = Confirm address
+partnerDetailsConfirmAddress.searchAgain = Search again
+partnerDetailsManualAddress.title = Enter the correspondence address
+partnerDetailsManualAddress.heading = Enter the correspondence address
+partnerDetailsManualAddressUk.county = County
+
+
+
 # Non-standard return periods
 
 chooseReturnPeriods.title= What are your non-standard return periods?
