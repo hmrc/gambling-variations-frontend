@@ -17,7 +17,7 @@
 package connectors
 
 import config.FrontendAppConfig
-import models.{Address, AddressWithOrganisation}
+import models.{Address, ConfirmedAddressFromLookup}
 import models.addresslookup.AddressLookupConfigSettings
 import play.api.Logging
 import play.api.http.HeaderNames
@@ -38,13 +38,13 @@ class AddressLookupConnector @Inject() (
     extends HttpReadsInstances
     with Logging {
 
-  private implicit val confirmedAddressReads: Reads[AddressWithOrganisation] = (
+  private implicit val confirmedAddressReads: Reads[ConfirmedAddressFromLookup] = (
     (__ \ "address" \ "organisation").readNullable[String] and
       (__ \ "address" \ "lines").readNullable[Seq[String]].map(_.getOrElse(Seq.empty)) and
       (__ \ "address" \ "postcode").readNullable[String] and
       (__ \ "address" \ "country" \ "code").readNullable[String]
   ) { (organisation, lines, postcode, country) =>
-    AddressWithOrganisation(
+    ConfirmedAddressFromLookup(
       organisation = organisation,
       address1     = lines.headOption.getOrElse(""),
       address2     = lines.lift(1),
@@ -93,23 +93,13 @@ class AddressLookupConnector @Inject() (
 
   def retrieveAddress(
     id: String
-  )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[AddressWithOrganisation] = {
+  )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[ConfirmedAddressFromLookup] = {
     val fullUrl = s"${config.retrieveAddressUrl}?id=$id"
 
     logger.info(s"[AddressLookup]: Retrieving confirmed address using endpoint ${config.retrieveAddressUrl}")
-
     httpClient
       .get(url"$fullUrl")
-      .execute[HttpResponse]
-      .map { response =>
-        println("===============================================")
-        println(response.json)
-        println("===============================================")
-      }
-
-    httpClient
-      .get(url"$fullUrl")
-      .execute[AddressWithOrganisation]
+      .execute[ConfirmedAddressFromLookup]
       .map { address =>
         logger.info("[AddressLookup]: Successfully retrieved confirmed address")
         address
@@ -122,5 +112,4 @@ class AddressLookupConnector @Inject() (
         Future.failed(exception)
       }
   }
-
 }

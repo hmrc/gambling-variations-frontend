@@ -34,17 +34,14 @@ case class Address(
     postcode,
     country
   ).flatten.mkString(" ")
-
+  /**this is for use in edge cases when Address Line 2 is missing*/
   def isMandatoryEmpty: Boolean =
     address2.isEmpty
 
-  def emptyFields: Seq[String] =
-    Seq("address2" -> address2, "address3" -> address3, "address4" -> address4, "postcode" -> postcode).collect { case (name, None) =>
-      name
-    }
+
 }
 
-case class AddressWithOrganisation(
+case class ConfirmedAddressFromLookup(
   organisation: Option[String],
   address1: String,
   address2: Option[String],
@@ -53,6 +50,7 @@ case class AddressWithOrganisation(
   postcode: Option[String],
   country: Option[String]
 ) {
+  /**this is for use in edge cases when Address Line 2 is missing*/
   def isMandatoryEmpty: Boolean =
     address2.isEmpty
 
@@ -68,9 +66,9 @@ object Address {
     Format(reads, writes)
 }
 
-object AddressWithOrganisation {
-  val reads: Reads[AddressWithOrganisation] = Json.reads[AddressWithOrganisation]
-  val writes: OWrites[AddressWithOrganisation] = Json.writes[AddressWithOrganisation]
-  implicit val format: Format[AddressWithOrganisation] =
+object ConfirmedAddressFromLookup {
+  val reads: Reads[ConfirmedAddressFromLookup] = Json.reads[ConfirmedAddressFromLookup]
+  val writes: OWrites[ConfirmedAddressFromLookup] = Json.writes[ConfirmedAddressFromLookup]
+  implicit val format: Format[ConfirmedAddressFromLookup] =
     Format(reads, writes)
 }
