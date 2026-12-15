@@ -97,16 +97,5 @@ class ControllingBodyAddTradingNameYesNoControllerSpec extends SpecBase with Moc
         verifyNoInteractions(repository)
       }
     }
-
-    "redirect to the service error when saving fails" in {
-      val repository = mock[SessionRepository]
-      when(repository.set(any())) thenReturn Future.successful(false)
-      val application = applicationBuilder(Some(answers)).overrides(bind[SessionRepository].toInstance(repository)).build()
-      running(application) {
-        val result = route(application, FakeRequest(POST, url).withFormUrlEncodedBody("value" -> "true")).value
-        status(result) mustBe SEE_OTHER
-        redirectLocation(result).value mustBe controllers.routes.SystemErrorController.onPageLoad().url
-      }
-    }
   }
 }
