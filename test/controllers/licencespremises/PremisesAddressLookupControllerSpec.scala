@@ -19,7 +19,7 @@ package controllers.licencespremises
 import base.{LoadedSectionDetails, SpecBase}
 import models.addresslookup.SectionConfig
 import models.licencespremises.Premises
-import models.{Address, UserAnswers}
+import models.{Address, ConfirmedAddressFromLookup, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
@@ -101,7 +101,8 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
       val mockAddressLookupService = mock[AddressLookupService]
       val mockSessionRepository = mock[SessionRepository]
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-      val address = Address("1 Test Street", Some("Testtown"), None, None, Some("JE1 1AA"), Some("GB"))
+      val address =
+        ConfirmedAddressFromLookup(None, "1 Test Street", Some("Testtown"), None, None, Some("JE1 1AA"), Some("GB"), Some("United Kingdom"))
 
       when(mockAddressLookupService.retrieveAddress(any())(any()))
         .thenReturn(Future.successful(address))
@@ -123,7 +124,7 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
         redirectLocation(result).value mustEqual controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
 
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
-        savedAnswersCaptor.getValue.get(PremisesPage).get.premises.head mustBe address
+        savedAnswersCaptor.getValue.get(PremisesPage).get.premises.head mustBe address.mapToUkAddress
         savedAnswersCaptor.getValue.get(PremisesAddressIsleMOrChannelFlagPage).value mustBe true
         savedAnswersCaptor.getValue.get(LicencesPremisesDetailsChangesPage).value mustBe true
         savedAnswersCaptor.getValue.get(LicencesPremisesDetailsSubmittedPage).value mustBe true
