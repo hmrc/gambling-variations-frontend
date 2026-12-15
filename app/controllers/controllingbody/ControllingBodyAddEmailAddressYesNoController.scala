@@ -66,7 +66,8 @@ class ControllingBodyAddEmailAddressYesNoController @Inject() (
             saved          <- sessionRepository.set(updatedAnswers)
           } yield {
             saved match {
-              case true  => Redirect(navigator.nextPage(ControllingBodyAddEmailAddressYesNoPage, mode, updatedAnswers))
+              case true =>
+                Redirect(navigator.nextPage(ControllingBodyAddEmailAddressYesNoPage, mode, updatedAnswers, previousAnswers = request.userAnswers))
               case false => Redirect(controllers.routes.SystemErrorController.onPageLoad())
             }
           }

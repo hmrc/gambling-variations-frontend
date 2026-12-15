@@ -75,11 +75,7 @@ class ControllingBodyAddNINumberYesNoController @Inject() (
             saved match {
               case true =>
                 Redirect(
-                  navigator.nextPage(ControllingBodyAddNINumberYesNoPage,
-                                     mode,
-                                     updatedAnswers,
-                                     isPageChanged = !request.userAnswers.get(ControllingBodyAddNINumberYesNoPage).contains(value)
-                                    )
+                  navigator.nextPage(ControllingBodyAddNINumberYesNoPage, mode, updatedAnswers, previousAnswers = request.userAnswers)
                 )
               case false => Redirect(controllers.routes.SystemErrorController.onPageLoad())
             }

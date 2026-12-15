@@ -22,6 +22,7 @@ import models.{BusinessType, UserAnswers}
 import pages.Page
 import pages.controllingbody.*
 import play.api.mvc.Call
+import queries.Gettable
 import viewmodels.checkAnswers.controllingbody.CheckControllingBodyDetailsViewModel
 
 /** The mini-flows that follow when the user changes the type of an existing controlling body.
@@ -40,15 +41,28 @@ object ControllingBodyTypeChangeNavigator {
       case _                                                                            => PartialFunction.empty
     }
 
-  /** Back to CB-CYA from a page of the mini-flow that the user continued from without changing its answer, once no mandatory detail is missing.
+  /** Back to the page to check the controlling body details, from a controlling body page that the user continued from without changing its answer.
     *
-    * The page may have been opened from CB-CYA only to see or confirm an answer, and the rest of the mini-flow has nothing to ask then. The mandatory
-    * details are the ones CB-CYA shows as missing.
+    * The page may have been opened from the check page only to see or confirm an answer, and the pages after it have nothing to ask then. A page of a
+    * mini-flow goes back once no mandatory detail is missing, since the mini-flow asks for the details that the new type needs. Any other page goes
+    * back when the check page is in its change flow. The mandatory details and the change flow are the ones of the check page.
     */
   def unchangedPageRoutes(answers: UserAnswers): PartialFunction[Page, Call] = {
-    case page if isMiniFlowPage(page, answers) && !CheckControllingBodyDetailsViewModel.from(answers).isMissingMandatoryDetails =>
-      controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+    lazy val checkAnswers = CheckControllingBodyDetailsViewModel.from(answers)
+
+    {
+      case page if isMiniFlowPage(page, answers) && !checkAnswers.isMissingMandatoryDetails =>
+        controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+      case page if isControllingBodyPage(page) && !isMiniFlowPage(page, answers) && checkAnswers.isChangeFlow =>
+        controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+    }
   }
+
+  private def isControllingBodyPage(page: Page): Boolean =
+    page match {
+      case query: Gettable[?] => query.path.path.startsWith(ControllingBodySection.path.path)
+      case _                  => false
+    }
 
   // The name of a sole proprietor leads to CB-DOB by its normal route, so it belongs to the mini-flow whenever CB-DOB does
   private def isMiniFlowPage(page: Page, answers: UserAnswers): Boolean = {

@@ -66,7 +66,8 @@ class ControllingBodyAddTradingNameYesNoController @Inject() (
             saved          <- sessionRepository.set(updatedAnswers)
           } yield {
             saved match {
-              case true  => Redirect(navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, mode, updatedAnswers))
+              case true =>
+                Redirect(navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, mode, updatedAnswers, previousAnswers = request.userAnswers))
               case false => Redirect(controllers.routes.SystemErrorController.onPageLoad())
             }
           }

@@ -73,7 +73,7 @@ class ControllingBodyVatRegistrationNumberController @Inject() (
             updatedAnswers <- Future.fromTry(updatedAnswers.set(ControllingBodySubmittedPage, true))
             updatedAnswers <- Future.fromTry(updatedAnswers.set(ControllingBodyChangesPage, isChanged))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(ControllingBodyVrnPage, mode, updatedAnswers))
+          } yield Redirect(navigator.nextPage(ControllingBodyVrnPage, mode, updatedAnswers, previousAnswers = ua))
       )
   }
 }

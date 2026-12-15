@@ -71,7 +71,7 @@ case class CheckControllingBodyDetailsViewModel(
   private val isPartnership: Boolean = businessType.contains(Partnership)
 
   // The change flow is for an existing controlling body, or for a new one whose details the user has completed
-  private val isChangeFlow: Boolean = hasBusinessPartnerNumber || hasContinued
+  val isChangeFlow: Boolean = hasBusinessPartnerNumber || hasContinued
 
   // A corporate body is first asked whether it is incorporated in the UK. A limited liability partnership is not asked, since it is always
   // incorporated in the UK, so its incorporation details are shown whatever the loaded flag says

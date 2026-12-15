@@ -86,7 +86,7 @@ class ChangeControllingBodyNameController @Inject() (
                           ControllingBodySoleProprietorPage,
                           mode,
                           updatedAnswers,
-                          isPageChanged = !request.userAnswers.get(ControllingBodySoleProprietorPage).contains(value)
+                          previousAnswers = request.userAnswers
                         )
                       )
                     case false => Redirect(routes.SystemErrorController.onPageLoad())
@@ -111,7 +111,7 @@ class ChangeControllingBodyNameController @Inject() (
                           ControllingBodyBusinessNamePage,
                           mode,
                           updatedAnswers,
-                          isPageChanged = !request.userAnswers.get(ControllingBodyBusinessNamePage).contains(value)
+                          previousAnswers = request.userAnswers
                         )
                       )
                     case false => Redirect(routes.SystemErrorController.onPageLoad())
