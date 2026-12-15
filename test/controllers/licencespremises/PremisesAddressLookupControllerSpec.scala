@@ -68,7 +68,6 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
 
     "must save the index when initialising (change flow)" in {
       val mockSessionRepository = mock[SessionRepository]
-
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))
           .overrides(
@@ -138,7 +137,15 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
       val mockAddressLookupService = mock[AddressLookupService]
       val mockSessionRepository = mock[SessionRepository]
       val address =
-        ConfirmedAddressFromLookup(Some("ORGANISATION"), "1 Test Street", Some("Testtown"), None, None, Some("JE1 1AA"), Some("GB"), Some("United Kingdom"))
+        ConfirmedAddressFromLookup(Some("ORGANISATION"),
+                                   "1 Test Street",
+                                   Some("Testtown"),
+                                   None,
+                                   None,
+                                   Some("JE1 1AA"),
+                                   Some("GB"),
+                                   Some("United Kingdom")
+                                  )
 
       when(mockAddressLookupService.retrieveAddress(any())(any()))
         .thenReturn(Future.successful(address))
@@ -157,7 +164,9 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad("journey-id", None).url
+        redirectLocation(result).value mustEqual controllers.licencespremises.routes.CheckPremisesAddressFormatController
+          .onPageLoad("journey-id")
+          .url
 
       }
     }

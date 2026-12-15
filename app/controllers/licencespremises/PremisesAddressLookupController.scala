@@ -79,7 +79,6 @@ class PremisesAddressLookupController @Inject() (
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       val ua = request.userAnswers
-      val index = ua.get(PremisesAddressIndexPage)
       val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
 
       addressLookupService
@@ -90,7 +89,7 @@ class PremisesAddressLookupController @Inject() (
             */
           if (rawAddress.organisation.nonEmpty) {
             Future.successful(
-              Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id, index).url.stripSuffix("?id="))
+              Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id).url.stripSuffix("?id="))
             )
           } else {
             for {

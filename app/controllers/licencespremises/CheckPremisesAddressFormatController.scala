@@ -46,7 +46,7 @@ class CheckPremisesAddressFormatController @Inject() (
     with I18nSupport
     with Logging {
 
-  def onPageLoad(id: String, premisesAddressIndex: Option[Int]): Action[AnyContent] =
+  def onPageLoad(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       request.userAnswers
         .get(PremisesAddressIndexPage)
@@ -68,8 +68,8 @@ class CheckPremisesAddressFormatController @Inject() (
       val ua = request.userAnswers
       val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
       for {
-        rawAddress       <- addressLookupService.retrieveAddress(id)
-        formattedAddress <- Future.successful(rawAddress.mapToUkAddress)
+        rawAddress <- addressLookupService.retrieveAddress(id)
+        formattedAddress = rawAddress.mapToUkAddress
         // update the address list with the individual address
         newAddressList <- appendNewAddress(ua, premisesAddressList, formattedAddress)
         isChanged      <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
@@ -82,7 +82,6 @@ class CheckPremisesAddressFormatController @Inject() (
         finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
         _            <- sessionRepository.set(finalAnswers)
       } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
-
     }
 
   private def isIomOrCiAddress(address: Address): Boolean =
