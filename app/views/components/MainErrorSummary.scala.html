@@ -16,6 +16,7 @@
 
 @import uk.gov.hmrc.govukfrontend.views.html.components.GovukErrorSummary
 @import uk.gov.hmrc.govukfrontend.views.viewmodels.errorsummary.{ErrorSummary, ErrorLink}
+@import forms.mappings.LocalDateFormatter
 @import play.api.data.Form
 @import play.api.i18n.Messages
 @import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
@@ -23,9 +24,39 @@
 
 @this(govukErrorSummary: GovukErrorSummary)
 
+@*
+ * Shows the first error of the form, with a link to the input that the error belongs to.
+ *
+ * A date field has no input of its own, only one for each part, with ids such as value.day,
+ * value.month and value.year. For an error on a date field, the link goes to the first part
+ * that has an error of its own. When no part has one, for example when a part is missing or
+ * the date does not exist, the link goes to the day input. The errors of the parts are only
+ * used to choose the link, they are not shown. A link given in errorLinkOverrides is used
+ * instead, also for a date field.
+ *@
 @(form: Form[_], errorLinkOverrides: Map[String, String] = Map.empty)(implicit messages: Messages)
 
-@form.errors.headOption.map { error =>
+@dateFields = @{
+    LocalDateFormatter.dateFieldKeys(form)
+}
+
+@dateParts(field: String) = @{
+    Seq("day", "month", "year").map(part => s"$field.$part")
+}
+
+@isDatePart(key: String) = @{
+    dateFields.exists(field => dateParts(field).contains(key))
+}
+
+@firstDatePartWithError(field: String) = @{
+    dateParts(field).find(part => form.errors.exists(_.key == part)).getOrElse(s"$field.day")
+}
+
+@linkTarget(key: String) = @{
+    errorLinkOverrides.getOrElse(key, if (dateFields.contains(key)) firstDatePartWithError(key) else key)
+}
+
+@form.errors.filterNot(error => isDatePart(error.key)).headOption.map { error =>
     @govukErrorSummary(
         ErrorSummary(
             title = Text(messages("error.summary.title")),
@@ -33,7 +64,7 @@
                             ErrorLink(
                                 href = error.key match {
                                     case "" => None
-                                    case key => Some(s"#${errorLinkOverrides.getOrElse(key, key)}")
+                                    case key => Some(s"#${linkTarget(key)}")
                                 },
                                 content = Text(messages(error.message, error.args: _*))
                             )

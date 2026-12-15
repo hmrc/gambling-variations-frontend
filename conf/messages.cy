@@ -813,6 +813,11 @@ tradingNameForGroupMember.title = cy: Do you want to add a trading name for the 
 tradingNameForGroupMember.heading = cy: Do you want to add a trading name for the group member?
 tradingNameForGroupMember.error.required = cy: Select yes if you want to add a trading name for the group member
 
+groupMemberDetailsPremisesNotCoveredYesNo.title = cy: Does the group member have any other premises that are not covered by licences or permits?
+groupMemberDetailsPremisesNotCoveredYesNo.heading = cy: Does the group member have any other premises that are not covered by licences or permits?
+groupMemberDetailsPremisesNotCoveredYesNo.hint = cy: If you select yes, you must provide details of these premises
+groupMemberDetailsPremisesNotCoveredYesNo.error.required = cy: Select yes if the group member has any other premises that are not covered by licences or permits
+
 partnerSoleProprietorDob.title = Beth yw dyddiad geni''r unig berchennog?
 partnerSoleProprietorDob.heading = Beth yw dyddiad geni''r unig berchennog?
 partnerSoleProprietorDob.checkYourAnswersLabel = Beth yw dyddiad geni''r unig berchennog?
@@ -835,13 +840,13 @@ partnerDetailsRemoveEmailAddressYesNo.title = A ydych yn siŵr eich bod am dynnu
 partnerDetailsRemoveEmailAddressYesNo.checkYourAnswersLabel = A ydych yn siŵr eich bod am dynnu cyfeiriad e-bost y partner hwn?
 partnerDetailsRemoveEmailAddressYesNo.heading = A ydych yn siŵr eich bod am dynnu {0} fel cyfeiriad e-bost y partner hwn?
 partnerDetailsRemoveEmailAddressYesNo.change.hidden = A ydych yn siŵr eich bod am dynnu {0} fel cyfeiriad e-bost y partner hwn?
-partnerDetailsRemoveEmailAddressYesNo.error.required = Dewiswch Iawn os ydych chi am dynnu cyfeiriad e-bost y partner hwn
+partnerDetailsRemoveEmailAddressYesNo.error.required = Dewiswch ‘Iawn’ os ydych chi am dynnu cyfeiriad e-bost y partner hwn
 
 partnerAddEmailAddressYesNoPage.title = A ydych am ychwanegu cyfeiriad e-bost ar gyfer y partner?
 partnerAddEmailAddressYesNoPage.heading = A ydych am ychwanegu cyfeiriad e-bost ar gyfer y partner?
 partnerAddEmailAddressYesNoPage.checkYourAnswersLabel = A ydych am ychwanegu cyfeiriad e-bost ar gyfer y partner?
 partnerAddEmailAddressYesNoPage.change.hidden = A ydych am ychwanegu cyfeiriad e-bost ar gyfer y partner?
-partnerAddEmailAddressYesNoPage.error.required = Dewiswch Iawn i ychwanegu cyfeiriad e-bost ar gyfer y partner
+partnerAddEmailAddressYesNoPage.error.required = Dewiswch ‘Iawn’ i ychwanegu cyfeiriad e-bost ar gyfer y partner
 
 partnerDetailsForeignCorporateReference.title = Beth yw cyfeirnod corfforaethol tramor y partner?
 partnerDetailsForeignCorporateReference.heading = Beth yw cyfeirnod corfforaethol tramor y partner?
@@ -863,13 +868,13 @@ partnerDetailsRemoveFaxNumberYesNo.title = A ydych yn siŵr eich bod am dynnu rh
 partnerDetailsRemoveFaxNumberYesNo.heading = A ydych yn siŵr eich bod am dynnu {0} fel rhif ffacs y partner hwn?
 partnerDetailsRemoveFaxNumberYesNo.checkYourAnswersLabel = A ydych yn siŵr eich bod am dynnu rhif ffacs y partner hwn?
 partnerDetailsRemoveFaxNumberYesNo.change.hidden = A ydych yn siŵr eich bod am dynnu {0} fel rhif ffacs y partner hwn?
-partnerDetailsRemoveFaxNumberYesNo.error.required = Dewiswch Iawn os ydych am dynnu rhif ffacs y partner hwn
+partnerDetailsRemoveFaxNumberYesNo.error.required = Dewiswch ‘Iawn’ os ydych am dynnu rhif ffacs y partner hwn
 
 partnerAddFaxNumberYesNo.title = A ydych am ychwanegu rhif ffacs ar gyfer y partner?
 partnerAddFaxNumberYesNo.heading = A ydych am ychwanegu rhif ffacs ar gyfer y partner?
 partnerAddFaxNumberYesNo.checkYourAnswersLabel = A ydych am ychwanegu rhif ffacs ar gyfer y partner?
 partnerAddFaxNumberYesNo.change.hidden = A ydych am ychwanegu rhif ffacs ar gyfer y partner?
-partnerAddFaxNumberYesNo.error.required = Dewiswch ‘Iawn’ os ydych am ychwanegu rhif ffacs y partner hwn
+partnerAddFaxNumberYesNo.error.required = Dewiswch ‘Iawn’ os ydych am dynnu rhif ffacs y partner hwn
 
 groupMemberTradingName.title = Beth yw enw masnachu aelod y grŵp?
 groupMemberTradingName.heading = Beth yw enw masnachu aelod y grŵp?

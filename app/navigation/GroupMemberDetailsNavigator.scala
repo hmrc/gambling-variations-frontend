@@ -53,6 +53,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsLicenceHeldByLandlordPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO: Yes goes to GR-LI-ADLK-F and No goes to GR-CYA, when those screens exist.
+    case MemberDetailsLicencePremisesNotCoveredPage(_) =>
+      _ => Call("GET", "#")
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }

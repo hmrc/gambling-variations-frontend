@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import controllers.actions.*
 import forms.licencespremises.PremisesNotCoveredYesNoFormProvider
-import models.Mode
+import models.{LicensePremisesJourney, Mode}
 import models.licencespremises.LicencesPremisesAnswers.*
 import navigation.Navigator
 import pages.licencespremises.LicencePremisesNotCoveredPage
@@ -46,13 +46,13 @@ class PremisesNotCoveredYesNoController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  val form: Form[Boolean] = formProvider()
+  val form: Form[Boolean] = formProvider(LicensePremisesJourney)
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
 
     val preparedForm = request.userAnswers.get(LicencePremisesNotCoveredPage).fold(form)(form.fill)
 
-    Ok(view(preparedForm, mode))
+    Ok(view(preparedForm, LicensePremisesJourney, mode, routes.PremisesNotCoveredYesNoController.onSubmit()))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
@@ -60,7 +60,8 @@ class PremisesNotCoveredYesNoController @Inject() (
     form
       .bindFromRequest()
       .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
+        formWithErrors =>
+          Future.successful(BadRequest(view(formWithErrors, LicensePremisesJourney, mode, routes.PremisesNotCoveredYesNoController.onSubmit()))),
         value =>
           for {
             answersWithValue <- Future.fromTry(request.userAnswers.set(LicencePremisesNotCoveredPage, value))
