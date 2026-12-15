@@ -81,10 +81,8 @@ class GroupMemberDetailsLicencesPremisesController @Inject() (
             } else {
               for {
                 updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
-                saved          <- sessionRepository.set(updatedAnswers)
-              } yield
-                if (saved) Redirect(navigator.nextPage(page, mode, updatedAnswers))
-                else Redirect(controllers.routes.SystemErrorController.onPageLoad())
+                _              <- sessionRepository.set(updatedAnswers)
+              } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))
             }
         )
     }

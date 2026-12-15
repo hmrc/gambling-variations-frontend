@@ -81,10 +81,8 @@ class GroupMemberDetailsRemovePremisesDetailsYesNoController @Inject() (
             for {
               answersWithMethod <- Future.fromTry(withMethod(request.userAnswers, businessNumberOrIndex, removePremises = value))
               updatedAnswers    <- Future.fromTry(answersWithMethod.set(page, value))
-              saved             <- sessionRepository.set(updatedAnswers)
-            } yield
-              if (saved) Redirect(navigator.nextPage(page, mode, updatedAnswers))
-              else Redirect(controllers.routes.SystemErrorController.onPageLoad())
+              _                 <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))
         )
     }
   }
