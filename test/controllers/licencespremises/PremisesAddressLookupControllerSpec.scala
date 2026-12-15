@@ -132,5 +132,35 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
 
       }
     }
+
+    "must reroute to CheckPremisesAddressFormatController when organisation is present" in {
+
+      val mockAddressLookupService = mock[AddressLookupService]
+      val mockSessionRepository = mock[SessionRepository]
+      val address =
+        ConfirmedAddressFromLookup(Some("ORGANISATION"), "1 Test Street", Some("Testtown"), None, None, Some("JE1 1AA"), Some("GB"), Some("United Kingdom"))
+
+      when(mockAddressLookupService.retrieveAddress(any())(any()))
+        .thenReturn(Future.successful(address))
+      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+      val application =
+        applicationBuilder(userAnswers = Some(userAnswers))
+          .overrides(
+            bind[AddressLookupService].toInstance(mockAddressLookupService),
+            bind[SessionRepository].toInstance(mockSessionRepository)
+          )
+          .build()
+
+      running(application) {
+        val request = FakeRequest(GET, controllers.licencespremises.routes.PremisesAddressLookupController.callback("journey-id").url)
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad("journey-id", None).url
+
+      }
+    }
+
   }
 }

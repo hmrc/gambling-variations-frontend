@@ -23,7 +23,6 @@ import org.jsoup.nodes.Document
 import org.scalatest.matchers.must.Matchers.*
 import play.api.i18n.Messages
 import play.api.test.FakeRequest
-import play.twirl.api.HtmlFormat
 import views.html.CheckAddressFormatView
 
 class CheckAddressFormatViewSpec extends SpecBase {
