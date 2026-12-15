@@ -29,7 +29,7 @@ import pages.licencespremises.{LicenceBingoPage, LicencesPremisesPage, LicencesP
 import pages.returnperiods.{GamblingReturnPeriodsPage, NonStandardNotLastReturnPeriodsYesNoPage, NonStandardNotSubmittedReturnPeriodsPage, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
 import play.api.libs.json.{JsObject, Json}
 import services.VariationChanges.ReturnPeriodsChange
-
+import pages.controllingbody.*
 import scala.util.Try
 
 class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
@@ -70,6 +70,25 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
     ),
     BusinessAddressSection
   )
+
+  private val originalControllingBody: JsObject = Json.obj(
+    "isRepMemSameAsCb"      -> false,
+    "typeOfControllingBody" -> 5,
+    "businessPartnerNumber" -> "0100053066",
+    "businessName"          -> "Original Controlling Body",
+    "tradingName"           -> "Original Trading Name",
+    "utr"                   -> "6202020202",
+    "correspondenceSection" -> Json.obj(
+      "faxNumber" -> "123456"
+    )
+  )
+
+  private def loadedControllingBody: UserAnswers =
+    LoadedSectionDetails(
+      mgdRegNumber,
+      Json.obj("controllingBodyDetails" -> originalControllingBody),
+      ControllingBodySection
+    )
 
   private def loadedLicences: UserAnswers =
     LoadedSectionDetails(
@@ -218,6 +237,73 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
         .value
 
       VariationChanges.contactDetails(answers) mustBe true
+    }
+  }
+
+  "VariationChanges.controllingBody" - {
+
+    "must be false when nothing in the controlling body has changed" in {
+      VariationChanges.controllingBody(loadedControllingBody) mustBe false
+    }
+
+    "must be true when the controlling body business name changes" in {
+      val answers = loadedControllingBody
+        .set(ControllingBodyBusinessNamePage, "Updated Controlling Body")
+        .success
+        .value
+
+      VariationChanges.controllingBody(answers) mustBe true
+    }
+
+    "must be true when the controlling body trading name changes" in {
+      val answers = loadedControllingBody
+        .set(ControllingBodyTradingNamePage, "Updated Trading Name")
+        .success
+        .value
+
+      VariationChanges.controllingBody(answers) mustBe true
+    }
+
+    "must be false when the business name is changed back to its original value" in {
+      val answers = loadedControllingBody
+        .set(ControllingBodyBusinessNamePage, "Updated Controlling Body")
+        .success
+        .value
+        .set(ControllingBodyBusinessNamePage, "Original Controlling Body")
+        .success
+        .value
+
+      VariationChanges.controllingBody(answers) mustBe false
+    }
+
+    "must be true when an existing controlling body trading name is removed" in {
+      val answers = loadedControllingBody
+        .remove(ControllingBodyTradingNamePage)
+        .success
+        .value
+
+      VariationChanges.controllingBody(answers) mustBe true
+    }
+
+    "must be false when only frontend flags change" in {
+      val answers = loadedControllingBody
+        .set(ControllingBodyChangesPage, true)
+        .success
+        .value
+        .set(ControllingBodySubmittedPage, true)
+        .success
+        .value
+
+      VariationChanges.controllingBody(answers) mustBe false
+    }
+
+    "must be true when the representative member becomes the controlling body" in {
+      val answers = loadedControllingBody
+        .set(ControllingBodyIsRepMemSameAsCbPage, true)
+        .success
+        .value
+
+      VariationChanges.controllingBody(answers) mustBe true
     }
   }
 
