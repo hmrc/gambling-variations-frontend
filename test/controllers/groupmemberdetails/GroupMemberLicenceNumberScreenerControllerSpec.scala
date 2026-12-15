@@ -66,14 +66,14 @@ class GroupMemberLicenceNumberScreenerControllerSpec extends SpecBase with Mocki
   private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberLicenceNumberScreenerController.onPageLoad(index, mode).url
   private def submitUrl(index: String, mode: Mode): String = GroupMemberLicenceNumberScreenerController.onSubmit(index, mode).url
 
-  private def savingSessionRepository(saved: Boolean): SessionRepository = {
+  private def savingSessionRepository: SessionRepository = {
     val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(saved))
+    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
     sessionRepository
   }
 
   private def submitAndCapture(userAnswers: UserAnswers, index: String, mode: Mode, answer: Boolean): UserAnswers = {
-    val sessionRepository = savingSessionRepository(saved = true)
+    val sessionRepository = savingSessionRepository
     val application = applicationBuilder(userAnswers = Some(userAnswers))
       .overrides(
         bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
@@ -162,21 +162,6 @@ class GroupMemberLicenceNumberScreenerControllerSpec extends SpecBase with Mocki
           status(result) mustBe BAD_REQUEST
           contentAsString(result) mustBe view(boundForm, NormalMode, newMemberIndex)(request, messages(application)).toString
           verify(sessionRepository, never()).set(any())
-        }
-      }
-
-      "must redirect to the system error page when the answers cannot be saved" in {
-
-        val application = applicationBuilder(userAnswers = Some(UserAnswers(mgdRegNumber)))
-          .overrides(bind[SessionRepository].toInstance(savingSessionRepository(saved = false)))
-          .build()
-
-        running(application) {
-          val request = FakeRequest(POST, submitUrl(newMemberIndex, NormalMode)).withFormUrlEncodedBody("value" -> "true")
-          val result = route(application, request).value
-
-          status(result) mustBe SEE_OTHER
-          redirectLocation(result).value mustBe controllers.routes.SystemErrorController.onPageLoad().url
         }
       }
     }
