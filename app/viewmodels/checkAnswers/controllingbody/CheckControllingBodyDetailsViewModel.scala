@@ -173,7 +173,15 @@ case class CheckControllingBodyDetailsViewModel(
         optionalRow("tradingName", addTradingName, tradingName, tradingNameUrl, Some(removeTradingNameUrl)),
         Option.when(isSoleProprietor)(screenerRow("addNino", addNino, addNinoUrl)).flatten,
         Option
-          .when(isSoleProprietor)(optionalRow("nino", addNino, nino, ninoUrl, removeHref = Option.when(isChangeFlow)(removeNinoUrl), locked = lockedPages.contains(ControllingBodyNinoPage)))
+          .when(isSoleProprietor)(
+            optionalRow("nino",
+                        addNino,
+                        nino,
+                        ninoUrl,
+                        removeHref = Option.when(isChangeFlow)(removeNinoUrl),
+                        locked     = lockedPages.contains(ControllingBodyNinoPage)
+                       )
+          )
           .flatten,
         isUkIncorporatedDetail.map(_.row),
         countryOfIncorporationDetail.map(_.row),
