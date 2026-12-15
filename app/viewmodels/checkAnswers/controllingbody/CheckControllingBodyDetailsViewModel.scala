@@ -147,13 +147,12 @@ case class CheckControllingBodyDetailsViewModel(
       Some(typeOfBusinessDetail),
       nameDetail,
       dateOfBirthDetail,
+      utrDetail,
       isUkIncorporatedDetail,
-      countryOfIncorporationDetail,
-      foreignCorporateRefDetail,
       dateOfIncorporationDetail,
       crnDetail,
-      utrDetail,
-      Some(addressDetail),
+      countryOfIncorporationDetail,
+      foreignCorporateRefDetail,
       Some(contactNumbersDetail)
     ).flatten
 
