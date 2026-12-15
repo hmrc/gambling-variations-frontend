@@ -30,7 +30,6 @@ import play.api.Application
 import play.api.i18n.{Messages, MessagesApi}
 import play.api.test.FakeRequest
 import uk.gov.hmrc.http.HeaderCarrier
-import play.api.test.Helpers.*
 
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -105,9 +104,9 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
         config.labels.en.confirmPageLabels.value.submitLabel.get mustBe "Confirm address"
         config.labels.en.editPageLabels.value.townLabel.get mustBe "Town or city"
         config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.addressLine1 mustBe
-          "Address line 1 must be 27 characters or less"
+          "Address line 1 must be 35 characters or less"
         config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.town mustBe
-          "County must be 18 characters or less"
+          "County must be 35 characters or less"
 
         config.options.manualAddressEntryConfig.mandatoryFields mustBe Map(
           "addressLine1" -> true,
@@ -205,9 +204,9 @@ class AddressLookupServiceSpec extends SpecBase with MockitoSugar {
         config.labels.en.editPageLabels.value.townLabel.get mustBe "Town or city"
         config.labels.en.editPageLabels.value.postcodeLabel.get mustBe "Postcode"
         config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.addressLine1 mustBe
-          "Address line 1 must be 27 characters or less"
+          "Address line 1 must be 35 characters or less"
         config.options.manualAddressEntryConfig.maxLengthErrorMessages.en.town mustBe
-          "County must be 18 characters or less"
+          "County must be 35 characters or less"
 
         config.options.manualAddressEntryConfig.mandatoryFields mustBe Map(
           "addressLine1" -> true,
