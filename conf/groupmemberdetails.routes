@@ -6,11 +6,13 @@ POST    /change-business-name/:index                        controllers.groupmem
 
 GET     /trading-name-yes-no/:index                         controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = NormalMode, remove: Boolean = false)
 POST    /trading-name-yes-no/:index                         controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = NormalMode, remove: Boolean = false)
+
 GET     /change-trading-name-yes-no/:index                  controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = CheckMode, remove: Boolean = false)
 POST    /change-trading-name-yes-no/:index                  controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = CheckMode, remove: Boolean = false)
 
 GET     /remove-trading-name/:index                         controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = NormalMode, remove: Boolean = true)
 POST    /remove-trading-name/:index                         controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = NormalMode, remove: Boolean = true)
+
 GET     /change-remove-trading-name/:index                  controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = CheckMode, remove: Boolean = true)
 POST    /change-remove-trading-name/:index                  controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = CheckMode, remove: Boolean = true)
 
@@ -19,6 +21,7 @@ POST    /company-registration-number/:index                 controllers.groupmem
 
 GET     /change-company-registration-number/:index          controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-company-registration-number/:index          controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /date-of-joining/:index                             controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /date-of-joining/:index                             controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onSubmit(index: String, mode: Mode = NormalMode)
 
@@ -96,7 +99,6 @@ POST    /foreign-corporate-reference/:index                 controllers.groupmem
 
 GET     /change-foreign-corporate-reference/:index          controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-foreign-corporate-reference/:index          controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = CheckMode)
-
 
 GET     /date-of-incorporation/:index                       controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /date-of-incorporation/:index                       controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onSubmit(index: String, mode: Mode = NormalMode)

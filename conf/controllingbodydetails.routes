@@ -90,7 +90,6 @@ POST       /unique-taxpayer-reference                   controllers.controllingb
 GET        /check                                       controllers.controllingbody.CheckControllingBodyDetailsController.onPageLoad()
 POST       /check                                       controllers.controllingbody.CheckControllingBodyDetailsController.onSubmit()
 
-
 GET        /foreign-corporate-reference                 controllers.controllingbody.ControllingBodyForeignCorpRefController.onPageLoad(mode: Mode = NormalMode)
 POST       /foreign-corporate-reference                 controllers.controllingbody.ControllingBodyForeignCorpRefController.onSubmit(mode: Mode = NormalMode)
 

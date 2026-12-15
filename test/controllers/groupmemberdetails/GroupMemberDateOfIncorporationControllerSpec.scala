@@ -176,7 +176,7 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
 
         val request =
           FakeRequest(POST, pageLoadUrl(newMemberIndex, NormalMode))
-            .withFormUrlEncodedBody(invalidData.toSeq *)
+            .withFormUrlEncodedBody(invalidData.toSeq*)
 
         running(application) {
           val boundForm = formProvider()(messages(application)).bind(invalidData)
