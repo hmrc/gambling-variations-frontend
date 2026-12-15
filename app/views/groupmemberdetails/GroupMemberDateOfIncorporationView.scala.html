@@ -33,29 +33,20 @@
 
     @formHelper(action = controllers.groupmemberdetails.routes.GroupMemberDateOfIncorporationController.onSubmit(index, mode), Symbol("autoComplete") -> "off") {
 
-        @mainErrorSummary(
-            form.copy(errors = form.errors.filter(_.key == "value")),
-            errorLinkOverrides = Map(
-                "value" ->
-                    form.errors
-                        .find(e => Seq("value.day", "value.month", "value.year").contains(e.key))
-                        .map(_.key)
-                        .getOrElse("value.day")
-            )
+        @mainErrorSummary(form)
+
+        @caption(messages("changeRegistrationDetails.caption"))
+
+        @govukDateInput(
+          DateViewModel(
+            field  = form("value"),
+            legend = LegendViewModel(messages("groupMemberDateOfIncorporation.heading")).asPageHeading(Large)
+          )
+          .withHint(HintViewModel(messages("groupMemberDateOfIncorporation.hint")))
         )
 
-    @caption(messages("changeRegistrationDetails.caption"))
-
-    @govukDateInput(
-      DateViewModel(
-        field  = form("value"),
-        legend = LegendViewModel(messages("groupMemberDateOfIncorporation.heading")).asPageHeading(Large)
-      )
-      .withHint(HintViewModel(messages("groupMemberDateOfIncorporation.hint")))
-    )
-
-    @govukButton(
-      ButtonViewModel(messages("site.continue"))
-    )
-  }
+        @govukButton(
+          ButtonViewModel(messages("site.continue"))
+        )
+    }
 }
