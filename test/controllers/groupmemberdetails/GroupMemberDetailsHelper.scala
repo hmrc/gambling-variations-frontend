@@ -45,13 +45,10 @@ trait GroupMemberDetailsHelper {
   val newMemberCountryOfIncorporation1: String = "ValidCountry3"
   val newMemberCountryOfIncorporation2: String = "ValidCountry4"
 
-
   val foreignCorporateReference1: String = "ValidRef1"
   val foreignCorporateReference2: String = "ValidRef2"
   val newMemberForeignCorporateReference1: String = "ValidRef3"
   val newMemberForeignCorporateReference2: String = "ValidRef4"
-
-
 
   val emptyData: JsObject = Json.obj()
 

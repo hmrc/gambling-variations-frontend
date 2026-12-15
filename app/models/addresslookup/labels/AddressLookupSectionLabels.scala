@@ -73,21 +73,21 @@ object AddressLookupSectionLabels {
         appLevelLabels = AppLevelLabels(
           navTitle = messages("service.name")
         ),
-        selectPageLabels = Some(CorrespondenceAddressMessages.selectPageLabels),
-        lookupPageLabels = Some(CorrespondenceAddressMessages.lookupPageLabels),
+        selectPageLabels  = Some(CorrespondenceAddressMessages.selectPageLabels),
+        lookupPageLabels  = Some(CorrespondenceAddressMessages.lookupPageLabels),
         confirmPageLabels = Some(CorrespondenceAddressMessages.confirmPageLabels),
-        editPageLabels = Some(CorrespondenceAddressMessages.editPageLabels),
-        international = Some(CorrespondenceAddressMessages.international)
+        editPageLabels    = Some(CorrespondenceAddressMessages.editPageLabels),
+        international     = Some(CorrespondenceAddressMessages.international)
       ),
       cy = AddressLookupLabelContent(
         appLevelLabels = AppLevelLabels(
           navTitle = messages("service.name")
         ),
-        selectPageLabels = Some(CorrespondenceAddressMessages.selectPageLabels),
-        lookupPageLabels = Some(CorrespondenceAddressMessages.lookupPageLabels),
+        selectPageLabels  = Some(CorrespondenceAddressMessages.selectPageLabels),
+        lookupPageLabels  = Some(CorrespondenceAddressMessages.lookupPageLabels),
         confirmPageLabels = Some(CorrespondenceAddressMessages.confirmPageLabels),
-        editPageLabels = Some(CorrespondenceAddressMessages.editPageLabels),
-        international = Some(CorrespondenceAddressMessages.international)
+        editPageLabels    = Some(CorrespondenceAddressMessages.editPageLabels),
+        international     = Some(CorrespondenceAddressMessages.international)
       )
     )
   }
