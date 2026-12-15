@@ -17,7 +17,7 @@
 package models.submissions
 
 import models.BusinessType.Corporatebody
-import models.{Address, BusinessType, SoleProprietorName}
+import models.{Address, BusinessTradeClass, BusinessType, SoleProprietorName}
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import play.api.libs.json.{JsNull, Json}
@@ -131,12 +131,14 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
     "write trading details under the mgdTradeDetailsSection" in {
       val submission = SubmitVariationsRequest(
         tradingDetails = Some(
-          SubmittedTradingDetails(true, Seq("xdg1"), Seq("xdd1"))
+          SubmittedTradingDetails(true, BusinessTradeClass.Familyentertainmentcentre, None, Seq("xdg1"), Seq("xdd1"))
         )
       )
 
       Json.toJson(submission) mustBe Json.obj(
         "isBusinessSeasonal" -> true,
+        "businessTradeClass" -> 3,
+        "otherTradeClass"    -> null,
         "mgdTradeDetailsSection" -> Json.obj(
           "previousRegNumbersSection" -> Json.obj(
             "previousRegistrationNumbers" -> Seq("xdg1")

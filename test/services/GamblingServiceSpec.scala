@@ -21,7 +21,7 @@ import connectors.GamblingConnector
 import models.BusinessType.{Corporatebody, Soleproprietor}
 import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import models.submissions.*
-import models.{Address, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardReturnPeriodsOptions, SoleProprietorName, StandardReturnPeriodsOptions, UserAnswers}
+import models.{Address, BusinessTradeClass, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardReturnPeriodsOptions, SoleProprietorName, StandardReturnPeriodsOptions, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
@@ -161,6 +161,8 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       "mgdTradeDetailsSection" -> Json.obj(
         "mgdRegNum"          -> mgdRegNum,
         "isBusinessSeasonal" -> true,
+        "businessTradeClass" -> 3,
+        "otherTradeClass"    -> null,
         "previousRegNumbersSection" -> Json.obj(
           "previousRegistrationNumbers" -> Seq("xdg1")
         ),
@@ -541,7 +543,9 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
         service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
         submittedRequest(
-          SubmitVariationsRequest(tradingDetails = Some(SubmittedTradingDetails(true, Seq("new1"), Seq("xdd1"))))
+          SubmitVariationsRequest(tradingDetails =
+            Some(SubmittedTradingDetails(true, BusinessTradeClass.Familyentertainmentcentre, None, Seq("new1"), Seq("xdd1")))
+          )
         )
       }
 
@@ -554,6 +558,8 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
             Some(
               SubmittedTradingDetails(
                 isBusinessSeasonal            = true,
+                businessTradeClass            = BusinessTradeClass.Familyentertainmentcentre,
+                otherTradeClass               = None,
                 previousRegistrationNumbers   = Nil,
                 associatedRegistrationNumbers = Seq("xdd1")
               )

@@ -26,7 +26,7 @@ import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
 import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDatePages}
-import pages.tradingdetails.IsSeasonalBusinessPage
+import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, OtherTradeClassPage}
 import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
 import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
 import services.VariationChanges.ReturnPeriodsChange
@@ -93,13 +93,18 @@ class GamblingService @Inject() (
       }
     else None
 
-  private def tradingDetails(userAnswers: UserAnswers): Option[SubmittedTradingDetails] =
-    Option.when(VariationChanges.tradingDetails(userAnswers))(
-      SubmittedTradingDetails(
-        isBusinessSeasonal = userAnswers.get(IsSeasonalBusinessPage).contains(true),
-        previousRegistrationNumbers =
-          userAnswers.get(PreviousRegistrationNumbersListPage).getOrElse(Nil) ++ userAnswers.get(UnsubmittedPreviousRegNumbersPage).getOrElse(Nil),
-        associatedRegistrationNumbers = userAnswers.get(AssociatedRegistrationNumbersPage).getOrElse(Nil)
+  private def tradingDetails(userAnswers: UserAnswers): Option[SubmittedTradingDetails] = userAnswers
+    .get(BusinessTradeClassPage)
+    .flatMap(businessTradeClass =>
+      Option.when(VariationChanges.tradingDetails(userAnswers))(
+        SubmittedTradingDetails(
+          isBusinessSeasonal = userAnswers.get(IsSeasonalBusinessPage).contains(true),
+          businessTradeClass = businessTradeClass,
+          otherTradeClass    = userAnswers.get(OtherTradeClassPage),
+          previousRegistrationNumbers =
+            userAnswers.get(PreviousRegistrationNumbersListPage).getOrElse(Nil) ++ userAnswers.get(UnsubmittedPreviousRegNumbersPage).getOrElse(Nil),
+          associatedRegistrationNumbers = userAnswers.get(AssociatedRegistrationNumbersPage).getOrElse(Nil)
+        )
       )
     )
 

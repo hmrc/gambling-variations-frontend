@@ -16,10 +16,13 @@
 
 package models.submissions
 
+import models.BusinessTradeClass
 import play.api.libs.json.*
 
 final case class SubmittedTradingDetails(
   isBusinessSeasonal: Boolean,
+  businessTradeClass: BusinessTradeClass, // TODO int?
+  otherTradeClass: Option[String],
   previousRegistrationNumbers: Seq[String] = Nil,
   associatedRegistrationNumbers: Seq[String] = Nil
 )
@@ -28,6 +31,8 @@ object SubmittedTradingDetails {
   given writes: OWrites[SubmittedTradingDetails] = OWrites { details =>
     Json.obj(
       "isBusinessSeasonal" -> details.isBusinessSeasonal,
+      "businessTradeClass" -> details.businessTradeClass,
+      "otherTradeClass"    -> details.otherTradeClass,
       "mgdTradeDetailsSection" -> Json.obj(
         "previousRegNumbersSection"   -> Json.obj("previousRegistrationNumbers" -> details.previousRegistrationNumbers),
         "associatedRegNumbersSection" -> Json.obj("associatedRegistrationNumbers" -> details.associatedRegistrationNumbers)
