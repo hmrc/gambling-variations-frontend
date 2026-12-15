@@ -73,10 +73,7 @@ class GroupMemberDateOfIncorporationController @Inject() (
               updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
               saved          <- sessionRepository.set(updatedAnswers)
             } yield {
-              if (saved) { Redirect(navigator.nextPage(page, mode, updatedAnswers)) }
-              else {
-                Redirect(routes.SystemErrorController.onPageLoad())
-              }
+              Redirect(navigator.nextPage(page, mode, updatedAnswers))
             }
         )
     }
