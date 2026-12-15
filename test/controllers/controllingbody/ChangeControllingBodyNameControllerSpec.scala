@@ -22,7 +22,7 @@ import models.{BusinessType, NormalMode, SoleProprietorName, UserAnswers}
 import navigation.Navigator
 import org.jsoup.Jsoup
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessTypePage, ControllingBodySoleProprietorPage}
@@ -60,7 +60,7 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
     val connector = mock[GamblingConnector]
     when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.failed(new RuntimeException("Backend unavailable"))
     val navigator = mock[Navigator]
-    when(navigator.nextPage(any(), any(), any(), any())) thenReturn onwardRoute
+    when(navigator.nextPage[Any](any(), any(), any(), any())(using any())) thenReturn onwardRoute
     val application = applicationBuilder(userAnswers)
       .overrides(bind[SessionRepository].toInstance(repository), bind[Navigator].toInstance(navigator), bind[GamblingConnector].toInstance(connector))
       .build()
@@ -106,7 +106,12 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
             verify(repository).set(captor.capture())
             val savedAnswers = captor.getValue
             savedAnswers mustEqual userAnswers.set(ControllingBodyBusinessNamePage, "Updated Name").success.value
-            verify(navigator).nextPage(ControllingBodyBusinessNamePage, NormalMode, savedAnswers, isPageChanged = true)
+            verify(navigator).nextPage[String](
+              eqTo(ControllingBodyBusinessNamePage),
+              eqTo(NormalMode),
+              eqTo(savedAnswers),
+              previousAnswers = eqTo(userAnswers)
+            )(using any())
           }
         }
 
@@ -182,7 +187,12 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
               .set(ControllingBodySoleProprietorPage, SoleProprietorName("Ms", "Jane", middleName, "Jones"))
               .success
               .value
-            verify(navigator).nextPage(ControllingBodySoleProprietorPage, NormalMode, savedAnswers, isPageChanged = true)
+            verify(navigator).nextPage[SoleProprietorName](
+              eqTo(ControllingBodySoleProprietorPage),
+              eqTo(NormalMode),
+              eqTo(savedAnswers),
+              previousAnswers = eqTo(userAnswers)
+            )(using any())
           }
         }
       }

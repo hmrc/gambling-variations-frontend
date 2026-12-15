@@ -80,7 +80,7 @@ class DateOfIncorporationController @Inject() (
                   ControllingBodyDateOfIncorporationPage,
                   NormalMode,
                   updatedAnswers,
-                  isPageChanged = !request.userAnswers.get(ControllingBodyDateOfIncorporationPage).contains(value)
+                  previousAnswers = request.userAnswers
                 )
               )
           )

@@ -71,14 +71,7 @@ class ControllingBodyAddNINumberYesNoController @Inject() (
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyAddNINumberYesNoPage, value))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(
-            navigator.nextPage(
-              ControllingBodyAddNINumberYesNoPage,
-              mode,
-              updatedAnswers,
-              isPageChanged = !request.userAnswers.get(ControllingBodyAddNINumberYesNoPage).contains(value)
-            )
-          )
+          } yield Redirect(navigator.nextPage(ControllingBodyAddNINumberYesNoPage, mode, updatedAnswers, previousAnswers = request.userAnswers))
       )
   }
 }
