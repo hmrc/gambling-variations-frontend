@@ -80,7 +80,7 @@ object PartnerDetailsNavigator {
         index,
         PartnerDetailsVatRegistrationNumberYesNoPage(index),
         ifYes = partnerRoutes.PartnerDetailsVatRegistrationNumberController.onPageLoad(key(index), mode(index)),
-        ifNo  = to(partnerRoutes.PartnerDetailsAddressLookupController.initialise())
+        ifNo  = to(partnerRoutes.PartnerDetailsAddressLookupController.initialise(index.toString))
       )
 
     case PartnerDetailsAdditionalAddressInfoYesNoPage(index) =>

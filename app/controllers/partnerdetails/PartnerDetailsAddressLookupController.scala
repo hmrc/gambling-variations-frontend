@@ -45,17 +45,18 @@ class PartnerDetailsAddressLookupController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  val index: String = "0"
-
-  def initialise(): Action[AnyContent] =
+  def initialise(index: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
+      val callbackUrl = appConfig.host +
+        controllers.partnerdetails.routes.PartnerDetailsAddressLookupController
+          .callback(index, "")
+          .url
+          .stripSuffix("&id=")
+
       addressLookupService
         .initJourney(
           SectionConfig(
-            callback = appConfig.host + controllers.partnerdetails.routes.PartnerDetailsAddressLookupController
-              .callback("")
-              .url
-              .stripSuffix("?id="),
+            callback = callbackUrl,
             labels   = AddressLookupSectionLabels.partnerDetailsAddress,
             booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
           )
@@ -63,29 +64,27 @@ class PartnerDetailsAddressLookupController @Inject() (
         .map(Redirect(_))
     }
 
-  def callback(id: String): Action[AnyContent] =
+  def callback(index: String, id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       for {
         address <- addressLookupService.retrieveAddress(id)
         answers <- Future.fromTry(request.userAnswers.set(PartnerDetailsAddressSectionPage(0), address))
         _       <- sessionRepository.set(answers)
-      } yield {
-        Partner.indexParser(index, answers) match {
-          case Right(NewPartner(newIndex, _)) =>
-            Redirect(
-              controllers.partnerdetails.routes.PartnerDetailsAdditionalAddressInfoController
-                .onPageLoad(newIndex.toString, NormalMode)
-            )
+      } yield Partner.indexParser(index, answers) match {
+        case Right(NewPartner(newIndex, _)) =>
+          Redirect(
+            controllers.partnerdetails.routes.PartnerDetailsAdditionalAddressInfoController
+              .onPageLoad(newIndex.toString, NormalMode)
+          )
 
-          case Right(ExistingPartner(businessPartnerNumber)) =>
-            Redirect(
-              controllers.partnerdetails.routes.PartnerDetailsCheckYourAnswersController
-                .onPageLoad(businessPartnerNumber.toString)
-            )
+        case Right(ExistingPartner(businessPartnerNumber)) =>
+          Redirect(
+            controllers.partnerdetails.routes.PartnerDetailsCheckYourAnswersController
+              .onPageLoad(businessPartnerNumber.toString)
+          )
 
-          case Left(_) =>
-            Redirect(controllers.routes.SystemErrorController.onPageLoad())
-        }
+        case Left(_) =>
+          Redirect(controllers.routes.SystemErrorController.onPageLoad())
       }
     }
 }
