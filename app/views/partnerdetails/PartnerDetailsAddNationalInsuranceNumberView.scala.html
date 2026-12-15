@@ -22,9 +22,11 @@
     layout: templates.Layout,
     formHelper: FormWithCSRF,
     govukErrorSummary: GovukErrorSummary,
+    govukLabel: GovukLabel,
     govukInput: GovukInput,
     govukButton: GovukButton,
-    caption: Caption
+    caption: Caption,
+    paragraph: Paragraph
 )
 
 @(form: Form[_], index: String, mode: Mode)(implicit request: Request[_], messages: Messages)
@@ -39,13 +41,21 @@
 
         @caption(messages("changeRegistrationDetails.caption"))
 
+        @* The heading is the label of the input. It is rendered apart from the input, so that the
+           paragraph can sit between the heading and the hint. *@
+        @govukLabel(
+            LabelViewModel(messages("partnerDetailsAddNino.heading")).asPageHeading(Large).forAttr(form("value").id)
+        )
+
+        @paragraph("partnerDetailsAddNino.paragraph")
+
         @govukInput(
             InputViewModel(
                 field = form("value"),
-                label = LabelViewModel(messages("partnerDetailsAddNino.heading")).asPageHeading(Large)
+                label = Label()
             )
             .withWidth(Fixed10)
-            .withHint(HintViewModel(s"${messages("partnerDetailsAddNino.paragraph")} ${messages("partnerDetailsAddNino.hint")}"))
+            .withHint(HintViewModel(messages("partnerDetailsAddNino.hint")))
         )
 
         @govukButton(
