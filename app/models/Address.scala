@@ -34,10 +34,10 @@ case class Address(
     postcode,
     country
   ).flatten.mkString(" ")
-  /**this is for use in edge cases when Address Line 2 is missing*/
+
+  /** this is for use in edge cases when Address Line 2 is missing */
   def isMandatoryEmpty: Boolean =
     address2.isEmpty
-
 
 }
 
@@ -48,9 +48,11 @@ case class ConfirmedAddressFromLookup(
   address3: Option[String],
   address4: Option[String],
   postcode: Option[String],
-  country: Option[String]
+  country: Option[String],
+  countryName: Option[String]
 ) {
-  /**this is for use in edge cases when Address Line 2 is missing*/
+
+  /** this is for use in edge cases when Address Line 2 is missing */
   def isMandatoryEmpty: Boolean =
     address2.isEmpty
 

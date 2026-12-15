@@ -17,7 +17,7 @@
 package connectors
 
 import config.FrontendAppConfig
-import models.{Address, ConfirmedAddressFromLookup}
+import models.ConfirmedAddressFromLookup
 import models.addresslookup.AddressLookupConfigSettings
 import play.api.Logging
 import play.api.http.HeaderNames
@@ -42,8 +42,9 @@ class AddressLookupConnector @Inject() (
     (__ \ "address" \ "organisation").readNullable[String] and
       (__ \ "address" \ "lines").readNullable[Seq[String]].map(_.getOrElse(Seq.empty)) and
       (__ \ "address" \ "postcode").readNullable[String] and
-      (__ \ "address" \ "country" \ "code").readNullable[String]
-  ) { (organisation, lines, postcode, country) =>
+      (__ \ "address" \ "country" \ "code").readNullable[String] and
+      (__ \ "address" \ "country" \ "name").readNullable[String]
+  ) { (organisation, lines, postcode, country, countryName) =>
     ConfirmedAddressFromLookup(
       organisation = organisation,
       address1     = lines.headOption.getOrElse(""),
@@ -51,7 +52,8 @@ class AddressLookupConnector @Inject() (
       address3     = lines.lift(2),
       address4     = lines.lift(3),
       postcode     = postcode,
-      country      = country
+      country      = country,
+      countryName  = countryName
     )
   }
 

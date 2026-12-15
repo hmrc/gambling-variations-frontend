@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import config.FrontendAppConfig
 import controllers.actions.*
-import models.{Address, ConfirmedAddressFromLookup, UserAnswers}
+import models.{Address, UserAnswers}
 import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
 import models.licencespremises.Premises
