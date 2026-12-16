@@ -64,10 +64,10 @@ class ControllingBodyBusinessTypeController @Inject() (
       .fold(
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
         businessType =>
-          val ua = request.userAnswers
-          val isChanged = checkIfChanged(businessType, ua, ControllingBodyBusinessTypePage, ControllingBodyChangesPage)
+          val answers = request.userAnswers
+          val isChanged = checkIfChanged(businessType, answers, ControllingBodyBusinessTypePage, ControllingBodyChangesPage)
           for {
-            withPreviousType            <- Future.fromTry(recordPreviousBusinessType(ua, businessType))
+            withPreviousType            <- Future.fromTry(recordPreviousBusinessType(answers, businessType))
             updatedAnswers              <- Future.fromTry(setChangedBusinessType(withPreviousType, businessType))
             updatedAnswersWithSubmitted <- Future.fromTry(updatedAnswers.set(ControllingBodySubmittedPage, true))
             finalAnswers                <- Future.fromTry(updatedAnswersWithSubmitted.set(ControllingBodyChangesPage, isChanged))
@@ -79,19 +79,19 @@ class ControllingBodyBusinessTypeController @Inject() (
   // Keeps the type of controlling body had before the first change, so that the navigation can follow the
   // mini-flow for a change of type. A first-time setup has no business partner number and records nothing.
   // Only records the previous type for a controlling body without a Business Partner Number.
-  private def recordPreviousBusinessType(ua: UserAnswers, businessType: BusinessType): Try[UserAnswers] =
-    ua.get(ControllingBodyBusinessTypePage) match {
+  private def recordPreviousBusinessType(answers: UserAnswers, businessType: BusinessType): Try[UserAnswers] =
+    answers.get(ControllingBodyBusinessTypePage) match {
       case Some(current)
           if current != businessType &&
-            ua.get(ControllingBodyBusinessPartnerNumberPage).forall(_.trim.isEmpty) =>
-        ua.set(ControllingBodyPreviousBusinessTypePage, current)
+            answers.get(ControllingBodyBusinessPartnerNumberPage).forall(_.trim.isEmpty) =>
+        answers.set(ControllingBodyPreviousBusinessTypePage, current)
       case _ =>
-        Success(ua)
+        Success(answers)
     }
 
   // Setting the type removes the details that do not apply to it. The same type again is no change, and keeps the
   // details the backend returned with it.
-  private def setChangedBusinessType(ua: UserAnswers, businessType: BusinessType): Try[UserAnswers] =
-    if (ua.get(ControllingBodyBusinessTypePage).contains(businessType)) Success(ua)
-    else ua.set(ControllingBodyBusinessTypePage, businessType)
+  private def setChangedBusinessType(answers: UserAnswers, businessType: BusinessType): Try[UserAnswers] =
+    if (answers.get(ControllingBodyBusinessTypePage).contains(businessType)) Success(answers)
+    else answers.set(ControllingBodyBusinessTypePage, businessType)
 }
