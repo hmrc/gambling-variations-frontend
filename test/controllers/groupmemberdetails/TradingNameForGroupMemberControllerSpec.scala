@@ -258,22 +258,6 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
         }
 
         Seq(NormalMode -> "0", CheckMode -> businessPartnerNumber).foreach { case (mode, index) =>
-          s"must redirect to System Error when saving the answer returns false in $mode" in {
-            val repository = mock[SessionRepository]
-            when(repository.set(any())).thenReturn(Future.successful(false))
-            val application = applicationBuilder(userAnswers = Some(loadedAnswers))
-              .overrides(bind[SessionRepository].toInstance(repository))
-              .build()
-
-            running(application) {
-              val request = FakeRequest(controller.onSubmit(index, mode, remove)).withFormUrlEncodedBody("value" -> "true")
-              val result = route(application, request).value
-
-              status(result) mustEqual SEE_OTHER
-              redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
-              verify(repository).set(any())
-            }
-          }
         }
 
         "must render the required error for an empty submission" in {

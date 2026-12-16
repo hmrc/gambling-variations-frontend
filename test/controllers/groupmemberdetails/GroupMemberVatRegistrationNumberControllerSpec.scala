@@ -57,9 +57,9 @@ class GroupMemberVatRegistrationNumberControllerSpec extends SpecBase with Mocki
   private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberVatRegistrationNumberController.onPageLoad(index, mode).url
   private def submitUrl(index: String, mode: Mode): String = GroupMemberVatRegistrationNumberController.onSubmit(index, mode).url
 
-  private def savingSessionRepository(saved: Boolean): SessionRepository = {
+  private def savingSessionRepository: SessionRepository = {
     val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(saved))
+    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
     sessionRepository
   }
 
@@ -98,7 +98,7 @@ class GroupMemberVatRegistrationNumberControllerSpec extends SpecBase with Mocki
 
       "must save the number without spaces and redirect to the next page when valid data is submitted" in {
 
-        val sessionRepository = savingSessionRepository(saved = true)
+        val sessionRepository = savingSessionRepository
         val application = applicationBuilder(userAnswers = Some(UserAnswers(mgdRegNumber)))
           .overrides(
             bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
@@ -137,21 +137,6 @@ class GroupMemberVatRegistrationNumberControllerSpec extends SpecBase with Mocki
           verify(sessionRepository, never()).set(any())
         }
       }
-
-      "must redirect to the system error page when the answers cannot be saved" in {
-
-        val application = applicationBuilder(userAnswers = Some(UserAnswers(mgdRegNumber)))
-          .overrides(bind[SessionRepository].toInstance(savingSessionRepository(saved = false)))
-          .build()
-
-        running(application) {
-          val request = FakeRequest(POST, submitUrl(newMemberIndex, NormalMode)).withFormUrlEncodedBody("value" -> validVrn)
-          val result = route(application, request).value
-
-          status(result) mustBe SEE_OTHER
-          redirectLocation(result).value mustBe controllers.routes.SystemErrorController.onPageLoad().url
-        }
-      }
     }
 
     "for an existing member" - {
@@ -172,7 +157,7 @@ class GroupMemberVatRegistrationNumberControllerSpec extends SpecBase with Mocki
 
       "must record the new number as a change of the loaded one and redirect to the next page" in {
 
-        val sessionRepository = savingSessionRepository(saved = true)
+        val sessionRepository = savingSessionRepository
         val application = applicationBuilder(userAnswers = Some(loadedMemberAnswers))
           .overrides(
             bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),

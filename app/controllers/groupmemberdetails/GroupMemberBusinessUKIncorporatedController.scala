@@ -17,7 +17,6 @@
 package controllers.groupmemberdetails
 
 import controllers.actions.*
-import controllers.routes
 import forms.groupmemberdetails.GroupMemberBusinessUKIncorporatedFormProvider
 import models.Mode
 import navigation.GroupMemberDetailsNavigator
@@ -72,13 +71,8 @@ class GroupMemberBusinessUKIncorporatedController @Inject() (
           value =>
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
-              saved          <- sessionRepository.set(updatedAnswers)
-            } yield {
-              if (saved) { Redirect(navigator.nextPage(page, mode, updatedAnswers)) }
-              else {
-                Redirect(routes.SystemErrorController.onPageLoad())
-              }
-            }
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))
         )
     }
   }

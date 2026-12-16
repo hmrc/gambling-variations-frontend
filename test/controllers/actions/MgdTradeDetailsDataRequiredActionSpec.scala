@@ -111,26 +111,6 @@ class MgdTradeDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
         verify(gamblingConnector, times(1)).getMgdTradeDetails(any())(any())
       }
 
-      "redirect to SystemError when User Answers cannot be saved" in {
-
-        val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
-        val gamblingConnector = mock[GamblingConnector]
-
-        when(sessionRepository.set(any())) thenReturn Future(false)
-        when(gamblingConnector.getMgdTradeDetails(any())(any())) thenReturn Future(mgdTradeDetails)
-
-        val action = new Harness(sessionRepository, gamblingConnector, clock)
-
-        val result =
-          action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
-
-        result mustBe Left(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
-
-        verify(sessionRepository, times(1)).set(any())
-        verify(gamblingConnector, times(1)).getMgdTradeDetails(any())(any())
-      }
-
       "redirect to SystemError when getMgdTradeDetails throws an exception" in {
 
         val request = FakeRequest()

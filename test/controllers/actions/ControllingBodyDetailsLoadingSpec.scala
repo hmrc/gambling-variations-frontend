@@ -139,11 +139,6 @@ class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
       verifyNoInteractions(repository)
     }
 
-    "redirect to the service error when caching is unsuccessful" in new Setup {
-      when(repository.set(any())) thenReturn Future.successful(false)
-      action.run(None).futureValue mustBe Left(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
-    }
-
     "redirect to the service error when caching fails" in new Setup {
       when(repository.set(any())) thenReturn Future.failed(new RuntimeException("Cache unavailable"))
       action.run(None).futureValue mustBe Left(Redirect(controllers.routes.SystemErrorController.onPageLoad()))

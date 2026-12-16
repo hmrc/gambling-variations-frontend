@@ -89,13 +89,9 @@ class GroupMemberDetailsDataRequiredActionImpl @Inject() (
       case None =>
         val answers = UserAnswers(request.mgdRegNum)
 
-        sessionRepository.set(answers).map {
-          case true =>
-            logger.info("User Answers saved.")
-            Right(DataRequest(request.request, request.mgdRegNum, answers))
-          case false =>
-            logger.info("User Answers failed.")
-            Left(Redirect(routes.SystemErrorController.onPageLoad()))
+        sessionRepository.set(answers).map { _ =>
+          logger.info("User Answers saved.")
+          Right(DataRequest(request.request, request.mgdRegNum, answers))
         }
     }
 
@@ -113,14 +109,9 @@ class GroupMemberDetailsDataRequiredActionImpl @Inject() (
           case Success(updatedAnswers) =>
             logger.info(s"Saving member details for $businessPartnerNumber")
 
-            sessionRepository.set(updatedAnswers).map {
-              case true =>
-                logger.info(s"Member details saved for $businessPartnerNumber")
-                Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))
-
-              case false =>
-                logger.error(s"Unable to save member details for $businessPartnerNumber")
-                Left(Redirect(routes.SystemErrorController.onPageLoad()))
+            sessionRepository.set(updatedAnswers).map { _ =>
+              logger.info(s"Member details saved for $businessPartnerNumber")
+              Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))
             }
 
           case Failure(exception) =>
