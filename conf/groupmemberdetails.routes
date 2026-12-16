@@ -88,3 +88,6 @@ POST    /foreign-corporate-reference/:index        controllers.groupmemberdetail
 
 GET     /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET       /permits-great-britain/:index        controllers.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGBController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST      /permits-great-britain/:index        controllers.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGBController.onSubmit(index: String, mode: Mode = NormalMode)

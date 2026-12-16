@@ -1980,3 +1980,16 @@ groupMemberAddForeignCorporateReference.error.required = Enter the group member'
 groupMemberAddForeignCorporateReference.error.invalid = The group member''s foreign corporate reference must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberAddForeignCorporateReference.error.length = The group member''s foreign corporate reference must be 100 characters or less
 groupMemberAddForeignCorporateReference.change.hidden = What is the group member''s foreign corporate reference?
+
+groupMemberOtherLicencesAndPermitsGB.title = Does the group member have any other licences and permits in Great Britain?
+groupMemberOtherLicencesAndPermitsGB.heading = Does the group member have any other licences and permits in Great Britain?
+groupMemberOtherLicencesAndPermitsGB.hint = Select all that apply
+groupMemberOtherLicencesAndPermitsGB.option.clubGaming = Club gaming permit
+groupMemberOtherLicencesAndPermitsGB.option.clubMachine = Club machine permit
+groupMemberOtherLicencesAndPermitsGB.option.clubPremises = Club premises certificate
+groupMemberOtherLicencesAndPermitsGB.option.familyEntertainment = Family entertainment centre gaming machine permit
+groupMemberOtherLicencesAndPermitsGB.option.localAuthority = Local authority premises licence
+groupMemberOtherLicencesAndPermitsGB.option.onPremises = On-premises alcohol licence
+groupMemberOtherLicencesAndPermitsGB.option.prizeGaming = Prize gaming permit
+groupMemberOtherLicencesAndPermitsGB.option.none = No, the group member does not have any other licences and permits in Great Britain
+groupMemberOtherLicencesAndPermitsGB.error.required = Select all the licences and permits the group member has in Great Britain
