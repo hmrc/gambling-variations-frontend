@@ -151,6 +151,7 @@ case class CheckControllingBodyDetailsViewModel(
       isUkIncorporatedDetail,
       dateOfIncorporationDetail,
       crnDetail,
+      Some(addressDetail),
       countryOfIncorporationDetail,
       foreignCorporateRefDetail,
       Some(contactNumbersDetail)
