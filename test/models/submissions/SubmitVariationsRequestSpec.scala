@@ -47,11 +47,23 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
       )
     }
 
-    "write the business name and contact details side by side" in {
-      SubmitVariationsRequest(
+    "write the business name alongside contact details" in {
+      val submission = SubmitVariationsRequest(
         businessName   = Some(SubmittedBusinessName(BusinessType.Partnership, businessName = Some("Duff Beer Partners"))),
         contactDetails = Some(SubmittedContactDetails(businessEmailAddress = Some("homer@duffbeer.com")))
       )
+
+      Json.toJson(submission) mustBe Json.obj(
+        "businessType"                  -> 4,
+        "businessNameSection"           -> Json.obj("businessName" -> "Duff Beer Partners"),
+        "businessContactDetailsSection" -> Json.obj("businessEmailAddress" -> "homer@duffbeer.com")
+      )
+    }
+
+    "write the cancellation at the top level" in {
+      val submission = SubmitVariationsRequest(cancellation = Some(SubmittedCancellation.disband(LocalDate.of(2026, 12, 25))))
+
+      Json.toJson(submission) mustBe Json.obj("isGroupMember" -> true, "cancelGroupRegistrationDate" -> "2026-12-25")
     }
 
     "write a changed trading name on its own, without a business type" in {
@@ -380,6 +392,10 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
     "be false when business name is set" in {
       SubmitVariationsRequest(businessName = Some(SubmittedBusinessName(BusinessType.Corporatebody))).isEmpty mustBe false
+    }
+
+    "be false when a cancellation is set" in {
+      SubmitVariationsRequest(cancellation = Some(SubmittedCancellation(isGroupMember = false))).isEmpty mustBe false
     }
 
     "be false when trading name is set" in {

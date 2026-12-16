@@ -47,7 +47,7 @@ object SubmittedCancellation {
       changeGroupRegistrationNumber = groupRegistrationNumber.filter(_ => reason == ReasonForCancellation.BusinessIsPartOfTheGroup)
     )
 
-  // The backend matches the iForm DeRegReason text and not the frontend's keys TODO: maybe look to improve this.
+  // The backend matches the iForm DeRegReason text and not the frontend's keys
   private[submissions] def deRegReason(reason: ReasonForCancellation): String =
     reason match {
       case ReasonForCancellation.NoLongerNeedToBeRegistered       => "Cease to be registerable person"

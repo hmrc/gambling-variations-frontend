@@ -17,17 +17,22 @@
 package controllers.cancellation
 
 import base.SpecBase
+import models.submissions.SubmitVariationsResponse
 import models.{BusinessType, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
+import org.mockito.ArgumentCaptor
+import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
+import pages.cancellation.{RegistrationCancellationConfirmationReferencePage, RegistrationCancellationDeclarationPage}
 import pages.{BusinessTypePage, GroupMemberPage}
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
+import services.GamblingService
+import uk.gov.hmrc.http.HeaderCarrier
 import views.html.cancellation.RegistrationCancellationDeclarationView
 
 import scala.concurrent.Future
@@ -44,6 +49,26 @@ class RegistrationCancellationDeclarationControllerSpec extends SpecBase with Mo
       .set(GroupMemberPage, false)
       .success
       .value
+
+  private val response = SubmitVariationsResponse("ACK-123", "2026-12-15T17:08:00Z")
+
+  private def submitWith(result: Future[Option[SubmitVariationsResponse]], answers: UserAnswers = emptyUserAnswers) = {
+    val mockService = mock[GamblingService]
+    val mockSession = mock[SessionRepository]
+
+    when(mockService.submitCancellation(any[String](), any[UserAnswers]())(using any[HeaderCarrier]())).thenReturn(result)
+    when(mockSession.set(any[UserAnswers]())).thenReturn(Future.successful(true))
+
+    val application = applicationBuilder(userAnswers = Some(answers))
+      .overrides(
+        bind[GamblingService].toInstance(mockService),
+        bind[SessionRepository].toInstance(mockSession),
+        bind[Navigator].toInstance(new FakeNavigator(onwardRoute))
+      )
+      .build()
+
+    (mockSession, application)
+  }
 
   lazy val registrationCancellationDeclarationRoute: String =
     controllers.cancellation.routes.RegistrationCancellationDeclarationController.onPageLoad().url
@@ -84,30 +109,57 @@ class RegistrationCancellationDeclarationControllerSpec extends SpecBase with Mo
       }
     }
 
-    "must redirect to the next page when valid data is submitted" in {
+    "must save the acknowledgement ref and declaration date then redirect to the next page when submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
-
-      val application =
-        applicationBuilder(userAnswers = Some(emptyUserAnswers))
-          .overrides(
-            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
-            bind[SessionRepository].toInstance(mockSessionRepository)
-          )
-          .build()
+      val (mockSession, application) = submitWith(Future.successful(Some(response)))
 
       running(application) {
-
-        val request =
-          FakeRequest(POST, registrationCancellationDeclarationRoute)
-
-        val result = route(application, request).value
+        val result = route(application, FakeRequest(POST, registrationCancellationDeclarationRoute)).value
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
+
+        val saved = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(mockSession).set(saved.capture())
+        saved.getValue.get(RegistrationCancellationConfirmationReferencePage) mustBe Some("ACK-123")
+        saved.getValue.get(RegistrationCancellationDeclarationPage) mustBe defined
+      }
+    }
+
+    "must redirect to check your answers, nothing saved, when cancellation answers are incomplete" in {
+      val (mockSession, application) = submitWith(Future.successful(None))
+
+      running(application) {
+        val result = route(application, FakeRequest(POST, registrationCancellationDeclarationRoute)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.CheckRegistrationCancellationDetailsController.onPageLoad().url
+        // failed/incomplete shouldn't save anything.
+        verify(mockSession, never()).set(any[UserAnswers]())
+      }
+    }
+
+    "must redirect a group member to the group check your answers, nothing saved, when the answers are incomplete" in {
+      val (mockSession, application) = submitWith(Future.successful(None), emptyUserAnswers.set(GroupMemberPage, true).success.value)
+
+      running(application) {
+        val result = route(application, FakeRequest(POST, registrationCancellationDeclarationRoute)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.CheckRegistrationCancellationDetailsController.onPageLoadGroup().url
+        verify(mockSession, never()).set(any[UserAnswers]())
+      }
+    }
+
+    "must redirect to SystemError, nothing saved, when the backend call fails" in {
+      val (mockSession, application) = submitWith(Future.failed(new RuntimeException("boom!")))
+
+      running(application) {
+        val result = route(application, FakeRequest(POST, registrationCancellationDeclarationRoute)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+        verify(mockSession, never()).set(any[UserAnswers]())
       }
     }
 
