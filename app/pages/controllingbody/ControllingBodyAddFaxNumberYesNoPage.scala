@@ -16,10 +16,20 @@
 
 package pages.controllingbody
 
+import models.UserAnswers
 import pages.FlagPage
 import play.api.libs.json.JsPath
 
+import scala.util.Try
+
+// Whether the user wants to give a fax number for the controlling body. A No removes the fax number.
 case object ControllingBodyAddFaxNumberYesNoPage extends FlagPage[Boolean] {
   override def path: JsPath = ControllingBodySection.path \ toString
   override def toString: String = "addFaxNumber"
+
+  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
+    value match {
+      case Some(false) => userAnswers.remove(ControllingBodyFaxNumberPage)
+      case _           => Try(userAnswers)
+    }
 }

@@ -16,12 +16,23 @@
 
 package pages
 
-import pages.controllingbody.ControllingBodySection
+import models.UserAnswers
+import pages.controllingbody.{ControllingBodySection, ControllingBodyVrnPage}
 import play.api.libs.json.JsPath
 
+import scala.util.Try
+
+// Whether the user wants to give a VAT registration number for the controlling body. A No removes the VAT registration
+// number.
 case object ControllingBodyVATScreenerPage extends FlagPage[Boolean] {
 
   override def path: JsPath = ControllingBodySection.path \ toString
 
   override def toString: String = "controllingBodyVATScreener"
+
+  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
+    value match {
+      case Some(false) => userAnswers.remove(ControllingBodyVrnPage)
+      case _           => Try(userAnswers)
+    }
 }

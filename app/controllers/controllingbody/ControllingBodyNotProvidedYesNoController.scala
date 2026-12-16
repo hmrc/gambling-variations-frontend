@@ -21,7 +21,7 @@ import controllers.routes
 import forms.controllingbody.ControllingBodyNotProvidedYesNoFormProvider
 import models.{Mode, UserAnswers}
 import navigation.Navigator
-import pages.controllingbody.{ControllingBodyChangesPage, ControllingBodyDetailsPages, ControllingBodyIsRepMemSameAsCbPage, ControllingBodyNotProvidedYesNoPage}
+import pages.controllingbody.{ControllingBodyChangesPage, ControllingBodyDetailsPages, ControllingBodyIsRepMemSameAsCbPage, ControllingBodyJourneyPages, ControllingBodyNotProvidedYesNoPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -90,12 +90,13 @@ class ControllingBodyNotProvidedYesNoController @Inject() (
       }
   }
 
-  // The details of the current controlling body are removed on both answers. Yes makes the representative member the
-  // controlling body. No starts the journey to add a new controlling body, whose screens must not show the details of
-  // the current one, and the flag stays false until the new details are complete on the check page.
+  // The details of the current controlling body and the state of its journey are removed on both answers. Yes makes
+  // the representative member the controlling body. No starts the journey to add a new controlling body, whose screens
+  // must not show the details or the screener answers of the current one, and the flag stays false until the new
+  // details are complete on the check page.
   private def withoutCurrentControllingBody(answers: UserAnswers, representativeMemberIsControllingBody: Boolean): Try[UserAnswers] = {
     val flagged = if (representativeMemberIsControllingBody) answers.set(ControllingBodyIsRepMemSameAsCbPage, true) else Success(answers)
-    ControllingBodyDetailsPages.all.foldLeft(flagged) { (updatedAnswers, page) =>
+    (ControllingBodyDetailsPages.all ++ ControllingBodyJourneyPages.all).foldLeft(flagged) { (updatedAnswers, page) =>
       updatedAnswers.flatMap(_.remove(page))
     }
   }
