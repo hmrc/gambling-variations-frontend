@@ -16,13 +16,20 @@
 
 package services
 
+import models.submissions.SubmittedPartner
 import models.{NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, Section, StandardReturnPeriodsOptions, UserAnswers}
-import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressIsleMOrChannelFlagPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage}
+import pages.businessaddress.*
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
+import pages.correspondencedetails.CorrespondenceDetailsSection
 import pages.licencespremises.LicencesPremisesSection
+import pages.partnerdetails.{ExistingPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
 import pages.returnperiods.*
-import queries.Gettable
+import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
+import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
+import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, OtherTradeClassPage, TradingDetailsSection}
+import play.api.libs.json.{JsObject, JsPath}
+import queries.{Gettable, NewPartnersQuery}
 
 /** Determines which sections the user has changed, and needs to be submitted to the backend, by comparing user answers with what was loaded.
   *
@@ -48,12 +55,24 @@ object VariationChanges {
 
   def licencesPremises(answers: UserAnswers): Boolean = whole(answers, LicencesPremisesSection)
 
+  def tradingDetails(answers: UserAnswers): Boolean =
+    parts(
+      answers,
+      TradingDetailsSection,
+      IsSeasonalBusinessPage,
+      PreviousRegistrationNumbersListPage,
+      AssociatedRegistrationNumbersPage,
+      BusinessTradeClassPage,
+      OtherTradeClassPage
+    ) ||
+      answers.get(UnsubmittedPreviousRegNumbersPage).exists(_.nonEmpty)
+
   enum ReturnPeriodsChange {
     case CeaseNonStandard, ChangeStandard, ChangeNonStandard
   }
 
   // Use journey's answers rather than the loaded ones: three flags, and "keep" is no change.
-  // Any swithc to standard ceases non-standard periods; then changing the standard stagger; then switching to, or changing,
+  // Any switch to standard ceases non-standard periods; then changing the standard stagger; then switching to, or changing,
   // non-standard periods; else choice made where no periods set.
   def returnPeriods(answers: UserAnswers): Option[ReturnPeriodsChange] = {
     val standard = answers.get(StandardReturnPeriodsPage)
@@ -78,6 +97,35 @@ object VariationChanges {
         case NoReturnPeriodsSet.Nonstandard => ReturnPeriodsChange.ChangeNonStandard
       }
   }
+
+  def correspondenceDetails(answers: UserAnswers): Boolean = whole(answers, CorrespondenceDetailsSection)
+
+  def partners(answers: UserAnswers): Boolean = changedPartners(answers).nonEmpty || completedNewPartners(answers).nonEmpty
+
+  // Existing partners whose details, as the backend reads them, differ from the loaded ones;
+  // a deleted one has a dateof leaving.
+  // can't use whole and parts here - session-only answers are QuestionPages and would count as changes.
+  def changedPartners(answers: UserAnswers): Seq[String] =
+    ExistingPartnerDetailsSection.path
+      .asSingleJson(answers.changes(ExistingPartnerDetailsSection))
+      .asOpt[JsObject]
+      .toSeq
+      .flatMap(_.keys)
+      .filter { bpn =>
+        val path = ExistingPartnerDetailsSection.path \ bpn
+        partnerAt(answers.original.data, path) != partnerAt(answers.data, path)
+      }
+
+  // Partners added in the session, once finished; a removed one is no longer in the list
+  def completedNewPartners(answers: UserAnswers): Seq[Int] =
+    answers
+      .get(NewPartnersQuery)
+      .toSeq
+      .flatMap(_.value.indices)
+      .filter(index => answers.get(PartnerDetailsAddPartnerCompletedPage(index)).contains(true))
+
+  private def partnerAt(data: JsObject, path: JsPath): Option[SubmittedPartner] =
+    path.asSingleJson(data).asOpt[SubmittedPartner]
 
   // Anything in the section differs from what was loaded: a removed value counts, a value changed back does not.
   // Flags are not answers, so they never count.

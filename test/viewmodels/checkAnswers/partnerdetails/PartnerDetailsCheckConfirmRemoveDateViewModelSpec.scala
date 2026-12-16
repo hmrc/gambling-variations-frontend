@@ -50,9 +50,6 @@ class PartnerDetailsCheckConfirmRemoveDateViewModelSpec extends SpecBase {
     lastName   = "Smith"
   )
 
-  private val businessName: String =
-    "XYZ Business"
-
   private val dateToRemove: LocalDate =
     LocalDate.of(2026, 9, 2)
 

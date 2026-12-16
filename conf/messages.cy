@@ -813,10 +813,23 @@ tradingNameForGroupMember.title = cy: Do you want to add a trading name for the 
 tradingNameForGroupMember.heading = cy: Do you want to add a trading name for the group member?
 tradingNameForGroupMember.error.required = cy: Select yes if you want to add a trading name for the group member
 
+removeTradingNameForGroupMember.title = A ydych yn siŵr eich bod am dynnu enw masnachu’r aelod hwn o’r grŵp?
+removeTradingNameForGroupMember.heading = A ydych yn siŵr eich bod am dynnu enw masnachu’r aelod hwn o’r grŵp?
+removeTradingNameForGroupMember.headingWithName = A ydych yn siŵr eich bod am dynnu {0} fel enw masnachu’r aelod hwn o’r grŵp?
+removeTradingNameForGroupMember.error.required = Dewiswch ‘Iawn’ os ydych am dynnu enw masnachu’r aelod hwn o’r grŵp
+
 groupMemberDetailsPremisesNotCoveredYesNo.title = cy: Does the group member have any other premises that are not covered by licences or permits?
 groupMemberDetailsPremisesNotCoveredYesNo.heading = cy: Does the group member have any other premises that are not covered by licences or permits?
 groupMemberDetailsPremisesNotCoveredYesNo.hint = cy: If you select yes, you must provide details of these premises
 groupMemberDetailsPremisesNotCoveredYesNo.error.required = cy: Select yes if the group member has any other premises that are not covered by licences or permits
+
+groupMemberDetailsLicencesPremises.title = cy: How will you provide the group member’s premises addresses?
+groupMemberDetailsLicencesPremises.heading = cy: How will you provide the group member’s premises addresses?
+groupMemberDetailsLicencesPremises.online = cy: Online only
+groupMemberDetailsLicencesPremises.online.hint = cy: You can only provide up to 100 premises addresses online
+groupMemberDetailsLicencesPremises.byPost = cy: By post
+groupMemberDetailsLicencesPremises.byPost.hint = cy: Providing premises addresses by post will delay updates to your records
+groupMemberDetailsLicencesPremises.error.required = cy: Select how you will provide the group member’s premises addresses
 
 partnerSoleProprietorDob.title = Beth yw dyddiad geni''r unig berchennog?
 partnerSoleProprietorDob.heading = Beth yw dyddiad geni''r unig berchennog?
