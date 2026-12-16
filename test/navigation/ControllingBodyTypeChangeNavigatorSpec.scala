@@ -545,8 +545,21 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
             controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
         }
 
-        "must keep the route of the mini-flow when a mandatory detail is missing" in {
-          val incomplete = completed.remove(ControllingBodyAddressPage).success.value
+        // The name of an unincorporated body belongs to the mini-flow only while the UTR is missing
+        if (!(current == Unincorporatedbody && page == ControllingBodyBusinessNamePage))
+          "must route to CB-CYA for a new controlling body without an address or contact numbers" in {
+            val added = withoutBusinessPartnerNumber(completed)
+              .remove(ControllingBodyAddressPage)
+              .flatMap(_.remove(ControllingBodyContactDetailsPage))
+              .success
+              .value
+
+            navigator.nextPage(page, NormalMode, added, isPageChanged = false) mustBe
+              controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+          }
+
+        "must keep the route of the mini-flow when a mandatory detail of the business is missing" in {
+          val incomplete = completed.remove(ControllingBodyUtrPage).success.value
 
           navigator.nextPage(page, NormalMode, incomplete, isPageChanged = false) mustBe
             navigator.nextPage(page, NormalMode, incomplete, isPageChanged = true)
