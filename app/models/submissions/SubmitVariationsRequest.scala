@@ -27,7 +27,8 @@ final case class SubmitVariationsRequest(
   licencesPremises: Option[SubmittedLicencesPremises] = None,
   returnPeriods: Option[SubmittedReturnPeriods] = None,
   correspondenceDetails: Option[SubmittedCorrespondenceDetails] = None,
-  tradingDetails: Option[SubmittedTradingDetails] = None
+  tradingDetails: Option[SubmittedTradingDetails] = None,
+  partners: Option[Seq[SubmittedPartner]] = None
 ) {
   // Each section's JSON at the key the backend reads.
   // deep-merge as business name and trading name end up in businessNameSection
@@ -39,7 +40,8 @@ final case class SubmitVariationsRequest(
     licencesPremises.map(section => Json.obj("licencesPremisesSection" -> section)),
     returnPeriods.map(Json.toJsObject(_)),
     correspondenceDetails.map(Json.toJsObject(_)),
-    tradingDetails.map(Json.toJsObject(_))
+    tradingDetails.map(Json.toJsObject(_)),
+    partners.map(list => Json.obj("partners" -> list))
   )
 
   def isEmpty: Boolean = sections.forall(_.isEmpty)
