@@ -23,6 +23,9 @@ import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietor
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.licencespremises.LicencesPremisesSection
 import pages.returnperiods.*
+import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, OtherTradeClassPage, TradingDetailsSection}
+import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
+import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
 import queries.Gettable
 
 /** Determines which sections the user has changed, and needs to be submitted to the backend, by comparing user answers with what was loaded.
@@ -48,6 +51,18 @@ object VariationChanges {
   def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
 
   def licencesPremises(answers: UserAnswers): Boolean = whole(answers, LicencesPremisesSection)
+
+  def tradingDetails(answers: UserAnswers): Boolean =
+    parts(
+      answers,
+      TradingDetailsSection,
+      IsSeasonalBusinessPage,
+      PreviousRegistrationNumbersListPage,
+      AssociatedRegistrationNumbersPage,
+      BusinessTradeClassPage,
+      OtherTradeClassPage
+    ) ||
+      answers.get(UnsubmittedPreviousRegNumbersPage).exists(_.nonEmpty)
 
   enum ReturnPeriodsChange {
     case CeaseNonStandard, ChangeStandard, ChangeNonStandard
