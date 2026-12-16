@@ -26,7 +26,11 @@
     caption: Caption
 )
 
-@(form: Form[Boolean], messageKey: String, submitCall: Call)(implicit request: Request[_], messages: Messages)
+@(form: Form[Boolean], messageKey: String, submitCall: Call, tradingName: Option[String] = None)(implicit request: Request[_], messages: Messages)
+
+@heading = @{
+    tradingName.fold(messages(s"$messageKey.heading"))(name => messages(s"$messageKey.headingWithName", name))
+}
 
 @layout(pageTitle = title(form, messages(s"$messageKey.title"), Some(messages("changeRegistrationDetails.caption")))) {
 
@@ -41,7 +45,7 @@
         @govukRadios(
             RadiosViewModel.yesNo(
                 field  = form("value"),
-                legend = LegendViewModel(messages(s"$messageKey.heading")).asPageHeading(Large)
+                legend = LegendViewModel(heading).asPageHeading(Large)
             )
         )
 

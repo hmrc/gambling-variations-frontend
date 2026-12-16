@@ -1948,6 +1948,7 @@ tradingNameForGroupMember.error.required = Select yes if you want to add a tradi
 
 removeTradingNameForGroupMember.title = Are you sure you want to remove this group member’s trading name?
 removeTradingNameForGroupMember.heading = Are you sure you want to remove this group member’s trading name?
+removeTradingNameForGroupMember.headingWithName = Are you sure you want to remove {0} as this group member’s trading name?
 removeTradingNameForGroupMember.error.required = Select yes if you want to remove this group member’s trading name
 
 groupMemberAddCountryOfIncorporation.title = Which country is the group member''s business incorporated in?

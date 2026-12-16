@@ -29,6 +29,9 @@ import javax.inject.{Inject, Singleton}
 class GroupMemberDetailsNavigator @Inject() () {
 
   private val normalRoutes: Page => UserAnswers => Call = {
+    case RemoveTradingNameForGroupMemberPage(_) =>
+      _ => Call("GET", "#")
+
     // TODO: Go to GR-UTR-SC in the add journey and to GR-CYA in the change journey.
     case MemberDetailsCrnPage(_) =>
       _ => Call("GET", "#")

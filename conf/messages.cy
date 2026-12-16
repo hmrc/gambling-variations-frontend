@@ -813,6 +813,11 @@ tradingNameForGroupMember.title = cy: Do you want to add a trading name for the 
 tradingNameForGroupMember.heading = cy: Do you want to add a trading name for the group member?
 tradingNameForGroupMember.error.required = cy: Select yes if you want to add a trading name for the group member
 
+removeTradingNameForGroupMember.title = A ydych yn siŵr eich bod am dynnu enw masnachu’r aelod hwn o’r grŵp?
+removeTradingNameForGroupMember.heading = A ydych yn siŵr eich bod am dynnu enw masnachu’r aelod hwn o’r grŵp?
+removeTradingNameForGroupMember.headingWithName = A ydych yn siŵr eich bod am dynnu {0} fel enw masnachu’r aelod hwn o’r grŵp?
+removeTradingNameForGroupMember.error.required = Dewiswch ‘Iawn’ os ydych am dynnu enw masnachu’r aelod hwn o’r grŵp
+
 groupMemberDetailsPremisesNotCoveredYesNo.title = cy: Does the group member have any other premises that are not covered by licences or permits?
 groupMemberDetailsPremisesNotCoveredYesNo.heading = cy: Does the group member have any other premises that are not covered by licences or permits?
 groupMemberDetailsPremisesNotCoveredYesNo.hint = cy: If you select yes, you must provide details of these premises
