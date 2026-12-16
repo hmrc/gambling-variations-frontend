@@ -17,6 +17,7 @@
 package controllers.controllingbody
 
 import models.{BusinessType, OriginalAnswers, SoleProprietorName, UserAnswers}
+import pages.ControllingBodyVATScreenerPage
 import pages.controllingbody.*
 import play.api.libs.json.{JsObject, Json}
 
@@ -48,5 +49,24 @@ object LoadedControllingBody {
       answers <- answers.setOriginal(ControllingBodyForeignCorpRefPage, "FR-123")
       answers <- answers.setOriginal(ControllingBodyFaxNumberPage, "0191 123 4567")
       answers <- answers.setOriginal(ControllingBodyEmailPage, "cb@example.com")
+    } yield answers).get
+
+  // The answers with a value for every flag of ControllingBodyJourneyPages, as left by the journey of a controlling
+  // body whose details the user has changed. The screeners are answered Yes, so that they keep the details.
+  def withEveryJourneyFlag(answers: UserAnswers): UserAnswers =
+    (for {
+      answers <- answers.set(ControllingBodyAddTradingNameYesNoPage, true)
+      answers <- answers.set(ControllingBodyAddNINumberYesNoPage, true)
+      answers <- answers.set(ControllingBodyVATScreenerPage, true)
+      answers <- answers.set(ControllingBodyAdditionalAddressInformationYesNoPage, true)
+      answers <- answers.set(ControllingBodyAddFaxNumberYesNoPage, true)
+      answers <- answers.set(ControllingBodyAddEmailAddressYesNoPage, true)
+      answers <- answers.set(RemoveControllingBodyTradeNamePage, false)
+      answers <- answers.set(RemoveControllingBodyNINumberPage, false)
+      answers <- answers.set(ControllingBodyRemoveVATRegistrationNumberPage, false)
+      answers <- answers.set(RemoveControllingBodyFaxNumberPage, false)
+      answers <- answers.set(RemoveControllingBodyEmailPage, false)
+      answers <- answers.set(ControllingBodyPreviousBusinessTypePage, BusinessType.LimitedLiabilityPartnership)
+      answers <- answers.set(ControllingBodyContinuePage, true)
     } yield answers).get
 }
