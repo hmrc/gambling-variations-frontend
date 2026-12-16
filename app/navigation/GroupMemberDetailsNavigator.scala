@@ -60,6 +60,11 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsLicencePremisesNotCoveredPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO: Online goes to GR-LI-ADLK-F when no premises have been provided and to GR-CYA otherwise, and by post goes to GR-CYA,
+    // when those screens exist.
+    case MemberDetailsLicencesPremisesPage(_) =>
+      _ => Call("GET", "#")
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }

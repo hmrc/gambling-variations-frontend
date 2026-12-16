@@ -1029,6 +1029,14 @@ groupMemberDetailsPremisesNotCoveredYesNo.heading = Does the group member have a
 groupMemberDetailsPremisesNotCoveredYesNo.hint = If you select yes, you must provide details of these premises
 groupMemberDetailsPremisesNotCoveredYesNo.error.required = Select yes if the group member has any other premises that are not covered by licences or permits
 
+groupMemberDetailsLicencesPremises.title = How will you provide the group member’s premises addresses?
+groupMemberDetailsLicencesPremises.heading = How will you provide the group member’s premises addresses?
+groupMemberDetailsLicencesPremises.online = Online only
+groupMemberDetailsLicencesPremises.online.hint = You can only provide up to 100 premises addresses online
+groupMemberDetailsLicencesPremises.byPost = By post
+groupMemberDetailsLicencesPremises.byPost.hint = Providing premises addresses by post will delay updates to your records
+groupMemberDetailsLicencesPremises.error.required = Select how you will provide the group member’s premises addresses
+
 partnerSoleProprietorDob.title = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.heading = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.hint = For example, 31 3 1980

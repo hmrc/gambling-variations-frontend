@@ -17,6 +17,7 @@
 @import viewmodels.LegendSize.Large
 @import views.html.components.Caption
 @import models.licencespremises.LicencesAndPremisesRadioOptions
+@import models.Journey
 
 @this(
     layout: templates.Layout,
@@ -27,12 +28,12 @@
     caption: Caption
 )
 
-@(form: Form[_])(implicit request: Request[_], messages: Messages)
+@(form: Form[_], journey: Journey, call: Call)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = title(form, messages("licencesPremises.title"), Some(messages("changeRegistrationDetails.caption")))) {
+@layout(pageTitle = title(form, messages(journey.messageKey("LicencesPremises.title")), Some(messages("changeRegistrationDetails.caption")))) {
 
     @formHelper(
-        action = controllers.licencespremises.routes.LicencesPremisesController.onSubmit(),
+        action = call,
         Symbol("autoComplete") -> "off",
         Symbol("data-testid") -> "licences-premises-form"
     ) {
@@ -49,8 +50,8 @@
         @govukRadios(
             RadiosViewModel(
                 field  = form("value"),
-                legend = LegendViewModel(messages("licencesPremises.heading")).asPageHeading(Large),
-                items  = LicencesAndPremisesRadioOptions.options
+                legend = LegendViewModel(messages(journey.messageKey("LicencesPremises.heading"))).asPageHeading(Large),
+                items  = LicencesAndPremisesRadioOptions.options(journey)
             ).withAttribute("data-testid" -> "licences-premises-options")
         )
 
