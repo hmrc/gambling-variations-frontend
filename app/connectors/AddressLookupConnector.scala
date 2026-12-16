@@ -17,7 +17,7 @@
 package connectors
 
 import config.FrontendAppConfig
-import models.Address
+import models.ConfirmedAddressFromLookup
 import models.addresslookup.AddressLookupConfigSettings
 import play.api.Logging
 import play.api.http.HeaderNames
@@ -38,18 +38,22 @@ class AddressLookupConnector @Inject() (
     extends HttpReadsInstances
     with Logging {
 
-  private implicit val confirmedAddressReads: Reads[Address] = (
-    (__ \ "address" \ "lines").readNullable[Seq[String]].map(_.getOrElse(Seq.empty)) and
+  private implicit val confirmedAddressReads: Reads[ConfirmedAddressFromLookup] = (
+    (__ \ "address" \ "organisation").readNullable[String] and
+      (__ \ "address" \ "lines").readNullable[Seq[String]].map(_.getOrElse(Seq.empty)) and
       (__ \ "address" \ "postcode").readNullable[String] and
-      (__ \ "address" \ "country" \ "code").readNullable[String]
-  ) { (lines, postcode, country) =>
-    Address(
-      address1 = lines.headOption.getOrElse(""),
-      address2 = lines.lift(1),
-      address3 = lines.lift(2),
-      address4 = lines.lift(3),
-      postcode = postcode,
-      country  = country
+      (__ \ "address" \ "country" \ "code").readNullable[String] and
+      (__ \ "address" \ "country" \ "name").readNullable[String]
+  ) { (organisation, lines, postcode, country, countryName) =>
+    ConfirmedAddressFromLookup(
+      organisation = organisation,
+      address1     = lines.headOption.getOrElse(""),
+      address2     = lines.lift(1),
+      address3     = lines.lift(2),
+      address4     = lines.lift(3),
+      postcode     = postcode,
+      country      = country,
+      countryName  = countryName
     )
   }
 
@@ -91,14 +95,13 @@ class AddressLookupConnector @Inject() (
 
   def retrieveAddress(
     id: String
-  )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Address] = {
+  )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[ConfirmedAddressFromLookup] = {
     val fullUrl = s"${config.retrieveAddressUrl}?id=$id"
 
     logger.info(s"[AddressLookup]: Retrieving confirmed address using endpoint ${config.retrieveAddressUrl}")
-
     httpClient
       .get(url"$fullUrl")
-      .execute[Address]
+      .execute[ConfirmedAddressFromLookup]
       .map { address =>
         logger.info("[AddressLookup]: Successfully retrieved confirmed address")
         address
@@ -111,5 +114,4 @@ class AddressLookupConnector @Inject() (
         Future.failed(exception)
       }
   }
-
 }

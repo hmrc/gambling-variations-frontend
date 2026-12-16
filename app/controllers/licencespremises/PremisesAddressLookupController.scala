@@ -23,6 +23,7 @@ import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
 import models.licencespremises.Premises
 import pages.licencespremises.*
+import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -44,7 +45,8 @@ class PremisesAddressLookupController @Inject() (
   val controllerComponents: MessagesControllerComponents
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
-    with I18nSupport {
+    with I18nSupport
+    with Logging {
 
   def initialise(premisesAddressIndex: Option[Int]): Action[AnyContent] = {
     (authorise andThen getData andThen requireData).async { implicit request =>
@@ -79,20 +81,36 @@ class PremisesAddressLookupController @Inject() (
       val ua = request.userAnswers
       val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
 
-      for {
-        address <- addressLookupService.retrieveAddress(id)
-        // update the address list with the individual address
-        newAddressList <- appendNewAddress(ua, premisesAddressList, address)
-        isChanged      <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
-        userAnswersWithAddress <- Future.fromTry(
-                                    ua.set(PremisesPage, Premises(newAddressList))
-                                      .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
-                                      .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
-                                      .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
-                                  )
-        finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
-        _            <- sessionRepository.set(finalAnswers)
-      } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad())
+      addressLookupService
+        .retrieveAddress(id)
+        .flatMap(rawAddress =>
+          /** we check if the raw address has an organisation, and, if so, we redirect to the format page to warn the user the organisation has been
+            * formatted out
+            */
+          if (rawAddress.organisation.nonEmpty) {
+            Future.successful(
+              Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id).url.stripSuffix("?id="))
+            )
+          } else {
+            for {
+              // first we format to the address class with the method mapToUkAddress
+              formattedAddress <- Future.successful(rawAddress.mapToUkAddress)
+              // then update the address list with the individual address
+              newAddressList <- appendNewAddress(ua, premisesAddressList, formattedAddress)
+              // then the standard address checks
+              isChanged <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
+              // then we add the address to session and set the associated flags
+              userAnswersWithAddress <- Future.fromTry(
+                                          ua.set(PremisesPage, Premises(newAddressList))
+                                            .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
+                                            .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
+                                            .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
+                                        )
+              finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
+              _            <- sessionRepository.set(finalAnswers)
+            } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
+          }
+        )
     }
 
   private def isIomOrCiAddress(address: Address): Boolean =
@@ -111,4 +129,5 @@ class PremisesAddressLookupController @Inject() (
       .fold(
         Future.successful(addressList :+ address)
       )(index => Future.successful(addressList.updated(index, address)))
+
 }

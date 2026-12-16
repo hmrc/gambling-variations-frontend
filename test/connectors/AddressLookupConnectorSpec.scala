@@ -19,7 +19,7 @@ package connectors
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock
 import com.github.tomakehurst.wiremock.client.WireMock.*
-import models.Address
+import models.{Address, ConfirmedAddressFromLookup}
 import models.addresslookup.*
 import org.mockito.Mockito
 import org.scalactic.Prettifier.default
@@ -90,10 +90,10 @@ class AddressLookupConnectorSpec extends AsyncWordSpec with Matchers with Before
         showConfirmChangeText = true
       ),
       manualAddressEntryConfig = ManualAddressEntryConfig(
-        line1MaxLength  = 27,
-        line2MaxLength  = 27,
-        line3MaxLength  = 27,
-        townMaxLength   = 18,
+        line1MaxLength  = 35,
+        line2MaxLength  = 35,
+        line3MaxLength  = 35,
+        townMaxLength   = 35,
         mandatoryFields = Map("addressLine1" -> true),
         maxLengthErrorMessages = MaxLengthErrorMessages(
           en = ManualAddressEntryLineContent("line1", "line2", "line3", "town"),
@@ -234,21 +234,24 @@ class AddressLookupConnectorSpec extends AsyncWordSpec with Matchers with Before
 
     "retrieveAddress" should {
       "convert the confirmed Address Lookup response to an Address" in {
-        val address = Address(
+        val address = ConfirmedAddressFromLookup(
+          Some("some organisation"),
           "10 Other Place",
           Some("Some District"),
           Some("Anytown"),
           None,
           Some("ZZ1 1ZZ"),
-          Some("GB")
+          Some("GB"),
+          Some("United Kingdom")
         )
         val json = Json
           .obj(
             "auditRef" -> "test-audit-ref",
             "id"       -> "GB990091234524",
             "address" -> Json.obj(
-              "lines"    -> Json.arr("10 Other Place", "Some District", "Anytown"),
-              "postcode" -> "ZZ1 1ZZ",
+              "organisation" -> "some organisation",
+              "lines"        -> Json.arr("10 Other Place", "Some District", "Anytown"),
+              "postcode"     -> "ZZ1 1ZZ",
               "country" -> Json.obj(
                 "code" -> "GB",
                 "name" -> "United Kingdom"

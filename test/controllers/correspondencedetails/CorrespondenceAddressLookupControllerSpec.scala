@@ -18,7 +18,7 @@ package controllers.correspondencedetails
 
 import base.{LoadedSectionDetails, SpecBase}
 import models.addresslookup.SectionConfig
-import models.{Address, UserAnswers}
+import models.{Address, ConfirmedAddressFromLookup, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
@@ -70,7 +70,8 @@ class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSug
       val mockAddressLookupService = mock[AddressLookupService]
       val mockSessionRepository = mock[SessionRepository]
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-      val address = Address("1 Test Street", Some("Testtown"), None, None, Some("JE1 1AA"), Some("GB"))
+      val address =
+        ConfirmedAddressFromLookup(None, "1 Test Street", Some("Testtown"), None, None, Some("JE1 1AA"), Some("GB"), Some("United Kingdom"))
       val existingNonUkAddress = Address("1 Old Street", Some("Paris"), None, None, None, Some("FR"))
       val userAnswersWithNonUkAddress = userAnswers
         .set(CorrespondenceAddressNonUkPage, existingNonUkAddress)
@@ -97,7 +98,7 @@ class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSug
         redirectLocation(result).value mustEqual controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad().url
 
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
-        savedAnswersCaptor.getValue.get(CorrespondenceAddressUkPage).value mustBe address
+        savedAnswersCaptor.getValue.get(CorrespondenceAddressUkPage).value mustBe address.mapToUkAddress
         savedAnswersCaptor.getValue.get(CorrespondenceAddressNonUkPage) mustBe None
         savedAnswersCaptor.getValue.get(CorrespondenceAddressIsleMOrChannelFlagPage).value mustBe true
         savedAnswersCaptor.getValue.get(CorrespondenceDetailsSubmittedPage).value mustBe true
