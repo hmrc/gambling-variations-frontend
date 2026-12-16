@@ -16,7 +16,6 @@
 
 package base
 
-import controllers.businesscontactdetails.LoadedPartnerDetails
 import models.{ModifiedAnswers, OriginalAnswers, Section, UserAnswers}
 import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection}
 import pages.tradingdetails.TradingDetailsSection

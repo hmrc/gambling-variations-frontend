@@ -24,16 +24,16 @@ import pages.BusinessTypePage
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
+import pages.correspondencedetails.*
 import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
+import pages.partnerdetails.ExistingPartnerDetailsSection
 import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDatePages}
-import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, OtherTradeClassPage}
 import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
 import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
-import services.VariationChanges.ReturnPeriodsChange
-import pages.partnerdetails.ExistingPartnerDetailsSection
+import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, OtherTradeClassPage}
 import play.api.libs.json.JsObject
 import queries.NewPartnersQuery
-import pages.correspondencedetails.*
+import services.VariationChanges.ReturnPeriodsChange
 import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
@@ -53,8 +53,8 @@ class GamblingService @Inject() (
       correspondenceDetails = correspondenceDetails(userAnswers),
       licencesPremises      = licencesPremises(mgdRegNumber, userAnswers),
       returnPeriods         = returnPeriods(userAnswers),
-      tradingDetails   = tradingDetails(userAnswers),
-        partners         = partners(userAnswers)
+      tradingDetails        = tradingDetails(userAnswers),
+      partners              = partners(userAnswers)
     )
 
     if (request.isEmpty) Future.successful(None)
