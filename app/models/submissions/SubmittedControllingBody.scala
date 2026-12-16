@@ -21,7 +21,6 @@ import play.api.libs.json.{Json, OFormat}
 
 import java.time.LocalDate
 
-// The controlling body's correspondence address and contact details.
 final case class SubmittedBusinessEntityContact(
   correspondenceAddress: Option[Address] = None,
   additionalInformation: Option[String] = None,
