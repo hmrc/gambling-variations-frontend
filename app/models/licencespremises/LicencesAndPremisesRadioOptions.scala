@@ -16,7 +16,7 @@
 
 package models.licencespremises
 
-import models.{Enumerable, WithName}
+import models.{Enumerable, Journey, WithName}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.hint.Hint
@@ -37,12 +37,12 @@ object LicencesAndPremisesRadioOptions extends Enumerable.Implicits {
   def derivedFrom(premisesCount: Int): LicencesAndPremisesRadioOptions =
     if (premisesCount > 0) Online else ByPost
 
-  def options(implicit messages: Messages): Seq[RadioItem] = values.zipWithIndex.map { case (value, index) =>
+  def options(journey: Journey)(implicit messages: Messages): Seq[RadioItem] = values.zipWithIndex.map { case (value, index) =>
     RadioItem(
-      content    = Text(messages(s"licencesPremises.${value.toString}")),
+      content    = Text(messages(journey.messageKey(s"LicencesPremises.${value.toString}"))),
       value      = Some(value.toString),
       id         = Some(s"value_$index"),
-      hint       = Some(Hint(content = Text(messages(s"licencesPremises.${value.toString}.hint")))),
+      hint       = Some(Hint(content = Text(messages(journey.messageKey(s"LicencesPremises.${value.toString}.hint"))))),
       attributes = Map("data-testid" -> s"licences-premises-${value.toString}")
     )
   }

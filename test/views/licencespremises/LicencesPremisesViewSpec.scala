@@ -19,9 +19,11 @@ package views.licencespremises
 import base.SpecBase
 import controllers.licencespremises.routes
 import forms.licencespremises.LicencesPremisesFormProvider
+import models.{GroupMembersJourney, Journey, LicensePremisesJourney}
 import models.licencespremises.LicencesAndPremisesRadioOptions
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.running
 import views.html.licencespremises.LicencesPremisesView
@@ -30,7 +32,7 @@ import scala.jdk.CollectionConverters.*
 
 class LicencesPremisesViewSpec extends SpecBase {
 
-  private val form = new LicencesPremisesFormProvider()()
+  private val form = new LicencesPremisesFormProvider()(LicensePremisesJourney)
 
   "LicencesPremisesView" - {
 
@@ -41,7 +43,8 @@ class LicencesPremisesViewSpec extends SpecBase {
       running(application) {
         val request = FakeRequest()
         val view = application.injector.instanceOf[LicencesPremisesView]
-        val document: Document = Jsoup.parse(view(form)(request, messages(application)).toString)
+        val document: Document =
+          Jsoup.parse(view(form, LicensePremisesJourney, routes.LicencesPremisesController.onSubmit())(request, messages(application)).toString)
 
         document.title() must include(messages(application)("licencesPremises.title"))
         document.select(".govuk-caption-l").text() mustEqual
@@ -82,7 +85,8 @@ class LicencesPremisesViewSpec extends SpecBase {
         val request = FakeRequest()
         val view = application.injector.instanceOf[LicencesPremisesView]
         val boundForm = form.bind(Map.empty[String, String])
-        val document = Jsoup.parse(view(boundForm)(request, messages(application)).toString)
+        val document =
+          Jsoup.parse(view(boundForm, LicensePremisesJourney, routes.LicencesPremisesController.onSubmit())(request, messages(application)).toString)
         val expectedError = messages(application)("licencesPremises.error.required")
 
         document.select(".govuk-error-summary").attr("data-testid") mustEqual
@@ -90,6 +94,49 @@ class LicencesPremisesViewSpec extends SpecBase {
         document.select(".govuk-error-summary__list a").text() mustEqual expectedError
         document.select(".govuk-error-summary__list a").attr("href") mustEqual "#value_0"
         document.select(".govuk-error-message").text() must include(expectedError)
+      }
+    }
+
+    "must render the group member copy in the group member journey" in {
+
+      val application = applicationBuilder().build()
+
+      running(application) {
+        val request = FakeRequest()
+        val view = application.injector.instanceOf[LicencesPremisesView]
+        val boundForm = new LicencesPremisesFormProvider()(GroupMembersJourney).bind(Map.empty[String, String])
+        val document = Jsoup.parse(view(boundForm, GroupMembersJourney, Call("POST", "/some-action"))(request, messages(application)).toString)
+
+        document.title() must include(messages(application)("groupMemberDetailsLicencesPremises.title"))
+        document.select("h1.govuk-fieldset__heading").text() mustEqual
+          messages(application)("groupMemberDetailsLicencesPremises.heading")
+
+        LicencesAndPremisesRadioOptions.values.zipWithIndex.foreach { case (option, index) =>
+          document.select(s"label[for=value_$index]").text() mustEqual
+            messages(application)(s"groupMemberDetailsLicencesPremises.${option.toString}")
+          document.select(s"#value_$index-item-hint").text() mustEqual
+            messages(application)(s"groupMemberDetailsLicencesPremises.${option.toString}.hint")
+        }
+
+        document.select(".govuk-error-summary__list a").text() mustEqual
+          messages(application)("groupMemberDetailsLicencesPremises.error.required")
+        document.select("form[data-testid=licences-premises-form]").attr("action") mustEqual "/some-action"
+      }
+    }
+
+    Journey.values.foreach { journey =>
+      s"must have a message for every key it uses in the journey $journey" in {
+
+        val application = applicationBuilder().build()
+
+        running(application) {
+          val boundForm = new LicencesPremisesFormProvider()(journey).bind(Map.empty[String, String])
+          val view = application.injector.instanceOf[LicencesPremisesView]
+          val html = view(boundForm, journey, Call("GET", "/"))(FakeRequest(), messages(application))
+
+          // A key without a message is rendered as the key itself. The keys of the Licences and Premises journey start in lower case.
+          html.toString.toLowerCase must not include "licencespremises."
+        }
       }
     }
   }

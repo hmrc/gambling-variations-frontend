@@ -29,6 +29,9 @@ import javax.inject.{Inject, Singleton}
 class GroupMemberDetailsNavigator @Inject() () {
 
   private val normalRoutes: Page => UserAnswers => Call = {
+    case RemoveTradingNameForGroupMemberPage(_) =>
+      _ => Call("GET", "#")
+
     // TODO: Go to GR-UTR-SC in the add journey and to GR-CYA in the change journey.
     case MemberDetailsCrnPage(_) =>
       _ => Call("GET", "#")
@@ -55,6 +58,11 @@ class GroupMemberDetailsNavigator @Inject() () {
 
     // TODO: Yes goes to GR-LI-ADLK-F and No goes to GR-CYA, when those screens exist.
     case MemberDetailsLicencePremisesNotCoveredPage(_) =>
+      _ => Call("GET", "#")
+
+    // TODO: Online goes to GR-LI-ADLK-F when no premises have been provided and to GR-CYA otherwise, and by post goes to GR-CYA,
+    // when those screens exist.
+    case MemberDetailsLicencesPremisesPage(_) =>
       _ => Call("GET", "#")
 
     case _ =>

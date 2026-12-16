@@ -21,9 +21,13 @@ import models.{NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, 
 import pages.businessaddress.*
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
+import pages.correspondencedetails.CorrespondenceDetailsSection
 import pages.licencespremises.LicencesPremisesSection
 import pages.partnerdetails.{ExistingPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
 import pages.returnperiods.*
+import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
+import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
+import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, OtherTradeClassPage, TradingDetailsSection}
 import play.api.libs.json.{JsObject, JsPath}
 import queries.{Gettable, NewPartnersQuery}
 
@@ -50,6 +54,18 @@ object VariationChanges {
   def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
 
   def licencesPremises(answers: UserAnswers): Boolean = whole(answers, LicencesPremisesSection)
+
+  def tradingDetails(answers: UserAnswers): Boolean =
+    parts(
+      answers,
+      TradingDetailsSection,
+      IsSeasonalBusinessPage,
+      PreviousRegistrationNumbersListPage,
+      AssociatedRegistrationNumbersPage,
+      BusinessTradeClassPage,
+      OtherTradeClassPage
+    ) ||
+      answers.get(UnsubmittedPreviousRegNumbersPage).exists(_.nonEmpty)
 
   enum ReturnPeriodsChange {
     case CeaseNonStandard, ChangeStandard, ChangeNonStandard
@@ -81,6 +97,8 @@ object VariationChanges {
         case NoReturnPeriodsSet.Nonstandard => ReturnPeriodsChange.ChangeNonStandard
       }
   }
+
+  def correspondenceDetails(answers: UserAnswers): Boolean = whole(answers, CorrespondenceDetailsSection)
 
   def partners(answers: UserAnswers): Boolean = changedPartners(answers).nonEmpty || completedNewPartners(answers).nonEmpty
 

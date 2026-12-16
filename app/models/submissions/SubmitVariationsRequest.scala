@@ -26,6 +26,8 @@ final case class SubmitVariationsRequest(
   contactDetails: Option[SubmittedContactDetails] = None,
   licencesPremises: Option[SubmittedLicencesPremises] = None,
   returnPeriods: Option[SubmittedReturnPeriods] = None,
+  correspondenceDetails: Option[SubmittedCorrespondenceDetails] = None,
+  tradingDetails: Option[SubmittedTradingDetails] = None,
   partners: Option[Seq[SubmittedPartner]] = None
 ) {
   // Each section's JSON at the key the backend reads.
@@ -37,6 +39,8 @@ final case class SubmitVariationsRequest(
     contactDetails.map(details => Json.obj("businessContactDetailsSection" -> details)),
     licencesPremises.map(section => Json.obj("licencesPremisesSection" -> section)),
     returnPeriods.map(Json.toJsObject(_)),
+    correspondenceDetails.map(Json.toJsObject(_)),
+    tradingDetails.map(Json.toJsObject(_)),
     partners.map(list => Json.obj("partners" -> list))
   )
 
