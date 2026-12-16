@@ -1029,6 +1029,14 @@ groupMemberDetailsPremisesNotCoveredYesNo.heading = Does the group member have a
 groupMemberDetailsPremisesNotCoveredYesNo.hint = If you select yes, you must provide details of these premises
 groupMemberDetailsPremisesNotCoveredYesNo.error.required = Select yes if the group member has any other premises that are not covered by licences or permits
 
+groupMemberDetailsLicencesPremises.title = How will you provide the group member’s premises addresses?
+groupMemberDetailsLicencesPremises.heading = How will you provide the group member’s premises addresses?
+groupMemberDetailsLicencesPremises.online = Online only
+groupMemberDetailsLicencesPremises.online.hint = You can only provide up to 100 premises addresses online
+groupMemberDetailsLicencesPremises.byPost = By post
+groupMemberDetailsLicencesPremises.byPost.hint = Providing premises addresses by post will delay updates to your records
+groupMemberDetailsLicencesPremises.error.required = Select how you will provide the group member’s premises addresses
+
 partnerSoleProprietorDob.title = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.heading = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.hint = For example, 31 3 1980
@@ -1948,6 +1956,7 @@ tradingNameForGroupMember.error.required = Select yes if you want to add a tradi
 
 removeTradingNameForGroupMember.title = Are you sure you want to remove this group member’s trading name?
 removeTradingNameForGroupMember.heading = Are you sure you want to remove this group member’s trading name?
+removeTradingNameForGroupMember.headingWithName = Are you sure you want to remove {0} as this group member’s trading name?
 removeTradingNameForGroupMember.error.required = Select yes if you want to remove this group member’s trading name
 
 groupMemberAddCountryOfIncorporation.title = Which country is the group member''s business incorporated in?

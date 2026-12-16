@@ -18,11 +18,15 @@ package services
 
 import models.{NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, Section, StandardReturnPeriodsOptions, UserAnswers}
 import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressIsleMOrChannelFlagPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage}
+import pages.correspondencedetails.CorrespondenceDetailsSection
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.controllingbody.ControllingBodySection
 import pages.licencespremises.LicencesPremisesSection
 import pages.returnperiods.*
+import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, OtherTradeClassPage, TradingDetailsSection}
+import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
+import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
 import queries.Gettable
 
 /** Determines which sections the user has changed, and needs to be submitted to the backend, by comparing user answers with what was loaded.
@@ -51,6 +55,18 @@ object VariationChanges {
     whole(answers, ControllingBodySection)
 
   def licencesPremises(answers: UserAnswers): Boolean = whole(answers, LicencesPremisesSection)
+
+  def tradingDetails(answers: UserAnswers): Boolean =
+    parts(
+      answers,
+      TradingDetailsSection,
+      IsSeasonalBusinessPage,
+      PreviousRegistrationNumbersListPage,
+      AssociatedRegistrationNumbersPage,
+      BusinessTradeClassPage,
+      OtherTradeClassPage
+    ) ||
+      answers.get(UnsubmittedPreviousRegNumbersPage).exists(_.nonEmpty)
 
   enum ReturnPeriodsChange {
     case CeaseNonStandard, ChangeStandard, ChangeNonStandard
@@ -82,6 +98,8 @@ object VariationChanges {
         case NoReturnPeriodsSet.Nonstandard => ReturnPeriodsChange.ChangeNonStandard
       }
   }
+
+  def correspondenceDetails(answers: UserAnswers): Boolean = whole(answers, CorrespondenceDetailsSection)
 
   // Anything in the section differs from what was loaded: a removed value counts, a value changed back does not.
   // Flags are not answers, so they never count.

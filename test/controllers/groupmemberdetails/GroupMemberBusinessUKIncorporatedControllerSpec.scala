@@ -20,15 +20,12 @@ import base.SpecBase
 import controllers.groupmemberdetails.routes.GroupMemberBusinessUKIncorporatedController
 import forms.groupmemberdetails.GroupMemberBusinessUKIncorporatedFormProvider
 import models.{CheckMode, Mode, NormalMode, UserAnswers}
-import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
-import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsCountryOfIncorporationPage, MemberDetailsIsUkIncorporatedPage}
 import play.api.data.Form
 import play.api.inject.bind
-import play.api.libs.json.{JsNull, Json}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository

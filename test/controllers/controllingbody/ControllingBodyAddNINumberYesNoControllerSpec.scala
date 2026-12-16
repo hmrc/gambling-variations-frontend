@@ -24,7 +24,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyAddNINumberYesNoPage, ControllingBodyBusinessTypePage}
+import pages.controllingbody.{ControllingBodyAddNINumberYesNoPage, ControllingBodyBusinessTypePage, ControllingBodyNinoPage, ControllingBodySection}
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -83,6 +83,24 @@ class ControllingBodyAddNINumberYesNoControllerSpec extends SpecBase with Mockit
           verify(repository).set(captor.capture())
           captor.getValue mustBe answers.set(ControllingBodyAddNINumberYesNoPage, choice).success.value
         }
+      }
+    }
+
+    "remove the National Insurance number loaded from the backend on No, so that it does not show again" in {
+      val loaded = answers.setOriginal(ControllingBodyNinoPage, "QQ123456C").success.value
+      val repository = mock[SessionRepository]
+      when(repository.set(any())) thenReturn Future.successful(true)
+      val application = applicationBuilder(Some(loaded))
+        .overrides(bind[SessionRepository].toInstance(repository), bind[Navigator].toInstance(new FakeNavigator(Call("GET", "/next"))))
+        .build()
+      running(application) {
+        val result = route(application, FakeRequest(POST, url).withFormUrlEncodedBody("value" -> "false")).value
+        status(result) mustBe SEE_OTHER
+        val captor = ArgumentCaptor.forClass(classOf[models.UserAnswers])
+        verify(repository).set(captor.capture())
+        captor.getValue.get(ControllingBodyNinoPage) mustBe None
+        captor.getValue.original.get[String](ControllingBodyNinoPage.path).value mustBe "QQ123456C"
+        captor.getValue.hasChanges(ControllingBodySection) mustBe true
       }
     }
 

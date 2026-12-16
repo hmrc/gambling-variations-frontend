@@ -21,7 +21,7 @@ import connectors.GamblingConnector
 import models.BusinessType.{Corporatebody, Soleproprietor}
 import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import models.submissions.*
-import models.{Address, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardReturnPeriodsOptions, SoleProprietorName, StandardReturnPeriodsOptions, UserAnswers}
+import models.{Address, BusinessTradeClass, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardReturnPeriodsOptions, SoleProprietorName, StandardReturnPeriodsOptions, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
@@ -33,8 +33,11 @@ import org.scalatestplus.mockito.MockitoSugar.mock
 import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage, BusinessUKAddrScreenerPage}
 import pages.businessname.*
 import pages.contactdetails.{BusinessContactDetailsSection, BusinessContactNumberPage, BusinessEmailAddressPage, BusinessFaxNumberPage}
+import pages.correspondencedetails.{CorrespondenceAddressIsleMOrChannelFlagPage, CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceContactNumberPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSection, CorrespondenceEmailPage, CorrespondenceFaxNumberPage, CorrespondenceNamePage}
 import pages.licencespremises.{LicenceBingoPage, LicenceClubGamingPage, LicencesPremisesPage, LicencesPremisesSection, PremisesPage}
 import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDate1Page, NonStandardPeriodDate2Page, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
+import pages.tradingdetails.previousregnumbers.PreviousRegistrationNumbersListPage
+import pages.tradingdetails.{IsSeasonalBusinessPage, TradingDetailsSection}
 import play.api.libs.json.{JsObject, Json}
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 
@@ -91,7 +94,34 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
   private def loadedContactDetails(section: JsObject = originalContactDetails): UserAnswers =
     LoadedSectionDetails(mgdRegNum, Json.obj("businessContactDetailsSection" -> section), BusinessContactDetailsSection)
 
+  private val loadedCorrespondenceAddress = Address("2 High Street", Some("Hull"), None, None, Some("HU1 2BB"), None)
+
   private val loadedPremises = Address("1 Main Street", Some("Newcastle"), None, None, Some("NE1 1AA"), None)
+
+  private val loadedCorrespondence: UserAnswers =
+    LoadedSectionDetails(
+      mgdRegNum,
+      Json.obj(
+        "correspondenceDetailsSection" -> Json.obj(
+          "correspondenceName"      -> "Marge",
+          "correspondenceAddressUk" -> loadedCorrespondenceAddress,
+          "iomOrCiFlag"             -> false,
+          "correspondenceContactNumber" -> Json.obj(
+            "phoneNumber" -> "01111 2222"
+          ),
+          "correspondenceFaxNumber" -> "0444 5555"
+        )
+      ),
+      CorrespondenceDetailsSection
+    )
+
+  private val loadedCorrespondenceDetails = SubmittedCorrespondenceDetails(
+    correspondenceName          = "Marge",
+    correspondenceAddress       = loadedCorrespondenceAddress,
+    iomOrCiFlag                 = Some(false),
+    correspondenceContactNumber = SubmittedContactNumber(phoneNumber = Some("01111 2222")),
+    correspondenceFaxNumber     = Some("0444 5555")
+  )
 
   private val loadedLicences: UserAnswers =
     LoadedSectionDetails(
@@ -124,6 +154,25 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
   private val periodEnd1 = LocalDate.of(2027, 1, 31)
   private val periodEnd2 = LocalDate.of(2027, 4, 30)
+
+  private val loadedTradingDetails: UserAnswers = LoadedSectionDetails(
+    mgdRegNum,
+    Json.obj(
+      "mgdTradeDetailsSection" -> Json.obj(
+        "mgdRegNum"          -> mgdRegNum,
+        "isBusinessSeasonal" -> true,
+        "businessTradeClass" -> 3,
+        "otherTradeClass"    -> null,
+        "previousRegNumbersSection" -> Json.obj(
+          "previousRegistrationNumbers" -> Seq("xdg1")
+        ),
+        "associatedRegNumbersSection" -> Json.obj(
+          "associatedRegistrationNumbers" -> Seq("xdd1")
+        )
+      )
+    ),
+    TradingDetailsSection
+  )
 
   private def submittedRequest(variations: SubmitVariationsRequest): Unit =
     verify(mockConnector)
@@ -372,6 +421,162 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       "must submit nothing when the section cannot be read" in {
 
         val answers = loadedContactDetails(Json.obj("businessFaxNumber" -> 2)).set(BusinessEmailAddressPage, "test@hmrc.gov.uk").success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+    }
+
+    "correspondence details" - {
+
+      "must submit the whole section when one field changed" in {
+        val answers = loadedCorrespondence.set(CorrespondenceEmailPage, "bart@abc.com").success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(
+          SubmitVariationsRequest(correspondenceDetails = Some(loadedCorrespondenceDetails.copy(correspondenceEmail = Some("bart@abc.com"))))
+        )
+      }
+
+      "must leave out a removed fax number" in {
+        val answers = loadedCorrespondence.remove(CorrespondenceFaxNumberPage).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(
+          SubmitVariationsRequest(correspondenceDetails = Some(loadedCorrespondenceDetails.copy(correspondenceFaxNumber = None)))
+        )
+      }
+
+      "must submit a non-UK address as the one address" in {
+        val italy = Address("Via del Corso", None, None, None, Some("Roma"), Some("Italy"))
+        val answers = loadedCorrespondence
+          .set(CorrespondenceAddressNonUkPage, italy)
+          .success
+          .value
+          .remove(CorrespondenceAddressUkPage)
+          .success
+          .value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(SubmitVariationsRequest(correspondenceDetails = Some(loadedCorrespondenceDetails.copy(correspondenceAddress = italy))))
+      }
+
+      "must submit details added where none were registered, with a mobile only" in {
+        val address = Address("The KC Stadium", Some("Hull"), None, None, Some("HU1 2AB"), None)
+        val answers = LoadedSectionDetails(mgdRegNum, Json.obj(), CorrespondenceDetailsSection)
+          .set(CorrespondenceNamePage, "Hull City AFC")
+          .success
+          .value
+          .set(CorrespondenceAddressUkPage, address)
+          .success
+          .value
+          .set(CorrespondenceAddressIsleMOrChannelFlagPage, false)
+          .success
+          .value
+          .set(CorrespondenceContactNumberPage, ContactNumber(None, Some("0555 6666")))
+          .success
+          .value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(
+          SubmitVariationsRequest(
+            correspondenceDetails = Some(
+              SubmittedCorrespondenceDetails(
+                correspondenceName          = "Hull City AFC",
+                correspondenceAddress       = address,
+                iomOrCiFlag                 = Some(false),
+                correspondenceContactNumber = SubmittedContactNumber(mobilePhoneNumber = Some("0555 6666"))
+              )
+            )
+          )
+        )
+      }
+
+      "must submit nothing when all the details were removed" in {
+        val answers = loadedCorrespondence
+          .remove(CorrespondenceNamePage)
+          .success
+          .value
+          .remove(CorrespondenceAddressUkPage)
+          .success
+          .value
+          .remove(CorrespondenceAddressIsleMOrChannelFlagPage)
+          .success
+          .value
+          .remove(CorrespondenceContactNumberPage)
+          .success
+          .value
+          .remove(CorrespondenceFaxNumberPage)
+          .success
+          .value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+
+      "must not submit when a telephone number is missing" in {
+        val answers = loadedCorrespondence.set(CorrespondenceContactNumberPage, ContactNumber(None, None)).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+
+      "must not submit when an address is missing" in {
+        val answers = loadedCorrespondence.remove(CorrespondenceAddressUkPage).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+
+      "must not submit when the flags are changed and nothing else" in {
+        val answers = loadedCorrespondence.set(CorrespondenceDetailsChangesPage, true).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+        nothingSubmitted()
+      }
+    }
+
+    "trading details" - {
+
+      "must submit a changed field with the original values of the unchanged fields, and return an acknowledgement" in {
+        val answers = loadedTradingDetails.set(PreviousRegistrationNumbersListPage, Seq("new1")).success.value
+
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+        submittedRequest(
+          SubmitVariationsRequest(tradingDetails =
+            Some(SubmittedTradingDetails(true, BusinessTradeClass.Familyentertainmentcentre, None, Seq("new1"), Seq("xdd1")))
+          )
+        )
+      }
+
+      "must leave out a removed field" in {
+        val answers = loadedTradingDetails.remove(PreviousRegistrationNumbersListPage).success.value
+        service.submitVariations(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+
+        submittedRequest(
+          SubmitVariationsRequest(tradingDetails =
+            Some(
+              SubmittedTradingDetails(
+                isBusinessSeasonal            = true,
+                businessTradeClass            = BusinessTradeClass.Familyentertainmentcentre,
+                otherTradeClass               = None,
+                previousRegistrationNumbers   = Nil,
+                associatedRegistrationNumbers = Seq("xdd1")
+              )
+            )
+          )
+        )
+      }
+
+      "must submit nothing when a field is changed back to the original loaded value" in {
+
+        val answers = loadedTradingDetails
+          .set(IsSeasonalBusinessPage, false)
+          .success
+          .value
+          .set(IsSeasonalBusinessPage, true)
+          .success
+          .value
 
         service.submitVariations(mgdRegNum, answers).futureValue mustBe None
         nothingSubmitted()

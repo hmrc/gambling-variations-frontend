@@ -19,14 +19,18 @@ package services
 import connectors.GamblingConnector
 import models.UserAnswers
 import models.licencespremises.LicencesPremisesAnswers.provideAddressesAnswer
-import models.submissions.{SubmitVariationsRequest, SubmitVariationsResponse, SubmittedBusinessAddress, SubmittedBusinessName, SubmittedContactDetails, SubmittedControllingBody, SubmittedLicences, SubmittedLicencesPremises, SubmittedPremises, SubmittedReturnPeriods, SubmittedTradingName}
+import models.submissions.*
 import pages.BusinessTypePage
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.controllingbody.ControllingBodySection
+import pages.correspondencedetails.*
 import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
 import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDatePages}
+import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
+import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
+import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, OtherTradeClassPage}
 import services.VariationChanges.ReturnPeriodsChange
 import uk.gov.hmrc.http.HeaderCarrier
 
@@ -40,13 +44,15 @@ class GamblingService @Inject() (
   // Posts sections the user changed. When nothing's changed, no need for a backend call.
   def submitVariations(mgdRegNumber: String, userAnswers: UserAnswers)(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] = {
     val request = SubmitVariationsRequest(
-      businessName     = businessName(userAnswers),
-      tradingName      = tradingName(userAnswers),
-      businessAddress  = businessAddress(userAnswers),
-      contactDetails   = contactDetails(userAnswers),
-      licencesPremises = licencesPremises(mgdRegNumber, userAnswers),
-      returnPeriods    = returnPeriods(userAnswers),
-      controllingBody  = controllingBody(userAnswers)
+      businessName          = businessName(userAnswers),
+      tradingName           = tradingName(userAnswers),
+      businessAddress       = businessAddress(userAnswers),
+      contactDetails        = contactDetails(userAnswers),
+      correspondenceDetails = correspondenceDetails(userAnswers),
+      licencesPremises      = licencesPremises(mgdRegNumber, userAnswers),
+      returnPeriods         = returnPeriods(userAnswers),
+      tradingDetails        = tradingDetails(userAnswers),
+      controllingBody       = controllingBody(userAnswers)
     )
 
     if (request.isEmpty) Future.successful(None)
@@ -77,7 +83,6 @@ class GamblingService @Inject() (
       userAnswers.data.asOpt(BusinessContactDetailsSection.path.read[SubmittedContactDetails])
     else None
 
-  // controlling body
   // The complete controlling body section, including unchanged original values.
   private def controllingBody(userAnswers: UserAnswers): Option[SubmittedControllingBody] =
     if (VariationChanges.controllingBody(userAnswers))
@@ -98,6 +103,21 @@ class GamblingService @Inject() (
       }
     else None
 
+  private def tradingDetails(userAnswers: UserAnswers): Option[SubmittedTradingDetails] = userAnswers
+    .get(BusinessTradeClassPage)
+    .flatMap(businessTradeClass =>
+      Option.when(VariationChanges.tradingDetails(userAnswers))(
+        SubmittedTradingDetails(
+          isBusinessSeasonal = userAnswers.get(IsSeasonalBusinessPage).contains(true),
+          businessTradeClass = businessTradeClass,
+          otherTradeClass    = userAnswers.get(OtherTradeClassPage),
+          previousRegistrationNumbers =
+            userAnswers.get(PreviousRegistrationNumbersListPage).getOrElse(Nil) ++ userAnswers.get(UnsubmittedPreviousRegNumbersPage).getOrElse(Nil),
+          associatedRegistrationNumbers = userAnswers.get(AssociatedRegistrationNumbersPage).getOrElse(Nil)
+        )
+      )
+    )
+
   // The stagger chosen, else the registered one (extending non-standard periods goes straight to the end dates).
   // Non-standard periods without an end date are not sent: the backend would read them as a standard stagger.
   // TODO: frontend pages and logic seem overly complicated - check with Ashutosh.
@@ -112,4 +132,23 @@ class GamblingService @Inject() (
         Option.when(periodEndDates.nonEmpty)(periodEndDates).flatMap(dates => stagger.map(SubmittedReturnPeriods.NonStandard(_, dates)))
     }
   }
+
+  // The whole section with one address; not sent without a name, address or telephone.
+  private def correspondenceDetails(userAnswers: UserAnswers): Option[SubmittedCorrespondenceDetails] =
+    if (VariationChanges.correspondenceDetails(userAnswers))
+      for {
+        name    <- userAnswers.get(CorrespondenceNamePage)
+        address <- userAnswers.get(CorrespondenceAddressUkPage).orElse(userAnswers.get(CorrespondenceAddressNonUkPage))
+        phone   <- userAnswers.get(CorrespondenceContactNumberPage).filter(num => num.phoneNumber.isDefined || num.mobilePhoneNumber.isDefined)
+      } yield SubmittedCorrespondenceDetails(
+        correspondenceName                  = name,
+        correspondenceAdditionalName        = userAnswers.get(CorrespondenceAdditionalNamePage),
+        correspondenceAddress               = address,
+        iomOrCiFlag                         = userAnswers.get(CorrespondenceAddressIsleMOrChannelFlagPage),
+        correspondenceAdditionalInformation = userAnswers.get(CorrespondenceAdditionalInformationPage),
+        correspondenceContactNumber         = SubmittedContactNumber(phone.phoneNumber, phone.mobilePhoneNumber),
+        correspondenceFaxNumber             = userAnswers.get(CorrespondenceFaxNumberPage),
+        correspondenceEmail                 = userAnswers.get(CorrespondenceEmailPage)
+      )
+    else None
 }

@@ -37,7 +37,9 @@ enum Journey(private val messagePrefix: String):
   def messageKey(key: String): String = (this, key) match
     // TODO: Rename the premisesNotCoveredYesNo keys with the licenceDetails prefix and remove this case.
     case (LicensePremisesJourney, s"PremisesNotCoveredYesNo.$rest") => s"premisesNotCoveredYesNo.$rest"
-    case _                                                          => s"$messagePrefix$key"
+    // TODO: Rename the licencesPremises keys with the licenceDetails prefix and remove this case.
+    case (LicensePremisesJourney, s"LicencesPremises.$rest") => s"licencesPremises.$rest"
+    case _                                                   => s"$messagePrefix$key"
 
 object Journey:
 
