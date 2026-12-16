@@ -25,6 +25,7 @@ import org.scalatest.matchers.must.Matchers
 import pages.businessaddress.*
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.*
+import pages.correspondencedetails.{CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSection, CorrespondenceFaxNumberPage, CorrespondenceNamePage, CorrespondenceUKAddrScreenerPage}
 import pages.licencespremises.{LicenceBingoPage, LicencesPremisesPage, LicencesPremisesSection}
 import pages.returnperiods.{GamblingReturnPeriodsPage, NonStandardNotLastReturnPeriodsYesNoPage, NonStandardNotSubmittedReturnPeriodsPage, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
 import play.api.libs.json.{JsObject, Json}
@@ -82,6 +83,23 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
         )
       ),
       LicencesPremisesSection
+    )
+
+  private val loadedCorrespondenceAddress = Address("3 Main Street", Some("City centre"), None, None, Some("NE1 1AZ"), None)
+  private def loadedCorrespondence: UserAnswers =
+    LoadedSectionDetails(
+      mgdRegNumber,
+      Json.obj(
+        "correspondenceDetailsSection" -> Json.obj(
+          "correspondenceName"      -> "Wibble Ltd",
+          "correspondenceAddressUk" -> loadedCorrespondenceAddress,
+          "iomOrCiFlag"             -> false,
+          "correspondenceContactNumber" ->
+            Json.obj("phoneNumber" -> "02920 111111"),
+          "correspondenceFaxNumber" -> "02920 222222"
+        )
+      ),
+      CorrespondenceDetailsSection
     )
 
   private def loadedPeriods: UserAnswers = UserAnswers(mgdRegNumber)
@@ -218,6 +236,47 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
         .value
 
       VariationChanges.contactDetails(answers) mustBe true
+    }
+  }
+
+  "VariationChanges.correspondenceDetails" - {
+    "must be false when nothing changes" in {
+      VariationChanges.correspondenceDetails(loadedCorrespondence) mustBe false
+    }
+
+    "must be true when the name changes" in {
+      VariationChanges.correspondenceDetails(loadedCorrespondence.set(CorrespondenceNamePage, "Wibble Partners").success.value) mustBe true
+    }
+
+    "must be true when the fax number is removed" in {
+      VariationChanges.correspondenceDetails(loadedCorrespondence.remove(CorrespondenceFaxNumberPage).success.value) mustBe true
+    }
+
+    "must be true when the UK address is replaced by a non-UK one" in {
+      val answers = loadedCorrespondence
+        .set(CorrespondenceAddressNonUkPage, Address("1 Champs Elysees", Some("8th arrondissement"), Some("Paris"), None, None, Some("France")))
+        .success
+        .value
+        .remove(CorrespondenceAddressUkPage)
+        .success
+        .value
+      VariationChanges.correspondenceDetails(answers) mustBe true
+    }
+
+    "must be false when the name is changed back to the one that was loaded" in {
+      VariationChanges.correspondenceDetails(loadedCorrespondence.set(CorrespondenceNamePage, "Wibble Ltd").success.value) mustBe false
+    }
+
+    "must be false when only the journey flags are answered" in {
+      val answers = loadedCorrespondence
+        .set(CorrespondenceUKAddrScreenerPage, true)
+        .success
+        .value
+        .set(CorrespondenceDetailsChangesPage, true)
+        .success
+        .value
+
+      VariationChanges.correspondenceDetails(answers) mustBe false
     }
   }
 
