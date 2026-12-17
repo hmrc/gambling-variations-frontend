@@ -16,7 +16,8 @@
 
 package services
 
-import base.LoadedSectionDetails
+import base.UserAnswersExtension.newPartners
+import base.{LoadedSectionDetails, UserAnswersExtension}
 import models.licencespremises.LicencesAndPremisesRadioOptions
 import models.{Address, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, StandardReturnPeriodsOptions, UserAnswers}
 import org.scalatest.TryValues
@@ -25,12 +26,13 @@ import org.scalatest.matchers.must.Matchers
 import pages.businessaddress.*
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.*
-import pages.correspondencedetails.{CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSection, CorrespondenceFaxNumberPage, CorrespondenceNamePage, CorrespondenceUKAddrScreenerPage}
+import pages.correspondencedetails.*
 import pages.licencespremises.{LicenceBingoPage, LicencesPremisesPage, LicencesPremisesSection}
-import pages.returnperiods.{GamblingReturnPeriodsPage, NonStandardNotLastReturnPeriodsYesNoPage, NonStandardNotSubmittedReturnPeriodsPage, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
+import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsTradingNamePage}
+import pages.returnperiods.*
 import pages.tradingdetails.associatedregnumbers.AssociatedRegistrationNumbersPage
-import pages.tradingdetails.{IsSeasonalBusinessPage, TradingDetailsSection}
 import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
+import pages.tradingdetails.{IsSeasonalBusinessPage, TradingDetailsSection}
 import play.api.libs.json.{JsObject, Json}
 import services.VariationChanges.ReturnPeriodsChange
 import pages.controllingbody.*
@@ -552,6 +554,44 @@ class VariationChangesSpec extends AnyFreeSpec with Matchers with TryValues {
 
       VariationChanges.tradingDetails(answers) mustBe true
     }
+  }
+
+  "VariationChanges.partners" - {
+    val answers = UserAnswersExtension.answers()
+
+    "must be false if no existing partners have changed" in {
+      VariationChanges.partners(answers) mustBe false
+    }
+
+    "must be false if we change to the original" in {
+      val changedAnswers = (for {
+        a1 <- UserAnswersExtension.answers().set(PartnerDetailsTradingNamePage("0100017841"), "New Trading Name")
+        a2 <- a1.set(PartnerDetailsTradingNamePage("0100017841"), "Corporate Trading Name")
+      } yield a2).success.value
+
+      VariationChanges.partners(changedAnswers) mustBe false
+    }
+
+    "must be true if existing partners have changed" in {
+      val changedAnswers = answers.set(PartnerDetailsTradingNamePage("0100017841"), "New Trading Name").success.value
+      VariationChanges.partners(changedAnswers) mustBe true
+    }
+
+    "must be false if we haven't finished adding a new partner" in {
+      val changedAnswers = UserAnswersExtension.answers(newPartners)
+      VariationChanges.partners(changedAnswers) mustBe false
+    }
+
+    "must be true if we have finished adding a new partner" in {
+      val changedAnswers = UserAnswersExtension
+        .answers(newPartners)
+        .set(PartnerDetailsAddPartnerCompletedPage(0), true)
+        .success
+        .value
+
+      VariationChanges.partners(changedAnswers) mustBe true
+    }
+
   }
 
   "VariationChanges.whole" - {

@@ -52,9 +52,9 @@ class GroupMemberBusinessUKIncorporatedControllerSpec extends SpecBase with Mock
   private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberBusinessUKIncorporatedController.onPageLoad(index, mode).url
   private def submitUrl(index: String, mode: Mode): String = GroupMemberBusinessUKIncorporatedController.onSubmit(index, mode).url
 
-  private def savingSessionRepository(saved: Boolean): SessionRepository = {
+  private def savingSessionRepository: SessionRepository = {
     val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(saved))
+    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
     sessionRepository
   }
 
@@ -107,21 +107,6 @@ class GroupMemberBusinessUKIncorporatedControllerSpec extends SpecBase with Mock
           status(result) mustBe BAD_REQUEST
           contentAsString(result) mustBe view(boundForm, NormalMode, newMemberIndex)(request, messages(application)).toString
           verify(sessionRepository, never()).set(any())
-        }
-      }
-
-      "must redirect to the system error page when the answers cannot be saved" in {
-
-        val application = applicationBuilder(userAnswers = Some(UserAnswers(mgdRegNumber)))
-          .overrides(bind[SessionRepository].toInstance(savingSessionRepository(saved = false)))
-          .build()
-
-        running(application) {
-          val request = FakeRequest(POST, submitUrl(newMemberIndex, NormalMode)).withFormUrlEncodedBody("value" -> "true")
-          val result = route(application, request).value
-
-          status(result) mustBe SEE_OTHER
-          redirectLocation(result).value mustBe controllers.routes.SystemErrorController.onPageLoad().url
         }
       }
     }

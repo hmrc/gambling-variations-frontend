@@ -120,7 +120,7 @@ class ControllingBodySoleProprietorDobFormProviderSpec extends DateBehaviours {
     ("", "13", "1998", Seq("month")),
     ("2", "13", "1998", Seq("month")),
     ("00", "3", "1998", Seq("day")),
-    ("2", "March", "1998", Seq("month")),
+    ("2", "Undec", "1998", Seq("month")),
     ("2", "3", "998", Seq("year")),
     ("2", "3", "98", Seq("year"))
   ).foreach { case (day, month, year, invalidFields) =>

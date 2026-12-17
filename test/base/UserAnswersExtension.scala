@@ -16,8 +16,10 @@
 
 package base
 
-import models.{Section, UserAnswers}
+import models.{ModifiedAnswers, OriginalAnswers, Section, UserAnswers}
+import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection}
 import pages.tradingdetails.TradingDetailsSection
+import play.api.libs.json.{JsArray, JsObject, JsString, Json}
 
 import java.time.Instant
 
@@ -41,4 +43,61 @@ object UserAnswersExtension {
       )
 
   }
+
+  val partnerMgdRegNumber = "XGM00000001784"
+
+  val contactJson: JsObject = Json.obj(
+    "mgdRegNumber" -> partnerMgdRegNumber,
+    "correspondenceAddress" -> Json.obj(
+      "address1" -> "1 address",
+      "address2" -> "2 address",
+      "postcode" -> "AD34 4FD"
+    ),
+    "contactNumber" -> Json.obj(
+      "phoneNumber"       -> "02071234567",
+      "mobilePhoneNumber" -> "07700123456"
+    ),
+    "faxNumber"             -> "02071234568",
+    "emailAddr"             -> "john.doe@example.com",
+    "additionalInformation" -> "add",
+    "iomOrCiFlag"           -> "N"
+  )
+
+  def partnerJson(bpn: Option[String], businessType: Int): JsObject = Json.obj(
+    "partnerDetailsBusinessType"                 -> businessType,
+    "partnerDetailsTradingName"                  -> "Corporate Trading Name",
+    "partnerDetailsBusinessName"                 -> "Corporate Body Name",
+    "partnerDetailsBusinessPartnerNumber"        -> bpn,
+    "partnerDetailsDateOfJoining"                -> "2013-02-01",
+    "partnerDetailsCorrespondenceDetailsSection" -> contactJson,
+    "partnerDetailsDateOfIncorporation"          -> "2012-10-29",
+    "partnerDetailsUtr"                          -> "4444444444",
+    "partnerDetailsCrn"                          -> "01234556"
+  )
+
+  def existingPartnerJson(bpn: Option[String]): JsObject =
+    partnerJson(bpn, businessType = 2) + ("partnerDetailsMgdRegNumber" -> JsString(partnerMgdRegNumber))
+
+  val existing: JsObject = Json.obj(
+    "partnersSection" -> JsObject(
+      Seq("0100017841", "0100017842").map(bpn => bpn -> existingPartnerJson(Some(bpn)))
+    )
+  )
+
+  val newPartners: JsObject = Json.obj(
+    "newPartnersSection" -> JsArray(Seq.fill(2)(partnerJson(None, businessType = 4)))
+  )
+
+  def applyModified(id: String, originalData: JsObject, modifiedData: JsObject, sections: Section*): UserAnswers =
+    UserAnswers(id, OriginalAnswers(originalData, sections.map(section => section.key -> Instant.EPOCH).toMap), ModifiedAnswers(modifiedData))
+
+  def answers(newPartnersJson: JsObject = JsObject.empty): UserAnswers =
+    applyModified(
+      partnerMgdRegNumber,
+      existing,
+      newPartnersJson,
+      ExistingPartnerDetailsSection,
+      NewPartnerDetailsSection
+    )
+
 }

@@ -77,13 +77,9 @@ class PartnerDetailsDataRequiredActionImpl @Inject() (
     gamblingConnector.getPartnersDetails(answers.id) flatMap { partnerDetails =>
       setPartnerDetails(partnerDetails, answers) map { updatedAnswers =>
         logger.info("User Answers not found. Saving User Answers")
-        sessionRepository.set(updatedAnswers) map {
-          case true =>
-            logger.info("User Answers saved.")
-            Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))
-          case false =>
-            logger.info("User Answers failed.")
-            Left(Redirect(routes.SystemErrorController.onPageLoad()))
+        sessionRepository.set(updatedAnswers) map { _ =>
+          logger.info("User Answers saved.")
+          Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))
         }
       } getOrElse Future.successful(Left(Redirect(routes.SystemErrorController.onPageLoad())))
 

@@ -26,8 +26,6 @@ import play.api.mvc.Call
 import queries.Settable
 import utils.PartnerUtils
 
-import scala.util.Try
-
 object PartnerMandatoryDetails {
 
   /** A mandatory answer: the page it's stored on, where to send the user, and how to tell it's answered. */
@@ -44,17 +42,6 @@ object PartnerMandatoryDetails {
 
   def isMissing(userAnswers: UserAnswers, index: BusinessNumberOrIndex): Boolean =
     firstMissing(userAnswers, index).isDefined
-
-  /** Removes answers to conditional pages that don't apply to the partner's current business type. - NOT WIRED IN */
-  def cleanUp(userAnswers: UserAnswers, index: BusinessNumberOrIndex): Try[UserAnswers] = {
-    val keep = required(userAnswers, index).map(_.page).toSet
-
-    val toBeRemoved = conditionalPages(index).filterNot(keep.contains)
-
-    val filtered = toBeRemoved.foldLeft(Try(userAnswers))((acc, page) => acc.flatMap(_.remove(page)))
-
-    filtered
-  }
 
   /** Mandatory fields for the partner's current answers, in journey order. */
   private[partnerdetails] def required(userAnswers: UserAnswers, index: BusinessNumberOrIndex): Seq[Field] = {
@@ -146,18 +133,5 @@ object PartnerMandatoryDetails {
       Field.of(PartnerDetailsContactNumberPage(index), routes.PartnerDetailsContactDetailsController.onPageLoad(key, mode))
     )
   }
-
-  /** Every page that only applies to some business types / incorporation answers. */
-  private def conditionalPages(index: BusinessNumberOrIndex): Seq[Settable[?]] = Seq(
-    PartnerDetailsSoleProprietorPage(index),
-    PartnerDetailsDateOfBirthPage(index),
-    PartnerDetailsBusinessNamePage(index),
-    PartnerDetailsUtrPage(index),
-    PartnerDetailsIsBusinessIncorporatedUkPage(index),
-    PartnerDetailsDateOfIncorporationPage(index),
-    PartnerDetailsCrnPage(index),
-    PartnerDetailsCountryOfIncorporationPage(index),
-    PartnerDetailsForeignCorporateReferencePage(index)
-  )
 
 }

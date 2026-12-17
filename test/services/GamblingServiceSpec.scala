@@ -16,12 +16,13 @@
 
 package services
 
-import base.LoadedSectionDetails
+import base.UserAnswersExtension.newPartners
+import base.{LoadedSectionDetails, UserAnswersExtension}
 import connectors.GamblingConnector
-import models.BusinessType.{Corporatebody, Soleproprietor}
+import models.BusinessType.{Corporatebody, Partnership, Soleproprietor}
 import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import models.submissions.*
-import models.{Address, BusinessTradeClass, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardReturnPeriodsOptions, SoleProprietorName, StandardReturnPeriodsOptions, UserAnswers}
+import models.{Address, BusinessTradeClass, BusinessType, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardReturnPeriodsOptions, SoleProprietorName, StandardReturnPeriodsOptions, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
@@ -30,12 +31,13 @@ import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import org.scalatestplus.mockito.MockitoSugar.mock
-import pages.businessaddress.{BusinessAddressAdditionalInformationPage, BusinessAddressNonUkPage, BusinessAddressSection, BusinessAddressUkPage, BusinessUKAddrScreenerPage}
+import pages.businessaddress.*
 import pages.businessname.*
 import pages.contactdetails.{BusinessContactDetailsSection, BusinessContactNumberPage, BusinessEmailAddressPage, BusinessFaxNumberPage}
-import pages.correspondencedetails.{CorrespondenceAddressIsleMOrChannelFlagPage, CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceContactNumberPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSection, CorrespondenceEmailPage, CorrespondenceFaxNumberPage, CorrespondenceNamePage}
-import pages.licencespremises.{LicenceBingoPage, LicenceClubGamingPage, LicencesPremisesPage, LicencesPremisesSection, PremisesPage}
-import pages.returnperiods.{ChooseReturnPeriodsPage, GamblingReturnPeriodsPage, NonStandardPeriodDate1Page, NonStandardPeriodDate2Page, NonStandardReturnPeriodsPage, ReturnPeriodsChoicePage, StandardReturnPeriodsPage}
+import pages.correspondencedetails.*
+import pages.licencespremises.*
+import pages.partnerdetails.*
+import pages.returnperiods.*
 import pages.tradingdetails.previousregnumbers.PreviousRegistrationNumbersListPage
 import pages.tradingdetails.{IsSeasonalBusinessPage, TradingDetailsSection}
 import play.api.libs.json.{JsObject, Json}
@@ -736,6 +738,97 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
     }
 
+    "partner details" - {
+
+      val contact = SubmittedPartnerContact(
+        Some(Address("1 address", Some("2 address"), None, None, Some("AD34 4FD"), None)),
+        Some("add"),
+        Some("N"),
+        Some(SubmittedContactNumber(Some("02071234567"), Some("07700123456"))),
+        Some("02071234568"),
+        Some("john.doe@example.com")
+      )
+
+      val firstPartner = SubmittedPartner(
+        partnerDetailsBusinessPartnerNumber        = Some("0100017841"),
+        partnerDetailsBusinessType                 = Some(Corporatebody),
+        partnerDetailsBusinessName                 = Some("Corporate Body Name"),
+        partnerDetailsTradingName                  = Some("Corporate Trading Name"),
+        partnerDetailsUtr                          = Some("4444444444"),
+        partnerDetailsCrn                          = Some("01234556"),
+        partnerDetailsDateOfIncorporation          = Some(LocalDate.of(2012, 10, 29)),
+        partnerDetailsDateOfJoining                = Some(LocalDate.of(2013, 2, 1)),
+        partnerDetailsCorrespondenceDetailsSection = Some(contact)
+      )
+
+      val secondPartner = firstPartner.copy(partnerDetailsBusinessPartnerNumber = Some("0100017842")).withoutBusinessDetails
+
+      // Additional information (UTR, CRN, incorporation date) is left out for a new partnership
+      val newlyAddedPartner = firstPartner.copy(
+        partnerDetailsBusinessPartnerNumber = None,
+        partnerDetailsBusinessType          = Some(Partnership),
+        partnerDetailsUtr                   = None,
+        partnerDetailsCrn                   = None,
+        partnerDetailsDateOfIncorporation   = None
+      )
+
+      "existing partners" - {
+
+        "must submit nothing when the contact details have not changed" in {
+          service.submitVariations(mgdRegNum, UserAnswersExtension.answers()).futureValue mustBe None
+          nothingSubmitted()
+        }
+
+        "must submit a changed field with the original values of the unchanged fields, and return an acknowledgement" in {
+          val changedAnswers = (for {
+            a1 <- UserAnswersExtension.answers().set(PartnerDetailsTradingNamePage("0100017841"), "Stylishly Trading Name")
+            a2 <- a1.set(PartnerDetailsContactNumberPage("0100017841"), ContactNumber(Some("02071234555"), None))
+          } yield a2).success.value
+
+          service.submitVariations(mgdRegNum, changedAnswers).futureValue mustBe Some(backendResponse)
+
+          val changedFirstPartner = firstPartner.copy(
+            partnerDetailsTradingName = Some("Stylishly Trading Name"),
+            partnerDetailsCorrespondenceDetailsSection = Some(
+              contact.copy(contactNumber = Some(SubmittedContactNumber(Some("02071234555"), None)))
+            )
+          )
+
+          submittedRequest(
+            SubmitVariationsRequest(partners = Some(List(changedFirstPartner, secondPartner)))
+          )
+        }
+
+        "must submit nothing when a field is changed back to the original loaded value" in {
+          val changedAnswers = (for {
+            a1 <- UserAnswersExtension.answers().set(PartnerDetailsTradingNamePage("0100017841"), "New Trading Name")
+            a2 <- a1.set(PartnerDetailsTradingNamePage("0100017841"), "Corporate Trading Name")
+          } yield a2).success.value
+
+          service.submitVariations(mgdRegNum, changedAnswers).futureValue mustBe None
+          nothingSubmitted()
+        }
+      }
+
+      "new partners" - {
+        "must leave out removed additional information" in {
+          val changedAnswers = UserAnswersExtension
+            .answers(newPartners)
+            .set(PartnerDetailsAddPartnerCompletedPage(0), true)
+            .success
+            .value
+
+          service.submitVariations(mgdRegNum, changedAnswers).futureValue mustBe Some(backendResponse)
+
+          val firstPartnerUnchanged = firstPartner.withoutBusinessDetails
+
+          submittedRequest(
+            SubmitVariationsRequest(partners = Some(List(firstPartnerUnchanged, secondPartner, newlyAddedPartner)))
+          )
+        }
+      }
+    }
+
     "must fail when the backend call fails" in {
       when(mockConnector.submitVariations(any[String](), any[SubmitVariationsRequest]())(using any[HeaderCarrier]()))
         .thenReturn(Future.failed(UpstreamErrorResponse("At least one section must have changed", 400)))
@@ -744,5 +837,6 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
       service.submitVariations(mgdRegNum, answers).failed.futureValue mustBe an[UpstreamErrorResponse]
     }
+
   }
 }
