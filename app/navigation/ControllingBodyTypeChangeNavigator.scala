@@ -44,17 +44,20 @@ object ControllingBodyTypeChangeNavigator {
   /** Back to the page to check the controlling body details, from a controlling body page that the user continued from without changing its answer.
     *
     * The page may have been opened from the check page only to see or confirm an answer, and the pages after it have nothing to ask then. A page of a
-    * mini-flow goes back once no mandatory detail of the business is missing, since the mini-flow asks for the details that the new type needs. The
-    * address and the contact numbers do not count, since the mini-flow does not ask for them. Any other page goes back when the check page is in its
-    * change flow. The mandatory details and the change flow are the ones of the check page.
+    * mini-flow goes back once the mini-flow has nothing more to ask, that is when no mandatory detail of the business is missing. The address and the
+    * contact numbers do not count, since the mini-flow does not ask for them, and the UTR counts only where the mini-flow asks for it. Any other page
+    * goes back when the check page is in its change flow or has been shown, since the page may then have been opened from it. The mandatory details
+    * and the change flow are the ones of the check page.
     */
   def unchangedPageRoutes(answers: UserAnswers): PartialFunction[Page, Call] = {
     lazy val checkAnswers = CheckControllingBodyDetailsViewModel.from(answers)
+    lazy val isUtrAskedFor = answers.get(ControllingBodyPreviousBusinessTypePage).exists(isUtrPageRequired(_, answers))
+    lazy val isCheckPageShown = answers.get(ControllingBodyCheckDetailsShownPage).contains(true)
 
     {
-      case page if isMiniFlowPage(page, answers) && !checkAnswers.isMissingMandatoryBusinessDetails =>
+      case page if isMiniFlowPage(page, answers) && !checkAnswers.isMissingMandatoryBusinessDetailsOtherThanUtr && !isUtrAskedFor =>
         controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
-      case page if isControllingBodyPage(page) && !isMiniFlowPage(page, answers) && checkAnswers.isChangeFlow =>
+      case page if isControllingBodyPage(page) && !isMiniFlowPage(page, answers) && (checkAnswers.isChangeFlow || isCheckPageShown) =>
         controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
     }
   }

@@ -142,8 +142,8 @@ case class CheckControllingBodyDetailsViewModel(
       contactNumbersUrl
     )
 
-  // The mandatory details of the business, that is all but the address and the contact numbers
-  private val mandatoryBusinessDetails: Seq[MandatoryDetail] =
+  // The mandatory details of the business but the UTR, that is all but the UTR, the address and the contact numbers
+  private val mandatoryBusinessDetailsOtherThanUtr: Seq[MandatoryDetail] =
     Seq(
       Some(typeOfBusinessDetail),
       nameDetail,
@@ -152,16 +152,15 @@ case class CheckControllingBodyDetailsViewModel(
       countryOfIncorporationDetail,
       foreignCorporateRefDetail,
       dateOfIncorporationDetail,
-      crnDetail,
-      utrDetail
+      crnDetail
     ).flatten
 
   private val mandatoryDetails: Seq[MandatoryDetail] =
-    mandatoryBusinessDetails ++ Seq(addressDetail, contactNumbersDetail)
+    mandatoryBusinessDetailsOtherThanUtr ++ utrDetail ++ Seq(addressDetail, contactNumbersDetail)
 
   val isMissingMandatoryDetails: Boolean = mandatoryDetails.exists(_.isMissing)
 
-  val isMissingMandatoryBusinessDetails: Boolean = mandatoryBusinessDetails.exists(_.isMissing)
+  val isMissingMandatoryBusinessDetailsOtherThanUtr: Boolean = mandatoryBusinessDetailsOtherThanUtr.exists(_.isMissing)
 
   // Continue leads to the first missing mandatory detail, otherwise back to the change registration details page
   val continueUrl: String =

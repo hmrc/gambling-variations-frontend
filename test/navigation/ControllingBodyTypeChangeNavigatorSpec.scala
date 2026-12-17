@@ -559,11 +559,29 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
           }
 
         "must keep the route of the mini-flow when a mandatory detail of the business is missing" in {
-          val incomplete = completed.remove(ControllingBodyUtrPage).success.value
+          val name = if (current == Soleproprietor) ControllingBodySoleProprietorPage else ControllingBodyBusinessNamePage
+          val incomplete = completed.remove(name).success.value
 
           navigator.nextPage(page, NormalMode, incomplete, isPageChanged = false) mustBe
             navigator.nextPage(page, NormalMode, incomplete, isPageChanged = true)
         }
+
+        if (previous != Partnership)
+          "must route to the check page when only the UTR is missing, since the mini-flow does not ask for it" in {
+            val withoutUtr = withoutBusinessPartnerNumber(completed).remove(ControllingBodyUtrPage).success.value
+
+            navigator.nextPage(page, NormalMode, withoutUtr, isPageChanged = false) mustBe
+              controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+          }
+        else if (page != ControllingBodyUtrPage)
+          "must keep the route of the mini-flow when the UTR is missing, since the mini-flow asks for it" in {
+            val withoutUtr = withoutBusinessPartnerNumber(completed).remove(ControllingBodyUtrPage).success.value
+
+            navigator.nextPage(page, NormalMode, withoutUtr, isPageChanged = false) mustBe
+              navigator.nextPage(page, NormalMode, withoutUtr, isPageChanged = true)
+            navigator.nextPage(page, NormalMode, withoutUtr, isPageChanged = false) must not be
+              controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+          }
       }
     }
 
@@ -581,7 +599,20 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
         controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
     }
 
-    "must keep the normal route of a page outside the mini-flow when the check page is not in its change flow" in {
+    "must route a page outside the mini-flow of a new controlling body to the check page once the check page has been shown" in {
+      val shown = withoutBusinessPartnerNumber(complete(LimitedLiabilityPartnership, Some(Soleproprietor)))
+        .set(ControllingBodyVATScreenerPage, false)
+        .flatMap(_.set(ControllingBodyCheckDetailsShownPage, true))
+        .success
+        .value
+
+      Seq(ControllingBodyUtrPage, ControllingBodyVATScreenerPage).foreach { page =>
+        navigator.nextPage(page, NormalMode, shown, isPageChanged = false) mustBe
+          controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+      }
+    }
+
+    "must keep the normal route of a page outside the mini-flow when the check page is not in its change flow and has not been shown" in {
       val completed = withoutBusinessPartnerNumber(complete(Soleproprietor, Some(Corporatebody)))
 
       navigator.nextPage(ControllingBodyUtrPage, NormalMode, completed, isPageChanged = false) mustBe
@@ -641,7 +672,14 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
             controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
         }
 
-        "must keep the normal route for a new controlling body before the user has continued from the check page" in {
+        "must route to the check page for a new controlling body once the check page has been shown" in {
+          val shown = withoutBusinessPartnerNumber(loaded).set(ControllingBodyCheckDetailsShownPage, true).success.value
+
+          navigator.nextPage(page, NormalMode, shown, isPageChanged = false) mustBe
+            controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+        }
+
+        "must keep the normal route for a new controlling body before the check page has been shown" in {
           val added = withoutBusinessPartnerNumber(loaded)
 
           navigator.nextPage(page, NormalMode, added, isPageChanged = false) mustBe
