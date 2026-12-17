@@ -12,6 +12,7 @@ lazy val microservice = (project in file("."))
   .enablePlugins(PlayScala, SbtDistributablesPlugin)
   .disablePlugins(JUnitXmlReportPlugin) // Required to prevent https://github.com/scalatest/scalatest/issues/1427
   .settings(inConfig(Test)(testSettings): _*)
+  .settings(scalafmtSettings)
   .settings(ThisBuild / useSuperShell := false)
   .settings(
     name := appName,
@@ -37,8 +38,6 @@ lazy val microservice = (project in file("."))
     ScoverageKeys.coverageMinimumStmtTotal := 80,
     ScoverageKeys.coverageFailOnMinimum := true,
     ScoverageKeys.coverageHighlighting := true,
-    Compile / scalafmtOnCompile := true,
-    Test / scalafmtOnCompile := true,
     scalacOptions ++= Seq(
       "-feature",
       "-deprecation",
@@ -52,6 +51,22 @@ lazy val microservice = (project in file("."))
     Assets / pipelineStages := Seq(concat)
   )
 
+// Locally the sources are formatted on compile. In a CI build they are checked instead, so that
+// unformatted code fails the build rather than being formatted in a workspace that is thrown away.
+// sbt sets insideCI when the environment has BUILD_NUMBER (set by Jenkins) or CI.
+lazy val scalafmtSettings: Seq[Def.Setting[?]] = Seq(
+  Compile / scalafmtOnCompile := !insideCI.value,
+  Test / scalafmtOnCompile := !insideCI.value,
+  Compile / compile := Def.taskIf {
+    if (insideCI.value) (Compile / compile).dependsOn(Compile / scalafmtCheck).value
+    else (Compile / compile).value
+  }.value,
+  Test / compile := Def.taskIf {
+    if (insideCI.value) (Test / compile).dependsOn(Test / scalafmtCheck).value
+    else (Test / compile).value
+  }.value
+)
+
 lazy val testSettings: Seq[Def.Setting[?]] = Seq(
   fork := true,
   unmanagedSourceDirectories += baseDirectory.value / "test-utils",
@@ -61,4 +76,5 @@ lazy val testSettings: Seq[Def.Setting[?]] = Seq(
 lazy val it =
   (project in file("it"))
     .enablePlugins(PlayScala)
+    .settings(scalafmtSettings)
     .dependsOn(microservice % "test->test")
