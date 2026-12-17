@@ -70,6 +70,43 @@ class CheckControllingBodyDetailsControllerSpec extends SpecBase with MockitoSug
       }
     }
 
+    "must record that the page has been shown the first time it is shown" in {
+      val mockSessionRepository = mock[SessionRepository]
+      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+      val application =
+        applicationBuilder(userAnswers = Some(userAnswers))
+          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .build()
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, checkControllingBodyDetailsRoute)).value
+
+        status(result) mustEqual OK
+
+        val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(mockSessionRepository).set(captor.capture())
+        captor.getValue.get(ControllingBodyCheckDetailsShownPage).value mustBe true
+      }
+    }
+
+    "must not save the answers again once the page has been shown" in {
+      val mockSessionRepository = mock[SessionRepository]
+      val shown = userAnswers.set(ControllingBodyCheckDetailsShownPage, true).success.value
+
+      val application =
+        applicationBuilder(userAnswers = Some(shown))
+          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .build()
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, checkControllingBodyDetailsRoute)).value
+
+        status(result) mustEqual OK
+        verify(mockSessionRepository, never()).set(any())
+      }
+    }
+
     "must load the controlling body details from the backend when they are not in the session yet" in {
 
       val mockSessionRepository = mock[SessionRepository]

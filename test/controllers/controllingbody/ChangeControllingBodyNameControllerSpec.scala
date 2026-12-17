@@ -22,7 +22,7 @@ import models.{BusinessType, NormalMode, SoleProprietorName, UserAnswers}
 import navigation.Navigator
 import org.jsoup.Jsoup
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessTypePage, ControllingBodySoleProprietorPage}
@@ -53,15 +53,15 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
       .success
       .value
 
-  private def withApplication(userAnswers: Option[UserAnswers], saved: Boolean = true)(
+  private def withApplication(userAnswers: Option[UserAnswers])(
     test: (Application, SessionRepository, Navigator) => Any
   ): Unit = {
     val repository = mock[SessionRepository]
     val connector = mock[GamblingConnector]
     when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.failed(new RuntimeException("Backend unavailable"))
     val navigator = mock[Navigator]
-    when(repository.set(any())) thenReturn Future.successful(saved)
-    when(navigator.nextPage(any(), any(), any(), any())) thenReturn onwardRoute
+    when(repository.set(any())) thenReturn Future.successful(true)
+    when(navigator.nextPage[Any](any(), any(), any(), any())(using any())) thenReturn onwardRoute
     val application = applicationBuilder(userAnswers)
       .overrides(bind[SessionRepository].toInstance(repository), bind[Navigator].toInstance(navigator), bind[GamblingConnector].toInstance(connector))
       .build()
@@ -107,7 +107,12 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
             verify(repository).set(captor.capture())
             val savedAnswers = captor.getValue
             savedAnswers mustEqual userAnswers.set(ControllingBodyBusinessNamePage, "Updated Name").success.value
-            verify(navigator).nextPage(ControllingBodyBusinessNamePage, NormalMode, savedAnswers, isPageChanged = true)
+            verify(navigator).nextPage[String](
+              eqTo(ControllingBodyBusinessNamePage),
+              eqTo(NormalMode),
+              eqTo(savedAnswers),
+              previousAnswers = eqTo(userAnswers)
+            )(using any())
           }
         }
 
@@ -138,17 +143,6 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
               doc.select("#value").`val`() mustEqual value
             }
             verifyNoInteractions(repository, navigator)
-          }
-        }
-
-        "show a service error when the name cannot be saved" in {
-          withApplication(Some(answers(businessType)), saved = false) { (application, _, navigator) =>
-            val request = FakeRequest(POST, routes.ChangeControllingBodyNameController.onSubmit(businessType).url)
-              .withFormUrlEncodedBody("value" -> "New Name")
-            val result = route(application, request).value
-            status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
-            verifyNoInteractions(navigator)
           }
         }
       }
@@ -194,7 +188,12 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
               .set(ControllingBodySoleProprietorPage, SoleProprietorName("Ms", "Jane", middleName, "Jones"))
               .success
               .value
-            verify(navigator).nextPage(ControllingBodySoleProprietorPage, NormalMode, savedAnswers, isPageChanged = true)
+            verify(navigator).nextPage[SoleProprietorName](
+              eqTo(ControllingBodySoleProprietorPage),
+              eqTo(NormalMode),
+              eqTo(savedAnswers),
+              previousAnswers = eqTo(userAnswers)
+            )(using any())
           }
         }
       }
@@ -212,17 +211,6 @@ class ChangeControllingBodyNameControllerSpec extends SpecBase with MockitoSugar
           doc.select("#firstName").`val`() mustEqual "Jane@"
           doc.select("#middleName").`val`() mustEqual "Jane"
           verifyNoInteractions(repository, navigator)
-        }
-      }
-
-      "show a service error when the name cannot be saved" in {
-        withApplication(Some(answers(BusinessType.Soleproprietor)), saved = false) { (application, _, navigator) =>
-          val request = FakeRequest(POST, routes.ChangeControllingBodyNameController.onSubmit(BusinessType.Soleproprietor).url)
-            .withFormUrlEncodedBody(proprietorFields*)
-          val result = route(application, request).value
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
-          verifyNoInteractions(navigator)
         }
       }
     }

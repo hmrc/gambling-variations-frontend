@@ -83,7 +83,7 @@ class ControllingBodyCompanyRegistrationNumberController @Inject() (
             _                           <- sessionRepository.set(finalAnswers)
           } yield Redirect(
             navigator
-              .nextPage(ControllingBodyCrnPage, mode, finalAnswers, isPageChanged = !request.userAnswers.get(ControllingBodyCrnPage).contains(value))
+              .nextPage(ControllingBodyCrnPage, mode, finalAnswers, previousAnswers = request.userAnswers)
           )
       )
   }

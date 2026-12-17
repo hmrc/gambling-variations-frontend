@@ -68,11 +68,8 @@ class ControllingBodyTradingNameController @Inject() (
             value =>
               for {
                 updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyTradingNamePage, value))
-                saved          <- sessionRepository.set(updatedAnswers)
-              } yield saved match {
-                case true  => Redirect(navigator.nextPage(ControllingBodyTradingNamePage, mode, updatedAnswers))
-                case false => Redirect(controllers.routes.SystemErrorController.onPageLoad())
-              }
+                _              <- sessionRepository.set(updatedAnswers)
+              } yield Redirect(navigator.nextPage(ControllingBodyTradingNamePage, mode, updatedAnswers, previousAnswers = request.userAnswers))
           )
       case None => Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
     }

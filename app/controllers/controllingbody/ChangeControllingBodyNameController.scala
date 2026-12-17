@@ -77,21 +77,8 @@ class ChangeControllingBodyNameController @Inject() (
               value =>
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodySoleProprietorPage, value))
-                  saved          <- sessionRepository.set(updatedAnswers)
-                } yield {
-                  saved match {
-                    case true =>
-                      Redirect(
-                        navigator.nextPage(
-                          ControllingBodySoleProprietorPage,
-                          mode,
-                          updatedAnswers,
-                          isPageChanged = !request.userAnswers.get(ControllingBodySoleProprietorPage).contains(value)
-                        )
-                      )
-                    case false => Redirect(routes.SystemErrorController.onPageLoad())
-                  }
-                }
+                  _              <- sessionRepository.set(updatedAnswers)
+                } yield Redirect(navigator.nextPage(ControllingBodySoleProprietorPage, mode, updatedAnswers, previousAnswers = request.userAnswers))
             )
 
         case Some(bodyType) =>
@@ -102,21 +89,8 @@ class ChangeControllingBodyNameController @Inject() (
               value =>
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyBusinessNamePage, value))
-                  saved          <- sessionRepository.set(updatedAnswers)
-                } yield {
-                  saved match {
-                    case true =>
-                      Redirect(
-                        navigator.nextPage(
-                          ControllingBodyBusinessNamePage,
-                          mode,
-                          updatedAnswers,
-                          isPageChanged = !request.userAnswers.get(ControllingBodyBusinessNamePage).contains(value)
-                        )
-                      )
-                    case false => Redirect(routes.SystemErrorController.onPageLoad())
-                  }
-                }
+                  _              <- sessionRepository.set(updatedAnswers)
+                } yield Redirect(navigator.nextPage(ControllingBodyBusinessNamePage, mode, updatedAnswers, previousAnswers = request.userAnswers))
             )
 
         case None =>

@@ -84,7 +84,7 @@ class ControllingBodyCountryOfIncorporationController @Inject() (
               ControllingBodyCountryOfIncorporationPage,
               mode,
               updatedAnswers,
-              isPageChanged = !request.userAnswers.get(ControllingBodyCountryOfIncorporationPage).contains(value)
+              previousAnswers = request.userAnswers
             )
           )
       )

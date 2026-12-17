@@ -38,6 +38,7 @@ import pages.returnperiods.{NonStandardNotLastReturnPeriodsYesNoPage, *}
 import pages.tradingdetails.*
 import pages.tradingdetails.associatedregnumbers.*
 import pages.tradingdetails.previousregnumbers.*
+import play.api.libs.json.Reads
 import play.api.mvc.Call
 import utils.ReturnPeriodsUtils
 
@@ -322,6 +323,14 @@ class Navigator @Inject() () {
       case CheckMode =>
         combinedCheckRouteMap(page)(userAnswers)
     }
+
+  /** The next page, for a page whose answer the user has just submitted, given the answers from before the submit.
+    *
+    * The answer is unchanged when it reads the same before and after the submit, also when the user asserts a loaded value again. A page that had no
+    * answer before counts as changed. Pass the answers by name, as both are of the same type.
+    */
+  def nextPage[A: Reads](page: QuestionPage[A], mode: Mode, userAnswers: UserAnswers, previousAnswers: UserAnswers): Call =
+    nextPage(page, mode, userAnswers, isPageChanged = previousAnswers.get(page) != userAnswers.get(page))
 
   private def navigateNonStandardReturnPeriodsPage(
     userAnswers: UserAnswers
