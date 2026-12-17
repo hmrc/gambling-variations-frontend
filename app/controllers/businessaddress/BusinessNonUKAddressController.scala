@@ -71,7 +71,7 @@ class BusinessNonUKAddressController @Inject() (
             for {
               updatedAnswers <- Future.fromTry(ua.set(BusinessAddressNonUkPage, value))
               updatedAnswers <- Future.fromTry(updatedAnswers.remove(BusinessAddressUkPage))
-              updatedAnswers <- Future.fromTry(updatedAnswers.set(BusinessAddressIsleMOrChannelFlagPage, "false"))
+              updatedAnswers <- Future.fromTry(updatedAnswers.set(BusinessAddressIsleMOrChannelFlagPage, false))
               updatedAnswers <- Future.fromTry(updatedAnswers.set(BusinessAddressSubmittedPage, true))
               updatedAnswers <- Future.fromTry(updatedAnswers.set(BusinessAddressChangesPage, isChanged))
               _              <- sessionRepository.set(updatedAnswers)

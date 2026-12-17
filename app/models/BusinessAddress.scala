@@ -23,10 +23,29 @@ case class BusinessAddress(
   mgdRegNumber: String,
   adi: Option[String],
   address: Option[Address],
-  iomOrCiFlag: Option[String]
+  iomOrCiFlag: Option[Boolean]
 )
 
 object BusinessAddress {
+
+  private val booleanYNFormat: Format[Boolean] = Format(
+    Reads {
+      case JsString(value) =>
+        value.trim.toLowerCase match {
+          case "true"  => JsSuccess(true)
+          case "false" => JsSuccess(false)
+          case _ =>
+            JsError("Expected true/false")
+        }
+
+      case JsNull => JsError("Expected a boolean value, got null")
+      case _      => JsError("Expected a string representing a boolean")
+    },
+    Writes {
+      case true  => JsString("true")
+      case false => JsString("false")
+    }
+  )
 
   implicit val writes: OWrites[BusinessAddress] = Json.writes[BusinessAddress]
 
@@ -38,7 +57,7 @@ object BusinessAddress {
     (__ \ "mgdRegNumber").read[String] and
       (__ \ "adi").readNullable[String].map(_.filter(_.nonEmpty)) and
       optionalAddressReads and
-      (__ \ "iomOrCiFlag").readNullable[String]
+      (__ \ "iomOrCiFlag").readNullable[Boolean](booleanYNFormat).orElse(Reads.pure(None))
   )(BusinessAddress.apply _)
 
 }

@@ -21,7 +21,7 @@ import controllers.routes
 import models.requests.{DataRequest, OptionalDataRequest}
 import models.{ContactDetails, UserAnswers}
 import pages.*
-import pages.correspondencedetails.{CorrespondenceAdditionalInformationPage, CorrespondenceAdditionalNamePage, CorrespondenceAddressIsleMOrChannelFlagPage, CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceContactNumberPage, CorrespondenceDetailsSection, CorrespondenceEmailPage, CorrespondenceFaxNumberPage, CorrespondenceNamePage}
+import pages.correspondencedetails.*
 import play.api.Logging
 import play.api.mvc.Results.Redirect
 import play.api.mvc.{ActionRefiner, Result}
