@@ -76,10 +76,6 @@ object PartnerDetailsViewModel {
 
     val activePartnerCount =
       allPartnerNumbers
-        .filter {
-          case _: String => true
-          case _         => false
-        }
         .count { partnerNumber =>
 
           val dateOfLeaving =
@@ -88,7 +84,7 @@ object PartnerDetailsViewModel {
             )
 
           dateOfLeaving match {
-            case Some(leavingDate) if !leavingDate.isBefore(todayDate) =>
+            case Some(leavingDate) /*if !leavingDate.isBefore(todayDate)*/ =>
               false
 
             case _ =>
@@ -189,7 +185,7 @@ object PartnerDetailsViewModel {
                   }
               }
 
-            val canRemove = partnerNumber.isInstanceOf[Int] || (dateOfLeaving.isEmpty && activePartnerCount > 2)
+            val canRemove = dateOfLeaving.isEmpty && activePartnerCount > 2
 
             val removeUrl =
               if (canRemove) {
