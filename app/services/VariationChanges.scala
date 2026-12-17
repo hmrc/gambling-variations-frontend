@@ -22,6 +22,7 @@ import pages.businessaddress.*
 import pages.businessname.{BusinessNamePage, BusinessNameSection, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.correspondencedetails.CorrespondenceDetailsSection
+import pages.controllingbody.ControllingBodySection
 import pages.licencespremises.LicencesPremisesSection
 import pages.partnerdetails.{ExistingPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
 import pages.returnperiods.*
@@ -52,6 +53,9 @@ object VariationChanges {
   )
 
   def contactDetails(answers: UserAnswers): Boolean = whole(answers, BusinessContactDetailsSection)
+
+  def controllingBody(answers: UserAnswers): Boolean =
+    whole(answers, ControllingBodySection)
 
   def licencesPremises(answers: UserAnswers): Boolean = whole(answers, LicencesPremisesSection)
 
