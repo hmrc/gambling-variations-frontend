@@ -454,13 +454,12 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         corporateBody.copy(phoneNumber = None, mobilePhoneNumber = None).isMissingMandatoryDetails mustBe true
       }
 
-      "must count the address and the contact numbers as mandatory details, but not as mandatory details of the business" in {
-        val viewModel = corporateBody.copy(address = None, phoneNumber = None, mobilePhoneNumber = None)
+      "must count the UTR, the address and the contact numbers as mandatory details, but not as mandatory details of the business other than the UTR" in {
+        val viewModel = corporateBody.copy(utr = None, address = None, phoneNumber = None, mobilePhoneNumber = None)
 
         viewModel.isMissingMandatoryDetails mustBe true
-        viewModel.isMissingMandatoryBusinessDetails mustBe false
-        corporateBody.copy(utr = None, address = None).isMissingMandatoryBusinessDetails mustBe true
-        corporateBody.copy(crn = None).isMissingMandatoryBusinessDetails mustBe true
+        viewModel.isMissingMandatoryBusinessDetailsOtherThanUtr mustBe false
+        corporateBody.copy(crn = None).isMissingMandatoryBusinessDetailsOtherThanUtr mustBe true
       }
 
       "must only ask for the type of business while it is not known" in {
