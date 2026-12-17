@@ -18,6 +18,7 @@ package forms.groupmemberdetails
 
 import forms.mappings.Mappings
 import models.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGB
+import models.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGBWithIndex.enumerable
 import play.api.data.Form
 import play.api.data.Forms.set
 

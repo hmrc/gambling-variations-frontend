@@ -20,7 +20,7 @@ import models.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGB
 import pages.{BusinessNumberOrIndex, QuestionPage}
 import play.api.libs.json.JsPath
 
-final case class MemberDetailsNoOtherLicencesAndPermitsGBPage(businessNumberOrIndex: BusinessNumberOrIndex) extends QuestionPage[Set[GroupMemberOtherLicencesAndPermitsGB]] {
+final case class MemberDetailsNoOtherLicencesAndPermitsGBPage(businessNumberOrIndex: BusinessNumberOrIndex) extends QuestionPage[Boolean] {
 
   override val path: JsPath = businessNumberOrIndex match {
     case businessPartnerNumber: String =>

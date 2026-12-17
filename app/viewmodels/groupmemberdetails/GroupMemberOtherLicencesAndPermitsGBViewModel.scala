@@ -16,7 +16,6 @@
 
 package viewmodels.groupmemberdetails
 
-
 import models.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGB
 import models.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGBWithIndex.*
 import play.api.data.Form
@@ -28,6 +27,7 @@ import viewmodels.govuk.all.{FieldsetViewModel, HintViewModel, LegendViewModel}
 import viewmodels.{ErrorMessageAwareness, LegendSize}
 
 object GroupMemberOtherLicencesAndPermitsGBViewModel extends ErrorMessageAwareness {
+
   def apply(form: Form[Set[GroupMemberOtherLicencesAndPermitsGB]])(implicit messages: Messages): Checkboxes = {
     Checkboxes(
       fieldset = Some(
@@ -47,15 +47,17 @@ object GroupMemberOtherLicencesAndPermitsGBViewModel extends ErrorMessageAwarene
         )
       } ++ Seq(CheckboxItem(divider = Some(messages("site.or"))))
         ++ Seq(
-          CheckboxItem(
-            id        = Some(s"permitsGB-${noOtherLicencesAndPermits.toString}"),
-            content   = Text(messages(s"groupMemberOtherLicencesAndPermitsGB.option.none")),
-            value     = noOtherLicencesAndPermits.toString,
-            checked   = form.value.exists(_.contains(noOtherLicencesAndPermits)),
-            behaviour = Some(ExclusiveCheckbox)
-          )
+        CheckboxItem(
+          id        = Some(s"permitsGB-${noOtherLicencesAndPermits.toString}"),
+          content   = Text(messages(s"groupMemberOtherLicencesAndPermitsGB.option.none")),
+          value     = noOtherLicencesAndPermits.toString,
+          checked   = form.value.exists(_.contains(noOtherLicencesAndPermits)),
+          behaviour = Some(ExclusiveCheckbox)
         )
+      )
     )
   }
 
 }
+
+

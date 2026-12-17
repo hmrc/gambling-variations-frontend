@@ -16,34 +16,34 @@
 
 @import viewmodels.LegendSize.Large
 @import views.html.components.*
-@import models.licencespremises.OtherLicencesAndPermitsGB
+@import models.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGB
 
 @this(
-    layout: templates.Layout,
-    formHelper: FormWithCSRF,
-    govukErrorSummary: GovukErrorSummary,
-    govukCheckboxes: GovukCheckboxes,
-    govukButton: GovukButton,
-    hint: GovukHint,
-    h1: H1,
-    caption: Caption
+  layout: templates.Layout,
+  formHelper: FormWithCSRF,
+  govukErrorSummary: GovukErrorSummary,
+  govukCheckboxes: GovukCheckboxes,
+  govukButton: GovukButton,
+  hint: GovukHint,
+  h1: H1,
+  caption: Caption
 )
 
-@(form: Form[Set[OtherLicencesAndPermitsGB]], mode: Mode, checkboxes: Checkboxes)(implicit request: Request[_], messages: Messages)
+@(form: Form[Set[GroupMemberOtherLicencesAndPermitsGB]], mode: Mode, index: String, checkboxes: Checkboxes)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = title(form, messages("groupMemberOtherLicencesAndPermitsGB.title"), Some(messages("changeRegistrationDetails.caption")))) {
 
-    @formHelper(action = controllers.groupmemberdetails.routes.OtherLicencesAndPermitsGBController.onSubmit(), Symbol("autoComplete") -> "off") {
+  @formHelper(action = controllers.groupmemberdetails.routes.GroupMemberOtherLicencesAndPermitsGBController.onSubmit(index, mode), Symbol("autoComplete") -> "off") {
 
-        @if(form.errors.nonEmpty) {
-            @govukErrorSummary(ErrorSummaryViewModel(form, errorLinkOverrides = Map("permitsGB" -> "permitsGB-clubGaming")))
-        }
-
-       @caption(messages("changeRegistrationDetails.caption"))
-        @govukCheckboxes(checkboxes)
-
-        @govukButton(
-            ButtonViewModel(messages("site.continue"))
-        )
+    @if(form.errors.nonEmpty) {
+      @govukErrorSummary(ErrorSummaryViewModel(form, errorLinkOverrides = Map("permitsGB" -> "permitsGB-clubGaming")))
     }
+
+    @caption(messages("changeRegistrationDetails.caption"))
+    @govukCheckboxes(checkboxes)
+
+    @govukButton(
+      ButtonViewModel(messages("site.continue"))
+    )
+  }
 }

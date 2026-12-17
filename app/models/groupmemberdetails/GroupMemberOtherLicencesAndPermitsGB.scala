@@ -17,17 +17,14 @@
 package models.groupmemberdetails
 
 import models.{Enumerable, Mode, UserAnswers, WithName}
-import pages.{QuestionPage, groupmemberdetails}
+import pages.QuestionPage
 import pages.groupmemberdetails.*
 import utils.PartnerUtils
 import viewmodels.govuk.checkbox.*
 
 sealed trait GroupMemberOtherLicencesAndPermitsGB
 
-case class GroupMemberOtherLicencesAndPermitsGBWithIndex(index: String, mode: Mode) extends GroupMemberOtherLicencesAndPermitsGB, Enumerable.Implicits {
-
-  val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
-
+object GroupMemberOtherLicencesAndPermitsGBWithIndex extends Enumerable.Implicits {
 
   case object clubGaming                extends WithName("clubGaming") with GroupMemberOtherLicencesAndPermitsGB
   case object clubMachine               extends WithName("clubMachine") with GroupMemberOtherLicencesAndPermitsGB
@@ -37,6 +34,22 @@ case class GroupMemberOtherLicencesAndPermitsGBWithIndex(index: String, mode: Mo
   case object onPremises                extends WithName("onPremises") with GroupMemberOtherLicencesAndPermitsGB
   case object prizeGaming               extends WithName("prizeGaming") with GroupMemberOtherLicencesAndPermitsGB
   case object noOtherLicencesAndPermits extends WithName("noOtherLicencesAndPremisesGBSelected") with GroupMemberOtherLicencesAndPermitsGB
+
+  val positiveValues: Seq[GroupMemberOtherLicencesAndPermitsGB] =
+    Seq(clubGaming, clubMachine, clubPremises, familyEntertainment, localAuthority, onPremises, prizeGaming)
+
+  val values: Seq[GroupMemberOtherLicencesAndPermitsGB] =
+    positiveValues :+ noOtherLicencesAndPermits
+
+  implicit val enumerable: Enumerable[GroupMemberOtherLicencesAndPermitsGB] =
+    Enumerable(values.map(v => v.toString -> v)*)
+}
+
+case class GroupMemberOtherLicencesAndPermitsGBWithIndex(index: String, mode: Mode) {
+
+  import GroupMemberOtherLicencesAndPermitsGBWithIndex.*
+
+  val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
 
   val mappedValuesWithPages: Map[GroupMemberOtherLicencesAndPermitsGB, QuestionPage[Boolean]] = Map(
     clubGaming          -> MemberDetailsLicenceClubGamingPage(businessNumberOrIndex),
@@ -48,11 +61,6 @@ case class GroupMemberOtherLicencesAndPermitsGBWithIndex(index: String, mode: Mo
     prizeGaming         -> MemberDetailsLicencePrizeGamingPage(businessNumberOrIndex)
   )
 
-  val values: Seq[GroupMemberOtherLicencesAndPermitsGB] = mappedValuesWithPages.keys.toSeq :+ noOtherLicencesAndPermits
-
-  val positiveValues: Seq[GroupMemberOtherLicencesAndPermitsGB] =
-    Seq(clubGaming, clubMachine, clubPremises, familyEntertainment, localAuthority, onPremises, prizeGaming)
-
   def getSelectedLicencesAndPermits(ua: UserAnswers): Set[GroupMemberOtherLicencesAndPermitsGB] = {
     // iterates the licence/permit pages to check which are selected, and the page for no other licences and permits
     // then converts to a Set type so the form can populate previous answers
@@ -63,9 +71,7 @@ case class GroupMemberOtherLicencesAndPermitsGBWithIndex(index: String, mode: Mo
           .contains(true)
       )
       .toSet ++ Option.when(ua.get(MemberDetailsNoOtherLicencesAndPermitsGBPage(businessNumberOrIndex)).contains(true))(noOtherLicencesAndPermits)
+
     if (setOfLicencesAndPremises.isEmpty) Set(noOtherLicencesAndPermits) else setOfLicencesAndPremises
   }
-
-  implicit val enumerable: Enumerable[GroupMemberOtherLicencesAndPermitsGB] =
-    Enumerable(values.map(v => v.toString -> v)*)
 }

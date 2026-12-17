@@ -19,10 +19,10 @@ package controllers.groupmemberdetails
 import controllers.*
 import controllers.actions.*
 import forms.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGBFormProvider
+import models.{Mode, UserAnswers}
 import models.groupmemberdetails.*
 import models.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGBWithIndex.*
-import models.{Mode, UserAnswers}
-import navigation.{GroupMemberDetailsNavigator, Navigator}
+import navigation.GroupMemberDetailsNavigator
 import pages.groupmemberdetails.*
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -51,50 +51,95 @@ class GroupMemberOtherLicencesAndPermitsGBController @Inject()(
     extends FrontendBaseController
     with I18nSupport {
 
+  val form: Form[Set[GroupMemberOtherLicencesAndPermitsGB]] = formProvider()
 
   def onPageLoad(index: String, mode: Mode): Action[AnyContent] = {
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
-    (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
-      
-    val form: Form[Set[GroupMemberOtherLicencesAndPermitsGB]] = formProvider()
 
-    val preparedForm = form.fill(getSelectedLicencesAndPermits(request.userAnswers))
-    Ok(view(preparedForm, mode, GroupMemberOtherLicencesAndPermitsGBViewModel(preparedForm)))
+    (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
+
+      val licencesAndPermits = GroupMemberOtherLicencesAndPermitsGBWithIndex(index, mode)
+
+      val preparedForm = form.fill(licencesAndPermits.getSelectedLicencesAndPermits(request.userAnswers))
+
+      Ok(
+        view(
+          preparedForm,
+          mode,
+          index,
+          GroupMemberOtherLicencesAndPermitsGBViewModel(preparedForm)
+        )
+      )
     }
   }
 
-  def onSubmit(index: String, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
-    val ua: UserAnswers = request.userAnswers
-    
-    val form: Form[Set[GroupMemberOtherLicencesAndPermitsGB]] = formProvider()
+  def onSubmit(index: String, mode: Mode): Action[AnyContent] = {
+    val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
 
-    form
-      .bindFromRequest()
-      .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, OtherLicencesAndPermitsGBViewModel(formWithErrors)))),
-        values =>
-          for {
-            answersWithValues <- Future.fromTry(updateValuesAndCombine(values, ua))
-            updatedAnswers    <- Future.fromTry(answersWithValues.withLicencesPremisesFlags(isChanged = values != getSelectedLicencesAndPermits(ua)))
-            _                 <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(OtherLicencesAndPermitsGBPage, mode, updatedAnswers))
-      )
+    (authorise andThen getData andThen requireData(businessNumberOrIndex)).async { implicit request =>
+
+      val ua: UserAnswers = request.userAnswers
+
+      val licencesAndPermits = GroupMemberOtherLicencesAndPermitsGBWithIndex(index, mode)
+
+      val groupMemberAnswers = GroupMemberAnswers(index, mode)
+      import groupMemberAnswers.{withMemberDetailsFlags}
+
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors =>
+            Future.successful(
+              BadRequest(
+                view(
+                  formWithErrors,
+                  mode,
+                  index,
+                  GroupMemberOtherLicencesAndPermitsGBViewModel(formWithErrors)
+                )
+              )
+            ),
+          values =>
+            for {
+              answersWithValues <- Future.fromTry(updateValuesAndCombine(values, ua, index, mode))
+              updatedAnswers <- Future.fromTry(
+                answersWithValues.withMemberDetailsFlags(
+                  isChanged = values != licencesAndPermits.getSelectedLicencesAndPermits(ua)
+                )
+              )
+              _ <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(
+              navigator.nextPage(
+                MemberDetailsNoOtherLicencesAndPermitsGBPage(businessNumberOrIndex),
+                mode,
+                updatedAnswers
+              )
+            )
+        )
+    }
   }
 
-  private def updateValuesAndCombine(formValues: Set[GroupMemberOtherLicencesAndPermitsGB], ua: UserAnswers, index: String, mode: Mode): Try[UserAnswers] = {
-    def returnIfSelected(value: GroupMemberOtherLicencesAndPermitsGB): Boolean = formValues.contains(value)
+  private def updateValuesAndCombine(
+                                      formValues: Set[GroupMemberOtherLicencesAndPermitsGB],
+                                      ua: UserAnswers,
+                                      index: String,
+                                      mode: Mode
+                                    ): Try[UserAnswers] = {
+
+    def returnIfSelected(value: GroupMemberOtherLicencesAndPermitsGB): Boolean =
+      formValues.contains(value)
 
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
 
     for {
-      ua <- ua.set(MemberDetailsLicenceClubGamingPage(businessNumberOrIndex), returnIfSelected(clubGaming))
-      ua <- ua.set(MemberDetailsClubLicencePage(businessNumberOrIndex), returnIfSelected(clubMachine))
-      ua <- ua.set(MemberDetailsLicenceClubPremisesPage(businessNumberOrIndex), returnIfSelected(clubPremises))
-      ua <- ua.set(MemberDetailsLicenceFamilyEntertainmentPage(businessNumberOrIndex), returnIfSelected(familyEntertainment))
-      ua <- ua.set(MemberDetailsLicenceLocalAuthorityPage(businessNumberOrIndex), returnIfSelected(localAuthority))
-      ua <- ua.set(MemberDetailsLicenceOnPremisesPage(businessNumberOrIndex), returnIfSelected(onPremises))
-      ua <- ua.set(MemberDetailsLicencePrizeGamingPage(businessNumberOrIndex), returnIfSelected(prizeGaming))
-      ua <- ua.set(MemberDetailsNoOtherLicencesAndPermitsGBPage(businessNumberOrIndex), returnIfSelected(noOtherLicencesAndPermits))
-    } yield ua
+      ua1 <- ua.set(MemberDetailsLicenceClubGamingPage(businessNumberOrIndex), returnIfSelected(clubGaming))
+      ua2 <- ua1.set(MemberDetailsLicenceClubMachinePage(businessNumberOrIndex), returnIfSelected(clubMachine))
+      ua3 <- ua2.set(MemberDetailsLicenceClubPremisesPage(businessNumberOrIndex), returnIfSelected(clubPremises))
+      ua4 <- ua3.set(MemberDetailsLicenceFamilyEntertainmentPage(businessNumberOrIndex), returnIfSelected(familyEntertainment))
+      ua5 <- ua4.set(MemberDetailsLicenceLocalAuthorityPage(businessNumberOrIndex), returnIfSelected(localAuthority))
+      ua6 <- ua5.set(MemberDetailsLicenceOnPremisesPage(businessNumberOrIndex), returnIfSelected(onPremises))
+      ua7 <- ua6.set(MemberDetailsLicencePrizeGamingPage(businessNumberOrIndex), returnIfSelected(prizeGaming))
+      ua8 <- ua7.set(MemberDetailsNoOtherLicencesAndPermitsGBPage(businessNumberOrIndex), returnIfSelected(noOtherLicencesAndPermits))
+    } yield ua8
   }
 }

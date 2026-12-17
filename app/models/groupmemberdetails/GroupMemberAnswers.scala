@@ -17,6 +17,7 @@
 package models.groupmemberdetails
 
 import models.{Mode, UserAnswers}
+import models.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGBWithIndex.positiveValues
 import pages.licencespremises.*
 import pages.groupmemberdetails.*
 import utils.PartnerUtils
@@ -24,8 +25,10 @@ import utils.PartnerUtils
 import scala.util.Try
 
 case class GroupMemberAnswers(index: String, mode: Mode) {
-  
+
   val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
+
+  private val licencesAndPermits = GroupMemberOtherLicencesAndPermitsGBWithIndex(index, mode)
 
   extension (answers: UserAnswers) {
 
@@ -37,8 +40,9 @@ case class GroupMemberAnswers(index: String, mode: Mode) {
       answers.get(MemberDetailsLicenceNumberPage(businessNumberOrIndex)).map(_.trim).filter(_.nonEmpty)
 
     def licencesAndPermitsGB: Seq[GroupMemberOtherLicencesAndPermitsGB] =
-      GroupMemberOtherLicencesAndPermitsGBWithIndex(index, mode).positiveValues.filter(value => answers.get(GroupMemberOtherLicencesAndPermitsGBWithIndex(index, mode).mappedValuesWithPages(value)).contains(true))
-    
+      positiveValues.filter(value =>
+        answers.get(licencesAndPermits.mappedValuesWithPages(value)).contains(true)
+      )
 
     // The premises not covered question is only in scope when some kind of licence or permit has been provided
     def hasLicencesOrPermits: Boolean =
