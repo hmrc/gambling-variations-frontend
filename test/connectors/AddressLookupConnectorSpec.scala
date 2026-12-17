@@ -19,7 +19,7 @@ package connectors
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock
 import com.github.tomakehurst.wiremock.client.WireMock.*
-import models.{Address, ConfirmedAddressFromLookup}
+import models.Address
 import models.addresslookup.*
 import org.mockito.Mockito
 import org.scalactic.Prettifier.default

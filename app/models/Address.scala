@@ -41,36 +41,9 @@ case class Address(
 
 }
 
-case class ConfirmedAddressFromLookup(
-  organisation: Option[String],
-  address1: String,
-  address2: Option[String],
-  address3: Option[String],
-  address4: Option[String],
-  postcode: Option[String],
-  country: Option[String],
-  countryName: Option[String]
-) {
-
-  /** this is for use in edge cases when Address Line 2 is missing */
-  def isMandatoryEmpty: Boolean =
-    address2.isEmpty
-
-  def mapToUkAddress: Address = {
-    Address(address1, address2, address3, address4, postcode, country)
-  }
-}
-
 object Address {
   val reads: Reads[Address] = Json.reads[Address]
   val writes: OWrites[Address] = Json.writes[Address]
   implicit val format: Format[Address] =
-    Format(reads, writes)
-}
-
-object ConfirmedAddressFromLookup {
-  val reads: Reads[ConfirmedAddressFromLookup] = Json.reads[ConfirmedAddressFromLookup]
-  val writes: OWrites[ConfirmedAddressFromLookup] = Json.writes[ConfirmedAddressFromLookup]
-  implicit val format: Format[ConfirmedAddressFromLookup] =
     Format(reads, writes)
 }

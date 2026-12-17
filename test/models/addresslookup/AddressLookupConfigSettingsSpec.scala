@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package models
+package models.addresslookup
 
 import models.addresslookup.*
 import org.scalatest.matchers.should.Matchers

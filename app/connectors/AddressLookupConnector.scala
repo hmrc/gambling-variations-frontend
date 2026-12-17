@@ -17,8 +17,7 @@
 package connectors
 
 import config.FrontendAppConfig
-import models.ConfirmedAddressFromLookup
-import models.addresslookup.AddressLookupConfigSettings
+import models.addresslookup.{AddressLookupConfigSettings, ConfirmedAddressFromLookup}
 import play.api.Logging
 import play.api.http.HeaderNames
 import play.api.http.Status.ACCEPTED
