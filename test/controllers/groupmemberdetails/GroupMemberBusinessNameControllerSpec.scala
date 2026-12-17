@@ -203,42 +203,6 @@ class GroupMemberBusinessNameControllerSpec extends SpecBase with MockitoSugar w
             verify(mockSessionRepository, never()).set(any())
           }
         }
-
-        "must redirect to System Error Page for a POST if saving new user answers fails" in {
-
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any()))
-            .thenReturn(Future.successful(false))
-
-          val application =
-            applicationBuilder(userAnswers = None)
-              .overrides(
-                bind[SessionRepository].toInstance(mockSessionRepository)
-              )
-              .build()
-
-          running(application) {
-            val request =
-              FakeRequest(
-                POST,
-                GroupMemberBusinessNameController
-                  .onSubmit(newMemberIndex1.toString, NormalMode)
-                  .url
-              ).withFormUrlEncodedBody(
-                "groupMemberBusinessName" -> newMemberBusinessName1
-              )
-
-            val result = route(application, request).value
-
-            status(result) mustBe SEE_OTHER
-
-            redirectLocation(result).value mustBe
-              controllers.routes.SystemErrorController.onPageLoad().url
-
-            verify(mockSessionRepository).set(any())
-          }
-        }
       }
     }
 

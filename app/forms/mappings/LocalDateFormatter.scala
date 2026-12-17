@@ -32,24 +32,17 @@ private[mappings] class LocalDateFormatter(
   twoRequiredKey: String,
   requiredKey: String,
   args: Seq[String] = Seq.empty,
-  requireNumericDateFormat: Boolean = true,
-  acceptMonthNames: Boolean = false
+  requireNumericDateFormat: Boolean = true
 )(implicit messages: Messages)
     extends Formatter[LocalDate]
     with Formatters {
 
   private val fieldKeys: List[String] = List("day", "month", "year")
 
-  // With acceptMonthNames, the numeric format still applies to the day and the year, but the month may also be
-  // given by one of the names in MonthNames, in any case. MonthFormatter converts the name to the month number.
-  private val monthPattern: String = {
-    val numeric = "0?[1-9]|1[0-2]"
-    if (acceptMonthNames) {
-      s"$numeric|(?iu:${MonthNames.all.map(Pattern.quote).mkString("|")})"
-    } else {
-      numeric
-    }
-  }
+  // In the numeric format the day and the year are numbers, but the month may also be given by one of the names in
+  // MonthNames, in any case. MonthFormatter converts the name to the month number.
+  private val monthPattern: String =
+    s"0?[1-9]|1[0-2]|(?iu:${MonthNames.all.map(Pattern.quote).mkString("|")})"
 
   private def toDate(key: String, day: Int, month: Int, year: Int): Either[Seq[FormError], LocalDate] =
     Try(LocalDate.of(year, month, day)) match {
