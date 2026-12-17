@@ -35,7 +35,6 @@ import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, Oth
 import play.api.libs.json.JsObject
 import queries.NewPartnersQuery
 import services.VariationChanges.ReturnPeriodsChange
-import pages.correspondencedetails.*
 import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
@@ -62,9 +61,7 @@ class GamblingService @Inject() (
   }
 
   // Posted separately to Variations
-  def submitCancellation(mgdRegNumber: String,
-                         userAnswers: UserAnswers
-                        )(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] = // TODO: OptionT ?
+  def submitCancellation(mgdRegNumber: String, userAnswers: UserAnswers)(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] =
     submit(mgdRegNumber, SubmitVariationsRequest(cancellation = cancellation(userAnswers)))
 
   // When nothing's sent, no need to call backend.

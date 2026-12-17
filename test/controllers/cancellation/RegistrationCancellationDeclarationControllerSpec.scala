@@ -24,9 +24,10 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentCaptor
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.cancellation.{RegistrationCancellationConfirmationReferencePage, RegistrationCancellationDeclarationPage}
+import pages.cancellation.RegistrationCancellationDeclarationPage
 import pages.{BusinessTypePage, GroupMemberPage}
 import play.api.inject.bind
+import play.api.libs.json.Json
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -36,6 +37,7 @@ import uk.gov.hmrc.http.HeaderCarrier
 import views.html.cancellation.RegistrationCancellationDeclarationView
 
 import scala.concurrent.Future
+import java.time.LocalDate
 
 class RegistrationCancellationDeclarationControllerSpec extends SpecBase with MockitoSugar {
 
@@ -50,9 +52,13 @@ class RegistrationCancellationDeclarationControllerSpec extends SpecBase with Mo
       .success
       .value
 
-  private val response = SubmitVariationsResponse("ACK-123", "2026-12-15T17:08:00Z")
+  private val response = SubmitVariationsResponse("ACK-123", "2026-12-17T13:59:57.688")
 
-  private def submitWith(result: Future[Option[SubmitVariationsResponse]], answers: UserAnswers = emptyUserAnswers) = {
+  private def submitWith(
+    result: Future[Option[SubmitVariationsResponse]],
+    answers: UserAnswers = emptyUserAnswers,
+    navigator: Navigator = new FakeNavigator(onwardRoute)
+  ) = {
     val mockService = mock[GamblingService]
     val mockSession = mock[SessionRepository]
 
@@ -63,7 +69,7 @@ class RegistrationCancellationDeclarationControllerSpec extends SpecBase with Mo
       .overrides(
         bind[GamblingService].toInstance(mockService),
         bind[SessionRepository].toInstance(mockSession),
-        bind[Navigator].toInstance(new FakeNavigator(onwardRoute))
+        bind[Navigator].toInstance(navigator)
       )
       .build()
 
@@ -109,7 +115,7 @@ class RegistrationCancellationDeclarationControllerSpec extends SpecBase with Mo
       }
     }
 
-    "must save the acknowledgement ref and declaration date then redirect to the next page when submitted" in {
+    "must keep only the declaration date and the response, then redirect to the next page when submitted" in {
 
       val (mockSession, application) = submitWith(Future.successful(Some(response)))
 
@@ -121,8 +127,44 @@ class RegistrationCancellationDeclarationControllerSpec extends SpecBase with Mo
 
         val saved = ArgumentCaptor.forClass(classOf[UserAnswers])
         verify(mockSession).set(saved.capture())
-        saved.getValue.get(RegistrationCancellationConfirmationReferencePage) mustBe Some("ACK-123")
-        saved.getValue.get(RegistrationCancellationDeclarationPage) mustBe defined
+        saved.getValue.submitVariationsResponse mustBe Some(response)
+        saved.getValue.get(RegistrationCancellationDeclarationPage) mustBe Some(LocalDate.of(2026, 12, 17))
+        saved.getValue.data mustBe Json.obj("cancellationDeclarationSubmitted" -> "2026-12-17")
+      }
+    }
+
+    "must redirect to SystemError, nothing saved, when the submission timestamp has an offset" in {
+      val (mockSession, application) = submitWith(Future.successful(Some(response.copy(submissionTimestamp = "2026-12-17T13:59:57.688Z"))))
+
+      running(application) {
+        val result = route(application, FakeRequest(POST, registrationCancellationDeclarationRoute)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+        verify(mockSession, never()).set(any[UserAnswers]())
+      }
+    }
+
+    "must redirect to SystemError, nothing saved, when the submission timestamp is unreadable" in {
+      val (mockSession, application) = submitWith(Future.successful(Some(response.copy(submissionTimestamp = "not-a-date"))))
+
+      running(application) {
+        val result = route(application, FakeRequest(POST, registrationCancellationDeclarationRoute)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+        verify(mockSession, never()).set(any[UserAnswers]())
+      }
+    }
+
+    "must redirect to the confirmation page with the real navigator" in {
+      val (_, application) = submitWith(Future.successful(Some(response)), navigator = new Navigator())
+
+      running(application) {
+        val result = route(application, FakeRequest(POST, registrationCancellationDeclarationRoute)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.RegistrationCancellationConfirmationController.onPageLoad().url
       }
     }
 
