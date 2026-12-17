@@ -55,7 +55,6 @@ class CheckPremisesAddressFormatController @Inject() (
             address          <- addressLookupService.retrieveAddress(id)
             formattedAddress <- Future.successful(address.mapToUkAddress)
           } yield Ok(view(id, formattedAddress, addressLookupUrlWithIndex))
-        )
     }
 
   def callback(id: String): Action[AnyContent] =
