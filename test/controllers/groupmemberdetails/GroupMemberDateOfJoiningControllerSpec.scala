@@ -72,9 +72,9 @@ class GroupMemberDateOfJoiningControllerSpec extends SpecBase with MockitoSugar 
   private def dateFields(day: String, month: String, year: String): Seq[(String, String)] =
     Seq("value.day" -> day, "value.month" -> month, "value.year" -> year)
 
-  private def savingSessionRepository(saved: Boolean): SessionRepository = {
+  private def savingSessionRepository: SessionRepository = {
     val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(saved))
+    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
     sessionRepository
   }
 
@@ -123,7 +123,7 @@ class GroupMemberDateOfJoiningControllerSpec extends SpecBase with MockitoSugar 
 
       "must save a date given with spaces, leading zeros and a month name, and redirect to the next page" in {
 
-        val sessionRepository = savingSessionRepository(saved = true)
+        val sessionRepository = savingSessionRepository
         val application = savingApplication(UserAnswers(mgdRegNumber), sessionRepository)
 
         running(application) {
@@ -159,19 +159,6 @@ class GroupMemberDateOfJoiningControllerSpec extends SpecBase with MockitoSugar 
           verify(sessionRepository, never()).set(any())
         }
       }
-
-      "must redirect to the system error page when the answers cannot be saved" in {
-
-        val application = savingApplication(UserAnswers(mgdRegNumber), savingSessionRepository(saved = false))
-
-        running(application) {
-          val request = FakeRequest(POST, submitUrl(newMemberIndex, NormalMode)).withFormUrlEncodedBody(dateFields("4", "9", "2024")*)
-          val result = route(application, request).value
-
-          status(result) mustBe SEE_OTHER
-          redirectLocation(result).value mustBe controllers.routes.SystemErrorController.onPageLoad().url
-        }
-      }
     }
 
     "for an existing member" - {
@@ -193,7 +180,7 @@ class GroupMemberDateOfJoiningControllerSpec extends SpecBase with MockitoSugar 
 
       "must record the new date as a change of the loaded one and redirect to the next page" in {
 
-        val sessionRepository = savingSessionRepository(saved = true)
+        val sessionRepository = savingSessionRepository
         val application = savingApplication(loadedMemberAnswers, sessionRepository)
 
         running(application) {

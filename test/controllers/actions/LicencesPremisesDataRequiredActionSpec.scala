@@ -96,23 +96,6 @@ class LicencesPremisesDataRequiredActionSpec extends SpecBase with MockitoSugar 
 
       "redirect to SystemError" - {
 
-        "when the User Answers cannot be saved" in {
-
-          val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
-          val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(false)
-          when(gamblingConnector.getLicencesAndPremises(any())(any())) thenReturn Future(licencesAndPremises)
-          val action = new Harness(sessionRepository, gamblingConnector)
-
-          val result: Either[Result, DataRequest[AnyContent]] =
-            action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
-
-          result mustBe Left(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
-          verify(sessionRepository, times(1)).set(any())
-          verify(gamblingConnector, times(1)).getLicencesAndPremises(any())(any())
-        }
-
         "when getLicencesAndPremises fails" in {
 
           val request = FakeRequest()

@@ -873,7 +873,7 @@ class DateMappingsSpec extends AnyFreeSpec with Matchers with ScalaCheckProperty
         )
       }
 
-      "must reject a named month" in {
+      "must accept a named month" in {
 
         val result = numericForm.bind(
           Map(
@@ -883,10 +883,8 @@ class DateMappingsSpec extends AnyFreeSpec with Matchers with ScalaCheckProperty
           )
         )
 
-        result.errors.map(_.key) must contain allOf (
-          "value",
-          "value.month"
-        )
+        result.value.value mustEqual LocalDate.of(2026, 3, 12)
+        result.errors mustBe empty
       }
 
       "must reject a complete but impossible numeric date" in {

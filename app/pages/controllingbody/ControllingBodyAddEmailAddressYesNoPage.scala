@@ -16,10 +16,20 @@
 
 package pages.controllingbody
 
+import models.UserAnswers
 import pages.FlagPage
 import play.api.libs.json.JsPath
 
+import scala.util.Try
+
+// Whether the user wants to give an email address for the controlling body. A No removes the email address.
 case object ControllingBodyAddEmailAddressYesNoPage extends FlagPage[Boolean] {
   override def path: JsPath = ControllingBodySection.path \ toString
   override def toString: String = "addEmailAddress"
+
+  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
+    value match {
+      case Some(false) => userAnswers.remove(ControllingBodyEmailPage)
+      case _           => Try(userAnswers)
+    }
 }

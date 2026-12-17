@@ -52,11 +52,8 @@ class ControllingBodyDetailsDataRequiredActionImpl @Inject() (
         (for {
           controllingBody <- gamblingConnector.getControllingBodyDetails(request.mgdRegNum)
           updatedAnswers  <- Future.fromTry(setControllingBody(controllingBody, answers))
-          saved           <- sessionRepository.set(updatedAnswers)
-        } yield saved match {
-          case true  => Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))
-          case false => Left(Redirect(routes.SystemErrorController.onPageLoad()))
-        }).recover { case NonFatal(e) =>
+          _               <- sessionRepository.set(updatedAnswers)
+        } yield Right(DataRequest(request.request, request.mgdRegNum, updatedAnswers))).recover { case NonFatal(e) =>
           logger.warn("Unable to load controlling body details", e)
           Left(Redirect(routes.SystemErrorController.onPageLoad()))
         }

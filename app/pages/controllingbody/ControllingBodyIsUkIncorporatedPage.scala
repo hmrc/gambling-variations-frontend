@@ -17,7 +17,10 @@
 package pages.controllingbody
 
 import models.BusinessType.Corporatebody
+import models.UserAnswers
 import play.api.libs.json.JsPath
+
+import scala.util.Try
 
 case object ControllingBodyIsUkIncorporatedPage extends ControllingBodyLockablePage[Boolean](Set(Corporatebody)) {
 
@@ -25,4 +28,17 @@ case object ControllingBodyIsUkIncorporatedPage extends ControllingBodyLockableP
 
   override def toString: String =
     "isUkIncorporated"
+
+  // A corporate body incorporated in the UK has a date of incorporation and a company registration number, one
+  // incorporated abroad has a country of incorporation and a foreign corporate reference. The answer removes the pair
+  // that does not apply.
+  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
+    value match {
+      case Some(true) =>
+        userAnswers.remove(ControllingBodyCountryOfIncorporationPage).flatMap(_.remove(ControllingBodyForeignCorpRefPage))
+      case Some(false) =>
+        userAnswers.remove(ControllingBodyDateOfIncorporationPage).flatMap(_.remove(ControllingBodyCrnPage))
+      case None =>
+        Try(userAnswers)
+    }
 }

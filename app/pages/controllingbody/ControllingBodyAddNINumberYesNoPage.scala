@@ -16,10 +16,21 @@
 
 package pages.controllingbody
 
+import models.UserAnswers
 import pages.FlagPage
 import play.api.libs.json.JsPath
 
+import scala.util.Try
+
+// Whether the user wants to give a National Insurance number for the controlling body. A No removes the National
+// Insurance number.
 case object ControllingBodyAddNINumberYesNoPage extends FlagPage[Boolean] {
   override def path: JsPath = ControllingBodySection.path \ toString
   override def toString: String = "addNINumber"
+
+  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
+    value match {
+      case Some(false) => userAnswers.remove(ControllingBodyNinoPage)
+      case _           => Try(userAnswers)
+    }
 }

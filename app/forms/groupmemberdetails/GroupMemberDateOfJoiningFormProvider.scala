@@ -37,11 +37,10 @@ class GroupMemberDateOfJoiningFormProvider @Inject() (clock: Clock) extends Mapp
 
     Form(
       "value" -> localDate(
-        invalidKey       = "groupMemberDateOfJoining.error.invalid",
-        allRequiredKey   = "groupMemberDateOfJoining.error.required.all",
-        twoRequiredKey   = "groupMemberDateOfJoining.error.required.two",
-        requiredKey      = "groupMemberDateOfJoining.error.required",
-        acceptMonthNames = true
+        invalidKey     = "groupMemberDateOfJoining.error.invalid",
+        allRequiredKey = "groupMemberDateOfJoining.error.required.all",
+        twoRequiredKey = "groupMemberDateOfJoining.error.required.two",
+        requiredKey    = "groupMemberDateOfJoining.error.required"
       ).verifying(beforeConstraint(limit))
     )
   }

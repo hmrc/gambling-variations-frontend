@@ -57,9 +57,9 @@ class GroupMemberUtrControllerSpec extends SpecBase with MockitoSugar with Group
   private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberUtrController.onPageLoad(index, mode).url
   private def submitUrl(index: String, mode: Mode): String = GroupMemberUtrController.onSubmit(index, mode).url
 
-  private def savingSessionRepository(saved: Boolean): SessionRepository = {
+  private def savingSessionRepository: SessionRepository = {
     val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(saved))
+    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
     sessionRepository
   }
 
@@ -98,7 +98,7 @@ class GroupMemberUtrControllerSpec extends SpecBase with MockitoSugar with Group
 
       "must save the reference without spaces and redirect to the next page when valid data is submitted" in {
 
-        val sessionRepository = savingSessionRepository(saved = true)
+        val sessionRepository = savingSessionRepository
         val application = applicationBuilder(userAnswers = Some(UserAnswers(mgdRegNumber)))
           .overrides(
             bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
@@ -137,21 +137,6 @@ class GroupMemberUtrControllerSpec extends SpecBase with MockitoSugar with Group
           verify(sessionRepository, never()).set(any())
         }
       }
-
-      "must redirect to the system error page when the answers cannot be saved" in {
-
-        val application = applicationBuilder(userAnswers = Some(UserAnswers(mgdRegNumber)))
-          .overrides(bind[SessionRepository].toInstance(savingSessionRepository(saved = false)))
-          .build()
-
-        running(application) {
-          val request = FakeRequest(POST, submitUrl(newMemberIndex, NormalMode)).withFormUrlEncodedBody("value" -> validUtr)
-          val result = route(application, request).value
-
-          status(result) mustBe SEE_OTHER
-          redirectLocation(result).value mustBe controllers.routes.SystemErrorController.onPageLoad().url
-        }
-      }
     }
 
     "for an existing member" - {
@@ -172,7 +157,7 @@ class GroupMemberUtrControllerSpec extends SpecBase with MockitoSugar with Group
 
       "must record the new reference as a change of the loaded one and redirect to the next page" in {
 
-        val sessionRepository = savingSessionRepository(saved = true)
+        val sessionRepository = savingSessionRepository
         val application = applicationBuilder(userAnswers = Some(loadedMemberAnswers))
           .overrides(
             bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),

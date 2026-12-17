@@ -18,13 +18,14 @@ package controllers.controllingbody
 
 import base.SpecBase
 import forms.controllingbody.ControllingBodySameAsRepYesNoFormProvider
+import models.BusinessType.Corporatebody
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.controllingbody.{ControllingBodyIsRepMemSameAsCbPage, ControllingBodySameAsRepYesNoPage}
+import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessTypePage, ControllingBodyDetailsPages, ControllingBodyIsRepMemSameAsCbPage, ControllingBodyJourneyPages, ControllingBodySameAsRepYesNoPage, ControllingBodySection, ControllingBodyTradingNamePage}
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -156,6 +157,32 @@ class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoS
         // A new controlling body is only recorded when its details are confirmed on the check answers page
         captor.getValue.get(ControllingBodyIsRepMemSameAsCbPage).value mustEqual true
       }
+    }
+
+    "on yes, must remove the details and the journey state left by an earlier attempt to add a controlling body" in {
+      val earlierAttempt = LoadedControllingBody.withEveryJourneyFlag(
+        (for {
+          answers <- repMemSameAnswers.set(ControllingBodyBusinessTypePage, Corporatebody)
+          answers <- answers.set(ControllingBodyBusinessNamePage, "Earlier Ltd")
+          answers <- answers.set(ControllingBodyTradingNamePage, "Earlier Trading")
+        } yield answers).success.value
+      )
+
+      val (repository, resultStatus, location) = submit(earlierAttempt, "true")
+
+      resultStatus mustEqual SEE_OTHER
+      location.value mustEqual onwardRoute.url
+
+      val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
+      verify(repository).set(captor.capture())
+      val savedAnswers = captor.getValue
+
+      ControllingBodyDetailsPages.all.filter(page => page.path.asSingleJson(savedAnswers.data).isDefined) mustBe empty
+      ControllingBodyJourneyPages.all.filter(page => page.path.asSingleJson(savedAnswers.flags.data).isDefined) mustBe empty
+      savedAnswers.get(ControllingBodySameAsRepYesNoPage).value mustEqual true
+      savedAnswers.get(ControllingBodyIsRepMemSameAsCbPage).value mustEqual true
+      // Nothing was loaded for the removed details, so their removal is no change to the section
+      savedAnswers.hasChanges(ControllingBodySection) mustBe false
     }
 
     "must redirect to ControllingBodyChangeScreenerController if the representative member is not the controlling body" in {

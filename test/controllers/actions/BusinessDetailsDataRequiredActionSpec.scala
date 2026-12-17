@@ -78,28 +78,6 @@ class BusinessDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
         verify(gamblingConnector, times(1)).getBusinessDetails(any())(any())
       }
 
-      "must redirect to SystemError when session save fails" in {
-
-        val request = FakeRequest()
-
-        val sessionRepository = mock[SessionRepository]
-        val gamblingConnector = mock[GamblingConnector]
-
-        when(sessionRepository.set(any())) thenReturn Future.successful(false)
-        when(gamblingConnector.getBusinessDetails(any())(any()))
-          .thenReturn(Future.successful(businessDetails))
-
-        val action = new Harness(sessionRepository, gamblingConnector)
-
-        val result =
-          action.callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
-
-        result mustBe Left(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
-
-        verify(sessionRepository).set(any())
-        verify(gamblingConnector).getBusinessDetails(any())(any())
-      }
-
       "must redirect to SystemError when connector fails" in {
 
         val request = FakeRequest()

@@ -25,7 +25,7 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import controllers.actions.ControllingBodyDetailsDataRequiredActionSpec.correspondenceSection
-import pages.controllingbody.{ControllingBodyDetailsPages, ControllingBodyIsRepMemSameAsCbPage, ControllingBodyNotProvidedYesNoPage, ControllingBodySection}
+import pages.controllingbody.{ControllingBodyDetailsPages, ControllingBodyIsRepMemSameAsCbPage, ControllingBodyJourneyPages, ControllingBodyNotProvidedYesNoPage, ControllingBodySection}
 import play.api.inject.bind
 import play.api.libs.json.{JsNull, JsValue, Json}
 import play.api.mvc.Call
@@ -216,7 +216,7 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
     "when the representative member is chosen as the controlling body" - {
 
       // A controlling body of its own with every detail the section holds, as loaded from the backend
-      val loadedAnswers = LoadedGroupMembers(
+      val loadedDetails = LoadedGroupMembers(
         LoadedControllingBody(
           userAnswersId,
           Json.obj(
@@ -243,6 +243,9 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
         )
       )
 
+      // The same, with the journey state of a change to its details
+      val loadedAnswers = LoadedControllingBody.withEveryJourneyFlag(loadedDetails)
+
       def submit(value: Boolean): UserAnswers = {
         val mockSessionRepository = mock[SessionRepository]
         when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
@@ -268,6 +271,19 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
 
       "must have every page of the details loaded in the fixture" in {
         ControllingBodyDetailsPages.all.filterNot(page => loadedAnswers.original.get[JsValue](page.path).isDefined) mustBe empty
+      }
+
+      "must have every journey page answered in the fixture" in {
+        ControllingBodyJourneyPages.all.filterNot(page => page.path.asSingleJson(loadedAnswers.flags.data).isDefined) mustBe empty
+      }
+
+      Seq(true, false).foreach { value =>
+        s"must remove the journey state of the current controlling body on $value" in {
+          val savedAnswers = submit(value)
+
+          ControllingBodyJourneyPages.all.filter(page => page.path.asSingleJson(savedAnswers.flags.data).isDefined) mustBe empty
+          savedAnswers.get(ControllingBodyNotProvidedYesNoPage).value mustBe value
+        }
       }
 
       "must record the representative member as the controlling body and remove the details of the current one on yes" in {
