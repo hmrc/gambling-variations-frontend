@@ -20,23 +20,21 @@ import base.SpecBase
 import controllers.groupmemberdetails.routes.GroupMemberDateOfIncorporationController
 import forms.groupmemberdetails.GroupMemberDateOfIncorporationFormProvider
 import models.{CheckMode, Mode, NormalMode, UserAnswers}
-import navigation.{FakeGroupMemberDetailsNavigator, FakeNavigator, GroupMemberDetailsNavigator, Navigator}
+import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsDateOfIncorporationPage}
-import play.api.Application
 import play.api.i18n.Messages
 import play.api.inject.bind
-import play.api.inject.guice.GuiceApplicationBuilder
-import play.api.mvc.{AnyContentAsEmpty, AnyContentAsFormUrlEncoded, Call}
+import play.api.mvc.{AnyContentAsEmpty, AnyContentAsFormUrlEncoded}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.groupmemberdetails.GroupMemberDateOfIncorporationView
 
-import java.time.{Clock, Instant, LocalDate, ZoneOffset}
+import java.time.{Instant, LocalDate, ZoneOffset}
 import scala.concurrent.Future
 
 class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
