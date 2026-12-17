@@ -61,7 +61,7 @@ class PremisesAddressLookupController @Inject() (
         )
       // for Premises Address List we need to know the index of the address we're changing, so we save to User Answers
       // and then retrieve in the callback function
-      if (premisesAddressIndex.isDefined && premisesAddressIndex.get >= 0) {
+      if (premisesAddressIndex.isDefined) {
         for {
           // we use .get here since we have already established the index exists above
           // we remove any previous index from the session in case users attempt to initialise without following this journey
@@ -71,17 +71,7 @@ class PremisesAddressLookupController @Inject() (
           redirect            <- addressLookupUrl.map(Redirect(_))
         } yield redirect
       } else {
-        val ua: UserAnswers = request.userAnswers
-        val list: Option[Premises] = ua.get(PremisesPage)
-        val index: Int = list match {
-          case Some(list) => list.premises.length
-          case None       => 0
-        }
-        for {
-          answers  <- Future.fromTry(ua.set(PremisesAddressIndexPage, index))
-          _        <- sessionRepository.set(answers)
-          redirect <- addressLookupUrl.map(Redirect(_))
-        } yield redirect
+        addressLookupUrl.map(Redirect(_))
       }
     }
   }
