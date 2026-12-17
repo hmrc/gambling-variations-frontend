@@ -68,7 +68,7 @@ class PartnerDetailsAddressLookupController @Inject() (
     (authorise andThen getData andThen requireData).async { implicit request =>
       for {
         address <- addressLookupService.retrieveAddress(id)
-        answers <- Future.fromTry(request.userAnswers.set(PartnerDetailsAddressSectionPage(0), address))
+        answers <- Future.fromTry(request.userAnswers.set(PartnerDetailsAddressSectionPage(0), address.mapToUkAddress))
         _       <- sessionRepository.set(answers)
       } yield Partner.indexParser(index, answers) match {
         case Right(NewPartner(newIndex, _)) =>

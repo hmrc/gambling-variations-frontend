@@ -42,8 +42,6 @@ class CheckPremisesAddressFormatControllerSpec extends SpecBase with MockitoSuga
 
   private val mockAddressLookupService = mock[AddressLookupService]
 
-
-
   private def premisesAddressInitUrlWithIndex(i: Int) = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(i)).url
 
   "CheckPremisesAddressFormatController" - {
@@ -54,7 +52,6 @@ class CheckPremisesAddressFormatControllerSpec extends SpecBase with MockitoSuga
       val address = Address("18 Arundel Mews", Some("Worthing"), None, None, Some("BN11 5RG"), Some("United Kingdom"))
       when(mockAddressLookupService.retrieveAddress(any[String])(any[HeaderCarrier]))
         .thenReturn(Future.successful(confirmedAddressFromLookup))
-
 
       val userAnswersWithIndex =
         userAnswers
