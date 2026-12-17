@@ -20,13 +20,11 @@ import connectors.GamblingConnector
 import models.licencespremises.LicencesPremisesAnswers.provideAddressesAnswer
 import models.submissions.*
 import models.{BusinessType, UserAnswers}
-import models.submissions.*
 import pages.BusinessTypePage
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.controllingbody.ControllingBodySection
-import pages.correspondencedetails.*
 import pages.correspondencedetails.*
 import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
 import pages.partnerdetails.ExistingPartnerDetailsSection
@@ -36,7 +34,6 @@ import pages.tradingdetails.previousregnumbers.{PreviousRegistrationNumbersListP
 import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, OtherTradeClassPage}
 import play.api.libs.json.JsObject
 import queries.NewPartnersQuery
-import pages.tradingdetails.{BusinessTradeClassPage, IsSeasonalBusinessPage, OtherTradeClassPage}
 import services.VariationChanges.ReturnPeriodsChange
 import uk.gov.hmrc.http.HeaderCarrier
 
@@ -93,9 +90,12 @@ class GamblingService @Inject() (
   // The complete controlling body section, including unchanged original values.
   private def controllingBody(userAnswers: UserAnswers): Option[SubmittedControllingBody] =
     if (VariationChanges.controllingBody(userAnswers))
-      userAnswers.data.asOpt(
-        ControllingBodySection.path.read[SubmittedControllingBody]
-      )
+      userAnswers.data
+        .asOpt(ControllingBodySection.path.read[SubmittedControllingBody])
+        .filter(body =>
+          body.isRepMemSameAsCb.contains(true) ||
+            body.typeOfControllingBody.isDefined
+        )
     else None
 
   // Licences and Premises whole as any change sends both. Each of the premises carries the reg number.
