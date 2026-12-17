@@ -74,12 +74,12 @@ class PremisesAddressLookupController @Inject() (
         val ua: UserAnswers = request.userAnswers
         val list: Option[Premises] = ua.get(PremisesPage)
         val index: Int = list match {
-          case Some(list) => list.premises.length + 1
-          case None => 0
+          case Some(list) => list.premises.length
+          case None       => 0
         }
         for {
-          answers <- Future.fromTry(ua.set(PremisesAddressIndexPage, index))
-          _ <- sessionRepository.set(answers)
+          answers  <- Future.fromTry(ua.set(PremisesAddressIndexPage, index))
+          _        <- sessionRepository.set(answers)
           redirect <- addressLookupUrl.map(Redirect(_))
         } yield redirect
       }
