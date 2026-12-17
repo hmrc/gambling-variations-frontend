@@ -16,7 +16,7 @@
 
 package models.addresslookup.labels
 
-import models.addresslookup.{ConfirmPageLabels, EditPageLabels, LookupPageLabels, SelectPageLabels}
+import models.addresslookup.{ConfirmPageLabels, EditPageLabels, International, LookupPageLabels, SelectPageLabels}
 import play.api.i18n.Messages
 
 object BusinessAddressMessages {
@@ -51,14 +51,28 @@ object BusinessAddressMessages {
   ).messages
 
   def editPageLabels(implicit messages: Messages): EditPageLabels = EditPageLabels(
-    title         = Some("businessAddressEditAddress.title"),
-    heading       = Some("businessAddressEditAddress.heading"),
-    line1Label    = Some("businessAddressEditAddress.addressLine1"),
-    line2Label    = Some("businessAddressEditAddress.addressLine2"),
-    line3Label    = Some("businessAddressEditAddress.county"),
-    townLabel     = Some("businessAddressEditAddress.townOrCity"),
-    postcodeLabel = Some("businessAddressEditAddress.postcode"),
-    countryLabel  = None,
+    title         = Some("businessAddressEditUkAddress.title"),
+    heading       = Some("businessAddressEditUkAddress.heading"),
+    line1Label    = Some("businessAddressEditUkAddress.addressLine1"),
+    line2Label    = Some("businessAddressEditUkAddress.addressLine2"),
+    line3Label    = Some("businessAddressEditUkAddress.county"),
+    townLabel     = Some("businessAddressEditUkAddress.townOrCity"),
+    postcodeLabel = Some("businessAddressEditUkAddress.postcode"),
+    countryLabel  = Some("businessAddressEditUkAddress.country"),
     submitLabel   = Some("site.continue")
   ).messages
+
+  def international(implicit messages: Messages) = International(
+    EditPageLabels(
+      title         = Some("businessNonUkAddressEditAddress.title"),
+      heading       = Some("businessNonUkAddressEditAddress.heading"),
+      line1Label    = Some("businessNonUkAddressEditAddress.addressLine1"),
+      line2Label    = Some("businessNonUkAddressEditAddress.addressLine2"),
+      line3Label    = Some("businessNonUkAddressEditAddress.Region"),
+      townLabel     = Some("businessNonUkAddressEditAddress.townOrCity"),
+      postcodeLabel = Some("businessNonUkAddressEditAddress.region"),
+      countryLabel  = Some("businessNonUkAddressEditAddress.Country"),
+      submitLabel   = Some("site.continue")
+    ).messages
+  )
 }

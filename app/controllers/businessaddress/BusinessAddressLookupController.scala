@@ -27,6 +27,7 @@ import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import services.AddressLookupService
 import pages.QuestionPage
+import play.api.Logging
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
 
@@ -44,28 +45,37 @@ class BusinessAddressLookupController @Inject() (
   val controllerComponents: MessagesControllerComponents
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
+    with Logging
     with I18nSupport {
 
-  def initialise(ukMode: Boolean): Action[AnyContent] =
+  def initialise(isUkMode: Boolean): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      addressLookupService
+      val addressLookupUrl = addressLookupService
         .initJourney(
           SectionConfig(
             callback = appConfig.host + controllers.businessaddress.routes.BusinessAddressLookupController.callback("").url.stripSuffix("?id="),
             labels   = AddressLookupSectionLabels.businessAddress,
-            booleans = ConfigBooleanValues(ukMode = ukMode, showOrganisation = false, showSearchAgain = true)
+            booleans = ConfigBooleanValues(ukMode = isUkMode, showOrganisation = false, showSearchAgain = true)
           )
         )
-        .map(Redirect(_))
+      for {
+        answers               <- Future.fromTry(request.userAnswers.remove(isChangingToUkPage))
+        answersWithUkModeFlag <- Future.fromTry(answers.set(isChangingToUkPage, isUkMode))
+        _                     <- sessionRepository.set(answersWithUkModeFlag)
+        redirect              <- addressLookupUrl.map(Redirect(_))
+      } yield redirect
     }
 
-  def callback(id: String, isUkMode: Boolean): Action[AnyContent] =
+  def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      addressLookupService
-        .retrieveAddress(id)
-        .flatMap(address =>
+      request.userAnswers
+        .get(isChangingToUkPage)
+        .fold(
+          Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad().url))
+        )(isUkMode =>
           for {
-            formattedAddress <- Future.successful(address.mapToUkAddress)
+            address <- addressLookupService.retrieveAddress(id)
+            formattedAddress = address.mapToUkAddress
             isChanged = checkIfChanged(
                           formattedAddress,
                           request.userAnswers,
@@ -79,6 +89,7 @@ class BusinessAddressLookupController @Inject() (
                                           .flatMap(_.set(BusinessAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
                                           .flatMap(_.set(BusinessAddressSubmittedPage, true))
                                           .flatMap(_.set(BusinessAddressChangesPage, isChanged))
+                                          .flatMap(_.remove(isChangingToUkPage))
                                       )
             _ <- sessionRepository.set(userAnswersWithAddress)
           } yield Redirect(controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad())
@@ -97,8 +108,7 @@ class BusinessAddressLookupController @Inject() (
   private def countryPage(isUk: Boolean): QuestionPage[Address] = {
     if (isUk) {
       BusinessAddressUkPage
-    }
-    else {
+    } else {
       BusinessAddressNonUkPage
     }
   }
@@ -106,8 +116,7 @@ class BusinessAddressLookupController @Inject() (
   private def countryPageToRemove(isUk: Boolean): QuestionPage[Address] = {
     if (isUk) {
       BusinessAddressNonUkPage
-    }
-    else {
+    } else {
       BusinessAddressUkPage
     }
   }
