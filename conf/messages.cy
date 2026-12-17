@@ -898,3 +898,12 @@ groupMemberTradingName.heading = Beth yw enw masnachu aelod y grŵp?
 groupMemberTradingName.error.required = Nodwch enw masnachu aelod y grŵp
 groupMemberTradingName.error.invalid = Mae’n rhaid i enw masnachu aelod y grŵp gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau, blaenslaesau neu fylchau yn unig
 groupMemberTradingName.error.length = Mae’n rhaid i enw masnachu aelod y grŵp fod yn 100 o gymeriadau neu lai
+
+groupMemberDateOfIncorporation.title = cy: When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.heading = cy: When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.hint = cy: For example, 27 3 2007
+groupMemberDateOfIncorporation.checkYourAnswersLabel = cy: When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.error.required = cy: Enter a date of incorporation for the group member
+groupMemberDateOfIncorporation.error.required.one = cy: Date of incorporation must include a {0}
+groupMemberDateOfIncorporation.error.required.two = cy: Date of incorporation must include a {0} and a {1}
+groupMemberDateOfIncorporation.error.invalid = cy: Date of incorporation must be a real date
