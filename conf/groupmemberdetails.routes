@@ -1,104 +1,98 @@
-GET     /business-name/:index                               controllers.groupmemberdetails.GroupMemberBusinessNameController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /business-name/:index                               controllers.groupmemberdetails.GroupMemberBusinessNameController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /business-name/:index       controllers.groupmemberdetails.GroupMemberBusinessNameController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /business-name/:index       controllers.groupmemberdetails.GroupMemberBusinessNameController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /change-business-name/:index                        controllers.groupmemberdetails.GroupMemberBusinessNameController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-business-name/:index                        controllers.groupmemberdetails.GroupMemberBusinessNameController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /change-business-name/:index        controllers.groupmemberdetails.GroupMemberBusinessNameController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-business-name/:index        controllers.groupmemberdetails.GroupMemberBusinessNameController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET     /trading-name-yes-no/:index                         controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = NormalMode, remove: Boolean = false)
-POST    /trading-name-yes-no/:index                         controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = NormalMode, remove: Boolean = false)
+GET     /trading-name-yes-no/:index          controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = NormalMode, remove: Boolean = false)
+POST    /trading-name-yes-no/:index          controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = NormalMode, remove: Boolean = false)
+GET     /change-trading-name-yes-no/:index   controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = CheckMode, remove: Boolean = false)
+POST    /change-trading-name-yes-no/:index   controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = CheckMode, remove: Boolean = false)
 
-GET     /change-trading-name-yes-no/:index                  controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = CheckMode, remove: Boolean = false)
-POST    /change-trading-name-yes-no/:index                  controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = CheckMode, remove: Boolean = false)
+GET     /remove-trading-name/:index          controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = NormalMode, remove: Boolean = true)
+POST    /remove-trading-name/:index          controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = NormalMode, remove: Boolean = true)
+GET     /change-remove-trading-name/:index   controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = CheckMode, remove: Boolean = true)
+POST    /change-remove-trading-name/:index   controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = CheckMode, remove: Boolean = true)
 
-GET     /remove-trading-name/:index                         controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = NormalMode, remove: Boolean = true)
-POST    /remove-trading-name/:index                         controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = NormalMode, remove: Boolean = true)
+GET     /company-registration-number/:index           controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /company-registration-number/:index           controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /change-remove-trading-name/:index                  controllers.groupmemberdetails.TradingNameForGroupMemberController.onPageLoad(index: String, mode: Mode = CheckMode, remove: Boolean = true)
-POST    /change-remove-trading-name/:index                  controllers.groupmemberdetails.TradingNameForGroupMemberController.onSubmit(index: String, mode: Mode = CheckMode, remove: Boolean = true)
+GET     /change-company-registration-number/:index    controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-company-registration-number/:index    controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /date-of-joining/:index             controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /date-of-joining/:index             controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /company-registration-number/:index                 controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /company-registration-number/:index                 controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-date-of-joining/:index      controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-date-of-joining/:index      controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /vat-registration-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberVatScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /vat-registration-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberVatScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-vat-registration-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberVatScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-vat-registration-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberVatScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /vat-registration-number/:index           controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /vat-registration-number/:index           controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /change-company-registration-number/:index          controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-company-registration-number/:index          controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /change-vat-registration-number/:index    controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-vat-registration-number/:index    controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /unique-taxpayer-reference-yes-no/:index           controllers.groupmemberdetails.GroupMemberUtrScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /unique-taxpayer-reference-yes-no/:index           controllers.groupmemberdetails.GroupMemberUtrScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-unique-taxpayer-reference-yes-no/:index    controllers.groupmemberdetails.GroupMemberUtrScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-unique-taxpayer-reference-yes-no/:index    controllers.groupmemberdetails.GroupMemberUtrScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET     /date-of-joining/:index                             controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /date-of-joining/:index                             controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /unique-taxpayer-reference/:index           controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /unique-taxpayer-reference/:index           controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /change-date-of-joining/:index                      controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-date-of-joining/:index                      controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET     /vat-registration-number-yes-no/:index              controllers.groupmemberdetails.GroupMemberVatScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /vat-registration-number-yes-no/:index              controllers.groupmemberdetails.GroupMemberVatScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /licence-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /licence-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-licence-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-licence-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET     /change-vat-registration-number-yes-no/:index       controllers.groupmemberdetails.GroupMemberVatScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-vat-registration-number-yes-no/:index       controllers.groupmemberdetails.GroupMemberVatScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /pub-tenant/:index           controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /pub-tenant/:index           controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /vat-registration-number/:index                     controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /vat-registration-number/:index                     controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-pub-tenant/:index    controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-pub-tenant/:index    controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET     /change-vat-registration-number/:index              controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-vat-registration-number/:index              controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /premises-not-covered/:index           controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /premises-not-covered/:index           controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /unique-taxpayer-reference-yes-no/:index            controllers.groupmemberdetails.GroupMemberUtrScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /unique-taxpayer-reference-yes-no/:index            controllers.groupmemberdetails.GroupMemberUtrScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-premises-not-covered/:index    controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-premises-not-covered/:index    controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET     /change-unique-taxpayer-reference-yes-no/:index     controllers.groupmemberdetails.GroupMemberUtrScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-unique-taxpayer-reference-yes-no/:index     controllers.groupmemberdetails.GroupMemberUtrScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /provide-addresses/:index           controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /provide-addresses/:index           controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /unique-taxpayer-reference/:index                   controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /unique-taxpayer-reference/:index                   controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-provide-addresses/:index    controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-provide-addresses/:index    controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET     /change-unique-taxpayer-reference/:index            controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-unique-taxpayer-reference/:index            controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET     /licence-number-yes-no/:index                       controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /licence-number-yes-no/:index                       controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
+GET        /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST       /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /change-licence-number-yes-no/:index                controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-licence-number-yes-no/:index                controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
+GET        /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST       /change-business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET     /pub-tenant/:index                                  controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /pub-tenant/:index                                  controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /change-pub-tenant/:index                           controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-pub-tenant/:index                           controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index: String, mode: Mode = CheckMode)
-
-GET     /premises-not-covered/:index                        controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /premises-not-covered/:index                        controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onSubmit(index: String, mode: Mode = NormalMode)
-
-GET     /change-premises-not-covered/:index                 controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-premises-not-covered/:index                 controllers.groupmemberdetails.GroupMemberDetailsPremisesNotCoveredYesNoController.onSubmit(index: String, mode: Mode = CheckMode)
-
-GET     /provide-addresses/:index                           controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /provide-addresses/:index                           controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onSubmit(index: String, mode: Mode = NormalMode)
-
-GET     /change-provide-addresses/:index                    controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-provide-addresses/:index                    controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onSubmit(index: String, mode: Mode = CheckMode)
-
-GET     /business-incorporated-uk/:index                    controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /business-incorporated-uk/:index                    controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = NormalMode)
-
-GET     /change-business-incorporated-uk/:index             controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-business-incorporated-uk/:index             controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = CheckMode)
-
-GET     /business-country-incorporated/:index               controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /business-country-incorporated/:index               controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = NormalMode)
 
 GET     /change-business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-business-country-incorporated/:index        controllers.groupmemberdetails.GroupMemberAddCountryOfIncorporationController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET     /trading-name/:index                                controllers.groupmemberdetails.GroupMemberTradingNameController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /trading-name/:index                                controllers.groupmemberdetails.GroupMemberTradingNameController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /trading-name/:index                 controllers.groupmemberdetails.GroupMemberTradingNameController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /trading-name/:index                 controllers.groupmemberdetails.GroupMemberTradingNameController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /change-trading-name/:index                         controllers.groupmemberdetails.GroupMemberTradingNameController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-trading-name/:index                         controllers.groupmemberdetails.GroupMemberTradingNameController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /change-trading-name/:index          controllers.groupmemberdetails.GroupMemberTradingNameController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-trading-name/:index          controllers.groupmemberdetails.GroupMemberTradingNameController.onSubmit(index: String, mode: Mode = CheckMode)
 
-GET     /foreign-corporate-reference/:index                 controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = NormalMode)
-POST    /foreign-corporate-reference/:index                 controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = NormalMode)
 
-GET     /change-foreign-corporate-reference/:index          controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = CheckMode)
-POST    /change-foreign-corporate-reference/:index          controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = CheckMode)
+GET     /foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = CheckMode)
 
 GET     /date-of-incorporation/:index                       controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /date-of-incorporation/:index                       controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onSubmit(index: String, mode: Mode = NormalMode)
