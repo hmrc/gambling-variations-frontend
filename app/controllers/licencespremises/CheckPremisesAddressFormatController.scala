@@ -48,15 +48,10 @@ class CheckPremisesAddressFormatController @Inject() (
 
   def onPageLoad(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      request.userAnswers
-        .get(PremisesAddressIndexPage)
-        .fold(
-          Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
-        )(index =>
+      val index = request.userAnswers.get(PremisesAddressIndexPage)
           for {
-            // we flatmap the url on page load to keep the index
             addressLookupUrlWithIndex <-
-              Future.successful(controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(index)).url)
+              Future.successful(controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url)
             address          <- addressLookupService.retrieveAddress(id)
             formattedAddress <- Future.successful(address.mapToUkAddress)
           } yield Ok(view(id, formattedAddress, addressLookupUrlWithIndex))
