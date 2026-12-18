@@ -17,14 +17,15 @@
 package forms.correspondencedetails
 
 import forms.mappings.Mappings
+import models.Journey
 import play.api.data.Form
 
 import javax.inject.Inject
 
 class FaxNumberForCorrespondenceYesNoFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[Boolean] =
+  def apply(journey: Journey): Form[Boolean] =
     Form(
-      "value" -> boolean("faxNumberForCorrespondenceYesNo.error.required")
+      "value" -> boolean(journey.messageKey("FaxNumberYesNo.error.required"))
     )
 }

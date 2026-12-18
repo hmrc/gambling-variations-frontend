@@ -18,10 +18,10 @@ package controllers.licencespremises
 
 import config.FrontendAppConfig
 import controllers.actions.*
-import models.{Address, UserAnswers}
-import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
+import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.licencespremises.Premises
+import models.{Address, UserAnswers}
 import pages.licencespremises.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -30,6 +30,7 @@ import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
+import controllers.AddressLookupHelper.*
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -51,7 +52,7 @@ class PremisesAddressLookupController @Inject() (
   def initialise(premisesAddressIndex: Option[Int]): Action[AnyContent] = {
     (authorise andThen getData andThen requireData).async { implicit request =>
       // we save the url to use within the flatmap, so we can gracefully save the premises address list index then yield a redirect
-      val addressLookupUrl: Future[String] = addressLookupService
+      val addressLookupUrl = addressLookupService
         .initJourney(
           SectionConfig(
             callback = appConfig.host + controllers.licencespremises.routes.PremisesAddressLookupController.callback("").url.stripSuffix("?id="),
@@ -59,47 +60,37 @@ class PremisesAddressLookupController @Inject() (
             booleans = ConfigBooleanValues(ukMode = true, showOrganisation = false, showSearchAgain = true)
           )
         )
+        .map(Redirect(_))
+
       // for Premises Address List we need to know the index of the address we're changing, so we save to User Answers
       // and then retrieve in the callback function
-      if (premisesAddressIndex.isDefined && premisesAddressIndex.get >= 0) {
-        for {
-          // we use .get here since we have already established the index exists above
-          // we remove any previous index from the session in case users attempt to initialise without following this journey
-          answers             <- Future.fromTry(request.userAnswers.remove(PremisesAddressIndexPage))
-          answersWithNewIndex <- Future.fromTry(answers.set(PremisesAddressIndexPage, premisesAddressIndex.get))
-          _                   <- sessionRepository.set(answersWithNewIndex)
-          redirect            <- addressLookupUrl.map(Redirect(_))
-        } yield redirect
-      } else {
-        addressLookupUrl.map(Redirect(_))
+      premisesAddressIndex.fold(addressLookupUrl) { index =>
+        for
+          answers  <- Future.fromTry(request.userAnswers.set(PremisesAddressIndexPage, index))
+          _        <- sessionRepository.set(answers)
+          redirect <- addressLookupUrl
+        yield redirect
       }
+
     }
   }
 
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       val ua = request.userAnswers
-      val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
-
       addressLookupService
         .retrieveAddress(id)
-        .flatMap(rawAddress =>
-          /** we check if the raw address has an organisation, and, if so, we redirect to the format page to warn the user the organisation has been
-            * formatted out
-            */
+        .flatMap { rawAddress =>
           if (rawAddress.organisation.nonEmpty) {
             Future.successful(
               Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id).url.stripSuffix("?id="))
             )
           } else {
+            val formattedAddress = rawAddress.mapToUkAddress
+            val premisesAddressList: Seq[Address] = ua.get(PremisesPage).toSeq.flatMap(_.premises)
+            val newAddressList = appendNewAddress(ua, premisesAddressList, formattedAddress)
+            val isChanged = checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage)
             for {
-              // first we format to the address class with the method mapToUkAddress
-              formattedAddress <- Future.successful(rawAddress.mapToUkAddress)
-              // then update the address list with the individual address
-              newAddressList <- appendNewAddress(ua, premisesAddressList, formattedAddress)
-              // then the standard address checks
-              isChanged <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
-              // then we add the address to session and set the associated flags
               userAnswersWithAddress <- Future.fromTry(
                                           ua.set(PremisesPage, Premises(newAddressList))
                                             .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
@@ -110,24 +101,6 @@ class PremisesAddressLookupController @Inject() (
               _            <- sessionRepository.set(finalAnswers)
             } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
           }
-        )
+        }
     }
-
-  private def isIomOrCiAddress(address: Address): Boolean =
-    address.postcode.exists { postcode =>
-      val normalised = postcode.trim.toUpperCase
-
-      normalised.startsWith("IM") ||
-      normalised.startsWith("JE") ||
-      normalised.startsWith("GY")
-    }
-
-  /** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
-    */
-  private def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Future[Seq[Address]] =
-    ua.get(PremisesAddressIndexPage)
-      .fold(
-        Future.successful(addressList :+ address)
-      )(index => Future.successful(addressList.updated(index, address)))
-
 }

@@ -20,7 +20,7 @@ import base.SpecBase
 import forms.licencespremises.RemovePremisesDetailsYesNoFormProvider
 import models.licencespremises.LicencesAndPremisesRadioOptions.{ByPost, Online}
 import models.licencespremises.Premises
-import models.{Address, NormalMode, UserAnswers}
+import models.{Address, LicensePremisesJourney, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
@@ -43,7 +43,7 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
   def onwardRoute: Call = Call("GET", "/foo")
 
   val formProvider = new RemovePremisesDetailsYesNoFormProvider()
-  val form: Form[Boolean] = formProvider()
+  val form: Form[Boolean] = formProvider(LicensePremisesJourney)
 
   private val premisesDetails = Premises(premises =
     Seq(
@@ -82,7 +82,7 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual
-          view(form, NormalMode)(request, messages(application)).toString
+          view(form, LicensePremisesJourney, routes.RemovePremisesDetailsYesNoController.onSubmit())(request, messages(application)).toString
       }
     }
 
@@ -105,7 +105,9 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual
-          view(form.fill(true), NormalMode)(request, messages(application)).toString
+          view(form.fill(true), LicensePremisesJourney, routes.RemovePremisesDetailsYesNoController.onSubmit())(request,
+                                                                                                                messages(application)
+                                                                                                               ).toString
       }
     }
 
@@ -274,7 +276,7 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
         status(result) mustEqual BAD_REQUEST
         contentAsString(result) mustEqual
-          view(boundForm, NormalMode)(request, messages(application)).toString
+          view(boundForm, LicensePremisesJourney, routes.RemovePremisesDetailsYesNoController.onSubmit())(request, messages(application)).toString
       }
     }
 

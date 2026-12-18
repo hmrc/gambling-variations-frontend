@@ -18,7 +18,7 @@ package controllers.correspondencedetails
 
 import base.SpecBase
 import forms.correspondencedetails.FaxNumberForCorrespondenceYesNoFormProvider
-import models.{NormalMode, UserAnswers}
+import models.{CorrespondenceJourney, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
@@ -38,7 +38,9 @@ class FaxNumberForCorrespondenceYesNoControllerSpec extends SpecBase with Mockit
   def onwardRoute = Call("GET", "/foo")
 
   val formProvider = new FaxNumberForCorrespondenceYesNoFormProvider()
-  val form = formProvider()
+  val form = formProvider(CorrespondenceJourney)
+
+  private val submitCall = controllers.correspondencedetails.routes.FaxNumberForCorrespondenceYesNoController.onSubmit()
 
   lazy val faxNumberForCorrespondenceYesNoRoute = controllers.correspondencedetails.routes.FaxNumberForCorrespondenceYesNoController.onPageLoad().url
 
@@ -56,7 +58,7 @@ class FaxNumberForCorrespondenceYesNoControllerSpec extends SpecBase with Mockit
         val view = application.injector.instanceOf[FaxNumberForCorrespondenceYesNoView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form, CorrespondenceJourney, submitCall)(request, messages(application)).toString
       }
     }
 
@@ -74,7 +76,7 @@ class FaxNumberForCorrespondenceYesNoControllerSpec extends SpecBase with Mockit
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(true), NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(true), CorrespondenceJourney, submitCall)(request, messages(application)).toString
       }
     }
 
@@ -120,7 +122,7 @@ class FaxNumberForCorrespondenceYesNoControllerSpec extends SpecBase with Mockit
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(boundForm, CorrespondenceJourney, submitCall)(request, messages(application)).toString
       }
     }
 
@@ -135,7 +137,7 @@ class FaxNumberForCorrespondenceYesNoControllerSpec extends SpecBase with Mockit
         val view = application.injector.instanceOf[FaxNumberForCorrespondenceYesNoView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form, CorrespondenceJourney, submitCall)(request, messages(application)).toString
       }
     }
 

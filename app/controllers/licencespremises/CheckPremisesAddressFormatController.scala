@@ -17,8 +17,8 @@
 package controllers.licencespremises
 
 import controllers.actions.*
-import models.{Address, UserAnswers}
 import models.licencespremises.Premises
+import models.{Address, UserAnswers}
 import pages.licencespremises.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -48,19 +48,9 @@ class CheckPremisesAddressFormatController @Inject() (
 
   def onPageLoad(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      request.userAnswers
-        .get(PremisesAddressIndexPage)
-        .fold(
-          Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad()))
-        )(index =>
-          for {
-            // we flatmap the url on page load to keep the index
-            addressLookupUrlWithIndex <-
-              Future.successful(controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(index)).url)
-            address          <- addressLookupService.retrieveAddress(id)
-            formattedAddress <- Future.successful(address.mapToUkAddress)
-          } yield Ok(view(id, formattedAddress, addressLookupUrlWithIndex))
-        )
+      val index = request.userAnswers.get(PremisesAddressIndexPage)
+      val addressLookupUrlWithIndex = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url
+      addressLookupService.retrieveAddress(id).map(address => Ok(view(id, address.mapToUkAddress, addressLookupUrlWithIndex)))
     }
 
   def callback(id: String): Action[AnyContent] =
@@ -71,8 +61,8 @@ class CheckPremisesAddressFormatController @Inject() (
         rawAddress <- addressLookupService.retrieveAddress(id)
         formattedAddress = rawAddress.mapToUkAddress
         // update the address list with the individual address
-        newAddressList <- appendNewAddress(ua, premisesAddressList, formattedAddress)
-        isChanged      <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
+        newAddressList = appendNewAddress(ua, premisesAddressList, formattedAddress)
+        isChanged = checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage)
         userAnswersWithAddress <- Future.fromTry(
                                     ua.set(PremisesPage, Premises(newAddressList))
                                       .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
@@ -95,10 +85,6 @@ class CheckPremisesAddressFormatController @Inject() (
 
   /** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
     */
-  def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Future[Seq[Address]] =
-    ua.get(PremisesAddressIndexPage)
-      .fold(
-        Future.successful(addressList :+ address)
-      )(index => Future.successful(addressList.updated(index, address)))
-
+  def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Seq[Address] =
+    ua.get(PremisesAddressIndexPage).fold(addressList :+ address)(index => addressList.updated(index, address))
 }

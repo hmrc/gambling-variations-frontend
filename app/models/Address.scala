@@ -16,7 +16,21 @@
 
 package models
 
-import play.api.libs.json.{Format, Json, OWrites, Reads}
+import play.api.libs.json.{Json, OFormat, OWrites, Reads}
+
+sealed trait BaseAddress {
+  def address1: String
+  def address2: Option[String]
+  def address3: Option[String]
+  def address4: Option[String]
+  def postcode: Option[String]
+  def country: Option[String]
+
+  def isMandatoryEmpty: Boolean = address2.isEmpty
+
+  def fullAddress: String =
+    (address1 +: Seq(address2, address3, address4, postcode, country).flatten).mkString(" ")
+}
 
 case class Address(
   address1: String,
@@ -25,6 +39,7 @@ case class Address(
   address4: Option[String],
   postcode: Option[String],
   country: Option[String]
+) extends BaseAddress
 ) {
   def fullAddress: String = Seq(
     Some(address1),
@@ -42,8 +57,24 @@ case class Address(
 }
 
 object Address {
-  val reads: Reads[Address] = Json.reads[Address]
-  val writes: OWrites[Address] = Json.writes[Address]
-  implicit val format: Format[Address] =
-    Format(reads, writes)
+  implicit val format: OFormat[Address] = Json.format[Address]
+}
+
+case class ConfirmedAddressFromLookup(
+  organisation: Option[String],
+  address1: String,
+  address2: Option[String],
+  address3: Option[String],
+  address4: Option[String],
+  postcode: Option[String],
+  country: Option[String],
+  countryName: Option[String]
+) extends BaseAddress {
+
+  def mapToUkAddress: Address =
+    Address(address1, address2, address3, address4, postcode, country)
+}
+
+object ConfirmedAddressFromLookup {
+  implicit val format: OFormat[ConfirmedAddressFromLookup] = Json.format[ConfirmedAddressFromLookup]
 }

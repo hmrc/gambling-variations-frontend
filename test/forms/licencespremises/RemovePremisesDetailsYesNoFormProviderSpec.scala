@@ -17,6 +17,7 @@
 package forms.licencespremises
 
 import forms.behaviours.BooleanFieldBehaviours
+import models.{GroupMembersJourney, LicensePremisesJourney}
 import play.api.data.FormError
 
 class RemovePremisesDetailsYesNoFormProviderSpec extends BooleanFieldBehaviours {
@@ -24,7 +25,7 @@ class RemovePremisesDetailsYesNoFormProviderSpec extends BooleanFieldBehaviours 
   val requiredKey = "removePremisesDetailsYesNo.error.required"
   val invalidKey = "error.boolean"
 
-  val form = new RemovePremisesDetailsYesNoFormProvider()()
+  val form = new RemovePremisesDetailsYesNoFormProvider()(LicensePremisesJourney)
 
   ".value" - {
 
@@ -41,5 +42,14 @@ class RemovePremisesDetailsYesNoFormProviderSpec extends BooleanFieldBehaviours 
       fieldName,
       requiredError = FormError(fieldName, requiredKey)
     )
+
+    "in the group member journey" - {
+
+      behave like mandatoryField(
+        new RemovePremisesDetailsYesNoFormProvider()(GroupMembersJourney),
+        fieldName,
+        requiredError = FormError(fieldName, "groupMemberDetailsRemovePremisesDetailsYesNo.error.required")
+      )
+    }
   }
 }

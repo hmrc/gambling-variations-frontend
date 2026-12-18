@@ -19,15 +19,16 @@ package controllers.correspondencedetails
 import config.FrontendAppConfig
 import controllers.actions.*
 import models.Address
-import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
-import pages.correspondencedetails.{CorrespondenceAddressIsleMOrChannelFlagPage, CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSubmittedPage}
+import models.addresslookup.{ConfigBooleanValues, SectionConfig}
+import pages.correspondencedetails.*
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
+import controllers.AddressLookupHelper.isIomOrCiAddress
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -63,15 +64,15 @@ class CorrespondenceAddressLookupController @Inject() (
     (authorise andThen getData andThen requireData).async { implicit request =>
       addressLookupService
         .retrieveAddress(id)
-        .flatMap(address =>
+        .flatMap { address =>
+          val formattedAddress = address.mapToUkAddress
+          val isChanged = checkIfChanged(
+            formattedAddress,
+            request.userAnswers,
+            CorrespondenceAddressUkPage,
+            CorrespondenceDetailsChangesPage
+          )
           for {
-            formattedAddress <- Future.successful(address.mapToUkAddress)
-            isChanged = checkIfChanged(
-                          formattedAddress,
-                          request.userAnswers,
-                          CorrespondenceAddressUkPage,
-                          CorrespondenceDetailsChangesPage
-                        )
             userAnswersWithAddress <- Future.fromTry(
                                         request.userAnswers
                                           .set(CorrespondenceAddressUkPage, formattedAddress)
@@ -82,15 +83,6 @@ class CorrespondenceAddressLookupController @Inject() (
                                       )
             _ <- sessionRepository.set(userAnswersWithAddress)
           } yield Redirect(controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad())
-        )
-    }
-
-  private def isIomOrCiAddress(address: Address): Boolean =
-    address.postcode.exists { postcode =>
-      val normalised = postcode.trim.toUpperCase
-
-      normalised.startsWith("IM") ||
-      normalised.startsWith("JE") ||
-      normalised.startsWith("GY")
+        }
     }
 }

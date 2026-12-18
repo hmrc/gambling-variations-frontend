@@ -19,7 +19,7 @@ package models.addresslookup
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.*
-import models.Address
+import models.{Address, ConfirmedAddressFromLookup}
 
 import java.time.LocalDate
 

@@ -17,6 +17,7 @@
 package forms.correspondencedetails
 
 import forms.behaviours.BooleanFieldBehaviours
+import models.{CorrespondenceJourney, GroupMembersJourney}
 import play.api.data.FormError
 
 class FaxNumberForCorrespondenceYesNoFormProviderSpec extends BooleanFieldBehaviours {
@@ -24,7 +25,7 @@ class FaxNumberForCorrespondenceYesNoFormProviderSpec extends BooleanFieldBehavi
   val requiredKey = "faxNumberForCorrespondenceYesNo.error.required"
   val invalidKey = "error.boolean"
 
-  val form = new FaxNumberForCorrespondenceYesNoFormProvider()()
+  val form = new FaxNumberForCorrespondenceYesNoFormProvider()(CorrespondenceJourney)
 
   ".value" - {
 
@@ -41,5 +42,11 @@ class FaxNumberForCorrespondenceYesNoFormProviderSpec extends BooleanFieldBehavi
       fieldName,
       requiredError = FormError(fieldName, requiredKey)
     )
+
+    "must use the group member error message in the group member journey" in {
+      val groupMemberForm = new FaxNumberForCorrespondenceYesNoFormProvider()(GroupMembersJourney)
+
+      groupMemberForm.bind(Map.empty[String, String]).errors mustBe Seq(FormError(fieldName, "groupMemberDetailsFaxNumberYesNo.error.required"))
+    }
   }
 }

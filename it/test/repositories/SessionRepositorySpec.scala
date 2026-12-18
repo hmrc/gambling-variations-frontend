@@ -78,7 +78,7 @@ class SessionRepositorySpec
   }
 
   ".get" - {
-  
+
     "must keep a tombstone, a flag and the time a section was loaded through the round trip" in {
       val answers = UserAnswers("id")
         .withSectionLoaded(BusinessContactDetailsSection, instant)
@@ -102,13 +102,18 @@ class SessionRepositorySpec
     "must keep a removed controlling body VAT number absent after saving and reading again" in {
       import pages.controllingbody.{ControllingBodyRemoveVATRegistrationNumberPage, ControllingBodyVrnPage}
 
-      val original = UserAnswers(userAnswers.id, Json.obj(
-        "controllingBodyDetails" -> Json.obj("mgdRegNum" -> "XGM00000001761", "vrn" -> "123456789")
-      ))
+      val original = UserAnswers(userAnswers.id,
+                                 Json.obj(
+                                   "controllingBodyDetails" -> Json.obj("mgdRegNum" -> "XGM00000001761", "vrn" -> "123456789")
+                                 )
+                                )
       repository.set(original).futureValue mustBe true
       val loaded = repository.get(original.id).futureValue.value
-      val removed = loaded.remove(ControllingBodyVrnPage).get
-        .set(ControllingBodyRemoveVATRegistrationNumberPage, true).get
+      val removed = loaded
+        .remove(ControllingBodyVrnPage)
+        .get
+        .set(ControllingBodyRemoveVATRegistrationNumberPage, true)
+        .get
       repository.set(removed).futureValue mustBe true
 
       val reloaded = repository.get(original.id).futureValue.value

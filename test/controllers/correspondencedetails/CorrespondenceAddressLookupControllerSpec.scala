@@ -17,8 +17,8 @@
 package controllers.correspondencedetails
 
 import base.{LoadedSectionDetails, SpecBase}
-import models.addresslookup.{ConfirmedAddressFromLookup, SectionConfig}
-import models.{Address, UserAnswers}
+import models.addresslookup.SectionConfig
+import models.{Address, ConfirmedAddressFromLookup, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
