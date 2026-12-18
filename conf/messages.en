@@ -1993,3 +1993,14 @@ groupMemberOtherLicencesAndPermitsGB.option.onPremises = On-premises alcohol lic
 groupMemberOtherLicencesAndPermitsGB.option.prizeGaming = Prize gaming permit
 groupMemberOtherLicencesAndPermitsGB.option.none = No, the group member does not have any other licences and permits in Great Britain
 groupMemberOtherLicencesAndPermitsGB.error.required = Select all the licences and permits the group member has in Great Britain
+
+groupMemberOtherLicencesAndPermitsNI.title = Does the group member have any other licences and permits in Northern Ireland?
+groupMemberOtherLicencesAndPermitsNI.heading = Does the group member have any other licences and permits in Northern Ireland?
+groupMemberOtherLicencesAndPermitsNI.hint = Select all that apply
+groupMemberOtherLicencesAndPermitsNI.option.amusement = Amusement permit
+groupMemberOtherLicencesAndPermitsNI.option.bingo = Bingo club licence
+groupMemberOtherLicencesAndPermitsNI.option.bookmaking = Bookmaking office licence
+groupMemberOtherLicencesAndPermitsNI.option.serveAlcohol = Licence allowing the serving of alcohol
+groupMemberOtherLicencesAndPermitsNI.option.regCert = Registration certificate including a club registration certificate
+groupMemberOtherLicencesAndPermitsNI.option.none = No, the group member does not have any other licences and permits in Northern Ireland
+groupMemberOtherLicencesAndPermitsNI.error.required = Select all the licences and permits the group member has in Northern Ireland
