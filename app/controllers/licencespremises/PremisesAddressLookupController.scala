@@ -21,7 +21,7 @@ import controllers.actions.*
 import models.addresslookup.labels.AddressLookupSectionLabels
 import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.licencespremises.Premises
-import models.{Address, UserAnswers}
+import models.Address
 import pages.licencespremises.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}

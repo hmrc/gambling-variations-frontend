@@ -40,21 +40,6 @@ case class Address(
   postcode: Option[String],
   country: Option[String]
 ) extends BaseAddress
-) {
-  def fullAddress: String = Seq(
-    Some(address1),
-    address2,
-    address3,
-    address4,
-    postcode,
-    country
-  ).flatten.mkString(" ")
-
-  /** this is for use in edge cases when Address Line 2 is missing */
-  def isMandatoryEmpty: Boolean =
-    address2.isEmpty
-
-}
 
 object Address {
   implicit val format: OFormat[Address] = Json.format[Address]
