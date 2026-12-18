@@ -23,7 +23,7 @@ import models.{CheckMode, GroupMembersJourney, Mode, NormalMode, UserAnswers}
 import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.{GroupMemberDetailsSection, GroupMemberFaxScreenerPage, MemberDetailsFaxNumberPage}
 import play.api.data.Form
@@ -35,7 +35,6 @@ import repositories.SessionRepository
 import views.html.correspondencedetails.FaxNumberForCorrespondenceYesNoView
 
 import java.time.Instant
-import scala.concurrent.Future
 
 class GroupMemberFaxScreenerControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
 
@@ -71,12 +70,6 @@ class GroupMemberFaxScreenerControllerSpec extends SpecBase with MockitoSugar wi
       .instanceOf[FaxNumberForCorrespondenceYesNoView]
       .apply(form, GroupMembersJourney, GroupMemberFaxScreenerController.onSubmit(index, mode))(request, messages(application))
       .toString
-
-  private def savingSessionRepository: SessionRepository = {
-    val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
-    sessionRepository
-  }
 
   private def submitAndCapture(userAnswers: UserAnswers, index: String, mode: Mode, answer: Boolean): UserAnswers = {
     val sessionRepository = savingSessionRepository

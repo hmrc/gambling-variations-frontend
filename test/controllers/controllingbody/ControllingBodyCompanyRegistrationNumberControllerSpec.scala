@@ -22,8 +22,7 @@ import forms.controllingbody.ControllingBodyCompanyRegistrationNumberFormProvide
 import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership}
 import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.inject.bind
@@ -31,8 +30,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyCompanyRegistrationNumberView
-
-import scala.concurrent.Future
 
 class ControllingBodyCompanyRegistrationNumberControllerSpec extends SpecBase with MockitoSugar {
   val formProvider = new ControllingBodyCompanyRegistrationNumberFormProvider()
@@ -228,10 +225,7 @@ class ControllingBodyCompanyRegistrationNumberControllerSpec extends SpecBase wi
 
     "must redirect after valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(corporateBodyAnswers))
@@ -253,12 +247,9 @@ class ControllingBodyCompanyRegistrationNumberControllerSpec extends SpecBase wi
 
     "must update UserAnswers correctly when a CRN is submitted for the first time" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(corporateBodyAnswers))
@@ -288,12 +279,9 @@ class ControllingBodyCompanyRegistrationNumberControllerSpec extends SpecBase wi
 
     "must mark changes as false when the submitted CRN has not changed" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answersWithCrn))
@@ -323,7 +311,7 @@ class ControllingBodyCompanyRegistrationNumberControllerSpec extends SpecBase wi
 
     "must mark changes as true when the submitted CRN differs from the existing CRN" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
 
@@ -334,9 +322,6 @@ class ControllingBodyCompanyRegistrationNumberControllerSpec extends SpecBase wi
           .set(ControllingBodyCrnPage, existingCrn)
           .success
           .value
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answers))

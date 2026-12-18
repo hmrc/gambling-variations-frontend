@@ -22,7 +22,7 @@ import forms.groupmemberdetails.GroupMemberAddCountryOfIncorporationFormProvider
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.MemberDetailsCountryOfIncorporationPage
 import play.api.data.Form
@@ -31,8 +31,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.groupmemberdetails.GroupMemberAddCountryOfIncorporationView
-
-import scala.concurrent.Future
 
 class GroupMemberAddCountryOfIncorporationControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
 
@@ -118,9 +116,7 @@ class GroupMemberAddCountryOfIncorporationControllerSpec extends SpecBase with M
 
         "must update UserAnswers and redirect to the next page when valid data is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersOfNewGroupMemberDetails))
@@ -266,9 +262,7 @@ class GroupMemberAddCountryOfIncorporationControllerSpec extends SpecBase with M
 
         "must update UserAnswers and redirect to the next page when valid data is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersOfExistingGroupMemberDetails))

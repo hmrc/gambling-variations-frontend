@@ -22,8 +22,6 @@ import forms.businessaddress.BusinessChangeAddrScreenerFormProvider
 import models.BusinessChangeAddrOption.EditCurrentAddress
 import models.{BusinessChangeAddrOption, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.businessaddress.{BusinessAddressSection, BusinessChangeAddrScreenerPage}
 import play.api.data.Form
@@ -33,8 +31,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.businessaddress.BusinessChangeAddrScreenerView
-
-import scala.concurrent.Future
 
 class BusinessChangeAddrScreenerControllerSpec extends SpecBase with MockitoSugar {
 
@@ -87,9 +83,7 @@ class BusinessChangeAddrScreenerControllerSpec extends SpecBase with MockitoSuga
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(noAnswers))
@@ -149,9 +143,7 @@ class BusinessChangeAddrScreenerControllerSpec extends SpecBase with MockitoSuga
 
     "must redirect to the next page for a POST if no existing data is found" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(noAnswers))

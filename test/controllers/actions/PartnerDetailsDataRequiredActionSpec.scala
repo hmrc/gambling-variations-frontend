@@ -55,9 +55,8 @@ class PartnerDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "when the is data in cache" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getPartnersDetails(any())(any())) thenReturn Future(partnersDetailsBusinessName)
           val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -125,9 +124,8 @@ class PartnerDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "getPartnersDetails throws an exception" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(false)
           when(gamblingConnector.getPartnersDetails(any())(any())) thenReturn Future.failed(UpstreamErrorResponse("Fail", INTERNAL_SERVER_ERROR))
           val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -180,9 +178,8 @@ class PartnerDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "with call to backend" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getPartnersDetails(any())(any())) thenReturn Future(partnersDetailsBusinessName)
           val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -258,9 +255,8 @@ class PartnerDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
 
       "return User Answers with SoleProprietor details where BusinessType is 1" in {
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getPartnersDetails(any())(any())) thenReturn Future(partnersDetailsSoleProprietor)
         val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -328,9 +324,8 @@ class PartnerDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
 
       "return User Answers with SoleProprietor details where BusinessType is 1 and middleName is missing" in {
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getPartnersDetails(any())(any())) thenReturn Future(
           partnersDetailsSoleProprietor.copy(
             partners = partnersDetailsSoleProprietor.partners.map(e =>
@@ -406,9 +401,8 @@ class PartnerDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
 
       "return User Answers with Business Name where BusinessType is NOT 1" in {
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getPartnersDetails(any())(any())) thenReturn Future(partnersDetailsBusinessName)
         val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -472,9 +466,8 @@ class PartnerDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
       partnersDetailsSoleProprietorMissingData.foreach { case (propName, partnersDetailsMissingData) =>
         s"return User Answers WITHOUT SoleProprietor details where BusinessType is 1 and SoleProp.$propName is missing" in {
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getPartnersDetails(any())(any())) thenReturn Future(partnersDetailsMissingData)
           val action = new Harness(sessionRepository, gamblingConnector)
 

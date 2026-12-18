@@ -89,8 +89,7 @@ class GroupMemberTradingNameControllerSpec extends SpecBase with MockitoSugar {
 
     "saves the normalised trading name for the selected member and returns to change registration details" in {
       val answers = loadedAnswers.setOriginal(otherMemberPage, "Other member").success.value
-      val repository = mock[SessionRepository]
-      when(repository.set(any())).thenReturn(Future.successful(true))
+      val repository = savingSessionRepository
       val application = applicationBuilder(userAnswers = Some(answers)).overrides(bind[SessionRepository].toInstance(repository)).build()
 
       running(application) {
@@ -112,9 +111,8 @@ class GroupMemberTradingNameControllerSpec extends SpecBase with MockitoSugar {
         .success
         .value
       val connector = mock[GamblingConnector]
-      val repository = mock[SessionRepository]
+      val repository = savingSessionRepository
       val saved = ArgumentCaptor.forClass(classOf[UserAnswers])
-      when(repository.set(any())).thenReturn(Future.successful(true))
       val application = applicationBuilder(userAnswers = Some(answers))
         .overrides(bind[GamblingConnector].toInstance(connector), bind[SessionRepository].toInstance(repository))
         .build()

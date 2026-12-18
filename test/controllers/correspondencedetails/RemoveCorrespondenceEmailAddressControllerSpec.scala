@@ -21,8 +21,7 @@ import controllers.routes
 import forms.correspondencedetails.RemoveCorrespondenceEmailAddressFormProvider
 import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.correspondencedetails.{CorrespondenceDetailsChangesPage, CorrespondenceDetailsSection, CorrespondenceEmailPage, RemoveCorrespondenceEmailAddressPage}
 import play.api.inject.bind
@@ -31,8 +30,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.correspondencedetails.RemoveCorrespondenceEmailAddressView
-
-import scala.concurrent.Future
 
 class RemoveCorrespondenceEmailAddressControllerSpec extends SpecBase with MockitoSugar {
 
@@ -110,9 +107,7 @@ class RemoveCorrespondenceEmailAddressControllerSpec extends SpecBase with Mocki
 
     "must redirect to the next page when valid data is submitted and value is true" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -134,10 +129,8 @@ class RemoveCorrespondenceEmailAddressControllerSpec extends SpecBase with Mocki
 
     "must update data correctly when submitted in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -161,12 +154,9 @@ class RemoveCorrespondenceEmailAddressControllerSpec extends SpecBase with Mocki
 
     "must assert the removal, so the email address loaded from backend does not show again" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -201,10 +191,8 @@ class RemoveCorrespondenceEmailAddressControllerSpec extends SpecBase with Mocki
 
     "must flag CorrespondenceDetailsChangesPage when data changed in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -229,9 +217,7 @@ class RemoveCorrespondenceEmailAddressControllerSpec extends SpecBase with Mocki
 
     "must redirect to the next page when valid data is submitted and value is false" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))

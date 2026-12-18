@@ -23,7 +23,7 @@ import models.{CheckMode, GroupMembersJourney, Mode, NormalMode, UserAnswers}
 import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsLicencePremisesNotCoveredPage}
 import play.api.data.Form
@@ -35,7 +35,6 @@ import repositories.SessionRepository
 import views.html.licencespremises.PremisesNotCoveredYesNoView
 
 import java.time.Instant
-import scala.concurrent.Future
 
 class GroupMemberDetailsPremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
 
@@ -53,12 +52,6 @@ class GroupMemberDetailsPremisesNotCoveredYesNoControllerSpec extends SpecBase w
 
   private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberDetailsPremisesNotCoveredYesNoController.onPageLoad(index, mode).url
   private def submitUrl(index: String, mode: Mode): String = GroupMemberDetailsPremisesNotCoveredYesNoController.onSubmit(index, mode).url
-
-  private def savingSessionRepository: SessionRepository = {
-    val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
-    sessionRepository
-  }
 
   private def renderedOnLoad(userAnswers: UserAnswers, index: String, mode: Mode, expectedForm: Form[Boolean]): Unit = {
     val application = applicationBuilder(userAnswers = Some(userAnswers)).build()

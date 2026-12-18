@@ -78,14 +78,13 @@ class CheckPremisesAddressFormatControllerSpec extends SpecBase with MockitoSuga
     "must save the address to the correct index" in {
 
       val mockAddressLookupService = mock[AddressLookupService]
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
       val address =
         ConfirmedAddressFromLookup(None, "1 Test Street", Some("Testtown"), None, None, Some("JE1 1AA"), Some("GB"), Some("United Kingdom"))
 
       when(mockAddressLookupService.retrieveAddress(any())(any()))
         .thenReturn(Future.successful(address))
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))

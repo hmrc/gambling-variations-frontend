@@ -598,20 +598,12 @@ class PartnerDetailsDeleteDateControllerSpec extends SpecBase with MockitoSugar 
     "must redirect to the partner details page when valid data is submitted" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
+        savingSessionRepository
 
       val mockGamblingConnector =
         mockConnectorReturning(
           businessDetails
         )
-
-      when(
-        mockSessionRepository.set(
-          any[UserAnswers]
-        )
-      ).thenReturn(
-        Future.successful(true)
-      )
 
       val application =
         buildApplication(
@@ -643,20 +635,12 @@ class PartnerDetailsDeleteDateControllerSpec extends SpecBase with MockitoSugar 
     "must save the submitted date against the selected partner index" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
+        savingSessionRepository
 
       val mockGamblingConnector =
         mockConnectorReturning(
           businessDetails
         )
-
-      when(
-        mockSessionRepository.set(
-          any[UserAnswers]
-        )
-      ).thenReturn(
-        Future.successful(true)
-      )
 
       val application =
         buildApplication(
@@ -695,20 +679,12 @@ class PartnerDetailsDeleteDateControllerSpec extends SpecBase with MockitoSugar 
     "must accept the latest permitted date" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
+        savingSessionRepository
 
       val mockGamblingConnector =
         mockConnectorReturning(
           businessDetails
         )
-
-      when(
-        mockSessionRepository.set(
-          any[UserAnswers]
-        )
-      ).thenReturn(
-        Future.successful(true)
-      )
 
       val application =
         buildApplication(

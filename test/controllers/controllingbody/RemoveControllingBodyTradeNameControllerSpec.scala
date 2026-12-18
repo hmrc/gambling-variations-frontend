@@ -20,8 +20,7 @@ import base.SpecBase
 import forms.controllingbody.RemoveControllingBodyTradeNameFormProvider
 import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.inject.bind
@@ -30,8 +29,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.RemoveControllingBodyTradeNameView
-
-import scala.concurrent.Future
 
 class RemoveControllingBodyTradeNameControllerSpec extends SpecBase with MockitoSugar {
 
@@ -80,10 +77,7 @@ class RemoveControllingBodyTradeNameControllerSpec extends SpecBase with Mockito
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithTradingName))
@@ -226,12 +220,9 @@ class RemoveControllingBodyTradeNameControllerSpec extends SpecBase with Mockito
 
     "must update UserAnswers correctly when true is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithTradingName))
@@ -270,12 +261,9 @@ class RemoveControllingBodyTradeNameControllerSpec extends SpecBase with Mockito
 
     "must update UserAnswers correctly when false is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithTradingName))
@@ -311,12 +299,9 @@ class RemoveControllingBodyTradeNameControllerSpec extends SpecBase with Mockito
 
     "must keep an earlier change to the section when false is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val answersWithEarlierChange =
         userAnswersWithTradingName

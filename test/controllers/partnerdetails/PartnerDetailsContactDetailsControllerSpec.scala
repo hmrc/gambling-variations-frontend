@@ -21,8 +21,6 @@ import controllers.businesscontactdetails.LoadedPartnerDetails
 import forms.businesscontactdetails.BusinessContactNumberFormProvider
 import models.{CheckMode, ContactNumber, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{ExistingPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
 import play.api.data.Form
@@ -31,8 +29,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsContactDetailsView
-
-import scala.concurrent.Future
 
 class PartnerDetailsContactDetailsControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -113,9 +109,7 @@ class PartnerDetailsContactDetailsControllerSpec extends SpecBase with MockitoSu
 
       "must redirect to the next page when one number is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(emptyUserAnswersNewPartners))
@@ -139,9 +133,7 @@ class PartnerDetailsContactDetailsControllerSpec extends SpecBase with MockitoSu
 
       "must redirect to the next page when both numbers are submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(emptyUserAnswersNewPartners))
@@ -276,9 +268,7 @@ class PartnerDetailsContactDetailsControllerSpec extends SpecBase with MockitoSu
 
       "must redirect to the next page when one number is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(emptyUserAnswersExistingPartners))
@@ -302,9 +292,7 @@ class PartnerDetailsContactDetailsControllerSpec extends SpecBase with MockitoSu
 
       "must redirect to the next page when both numbers are submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(emptyUserAnswersExistingPartners))

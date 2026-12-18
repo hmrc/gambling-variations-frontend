@@ -72,10 +72,9 @@ class CheckControllingBodyDetailsControllerSpec extends SpecBase with MockitoSug
 
     "must load the controlling body details from the backend when they are not in the session yet" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val mockGamblingConnector = mock[GamblingConnector]
 
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
       when(mockGamblingConnector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(controllingBodyDetails)
 
       val application =
@@ -135,8 +134,7 @@ class CheckControllingBodyDetailsControllerSpec extends SpecBase with MockitoSug
         } yield answers).success.value
 
       "must record that the representative member is no longer the controlling body when the details are complete" in {
-        val mockSessionRepository = mock[SessionRepository]
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(newControllingBody))

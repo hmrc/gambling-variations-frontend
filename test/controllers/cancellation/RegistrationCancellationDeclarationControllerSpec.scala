@@ -60,10 +60,9 @@ class RegistrationCancellationDeclarationControllerSpec extends SpecBase with Mo
     navigator: Navigator = new FakeNavigator(onwardRoute)
   ) = {
     val mockService = mock[GamblingService]
-    val mockSession = mock[SessionRepository]
+    val mockSession = savingSessionRepository
 
     when(mockService.submitCancellation(any[String](), any[UserAnswers]())(using any[HeaderCarrier]())).thenReturn(result)
-    when(mockSession.set(any[UserAnswers]())).thenReturn(Future.successful(true))
 
     val application = applicationBuilder(userAnswers = Some(answers))
       .overrides(

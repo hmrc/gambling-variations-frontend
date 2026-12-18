@@ -47,9 +47,8 @@ class ControllingBodyDetailsLoadingSpec extends SpecBase with MockitoSugar {
   private val backendDetails = backend("typeOfControllingBody" -> 4, "businessName" -> "Backend Partnership")
 
   private trait Setup {
-    val repository = mock[SessionRepository]
+    val repository = savingSessionRepository
     val connector = mock[GamblingConnector]
-    when(repository.set(any())) thenReturn Future.successful(true)
     when(connector.getControllingBodyDetails(any())(any())) thenReturn Future.successful(backendDetails)
     val action = new Harness(repository, connector)
   }

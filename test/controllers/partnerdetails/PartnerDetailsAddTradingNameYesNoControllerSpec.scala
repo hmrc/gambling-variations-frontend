@@ -22,7 +22,7 @@ import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsAddTradingNameYesNoPage, PartnerDetailsTradingNamePage}
 import play.api.data.Form
@@ -32,8 +32,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsAddTradingNameYesNoView
-
-import scala.concurrent.Future
 
 class PartnerDetailsAddTradingNameYesNoControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -107,9 +105,7 @@ class PartnerDetailsAddTradingNameYesNoControllerSpec extends SpecBase with Mock
 
       "must update UserAnswers and redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(validUserAnswers))
@@ -146,9 +142,7 @@ class PartnerDetailsAddTradingNameYesNoControllerSpec extends SpecBase with Mock
             .success
             .value
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(answersWithTradingName))
@@ -184,9 +178,7 @@ class PartnerDetailsAddTradingNameYesNoControllerSpec extends SpecBase with Mock
             .success
             .value
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(answersWithTradingName))
