@@ -17,17 +17,19 @@
 package views.licencespremises
 
 import base.SpecBase
+import controllers.licencespremises.routes
 import forms.licencespremises.RemovePremisesDetailsYesNoFormProvider
-import models.NormalMode
+import models.{GroupMembersJourney, LicensePremisesJourney}
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.running
 import views.html.licencespremises.RemovePremisesDetailsYesNoView
 
 class RemovePremisesDetailsYesNoViewSpec extends SpecBase {
 
-  private val form = new RemovePremisesDetailsYesNoFormProvider()()
+  private val form = new RemovePremisesDetailsYesNoFormProvider()(LicensePremisesJourney)
 
   "RemovePremisesDetailsYesNoView" - {
 
@@ -41,7 +43,8 @@ class RemovePremisesDetailsYesNoViewSpec extends SpecBase {
 
         val html = view(
           form,
-          NormalMode
+          LicensePremisesJourney,
+          routes.RemovePremisesDetailsYesNoController.onSubmit()
         )(FakeRequest(), messages(application))
 
         val document: Document = Jsoup.parse(html.toString)
@@ -83,7 +86,8 @@ class RemovePremisesDetailsYesNoViewSpec extends SpecBase {
 
         val html = view(
           boundForm,
-          NormalMode
+          LicensePremisesJourney,
+          routes.RemovePremisesDetailsYesNoController.onSubmit()
         )(FakeRequest(), messages(application))
 
         val document: Document = Jsoup.parse(html.toString)
@@ -93,6 +97,42 @@ class RemovePremisesDetailsYesNoViewSpec extends SpecBase {
         document.body().text() must include(
           messages(application)("removePremisesDetailsYesNo.error.required")
         )
+      }
+    }
+
+    "render the group member copy in the group member journey" in {
+
+      val application = applicationBuilder().build()
+
+      running(application) {
+
+        val view = application.injector.instanceOf[RemovePremisesDetailsYesNoView]
+        val boundForm = new RemovePremisesDetailsYesNoFormProvider()(GroupMembersJourney).bind(Map("value" -> ""))
+        val document = Jsoup.parse(view(boundForm, GroupMembersJourney, Call("POST", "/some-action"))(FakeRequest(), messages(application)).toString)
+
+        document.title() must include(messages(application)("groupMemberDetailsRemovePremisesDetailsYesNo.title"))
+        document.select("h1").text() mustEqual messages(application)("groupMemberDetailsRemovePremisesDetailsYesNo.heading")
+        document.body().text() must include(messages(application)("groupMemberDetailsRemovePremisesDetailsYesNo.p1"))
+        document.select("legend").text() mustEqual messages(application)("groupMemberDetailsRemovePremisesDetailsYesNo.confirmationPrompt")
+        document.select(".govuk-error-summary__list a").text() mustEqual
+          messages(application)("groupMemberDetailsRemovePremisesDetailsYesNo.error.required")
+        document.select("form").attr("action") mustEqual "/some-action"
+      }
+    }
+
+    Seq(LicensePremisesJourney, GroupMembersJourney).foreach { journey =>
+      s"have a message for every key it uses in the journey $journey" in {
+
+        val application = applicationBuilder().build()
+
+        running(application) {
+          val boundForm = new RemovePremisesDetailsYesNoFormProvider()(journey).bind(Map("value" -> ""))
+          val view = application.injector.instanceOf[RemovePremisesDetailsYesNoView]
+          val html = view(boundForm, journey, Call("GET", "/"))(FakeRequest(), messages(application))
+
+          // A key without a message is rendered as the key itself. The keys of the Licences and Premises journey start in lower case.
+          html.toString.toLowerCase must not include "removepremisesdetailsyesno."
+        }
       }
     }
   }

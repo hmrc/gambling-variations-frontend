@@ -64,6 +64,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsHaveGamblingLicenceNoPage(_) =>
       _ => routes.PageNotFoundController.onPageLoad()
 
+    // TODO: Go to GR-CYA, when that screen exists.
+    case RemoveMemberDetailsLicenceNumberPage(_) =>
+      _ => Call("GET", "#")
+
     // TODO: Go to the next licence screen in the add journey and to GR-CYA in the change journey, when those screens exist.
     case MemberDetailsLicenceHeldByLandlordPage(_) =>
       _ => Call("GET", "#")
@@ -75,6 +79,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     // TODO: Online goes to GR-LI-ADLK-F when no premises have been provided and to GR-CYA otherwise, and by post goes to GR-CYA,
     // when those screens exist.
     case MemberDetailsLicencesPremisesPage(_) =>
+      _ => Call("GET", "#")
+
+    // TODO: Goes to GR-CYA when that screen exists.
+    case MemberDetailsRemovePremisesDetailsYesNoPage(_) =>
       _ => Call("GET", "#")
 
     case _ =>

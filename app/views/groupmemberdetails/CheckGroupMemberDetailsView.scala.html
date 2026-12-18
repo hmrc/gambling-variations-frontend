@@ -1,0 +1,83 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import views.html.components.*
+@import viewmodels.checkAnswers.groupmemberdetails.CheckGroupMemberDetailsViewModel
+
+@this(
+        layout: templates.Layout,
+        h1: H1,
+        caption: Caption,
+        paragraph: Paragraph,
+        h2: H2,
+        govukSummaryList: GovukSummaryList,
+        govukButton: GovukButton
+)
+
+@(viewModel: CheckGroupMemberDetailsViewModel)(implicit request: Request[_], messages: Messages)
+
+@layout(pageTitle = titleNoForm(messages("checkGroupMemberDetails.title"), Some("changeRegistrationDetails.caption"))) {
+
+    @caption(messages("changeRegistrationDetails.caption"))
+
+    @h1("checkGroupMemberDetails.heading", classes = "govuk-heading-l")
+
+    @if(viewModel.isMissingMandatoryDetails) {
+        @paragraph("checkGroupMemberDetails.mandatory")
+    } else {
+        @paragraph("checkGroupMemberDetails.submit")
+    }
+
+    @h2("checkGroupMemberDetails.h2.businessDetails")
+
+    @govukSummaryList(viewModel.businessDetails)
+
+    @h2("checkGroupMemberDetails.h2.address")
+
+    @govukSummaryList(viewModel.addressDetails)
+
+    @h2("checkGroupMemberDetails.h2.contactDetails")
+
+    @govukSummaryList(viewModel.contactDetails)
+
+    @h2("checkGroupMemberDetails.h2.tradingDetails")
+
+    @govukSummaryList(viewModel.tradingDetails)
+
+    @h2("checkGroupMemberDetails.h2.licencesAndPremises")
+
+    @govukSummaryList(viewModel.licencesAndPremisesDetails)
+
+    @if(viewModel.showSendByPost) {
+        @h2("checkLicenceAndPremises.byPost.heading")
+
+        @* There must not be any whitespace between the link and the text, since it would show as a space before the comma *@
+        <p class="govuk-body">
+            <a href="https://www.tax.service.gov.uk/print-and-post/form/Customs/1.0/MGD5/mgd5.xdp" class="govuk-link" rel="noreferrer noopener" target="_blank">@messages("checkLicenceAndPremises.byPost.link")</a>@messages("checkLicenceAndPremises.byPost.p1")
+        </p>
+
+        <p class="govuk-body">
+            @for(line <- 1 to 6) {
+                @messages(s"checkLicenceAndPremises.byPost.address.line$line")@if(line < 6) {<br>}
+            }
+        </p>
+    }
+
+    @govukButton(
+        ButtonViewModel(messages("site.continue"))
+            .asLink(viewModel.continueUrl)
+    )
+}

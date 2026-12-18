@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import controllers.actions.*
 import forms.licencespremises.RemovePremisesDetailsYesNoFormProvider
-import models.Mode
+import models.{LicensePremisesJourney, Mode}
 import models.licencespremises.LicencesPremisesAnswers.*
 import navigation.Navigator
 import models.licencespremises.LicencesAndPremisesRadioOptions.{ByPost, Online}
@@ -47,7 +47,7 @@ class RemovePremisesDetailsYesNoController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  val form: Form[Boolean] = formProvider()
+  val form: Form[Boolean] = formProvider(LicensePremisesJourney)
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
     val preparedForm = request.userAnswers.get(RemovePremisesDetailsYesNoPage) match {
@@ -55,7 +55,7 @@ class RemovePremisesDetailsYesNoController @Inject() (
       case Some(value) => form.fill(value)
     }
 
-    Ok(view(preparedForm, mode))
+    Ok(view(preparedForm, LicensePremisesJourney, routes.RemovePremisesDetailsYesNoController.onSubmit()))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
@@ -63,7 +63,8 @@ class RemovePremisesDetailsYesNoController @Inject() (
     form
       .bindFromRequest()
       .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
+        formWithErrors =>
+          Future.successful(BadRequest(view(formWithErrors, LicensePremisesJourney, routes.RemovePremisesDetailsYesNoController.onSubmit()))),
         value =>
           // Confirming switches the method to by post and removes the premises, declining keeps the premises and the online method
           for {

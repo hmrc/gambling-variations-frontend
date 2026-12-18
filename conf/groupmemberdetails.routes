@@ -54,6 +54,11 @@ POST    /licence-number-yes-no/:index           controllers.groupmemberdetails.G
 GET     /change-licence-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-licence-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
 
+GET     /remove-licence-number/:index           controllers.groupmemberdetails.GroupMemberRemoveLicenceNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /remove-licence-number/:index           controllers.groupmemberdetails.GroupMemberRemoveLicenceNumberController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-remove-licence-number/:index    controllers.groupmemberdetails.GroupMemberRemoveLicenceNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-remove-licence-number/:index    controllers.groupmemberdetails.GroupMemberRemoveLicenceNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /pub-tenant/:index           controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /pub-tenant/:index           controllers.groupmemberdetails.GroupMemberDetailsLandlordLicenceYesNoController.onSubmit(index: String, mode: Mode = NormalMode)
 
@@ -71,6 +76,12 @@ POST    /provide-addresses/:index           controllers.groupmemberdetails.Group
 
 GET     /change-provide-addresses/:index    controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-provide-addresses/:index    controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET     /remove-premises-details/:index           controllers.groupmemberdetails.GroupMemberDetailsRemovePremisesDetailsYesNoController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /remove-premises-details/:index           controllers.groupmemberdetails.GroupMemberDetailsRemovePremisesDetailsYesNoController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-remove-premises-details/:index    controllers.groupmemberdetails.GroupMemberDetailsRemovePremisesDetailsYesNoController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-remove-premises-details/:index    controllers.groupmemberdetails.GroupMemberDetailsRemovePremisesDetailsYesNoController.onSubmit(index: String, mode: Mode = CheckMode)
 
 
 GET        /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = NormalMode)
@@ -104,3 +115,5 @@ POST    /date-of-incorporation/:index                       controllers.groupmem
 
 GET     /change-date-of-incorporation/:index                controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-date-of-incorporation/:index                controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET     /check/:index        controllers.groupmemberdetails.CheckGroupMemberDetailsController.onPageLoad(index: String)
