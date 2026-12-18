@@ -68,7 +68,7 @@ class BusinessAddressLookupControllerSpec extends SpecBase with MockitoSugar {
     "must retrieve and save the confirmed address when Address Lookup returns" in {
 
       val mockAddressLookupService = mock[AddressLookupService]
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
       val address =
         ConfirmedAddressFromLookup(None, "1 Test Street", Some("Testtown"), None, None, Some("JE1 1AA"), Some("GB"), Some("United Kingdom"))
@@ -81,7 +81,6 @@ class BusinessAddressLookupControllerSpec extends SpecBase with MockitoSugar {
       when(mockAddressLookupService.retrieveAddress(any())(any()))
         .thenReturn(Future.successful(address))
 
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithNonUkAddress))
