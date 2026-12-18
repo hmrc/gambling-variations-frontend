@@ -30,16 +30,22 @@ import play.api.mvc.JavascriptLiteral
 enum Journey(private val messagePrefix: String):
   case LicensePremisesJourney extends Journey("licenceDetails")
   case GroupMembersJourney    extends Journey("groupMemberDetails")
+  case CorrespondenceJourney  extends Journey("correspondence")
 
   // We provide a function here rather than performing a plain concatenation at each call site, so that we can add exceptions for keys that do not
   // follow the prefix scheme. Some Licences and Premises keys are named without the prefix, for example otherLicencesAndPermitsGB, licenceNumber
-  // and premisesNotCoveredYesNo. A screen that shares one of them can be handled here without renaming its keys.
+  // and premisesNotCoveredYesNo, and the Correspondence key faxNumberForCorrespondenceYesNo. A screen that shares one of them can be handled here
+  // without renaming its keys.
   def messageKey(key: String): String = (this, key) match
     // TODO: Rename the premisesNotCoveredYesNo keys with the licenceDetails prefix and remove this case.
     case (LicensePremisesJourney, s"PremisesNotCoveredYesNo.$rest") => s"premisesNotCoveredYesNo.$rest"
     // TODO: Rename the licencesPremises keys with the licenceDetails prefix and remove this case.
     case (LicensePremisesJourney, s"LicencesPremises.$rest") => s"licencesPremises.$rest"
-    case _                                                   => s"$messagePrefix$key"
+    // TODO: Rename the removePremisesDetailsYesNo keys with the licenceDetails prefix and remove this case.
+    case (LicensePremisesJourney, s"RemovePremisesDetailsYesNo.$rest") => s"removePremisesDetailsYesNo.$rest"
+    // TODO: Rename the faxNumberForCorrespondenceYesNo keys with the correspondence prefix and remove this case.
+    case (CorrespondenceJourney, s"FaxNumberYesNo.$rest") => s"faxNumberForCorrespondenceYesNo.$rest"
+    case _                                                => s"$messagePrefix$key"
 
 object Journey:
 

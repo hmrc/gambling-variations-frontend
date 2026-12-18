@@ -21,6 +21,7 @@ import base.{LoadedSectionDetails, UserAnswersExtension}
 import connectors.GamblingConnector
 import models.BusinessType.{Corporatebody, Partnership, Soleproprietor}
 import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
+import models.cancellation.ReasonForCancellation
 import models.submissions.*
 import models.{Address, BusinessTradeClass, BusinessType, ContactNumber, GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardReturnPeriodsOptions, SoleProprietorName, StandardReturnPeriodsOptions, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
@@ -33,8 +34,10 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatestplus.mockito.MockitoSugar.mock
 import pages.businessaddress.*
 import pages.businessname.*
+import pages.cancellation.{CancelRegistrationDatePage, ChangeGroupRegistrationNumberPage, ReasonForCancellationPage}
 import pages.contactdetails.{BusinessContactDetailsSection, BusinessContactNumberPage, BusinessEmailAddressPage, BusinessFaxNumberPage}
 import pages.correspondencedetails.*
+import pages.GroupMemberPage
 import pages.licencespremises.*
 import pages.partnerdetails.*
 import pages.returnperiods.*
@@ -829,6 +832,13 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       }
     }
 
+    "must not submit a cancellation the user has started" in {
+      val answers = loadedContactDetails().set(CancelRegistrationDatePage, LocalDate.of(2026, 12, 25)).success.value
+
+      service.submitVariations(mgdRegNum, answers).futureValue mustBe None
+      nothingSubmitted()
+    }
+
     "must fail when the backend call fails" in {
       when(mockConnector.submitVariations(any[String](), any[SubmitVariationsRequest]())(using any[HeaderCarrier]()))
         .thenReturn(Future.failed(UpstreamErrorResponse("At least one section must have changed", 400)))
@@ -837,6 +847,73 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
 
       service.submitVariations(mgdRegNum, answers).failed.futureValue mustBe an[UpstreamErrorResponse]
     }
+  }
 
+  "submitCancellation" - {
+
+    val cancelledOn = LocalDate.of(2026, 12, 25)
+
+    def cancelling(isGroupMember: Boolean): UserAnswers =
+      UserAnswers(mgdRegNum)
+        .set(GroupMemberPage, isGroupMember)
+        .success
+        .value
+        .set(CancelRegistrationDatePage, cancelledOn)
+        .success
+        .value
+
+    "must post a group member's cancellation as disbanding the group" in {
+      service.submitCancellation(mgdRegNum, cancelling(isGroupMember = true)).futureValue mustBe Some(backendResponse)
+      submittedRequest(SubmitVariationsRequest(cancellation = Some(SubmittedCancellation.disband(cancelledOn))))
+    }
+
+    "must post a de-registration with a cancellation reason" in {
+
+      val answers = cancelling(isGroupMember = false)
+        .set(ReasonForCancellationPage, ReasonForCancellation.AllMachineGamesAreExcluded)
+        .success
+        .value
+
+      service.submitCancellation(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+      submittedRequest(
+        SubmitVariationsRequest(cancellation =
+          Some(SubmittedCancellation.deRegister(cancelledOn, ReasonForCancellation.AllMachineGamesAreExcluded, None))
+        )
+      )
+    }
+
+    "must post the group's registration number when the business is joining a group" in {
+      val answers = cancelling(isGroupMember = false)
+        .set(ReasonForCancellationPage, ReasonForCancellation.BusinessIsPartOfTheGroup)
+        .success
+        .value
+        .set(ChangeGroupRegistrationNumberPage, "XGM00000001761")
+        .success
+        .value
+
+      service.submitCancellation(mgdRegNum, answers).futureValue mustBe Some(backendResponse)
+      submittedRequest(
+        SubmitVariationsRequest(cancellation =
+          Some(SubmittedCancellation.deRegister(cancelledOn, ReasonForCancellation.BusinessIsPartOfTheGroup, Some("XGM00000001761")))
+        )
+      )
+    }
+
+    "must not post when a non-group member has not given a reason" in {
+      service.submitCancellation(mgdRegNum, cancelling(isGroupMember = false)).futureValue mustBe None
+      nothingSubmitted()
+    }
+
+    "must not post without a cancellation date" in {
+      service.submitCancellation(mgdRegNum, UserAnswers(mgdRegNum).set(GroupMemberPage, true).success.value).futureValue mustBe None
+      nothingSubmitted()
+    }
+
+    "must not post when group membership is unknown" in {
+      service
+        .submitCancellation(mgdRegNum, UserAnswers(mgdRegNum).set(CancelRegistrationDatePage, cancelledOn).success.value)
+        .futureValue mustBe None
+      nothingSubmitted()
+    }
   }
 }

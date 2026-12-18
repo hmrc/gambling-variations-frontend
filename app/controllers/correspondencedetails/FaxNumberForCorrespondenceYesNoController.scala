@@ -18,7 +18,7 @@ package controllers.correspondencedetails
 
 import controllers.actions.*
 import forms.correspondencedetails.FaxNumberForCorrespondenceYesNoFormProvider
-import models.Mode
+import models.{CorrespondenceJourney, Mode}
 import navigation.Navigator
 import pages.correspondencedetails.AddCorrespondenceFaxNumberPage
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -44,7 +44,9 @@ class FaxNumberForCorrespondenceYesNoController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  val form = formProvider()
+  val form = formProvider(CorrespondenceJourney)
+
+  private val submitCall = routes.FaxNumberForCorrespondenceYesNoController.onSubmit()
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
 
@@ -53,14 +55,14 @@ class FaxNumberForCorrespondenceYesNoController @Inject() (
       case Some(value) => form.fill(value)
     }
 
-    Ok(view(preparedForm, mode))
+    Ok(view(preparedForm, CorrespondenceJourney, submitCall))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
     form
       .bindFromRequest()
       .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
+        formWithErrors => Future.successful(BadRequest(view(formWithErrors, CorrespondenceJourney, submitCall))),
         value =>
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(AddCorrespondenceFaxNumberPage, value))
