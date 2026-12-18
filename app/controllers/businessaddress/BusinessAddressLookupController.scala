@@ -26,10 +26,11 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import services.AddressLookupService
-import pages.QuestionPage
-import play.api.Logging
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
+import controllers.AddressLookupHelper.*
+import controllers.AddressLookupHelper.UkOrInternationalHelper.*
+import play.api.Logging
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -50,7 +51,7 @@ class BusinessAddressLookupController @Inject() (
 
   def initialise(isUkMode: Boolean): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      val addressLookupUrl = addressLookupService
+      addressLookupService
         .initJourney(
           SectionConfig(
             callback = appConfig.host + controllers.businessaddress.routes.BusinessAddressLookupController.callback("").url.stripSuffix("?id="),
@@ -58,66 +59,41 @@ class BusinessAddressLookupController @Inject() (
             booleans = ConfigBooleanValues(ukMode = isUkMode, showOrganisation = false, showSearchAgain = true)
           )
         )
-      for {
-        answers               <- Future.fromTry(request.userAnswers.remove(isChangingToUkPage))
-        answersWithUkModeFlag <- Future.fromTry(answers.set(isChangingToUkPage, isUkMode))
-        _                     <- sessionRepository.set(answersWithUkModeFlag)
-        redirect              <- addressLookupUrl.map(Redirect(_))
-      } yield redirect
+        .map(Redirect(_))
     }
 
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       request.userAnswers
         .get(isChangingToUkPage)
-        .fold(
+        .fold {
+          logger.error("[ERROR][ADDRESS LOOKUP] Cannot determine whether in Uk or Non-UK user journey.")
+          logger.error("[ERROR][ADDRESS LOOKUP] Please check initialise process to ensure Uk or Non-Uk mode is saved.")
           Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad().url))
-        )(isUkMode =>
-          for {
-            address <- addressLookupService.retrieveAddress(id)
-            formattedAddress = address.mapToUkAddress
-            isChanged = checkIfChanged(
-                          formattedAddress,
-                          request.userAnswers,
-                          countryPage(isUkMode),
-                          BusinessAddressChangesPage
-                        )
-            userAnswersWithAddress <- Future.fromTry(
-                                        request.userAnswers
-                                          .set(countryPage(isUkMode), formattedAddress)
-                                          .flatMap(_.remove(countryPageToRemove(isUkMode)))
-                                          .flatMap(_.set(BusinessAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
-                                          .flatMap(_.set(BusinessAddressSubmittedPage, true))
-                                          .flatMap(_.set(BusinessAddressChangesPage, isChanged))
-                                          .flatMap(_.remove(isChangingToUkPage))
-                                      )
-            _ <- sessionRepository.set(userAnswersWithAddress)
-          } yield Redirect(controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad())
-        )
+        } { isUkMode =>
+          addressLookupService.retrieveAddress(id).flatMap { address =>
+            val formattedAddress = address.mapToUkAddress
+            val countryPage = getUkOrNonUkPage(isUk = isUkMode, ukPage = BusinessAddressUkPage, nonUkPage = BusinessAddressNonUkPage)
+            val countryPageToRemove = getCountryPageToRemove(isUk = isUkMode, ukPage = BusinessAddressUkPage, nonUkPage = BusinessAddressNonUkPage)
+            val isChanged = checkIfChanged(
+              formattedAddress,
+              request.userAnswers,
+              countryPage,
+              BusinessAddressChangesPage
+            )
+            for {
+              userAnswersWithAddress <- Future.fromTry(
+                                          request.userAnswers
+                                            .set(countryPage, formattedAddress)
+                                            .flatMap(_.remove(countryPageToRemove))
+                                            .flatMap(_.set(BusinessAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
+                                            .flatMap(_.set(BusinessAddressSubmittedPage, true))
+                                            .flatMap(_.set(BusinessAddressChangesPage, isChanged))
+                                            .flatMap(_.remove(isChangingToUkPage))
+                                        )
+              _ <- sessionRepository.set(userAnswersWithAddress)
+            } yield Redirect(controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad())
+          }
+        }
     }
-
-  private def isIomOrCiAddress(address: Address): Boolean =
-    address.postcode.exists { postcode =>
-      val normalised = postcode.trim.toUpperCase
-
-      normalised.startsWith("IM") ||
-      normalised.startsWith("JE") ||
-      normalised.startsWith("GY")
-    }
-
-  private def countryPage(isUk: Boolean): QuestionPage[Address] = {
-    if (isUk) {
-      BusinessAddressUkPage
-    } else {
-      BusinessAddressNonUkPage
-    }
-  }
-
-  private def countryPageToRemove(isUk: Boolean): QuestionPage[Address] = {
-    if (isUk) {
-      BusinessAddressNonUkPage
-    } else {
-      BusinessAddressUkPage
-    }
-  }
 }
