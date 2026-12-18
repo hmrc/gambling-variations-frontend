@@ -806,6 +806,10 @@ groupMemberLicenceNumberScreener.title = cy: Do you want to add a Gambling Commi
 groupMemberLicenceNumberScreener.heading = cy: Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.error.required = cy: Select yes to add a Gambling Commission operating or personal licence number for the group member
 
+groupMemberRemoveLicenceNumber.title = cy: Are you sure you want to remove this group member’s licence number?
+groupMemberRemoveLicenceNumber.heading = cy: Are you sure you want to remove this group member’s licence number {0}?
+groupMemberRemoveLicenceNumber.error.required = cy: Select yes if you want to remove this group member’s licence number
+
 groupMemberUtr.title = cy: Tell us the group member’s Unique Taxpayer Reference
 groupMemberUtr.heading = cy: Tell us the group member’s Unique Taxpayer Reference (UTR)
 groupMemberUtr.paragraph = cy: You can find this in your Business Tax Account, the HMRC app or on tax returns and other documents from HMRC. It might be called ‘reference’, ‘UTR’ or ‘official use’.

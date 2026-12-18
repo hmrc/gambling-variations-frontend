@@ -1945,6 +1945,10 @@ groupMemberLicenceNumberScreener.title = Do you want to add a Gambling Commissio
 groupMemberLicenceNumberScreener.heading = Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.error.required = Select yes to add a Gambling Commission operating or personal licence number for the group member
 
+groupMemberRemoveLicenceNumber.title = Are you sure you want to remove this group member’s licence number?
+groupMemberRemoveLicenceNumber.heading = Are you sure you want to remove this group member’s licence number {0}?
+groupMemberRemoveLicenceNumber.error.required = Select yes if you want to remove this group member’s licence number
+
 
 
 groupMemberUtr.title = Tell us the group member’s Unique Taxpayer Reference
