@@ -17,8 +17,8 @@
 package controllers.cancellation
 
 import base.SpecBase
+import models.submissions.SubmitVariationsResponse
 import models.{BusinessType, UserAnswers}
-import pages.cancellation.RegistrationCancellationConfirmationReferencePage
 import pages.{BusinessTypePage, GroupMemberPage}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -34,10 +34,8 @@ class RegistrationCancellationConfirmationControllerSpec extends SpecBase {
       .success
       .value
 
-  val userAnswersWithReferenceNumber: UserAnswers = emptyUserAnswers
-    .set(RegistrationCancellationConfirmationReferencePage, cancellationConfirmationRefNumber)
-    .success
-    .value
+  val userAnswersWithReferenceNumber: UserAnswers =
+    emptyUserAnswers.copy(submitVariationsResponse = Some(SubmitVariationsResponse(cancellationConfirmationRefNumber, "2026-12-25T17:01:00Z")))
 
   "RegistrationCancellationConfirmation Controller" - {
 
@@ -81,7 +79,7 @@ class RegistrationCancellationConfirmationControllerSpec extends SpecBase {
 
     }
 
-    "must redirect to SystemError for group when ref number is missing" in {
+    "must redirect to SystemError for group when submission response is missing" in {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
@@ -94,7 +92,7 @@ class RegistrationCancellationConfirmationControllerSpec extends SpecBase {
       }
     }
 
-    "must redirect when cancellationConfirmationRefNumber page is missing view for a GET" in {
+    "must redirect to SystemError when submission response is missing" in {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
