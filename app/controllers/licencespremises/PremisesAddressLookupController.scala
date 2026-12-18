@@ -85,7 +85,7 @@ class PremisesAddressLookupController @Inject() (
               Future.successful(Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id).url.stripSuffix("?id=")))
           } else {
             val formattedAddress = rawAddress.mapToUkAddress
-            val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
+            val premisesAddressList: Seq[Address] = ua.get(PremisesPage).toSeq.flatMap(_.premises)
             val newAddressList = appendNewAddress(ua, premisesAddressList, formattedAddress)
             val isChanged = checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage)
             for {
