@@ -16,9 +16,9 @@
 
 package navigation
 
-import controllers.groupmemberdetails.routes.{GroupMemberDetailsLandlordLicenceYesNoController, GroupMemberTradingNameController, TradingNameForGroupMemberController}
+import controllers.groupmemberdetails.routes.{GroupMemberDetailsLandlordLicenceYesNoController, GroupMemberLicenceNumberController, GroupMemberTradingNameController, TradingNameForGroupMemberController}
 import controllers.routes
-import models.{Mode, NormalMode, UserAnswers}
+import models.{Mode, UserAnswers}
 import pages.Page
 import pages.groupmemberdetails.*
 import play.api.mvc.Call
@@ -91,14 +91,20 @@ class GroupMemberDetailsNavigator @Inject() () {
 
   def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call =
     (page, mode) match {
-      case (MemberDetailsBusinessNamePage(index: Int), NormalMode) =>
-        TradingNameForGroupMemberController.onPageLoad(index.toString, NormalMode, remove = false)
+      case (MemberDetailsBusinessNamePage(index), mode) =>
+        TradingNameForGroupMemberController.onPageLoad(index.toString, mode, remove = false)
 
       case (screener @ TradingNameForGroupMemberPage(index), _) if userAnswers.get(screener).contains(true) =>
         GroupMemberTradingNameController.onPageLoad(index.toString, mode)
 
       case (screener @ MemberDetailsHaveGamblingLicenceNoPage(businessNumberOrIndex), _) if userAnswers.get(screener).contains(false) =>
         GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(businessNumberOrIndex.toString, mode)
+
+      case (screener @ MemberDetailsHaveGamblingLicenceNoPage(businessNumberOrIndex), _) if userAnswers.get(screener).contains(true) =>
+        GroupMemberLicenceNumberController.onPageLoad(businessNumberOrIndex.toString, mode)
+
+      case (MemberDetailsLicenceNumberPage(index), mode) =>
+        GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index.toString, mode)
 
       case _ =>
         normalRoutes(page)(userAnswers)
