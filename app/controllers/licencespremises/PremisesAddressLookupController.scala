@@ -82,7 +82,9 @@ class PremisesAddressLookupController @Inject() (
         .retrieveAddress(id)
         .flatMap { rawAddress =>
           if (rawAddress.organisation.nonEmpty) {
-              Future.successful(Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id).url.stripSuffix("?id=")))
+            Future.successful(
+              Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id).url.stripSuffix("?id="))
+            )
           } else {
             val formattedAddress = rawAddress.mapToUkAddress
             val premisesAddressList: Seq[Address] = ua.get(PremisesPage).toSeq.flatMap(_.premises)
@@ -90,13 +92,13 @@ class PremisesAddressLookupController @Inject() (
             val isChanged = checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage)
             for {
               userAnswersWithAddress <- Future.fromTry(
-                ua.set(PremisesPage, Premises(newAddressList))
-                  .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
-                  .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
-                  .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
-              )
+                                          ua.set(PremisesPage, Premises(newAddressList))
+                                            .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
+                                            .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
+                                            .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
+                                        )
               finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
-              _ <- sessionRepository.set(finalAnswers)
+              _            <- sessionRepository.set(finalAnswers)
             } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
           }
         }
