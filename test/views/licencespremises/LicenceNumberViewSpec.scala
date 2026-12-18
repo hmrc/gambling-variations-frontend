@@ -18,47 +18,136 @@ package views.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.LicenceNumberFormProvider
+import models.{GroupMembersJourney, Journey, LicensePremisesJourney}
 import models.NormalMode
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.scalatest.matchers.must.Matchers.*
-import play.api.i18n.Messages
+import play.api.mvc.Call
 import play.api.test.FakeRequest
 import views.html.licencespremises.LicenceNumberView
+import play.api.test.Helpers.running
 
 class LicenceNumberViewSpec extends SpecBase {
 
-  trait Setup {
-    private val app = applicationBuilder().build()
+  trait Setup(journey: Journey) {
 
-    private val view = app.injector.instanceOf[LicenceNumberView]
+    private val application = applicationBuilder().build()
 
-    implicit private val request: play.api.mvc.Request[?] = FakeRequest()
+    private val view = application.injector.instanceOf[LicenceNumberView]
 
-    implicit val messages: Messages =
-      app.injector.instanceOf[play.api.i18n.MessagesApi].preferred(request)
+    private val form = new LicenceNumberFormProvider()(journey)
 
-    private val formProvider = new LicenceNumberFormProvider()
-    private val form = formProvider()
+    private val html =
+      view(
+        form,
+        journey,
+        NormalMode,
+        Call("GET", "/")
+      )(FakeRequest(), messages(application))
 
-    private val html = view(form, NormalMode)(request, messages)
+    val document: Document = Jsoup.parse(html.toString)
 
-    val doc: Document = Jsoup.parse(html.body)
-
+    val appMessages = messages(application)
   }
 
   "LicenceNumberView" - {
 
-    "must render page correctly" in new Setup {
+    "Licence premises journey" - {
 
-      doc.title must include(messages("licenceNumber.title"))
+      "render the page correctly" in new Setup(LicensePremisesJourney) {
 
-      doc.select("span").select(".govuk-caption-l").text() must include(messages("changeRegistrationDetails.caption"))
-      doc.select("h1").select(".govuk-label--l").text()    must include(messages("licenceNumber.heading"))
+        document.title() must include(
+          appMessages(LicensePremisesJourney.messageKey("LicenceNumber.title"))
+        )
 
-      doc.select("button.govuk-button").text must include(messages("site.continue"))
+        document.select("h1").select(".govuk-label--l").text() mustEqual
+          appMessages(LicensePremisesJourney.messageKey("LicenceNumber.heading"))
 
+        document.select(".govuk-caption-l").text() mustEqual
+          appMessages("changeRegistrationDetails.caption")
+
+        document.select(".govuk-button").text() mustEqual
+          appMessages("site.continue")
+      }
+
+      "render an error summary when there are form errors" in {
+
+        val application = applicationBuilder().build()
+
+        running(application) {
+
+          val journey = LicensePremisesJourney
+          val view = application.injector.instanceOf[LicenceNumberView]
+
+          val form =
+            new LicenceNumberFormProvider()(journey)
+              .bind(Map("gamblingLicenceNo" -> ""))
+
+          val html =
+            view(
+              form,
+              journey,
+              NormalMode,
+              Call("GET", "/")
+            )(FakeRequest(), messages(application))
+
+          val document = Jsoup.parse(html.toString)
+
+          document.select(".govuk-error-summary").size() mustEqual 1
+
+          document.body().text() must include(
+            messages(application)(journey.messageKey("LicenceNumber.error.required"))
+          )
+        }
+      }
     }
 
+    "Group member journey" - {
+
+      "render the group member copy in the " in new Setup(GroupMembersJourney) {
+
+        document.title() must include(
+          appMessages(GroupMembersJourney.messageKey("LicenceNumber.title"))
+        )
+
+        document.select("h1").select(".govuk-label--l").text() mustEqual
+          appMessages(GroupMembersJourney.messageKey("LicenceNumber.heading"))
+
+        document.select(".govuk-caption-l").text() mustEqual
+          appMessages("changeRegistrationDetails.caption")
+      }
+
+      "render an error summary when there are form errors" in {
+
+        val application = applicationBuilder().build()
+
+        running(application) {
+
+          val journey = GroupMembersJourney
+          val view = application.injector.instanceOf[LicenceNumberView]
+
+          val form =
+            new LicenceNumberFormProvider()(journey)
+              .bind(Map("gamblingLicenceNo" -> ""))
+
+          val html =
+            view(
+              form,
+              journey,
+              NormalMode,
+              Call("GET", "/")
+            )(FakeRequest(), messages(application))
+
+          val document = Jsoup.parse(html.toString)
+
+          document.select(".govuk-error-summary").size() mustEqual 1
+
+          document.body().text() must include(
+            messages(application)(journey.messageKey("LicenceNumber.error.required"))
+          )
+        }
+      }
+    }
   }
 }

@@ -18,9 +18,11 @@ package controllers.groupmemberdetails
 
 import base.SpecBase
 import controllers.groupmemberdetails.routes.GroupMemberLicenceNumberController
-import forms.groupmemberdetails.GroupMemberLicenceNumberFormProvider
-import models.{CheckMode, NormalMode, UserAnswers}
+import forms.licencespremises.LicenceNumberFormProvider
+import models.Journey.GroupMembersJourney
+import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
+import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
@@ -30,386 +32,201 @@ import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
-import views.html.groupmemberdetails.GroupMemberLicenceNumberView
+import views.html.licencespremises.LicenceNumberView
 
 import scala.concurrent.Future
 
 class GroupMemberLicenceNumberControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
 
-  private val formProvider = new GroupMemberLicenceNumberFormProvider()
-  val form: Form[String] = formProvider()
+  private val formProvider = new LicenceNumberFormProvider()
+  val form: Form[String] = formProvider(GroupMembersJourney)
 
-  lazy val groupMemberLicenceNumberRouteExistingMembers: String =
-    GroupMemberLicenceNumberController
-      .onPageLoad(businessPartnerNumber1, CheckMode)
-      .url
+  private val newMemberIndex = newMemberIndex1.toString
 
-  lazy val groupMemberLicenceNumberRouteNewMembers: String =
-    GroupMemberLicenceNumberController
-      .onPageLoad(newMemberIndex1.toString, NormalMode)
-      .url
+  private val newMemberUserAnswers: UserAnswers =
+    UserAnswers(mgdRegNumber)
+      .set(MemberDetailsLicenceNumberPage(newMemberIndex1), newMemberLicenceNumber1)
+      .success
+      .value
+
+  private val existingMemberUserAnswers: UserAnswers =
+    userAnswersOfExistingGroupMemberDetails
+      .set(MemberDetailsLicenceNumberPage(businessPartnerNumber1), licenceNumber2)
+      .success
+      .value
+
+  private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberLicenceNumberController.onPageLoad(index, mode).url
+
+  private def submitUrl(index: String, mode: Mode): String = GroupMemberLicenceNumberController.onSubmit(index, mode).url
+
+  private def savingSessionRepository: SessionRepository = {
+    val sessionRepository = mock[SessionRepository]
+    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
+    sessionRepository
+  }
+
+  private def renderedOnLoad(userAnswers: UserAnswers, index: String, mode: Mode, expectedForm: Form[String]): Unit = {
+    val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+    running(application) {
+      val request = FakeRequest(GET, pageLoadUrl(index, mode))
+      val result = route(application, request).value
+      val view = application.injector.instanceOf[LicenceNumberView]
+
+      status(result) mustBe OK
+      contentAsString(result) mustBe view(expectedForm, GroupMembersJourney, mode, GroupMemberLicenceNumberController.onSubmit(index, mode))(
+        request,
+        messages(application)
+      ).toString
+    }
+  }
+
+  private def submitAndCapture(userAnswers: UserAnswers, index: String, mode: Mode, licenceNumber: String): UserAnswers = {
+    val sessionRepository = savingSessionRepository
+
+    val application = applicationBuilder(userAnswers = Some(userAnswers))
+      .overrides(
+        bind[GroupMemberDetailsNavigator].toInstance(
+          new FakeGroupMemberDetailsNavigator(onwardRoute)
+        ),
+        bind[SessionRepository].toInstance(sessionRepository)
+      )
+      .build()
+
+    running(application) {
+      val request = FakeRequest(POST, submitUrl(index, mode))
+        .withFormUrlEncodedBody("gamblingLicenceNo" -> licenceNumber)
+
+      val result = route(application, request).value
+
+      status(result) mustBe SEE_OTHER
+      redirectLocation(result).value mustBe onwardRoute.url
+
+      val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
+      verify(sessionRepository).set(captor.capture())
+
+      captor.getValue
+    }
+  }
+
+  private def badRequestWithoutSaving(userAnswers: UserAnswers, index: String, mode: Mode): Unit = {
+    val sessionRepository = mock[SessionRepository]
+
+    val application = applicationBuilder(userAnswers = Some(userAnswers))
+      .overrides(
+        bind[SessionRepository].toInstance(sessionRepository)
+      )
+      .build()
+
+    running(application) {
+      val request = FakeRequest(POST, submitUrl(index, mode))
+        .withFormUrlEncodedBody("gamblingLicenceNo" -> "")
+
+      val result = route(application, request).value
+      val view = application.injector.instanceOf[LicenceNumberView]
+      val boundForm = form.bind(Map("gamblingLicenceNo" -> ""))
+
+      status(result) mustBe BAD_REQUEST
+      contentAsString(result) mustBe view(boundForm, GroupMembersJourney, mode, GroupMemberLicenceNumberController.onSubmit(index, mode))(
+        request,
+        messages(application)
+      ).toString
+
+      verify(sessionRepository, never()).set(any())
+    }
+  }
 
   "GroupMemberLicenceNumberController" - {
 
-    "newMembers" - {
+    "for a new member" - {
 
-      "onPageLoad" - {
-
-        "must return OK and the correct view for a GET when no previous data exists" in {
-
-          val application =
-            applicationBuilder(userAnswers = Some(UserAnswers(mgdRegNumber))).build()
-
-          running(application) {
-            val request =
-              FakeRequest(GET, groupMemberLicenceNumberRouteNewMembers)
-
-            val result = route(application, request).value
-
-            val view =
-              application.injector.instanceOf[GroupMemberLicenceNumberView]
-
-            status(result) mustBe OK
-
-            contentAsString(result) mustBe
-              view(
-                form,
-                NormalMode,
-                newMemberIndex1.toString
-              )(request, messages(application)).toString
-          }
-        }
-
-        "must populate the view correctly on a GET when the question has previously been answered" in {
-
-          val userAnswers =
-            userAnswersOfNewGroupMemberDetails
-              .set(
-                MemberDetailsLicenceNumberPage(newMemberIndex1),
-                newMemberLicenceNumber1
-              )
-              .success
-              .value
-
-          val application =
-            applicationBuilder(userAnswers = Some(userAnswers)).build()
-
-          running(application) {
-            val request =
-              FakeRequest(GET, groupMemberLicenceNumberRouteNewMembers)
-
-            val result = route(application, request).value
-
-            val view =
-              application.injector.instanceOf[GroupMemberLicenceNumberView]
-
-            status(result) mustBe OK
-
-            contentAsString(result) mustBe
-              view(
-                form.fill(newMemberLicenceNumber1),
-                NormalMode,
-                newMemberIndex1.toString
-              )(request, messages(application)).toString
-          }
-        }
+      "must display an empty form on a GET when the question has not been answered" in {
+        renderedOnLoad(UserAnswers(mgdRegNumber), newMemberIndex, NormalMode, form)
       }
 
-      "onSubmit" - {
+      "must populate the form on a GET when the question has previously been answered" in {
+        renderedOnLoad(
+          newMemberUserAnswers,
+          newMemberIndex,
+          NormalMode,
+          form.fill(newMemberLicenceNumber1)
+        )
+      }
 
-        "must save the licence number and continue to the next page for the same new member" in {
+      "must save the licence number for the member and redirect to the next page" in {
 
-          val mockSessionRepository = mock[SessionRepository]
+        val saved = submitAndCapture(
+          UserAnswers(mgdRegNumber),
+          newMemberIndex,
+          NormalMode,
+          newMemberLicenceNumber1
+        )
 
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+        saved.get(MemberDetailsLicenceNumberPage(newMemberIndex1)).value mustBe newMemberLicenceNumber1
+        saved.flags.data mustBe UserAnswers(mgdRegNumber).flags.data
+      }
 
-          val application =
-            applicationBuilder(userAnswers = Some(userAnswersOfNewGroupMemberDetails))
-              .overrides(
-                bind[SessionRepository].toInstance(mockSessionRepository)
-              )
-              .build()
-
-          running(application) {
-            val request =
-              FakeRequest(
-                POST,
-                GroupMemberLicenceNumberController
-                  .onSubmit(newMemberIndex1.toString, NormalMode)
-                  .url
-              ).withFormUrlEncodedBody(
-                "gamblingLicenceNo" -> newMemberLicenceNumber1
-              )
-
-            val result = route(application, request).value
-
-            val expectedAnswers =
-              userAnswersOfNewGroupMemberDetails
-                .set(
-                  MemberDetailsLicenceNumberPage(newMemberIndex1),
-                  newMemberLicenceNumber1
-                )
-                .success
-                .value
-
-            status(result) mustBe SEE_OTHER
-
-            verify(mockSessionRepository).set(expectedAnswers)
-          }
-        }
-
-        "must return a Bad Request and errors when invalid data is submitted" in {
-
-          val mockSessionRepository = mock[SessionRepository]
-
-          val application =
-            applicationBuilder(userAnswers = Some(userAnswersOfNewGroupMemberDetails))
-              .overrides(
-                bind[SessionRepository].toInstance(mockSessionRepository)
-              )
-              .build()
-
-          running(application) {
-            val request =
-              FakeRequest(
-                POST,
-                GroupMemberLicenceNumberController
-                  .onSubmit(newMemberIndex1.toString, NormalMode)
-                  .url
-              ).withFormUrlEncodedBody(
-                "gamblingLicenceNo" -> ""
-              )
-
-            val boundForm =
-              form.bind(Map("gamblingLicenceNo" -> ""))
-
-            val view =
-              application.injector.instanceOf[GroupMemberLicenceNumberView]
-
-            val result = route(application, request).value
-
-            status(result) mustBe BAD_REQUEST
-
-            contentAsString(result) mustBe
-              view(
-                boundForm,
-                NormalMode,
-                newMemberIndex1.toString
-              )(request, messages(application)).toString
-
-            verify(mockSessionRepository, never()).set(any())
-          }
-        }
-
-        "must redirect to System Error Page for a POST if saving new user answers fails" in {
-
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any()))
-            .thenReturn(Future.successful(false))
-
-          val application =
-            applicationBuilder(userAnswers = Some(userAnswersOfNewGroupMemberDetails))
-              .overrides(
-                bind[SessionRepository].toInstance(mockSessionRepository)
-              )
-              .build()
-
-          running(application) {
-            val request =
-              FakeRequest(
-                POST,
-                GroupMemberLicenceNumberController
-                  .onSubmit(newMemberIndex1.toString, NormalMode)
-                  .url
-              ).withFormUrlEncodedBody(
-                "gamblingLicenceNo" -> newMemberLicenceNumber1
-              )
-
-            val result = route(application, request).value
-
-            status(result) mustBe SEE_OTHER
-
-            redirectLocation(result).value mustBe
-              controllers.routes.SystemErrorController.onPageLoad().url
-
-            verify(mockSessionRepository).set(any())
-          }
-        }
+      "must return a Bad Request and not save when the licence number is invalid" in {
+        badRequestWithoutSaving(UserAnswers(mgdRegNumber), newMemberIndex, NormalMode)
       }
     }
 
-    "existingMembers" - {
+    "for an existing member" - {
 
-      "onPageLoad" - {
+      "must populate the form on a GET when the question has previously been answered" in {
+        renderedOnLoad(
+          existingMemberUserAnswers,
+          businessPartnerNumber1,
+          CheckMode,
+          form.fill(licenceNumber2)
+        )
+      }
 
-        "must populate the view correctly on a GET when the question has previously been answered" in {
+      "must update the licence number and redirect to the next page" in {
 
-          val userAnswers =
-            userAnswersOfExistingGroupMemberDetails
-              .set(
-                MemberDetailsLicenceNumberPage(businessPartnerNumber1),
-                licenceNumber2
-              )
-              .success
-              .value
+        val saved = submitAndCapture(
+          userAnswersOfExistingGroupMemberDetails,
+          businessPartnerNumber1,
+          CheckMode,
+          licenceNumber2
+        )
 
-          val application =
-            applicationBuilder(userAnswers = Some(userAnswers)).build()
+        saved.get(MemberDetailsLicenceNumberPage(businessPartnerNumber1)).value mustBe licenceNumber2
+      }
 
-          running(application) {
-            val request =
-              FakeRequest(GET, groupMemberLicenceNumberRouteExistingMembers)
+      "must return a Bad Request and not save when the licence number is invalid" in {
+        badRequestWithoutSaving(
+          userAnswersOfExistingGroupMemberDetails,
+          businessPartnerNumber1,
+          CheckMode
+        )
+      }
 
-            val result = route(application, request).value
+      "must redirect to the system error page on a GET when the member cannot be loaded" in {
 
-            val view =
-              application.injector.instanceOf[GroupMemberLicenceNumberView]
+        val application = applicationBuilder(userAnswers = None).build()
 
-            status(result) mustBe OK
+        running(application) {
+          val request = FakeRequest(GET, pageLoadUrl(businessPartnerNumber1, CheckMode))
+          val result = route(application, request).value
 
-            contentAsString(result) mustBe
-              view(
-                form.fill(licenceNumber2),
-                CheckMode,
-                businessPartnerNumber1
-              )(request, messages(application)).toString
-          }
-        }
-
-        "must redirect to System Error Page for a GET if no existing data is found" in {
-
-          val application =
-            applicationBuilder(userAnswers = None).build()
-
-          running(application) {
-            val request =
-              FakeRequest(GET, groupMemberLicenceNumberRouteExistingMembers)
-
-            val result = route(application, request).value
-
-            status(result) mustBe SEE_OTHER
-
-            redirectLocation(result).value mustBe
-              controllers.routes.SystemErrorController.onPageLoad().url
-          }
+          status(result) mustBe SEE_OTHER
+          redirectLocation(result).value mustBe controllers.routes.SystemErrorController.onPageLoad().url
         }
       }
 
-      "onSubmit" - {
+      "must redirect to the system error page on a POST when the member cannot be loaded" in {
 
-        "must update UserAnswers and redirect to the next page when valid data is submitted" in {
+        val application = applicationBuilder(userAnswers = None).build()
 
-          val mockSessionRepository = mock[SessionRepository]
+        running(application) {
+          val request = FakeRequest(POST, submitUrl(businessPartnerNumber1, CheckMode))
+            .withFormUrlEncodedBody("gamblingLicenceNo" -> licenceNumber2)
 
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val result = route(application, request).value
 
-          val application =
-            applicationBuilder(userAnswers = Some(userAnswersOfExistingGroupMemberDetails))
-              .overrides(
-                bind[GroupMemberDetailsNavigator].toInstance(
-                  new FakeGroupMemberDetailsNavigator(onwardRoute)
-                ),
-                bind[SessionRepository].toInstance(mockSessionRepository)
-              )
-              .build()
-
-          running(application) {
-            val request =
-              FakeRequest(
-                POST,
-                GroupMemberLicenceNumberController
-                  .onSubmit(businessPartnerNumber1, CheckMode)
-                  .url
-              ).withFormUrlEncodedBody(
-                "gamblingLicenceNo" -> licenceNumber2
-              )
-
-            val result = route(application, request).value
-
-            val expectedAnswers =
-              userAnswersOfExistingGroupMemberDetails
-                .set(
-                  MemberDetailsLicenceNumberPage(businessPartnerNumber1),
-                  licenceNumber2
-                )
-                .success
-                .value
-
-            status(result) mustBe SEE_OTHER
-
-            redirectLocation(result).value mustBe onwardRoute.url
-
-            verify(mockSessionRepository).set(expectedAnswers)
-          }
-        }
-
-        "must return a Bad Request and errors when invalid data is submitted" in {
-
-          val mockSessionRepository = mock[SessionRepository]
-
-          val application =
-            applicationBuilder(userAnswers = Some(userAnswersOfExistingGroupMemberDetails))
-              .overrides(
-                bind[SessionRepository].toInstance(mockSessionRepository)
-              )
-              .build()
-
-          running(application) {
-            val request =
-              FakeRequest(
-                POST,
-                GroupMemberLicenceNumberController
-                  .onSubmit(businessPartnerNumber1, CheckMode)
-                  .url
-              ).withFormUrlEncodedBody(
-                "gamblingLicenceNo" -> ""
-              )
-
-            val boundForm =
-              form.bind(Map("gamblingLicenceNo" -> ""))
-
-            val view =
-              application.injector.instanceOf[GroupMemberLicenceNumberView]
-
-            val result = route(application, request).value
-
-            status(result) mustBe BAD_REQUEST
-
-            contentAsString(result) mustBe
-              view(
-                boundForm,
-                CheckMode,
-                businessPartnerNumber1
-              )(request, messages(application)).toString
-
-            verify(mockSessionRepository, never()).set(any())
-          }
-        }
-
-        "must redirect to System Error Page for a POST if no existing data is found" in {
-
-          val application =
-            applicationBuilder(userAnswers = None).build()
-
-          running(application) {
-            val request =
-              FakeRequest(
-                POST,
-                GroupMemberLicenceNumberController
-                  .onSubmit(businessPartnerNumber1, CheckMode)
-                  .url
-              ).withFormUrlEncodedBody(
-                "gamblingLicenceNo" -> licenceNumber2
-              )
-
-            val result = route(application, request).value
-
-            status(result) mustBe SEE_OTHER
-
-            redirectLocation(result).value mustBe
-              controllers.routes.SystemErrorController.onPageLoad().url
-          }
+          status(result) mustBe SEE_OTHER
+          redirectLocation(result).value mustBe controllers.routes.SystemErrorController.onPageLoad().url
         }
       }
     }

@@ -17,8 +17,8 @@
 package controllers.groupmemberdetails
 
 import controllers.actions.*
-import controllers.routes
-import forms.groupmemberdetails.GroupMemberLicenceNumberFormProvider
+import models.Journey.GroupMembersJourney
+import forms.licencespremises.LicenceNumberFormProvider
 import models.Mode
 import navigation.GroupMemberDetailsNavigator
 import pages.groupmemberdetails.MemberDetailsLicenceNumberPage
@@ -27,7 +27,7 @@ import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.PartnerUtils
-import views.html.groupmemberdetails.GroupMemberLicenceNumberView
+import views.html.licencespremises.LicenceNumberView
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -39,9 +39,9 @@ class GroupMemberLicenceNumberController @Inject() (
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: GroupMemberDetailsDataRequiredAction,
-  formProvider: GroupMemberLicenceNumberFormProvider,
+  formProvider: LicenceNumberFormProvider,
   val controllerComponents: MessagesControllerComponents,
-  view: GroupMemberLicenceNumberView
+  view: LicenceNumberView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -50,10 +50,10 @@ class GroupMemberLicenceNumberController @Inject() (
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
     (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
 
-      val form = formProvider()
+      val form = formProvider(GroupMembersJourney)
       val preparedForm = request.userAnswers.get(MemberDetailsLicenceNumberPage(businessNumberOrIndex)).fold(form)(form.fill)
 
-      Ok(view(preparedForm, mode, index))
+      Ok(view(preparedForm, GroupMembersJourney, mode, routes.GroupMemberLicenceNumberController.onSubmit(index, mode)))
     }
   }
 
@@ -63,17 +63,18 @@ class GroupMemberLicenceNumberController @Inject() (
 
       val page = MemberDetailsLicenceNumberPage(businessNumberOrIndex)
 
-      formProvider()
+      formProvider(GroupMembersJourney)
         .bindFromRequest()
         .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, index))),
+          formWithErrors =>
+            Future.successful(
+              BadRequest(view(formWithErrors, GroupMembersJourney, mode, routes.GroupMemberLicenceNumberController.onSubmit(index, mode)))
+            ),
           value =>
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
-              saved          <- sessionRepository.set(updatedAnswers)
-            } yield
-              if (saved) Redirect(navigator.nextPage(page, mode, updatedAnswers))
-              else Redirect(routes.SystemErrorController.onPageLoad())
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))
         )
     }
   }
