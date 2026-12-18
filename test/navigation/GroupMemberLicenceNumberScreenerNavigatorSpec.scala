@@ -32,13 +32,13 @@ class GroupMemberLicenceNumberScreenerNavigatorSpec extends SpecBase {
 
     "from the licence number screener" - {
 
-      "must go to the page not found screen in the add journey when the answer is Yes" in {
+      "must go to the licence number screen in the add journey when the answer is Yes" in {
         val userAnswers = answers.set(MemberDetailsHaveGamblingLicenceNoPage(0), true).success.value
         navigator.nextPage(MemberDetailsHaveGamblingLicenceNoPage(0), NormalMode, userAnswers) mustBe
           GroupMemberLicenceNumberController.onPageLoad("0", NormalMode)
       }
 
-      "must go to the page not found screen in the change journey when the answer is Yes" in {
+      "must go to the licence number screen in the change journey when the answer is Yes" in {
         val userAnswers = answers.set(MemberDetailsHaveGamblingLicenceNoPage(businessPartnerNumber), true).success.value
         navigator.nextPage(MemberDetailsHaveGamblingLicenceNoPage(businessPartnerNumber), CheckMode, userAnswers) mustBe
           GroupMemberLicenceNumberController.onPageLoad(businessPartnerNumber, CheckMode)
