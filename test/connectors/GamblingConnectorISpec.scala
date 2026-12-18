@@ -1180,7 +1180,7 @@ object GamblingConnectorISpec {
         Some("England")
       )
     ),
-    iomOrCiFlag = Some("FALSE")
+    iomOrCiFlag = Some(false)
   )
 
   val gamblingReturnPeriods: GamblingReturnPeriods =

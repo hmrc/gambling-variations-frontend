@@ -106,7 +106,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
           val sessionRepository = mock[SessionRepository]
           val gamblingConnector = mock[GamblingConnector]
           when(sessionRepository.set(any())) thenReturn Future(true)
-          when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk.copy(iomOrCiFlag = Some("FALSE")))
+          when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk.copy(iomOrCiFlag = Some(false)))
           val action = new Harness(sessionRepository, gamblingConnector, clock)
 
           val data = Json.obj(
@@ -340,7 +340,7 @@ object BusinessAddressDataRequiredActionSpec {
         Some("England")
       )
     ),
-    iomOrCiFlag = Some("false")
+    iomOrCiFlag = Some(false)
   )
 
   val businessAddressNonUk: BusinessAddress = BusinessAddress(
@@ -356,7 +356,7 @@ object BusinessAddressDataRequiredActionSpec {
         Some("Spain")
       )
     ),
-    iomOrCiFlag = Some("false")
+    iomOrCiFlag = Some(false)
   )
 
   val businessAddressIom: BusinessAddress = BusinessAddress(
@@ -372,7 +372,7 @@ object BusinessAddressDataRequiredActionSpec {
         Some("Isle of Man")
       )
     ),
-    iomOrCiFlag = Some("true")
+    iomOrCiFlag = Some(true)
   )
 
 }
