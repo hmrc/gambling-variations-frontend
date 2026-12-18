@@ -72,7 +72,7 @@ class ControllingBodyNameJourneySpec extends SpecBase with MockitoSugar {
           when(repository.get(any())).thenAnswer((_: InvocationOnMock) => Future.successful(cached.get()))
           when(repository.set(any())).thenAnswer((invocation: InvocationOnMock) => {
             cached.set(Some(invocation.getArgument[UserAnswers](0)))
-            Future.successful(true)
+            Future.successful(())
           })
 
           val application = new GuiceApplicationBuilder()
