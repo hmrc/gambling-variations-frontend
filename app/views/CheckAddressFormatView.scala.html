@@ -1,0 +1,53 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import views.html.components.*
+@import models.Address
+
+@this(
+    layout: templates.Layout,
+    caption: Caption,
+    h1: H1,
+    p: Paragraph,
+    break: SectionBreakNoLine,
+    link: Link,
+    govukButton: GovukButton
+)
+
+@(id: String, address: Address, addressLookupUrl: String)(implicit request: Request[_], messages: Messages)
+
+@layout(
+    pageTitle = titleNoForm(messages("checkAddressFormat.title"), Some(messages("changeRegistrationDetails.caption")))) {
+
+    @h1(messages("checkAddressFormat.heading"))
+
+    <p class="govuk-body">
+        @(messages("checkAddressFormat.body"))
+        <br><br>
+        @(Some(address.address1))<br>
+        @(address.address2)@if(address.address2){<br>}
+        @(address.address3)@if(address.address3){<br>}
+        @(address.address4)@if(address.address4){<br>}
+        @(address.postcode)@if(address.postcode){<br>}
+        <br>
+        <span>@(messages("checkAddressFormat.link.prelude")) @link("checkAddressFormat.link.a", addressLookupUrl, paragraphWrapped = false)</span>
+        <br><br>
+        @govukButton(
+            ButtonViewModel(messages("checkAddressFormat.submit"))
+                .asLink(controllers.licencespremises.routes.CheckPremisesAddressFormatController.callback(id).url)
+        )
+    </p>
+}

@@ -1955,8 +1955,6 @@ groupMemberRemoveLicenceNumber.title = Are you sure you want to remove this grou
 groupMemberRemoveLicenceNumber.heading = Are you sure you want to remove this group member’s licence number {0}?
 groupMemberRemoveLicenceNumber.error.required = Select yes if you want to remove this group member’s licence number
 
-
-
 groupMemberUtr.title = Tell us the group member’s Unique Taxpayer Reference
 groupMemberUtr.heading = Tell us the group member’s Unique Taxpayer Reference (UTR)
 groupMemberUtr.paragraph = You can find this in your Business Tax Account, the HMRC app or on tax returns and other documents from HMRC. It might be called ‘reference’, ‘UTR’ or ‘official use’.
@@ -2099,3 +2097,11 @@ checkGroupMemberDetails.provideAddresses.byPost = By post
 checkGroupMemberDetails.addressesOnline = Addresses provided online
 checkGroupMemberDetails.addressesOnline.value = {0} premises
 checkGroupMemberDetails.addressesOnline.hidden = premises addresses provided
+
+checkAddressFormat.title = Check the formatting of the address
+checkAddressFormat.heading = Check the formatting of the address
+checkAddressFormat.body = We have changed some address lines to fit our format restrictions.
+checkAddressFormat.link.prelude = Confirm that you accept the format changes or
+checkAddressFormat.link.a = start again and enter the address manually.
+checkAddressFormat.submit = Confirm
+

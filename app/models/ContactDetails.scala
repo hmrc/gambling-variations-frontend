@@ -69,7 +69,7 @@ object ContactDetails {
     (__ \ "mgdRegNumber").read[String] and
       (__ \ "nameLine1").readNullable[String] and
       (__ \ "nameLine2").readNullable[String].map(_.filter(_.nonEmpty)) and
-      Address.reads.map(Some(_): Option[Address]).orElse(Reads.pure(None)) and
+      Address.format.map(Some(_): Option[Address]).orElse(Reads.pure(None)) and
       (__ \ "adi").readNullable[String].map(_.filter(_.nonEmpty)) and
       (__ \ "iomOrCiFlag").readNullable[Boolean](booleanYNFormat).orElse(Reads.pure(None)) and
       ContactNumber.reads
