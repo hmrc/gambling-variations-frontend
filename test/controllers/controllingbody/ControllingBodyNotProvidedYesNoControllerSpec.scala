@@ -22,7 +22,7 @@ import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import controllers.actions.ControllingBodyDetailsDataRequiredActionSpec.correspondenceSection
 import pages.controllingbody.{ControllingBodyDetailsPages, ControllingBodyIsRepMemSameAsCbPage, ControllingBodyJourneyPages, ControllingBodyNotProvidedYesNoPage, ControllingBodySection}
@@ -33,8 +33,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyNotProvidedYesNoView
-
-import scala.concurrent.Future
 
 class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with MockitoSugar {
 
@@ -158,10 +156,7 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
     "must redirect to the next page when true is submitted" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
+        savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -187,10 +182,7 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
     "must redirect to the next page when false is submitted" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
+        savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -247,8 +239,7 @@ class ControllingBodyNotProvidedYesNoControllerSpec extends SpecBase with Mockit
       val loadedAnswers = LoadedControllingBody.withEveryJourneyFlag(loadedDetails)
 
       def submit(value: Boolean): UserAnswers = {
-        val mockSessionRepository = mock[SessionRepository]
-        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(loadedAnswers))

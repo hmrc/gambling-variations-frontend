@@ -21,8 +21,6 @@ import controllers.routes
 import forms.partnerdetails.PartnerDateOfIncorporationFormProvider
 import models.{BusinessType, CheckMode, NormalMode}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.*
 import play.api.i18n.Messages
@@ -33,7 +31,6 @@ import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsDateOfIncorporationView
 
 import java.time.{LocalDate, ZoneOffset}
-import scala.concurrent.Future
 
 class PartnerDetailsDateOfIncorporationPageControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -162,10 +159,7 @@ class PartnerDetailsDateOfIncorporationPageControllerSpec extends SpecBase with 
       "must redirect to the next page when valid data is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -512,10 +506,7 @@ class PartnerDetailsDateOfIncorporationPageControllerSpec extends SpecBase with 
       "must redirect to the next page when valid data is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(

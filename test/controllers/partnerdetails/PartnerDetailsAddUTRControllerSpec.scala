@@ -22,7 +22,7 @@ import forms.partnerdetails.PartnerDetailsAddUTRFormProvider
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.PartnerDetailsUtrPage
 import play.api.data.Form
@@ -31,8 +31,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsAddUTRView
-
-import scala.concurrent.Future
 
 class PartnerDetailsAddUTRControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -109,9 +107,7 @@ class PartnerDetailsAddUTRControllerSpec extends SpecBase with MockitoSugar with
 
         "must update UserAnswers and redirect to the next page when valid data is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersNewPartners))
@@ -247,9 +243,7 @@ class PartnerDetailsAddUTRControllerSpec extends SpecBase with MockitoSugar with
 
         "must update UserAnswers and redirect to the next page when valid data is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersExistingPartners))

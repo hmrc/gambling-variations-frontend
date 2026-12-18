@@ -22,7 +22,7 @@ import models.{LicensePremisesJourney, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.licencespremises.{LicencePremisesNotCoveredPage, LicencesPremisesDetailsChangesPage, LicencesPremisesDetailsSubmittedPage}
 import play.api.data.Form
@@ -33,8 +33,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.licencespremises.PremisesNotCoveredYesNoView
-
-import scala.concurrent.Future
 
 class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
 
@@ -136,9 +134,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
 
       "must update UserAnswers and redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(noAnswers))
@@ -174,9 +170,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
 
       "must flag the section as submitted but not changed when the answer is the same as the backend value" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+        val mockSessionRepository = savingSessionRepository
 
         val userAnswers = noAnswers
           .set(LicencePremisesNotCoveredPage, true)
@@ -216,9 +210,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
 
       "must keep the section flagged as changed when an unchanged answer is submitted after an earlier change" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+        val mockSessionRepository = savingSessionRepository
 
         val userAnswers = noAnswers
           .set(LicencePremisesNotCoveredPage, true)
@@ -251,9 +243,7 @@ class PremisesNotCoveredYesNoControllerSpec extends SpecBase with MockitoSugar {
 
       "must not flag the section as changed when No is submitted and there is no previous answer" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(noAnswers))

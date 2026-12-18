@@ -21,8 +21,7 @@ import forms.partnerdetails.PartnerEmailAddressFormProvider
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.PartnerDetailsCorrespondenceEmailAddressPage
 import play.api.data.Form
@@ -31,8 +30,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsEmailAddressView
-
-import scala.concurrent.Future
 
 class PartnerDetailsEmailAddressControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -98,9 +95,7 @@ class PartnerDetailsEmailAddressControllerSpec extends SpecBase with MockitoSuga
 
       "must redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(minimalUserAnswersNewPartners))
@@ -150,10 +145,8 @@ class PartnerDetailsEmailAddressControllerSpec extends SpecBase with MockitoSuga
 
       "must save the correct value to userAnswers when submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
+        val mockSessionRepository = savingSessionRepository
         val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
         val application =
           applicationBuilder(userAnswers = Some(minimalUserAnswersNewPartners))
@@ -201,9 +194,7 @@ class PartnerDetailsEmailAddressControllerSpec extends SpecBase with MockitoSuga
 
       "must redirect to the next page for a POST if no existing data is found" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(minimalUserAnswersNewPartners))
@@ -278,9 +269,7 @@ class PartnerDetailsEmailAddressControllerSpec extends SpecBase with MockitoSuga
 
       "must redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(minimalUserAnswersExistingPartners))
@@ -330,10 +319,8 @@ class PartnerDetailsEmailAddressControllerSpec extends SpecBase with MockitoSuga
 
       "must save the correct value to userAnswers when submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
+        val mockSessionRepository = savingSessionRepository
         val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
         val application =
           applicationBuilder(userAnswers = Some(minimalUserAnswersExistingPartners))
@@ -381,9 +368,7 @@ class PartnerDetailsEmailAddressControllerSpec extends SpecBase with MockitoSuga
 
       "must redirect to the next page for a POST if no existing data is found" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(minimalUserAnswersExistingPartners))

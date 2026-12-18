@@ -56,9 +56,8 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
       "return the request with User Answers holding the member's details as original answers" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getMemberDetails(any(), any())(any())) thenReturn Future(memberDetails)
         val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -82,9 +81,8 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
       "mark the member as loaded when the backend returns nothing about the member" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getMemberDetails(any(), any())(any())) thenReturn Future(noMember)
         val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -139,9 +137,8 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
       "load the member, keeping the other members and the other answers, when only other members are loaded" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getMemberDetails(any(), any())(any())) thenReturn Future(memberDetails)
         val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -168,9 +165,8 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
       "keep a change the user made to the member when another member is loaded" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getMemberDetails(any(), any())(any())) thenReturn Future(noMember)
 
         val changedAnswers = UserAnswers(mgdRegNum, OriginalAnswers(loadedData, Map(section.key -> now)))
@@ -197,10 +193,8 @@ class GroupMemberDetailsDataRequiredActionSpec extends SpecBase with MockitoSuga
       "initialise and save empty UserAnswers when no UserAnswers exist" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-
-        when(sessionRepository.set(any())) thenReturn Future(true)
 
         val action = new Harness(sessionRepository, gamblingConnector)
 

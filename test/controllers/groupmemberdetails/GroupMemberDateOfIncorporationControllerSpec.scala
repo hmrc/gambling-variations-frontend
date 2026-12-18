@@ -22,8 +22,7 @@ import forms.groupmemberdetails.GroupMemberDateOfIncorporationFormProvider
 import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, verifyNoInteractions, when}
+import org.mockito.Mockito.{verify, verifyNoInteractions}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsDateOfIncorporationPage}
 import play.api.i18n.Messages
@@ -35,7 +34,6 @@ import repositories.SessionRepository
 import views.html.groupmemberdetails.GroupMemberDateOfIncorporationView
 
 import java.time.{Instant, LocalDate, ZoneOffset}
-import scala.concurrent.Future
 
 class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
 
@@ -107,9 +105,7 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
 
       "must redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(Some(userAnswersOfNewGroupMemberDetails))
@@ -140,8 +136,7 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
       }
 
       "must redirect to company registration number when a valid date is submitted" in {
-        val mockSessionRepository = mock[SessionRepository]
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application = applicationBuilder(Some(userAnswersOfExistingGroupMemberDetails))
           .overrides(
@@ -249,8 +244,7 @@ class GroupMemberDateOfIncorporationControllerSpec extends SpecBase with Mockito
 
       "must record the new date as a change of the loaded one and redirect to the next page" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+        val mockSessionRepository = savingSessionRepository
 
         val application = applicationBuilder(Some(loadedMemberAnswers))
           .overrides(

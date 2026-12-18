@@ -134,9 +134,7 @@ class ControllingBodyTradingNameControllerSpec extends SpecBase with MockitoSuga
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(loadedAnswers()))
@@ -181,8 +179,7 @@ class ControllingBodyTradingNameControllerSpec extends SpecBase with MockitoSuga
     BusinessType.values.foreach { bodyType =>
       s"show the hint only for a sole proprietor on GET and validation errors for $bodyType" in {
         val answers = LoadedControllingBody(userAnswersId, loadedAnswers(bodyType).data ++ Json.obj("businessType" -> 1))
-        val repository = mock[SessionRepository]
-        when(repository.set(any())).thenReturn(Future.successful(true))
+        val repository = savingSessionRepository
         val application = applicationBuilder(userAnswers = Some(answers))
           .overrides(bind[SessionRepository].toInstance(repository), bind[Navigator].toInstance(new FakeNavigator(onwardRoute)))
           .build()
@@ -235,10 +232,9 @@ class ControllingBodyTradingNameControllerSpec extends SpecBase with MockitoSuga
       ).foreach { case (scenario, backendResult) =>
         s"reject $method for $scenario when there is no cache" in {
           val connector = mock[GamblingConnector]
-          val repository = mock[SessionRepository]
+          val repository = savingSessionRepository
           val navigator = mock[Navigator]
           when(connector.getControllingBodyDetails(any())(any())).thenReturn(backendResult)
-          when(repository.set(any())).thenReturn(Future.successful(true))
           val application = applicationBuilder(userAnswers = None)
             .overrides(
               bind[GamblingConnector].toInstance(connector),
@@ -262,13 +258,12 @@ class ControllingBodyTradingNameControllerSpec extends SpecBase with MockitoSuga
 
     "fetch and prefill valid controlling-body details when there is no cache" in {
       val connector = mock[GamblingConnector]
-      val repository = mock[SessionRepository]
+      val repository = savingSessionRepository
       val details =
         Json
           .obj("mgdRegNumber" -> userAnswersId, "isRepMemSameAsCb" -> "0", "typeOfControllingBody" -> 1, "tradingName" -> "Existing Trading Name")
           .as[ControllingBody]
       when(connector.getControllingBodyDetails(any())(any())).thenReturn(Future.successful(details))
-      when(repository.set(any())).thenReturn(Future.successful(true))
       val application = applicationBuilder(userAnswers = None)
         .overrides(
           bind[GamblingConnector].toInstance(connector),

@@ -21,8 +21,7 @@ import forms.licencespremises.RemovePremisesAddressFormProvider
 import models.licencespremises.Premises
 import models.{Address, NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.licencespremises.*
 import play.api.inject.bind
@@ -31,8 +30,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.licencespremises.RemovePremisesAddressView
-
-import scala.concurrent.Future
 
 class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
@@ -132,10 +129,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithChosenAddress))
@@ -252,12 +246,9 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must update UserAnswers correctly when true is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithChosenAddress))
@@ -291,10 +282,8 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must assert the premises without the removed address, so that the address loaded from the backend does not show again" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithChosenAddress))
@@ -322,12 +311,9 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must update UserAnswers correctly when false is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithChosenAddress))
@@ -359,10 +345,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must return failure when chosen address differs from similar premises list" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithBadAddress))

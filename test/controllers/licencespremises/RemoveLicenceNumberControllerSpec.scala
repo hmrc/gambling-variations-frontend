@@ -20,8 +20,7 @@ import base.SpecBase
 import forms.licencespremises.RemoveLicenceNumberFormProvider
 import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.licencespremises.*
 import play.api.inject.bind
@@ -30,8 +29,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.licencespremises.RemoveLicenceNumberView
-
-import scala.concurrent.Future
 
 class RemoveLicenceNumberControllerSpec extends SpecBase with MockitoSugar {
 
@@ -79,10 +76,7 @@ class RemoveLicenceNumberControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithLicenceNumber))
@@ -198,12 +192,9 @@ class RemoveLicenceNumberControllerSpec extends SpecBase with MockitoSugar {
 
     "must update UserAnswers correctly when true is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithLicenceNumber))
@@ -238,10 +229,8 @@ class RemoveLicenceNumberControllerSpec extends SpecBase with MockitoSugar {
 
     "must assert the removal, so that the licence number loaded from the backend does not show again" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithLicenceNumber))
@@ -268,14 +257,11 @@ class RemoveLicenceNumberControllerSpec extends SpecBase with MockitoSugar {
 
     "must update UserAnswers correctly when false is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
 
       val licence = userAnswersWithLicenceNumber.get(LicenceNumberPage).value
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithLicenceNumber))
@@ -307,12 +293,9 @@ class RemoveLicenceNumberControllerSpec extends SpecBase with MockitoSugar {
 
     "must keep an earlier change to the section when false is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val answersWithEarlierChange = userAnswersWithLicenceNumber.set(LicencesPremisesDetailsChangesPage, true).success.value
 

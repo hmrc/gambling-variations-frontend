@@ -21,8 +21,7 @@ import models.BusinessType
 import navigation.{FakeNavigator, Navigator}
 import org.jsoup.Jsoup
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, verifyNoInteractions, when}
+import org.mockito.Mockito.{verify, verifyNoInteractions}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.{ControllingBodyAddFaxNumberYesNoPage, ControllingBodyBusinessTypePage, ControllingBodyFaxNumberPage, ControllingBodySection}
 import play.api.inject.bind
@@ -30,8 +29,6 @@ import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
-
-import scala.concurrent.Future
 
 class ControllingBodyAddFaxNumberYesNoControllerSpec extends SpecBase with MockitoSugar {
   private val answers = LoadedControllingBody(userAnswersId)
@@ -69,8 +66,7 @@ class ControllingBodyAddFaxNumberYesNoControllerSpec extends SpecBase with Mocki
       }
 
       s"save the answer $choice before continuing" in {
-        val repository = mock[SessionRepository]
-        when(repository.set(any())) thenReturn Future.successful(true)
+        val repository = savingSessionRepository
         val next = Call("GET", "/next-controlling-body-step")
         val application = applicationBuilder(Some(answers))
           .overrides(bind[SessionRepository].toInstance(repository), bind[Navigator].toInstance(new FakeNavigator(next)))
@@ -88,8 +84,7 @@ class ControllingBodyAddFaxNumberYesNoControllerSpec extends SpecBase with Mocki
 
     "remove the fax number loaded from the backend on No, so that it does not show again" in {
       val loaded = answers.setOriginal(ControllingBodyFaxNumberPage, "0191 123 4567").success.value
-      val repository = mock[SessionRepository]
-      when(repository.set(any())) thenReturn Future.successful(true)
+      val repository = savingSessionRepository
       val application = applicationBuilder(Some(loaded))
         .overrides(bind[SessionRepository].toInstance(repository), bind[Navigator].toInstance(new FakeNavigator(Call("GET", "/next"))))
         .build()
@@ -113,17 +108,6 @@ class ControllingBodyAddFaxNumberYesNoControllerSpec extends SpecBase with Mocki
         val doc = Jsoup.parse(contentAsString(result))
         doc.select(".govuk-error-summary").text() must include("Select yes to add a fax number for the controlling body")
         verifyNoInteractions(repository)
-      }
-    }
-
-    "redirect to the service error when saving fails" in {
-      val repository = mock[SessionRepository]
-      when(repository.set(any())) thenReturn Future.successful(false)
-      val application = applicationBuilder(Some(answers)).overrides(bind[SessionRepository].toInstance(repository)).build()
-      running(application) {
-        val result = route(application, FakeRequest(POST, url).withFormUrlEncodedBody("value" -> "true")).value
-        status(result) mustBe SEE_OTHER
-        redirectLocation(result).value mustBe controllers.routes.SystemErrorController.onPageLoad().url
       }
     }
   }

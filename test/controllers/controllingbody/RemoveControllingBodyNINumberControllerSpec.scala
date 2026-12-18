@@ -21,8 +21,7 @@ import forms.controllingbody.RemoveControllingBodyNINumberFormProvider
 import models.{BusinessType, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.inject.bind
@@ -32,8 +31,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.RemoveControllingBodyNINumberView
-
-import scala.concurrent.Future
 
 class RemoveControllingBodyNINumberControllerSpec extends SpecBase with MockitoSugar {
 
@@ -121,9 +118,7 @@ class RemoveControllingBodyNINumberControllerSpec extends SpecBase with MockitoS
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(validAnswers))
@@ -228,10 +223,8 @@ class RemoveControllingBodyNINumberControllerSpec extends SpecBase with MockitoS
 
     "must remove the nino and flag the section as changed when yes is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
       val answersWithEmailAddress =
         validAnswers
@@ -264,10 +257,8 @@ class RemoveControllingBodyNINumberControllerSpec extends SpecBase with MockitoS
 
     "must keep the nino and not flag the section as changed when no is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(validAnswers))
@@ -290,10 +281,8 @@ class RemoveControllingBodyNINumberControllerSpec extends SpecBase with MockitoS
 
     "must keep an earlier change to the section when no is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
       val answersWithEarlierChange =
         validAnswers

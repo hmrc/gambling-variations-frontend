@@ -20,8 +20,6 @@ import base.SpecBase
 import forms.partnerdetails.PartnerDetailsAdditionalAddressInfoFormProvider
 import models.{CheckMode, NormalMode}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.PartnerDetailsAdditionalAddressInfoPage
 import play.api.inject.bind
@@ -29,8 +27,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsAdditionalAddressInfoView
-
-import scala.concurrent.Future
 
 class PartnerDetailsAdditionalAddressInfoControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -87,10 +83,7 @@ class PartnerDetailsAdditionalAddressInfoControllerSpec extends SpecBase with Mo
 
       "must redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersPartnerDetailsMinimalValidData))
@@ -150,8 +143,7 @@ class PartnerDetailsAdditionalAddressInfoControllerSpec extends SpecBase with Mo
 
       "must redirect to the next page for a POST if no existing data is found" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersPartnerDetailsMinimalValidData))
@@ -220,10 +212,7 @@ class PartnerDetailsAdditionalAddressInfoControllerSpec extends SpecBase with Mo
 
       "must redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersPartnerDetailsMinimalValidData))
@@ -283,8 +272,7 @@ class PartnerDetailsAdditionalAddressInfoControllerSpec extends SpecBase with Mo
 
       "must redirect to the next page for a POST if no existing data is found" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersPartnerDetailsMinimalValidData))

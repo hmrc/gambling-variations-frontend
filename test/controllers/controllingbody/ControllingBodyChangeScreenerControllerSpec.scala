@@ -25,7 +25,7 @@ import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.ControllingBodyChangeScreenerPage
 import play.api.data.Form
@@ -36,8 +36,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyChangeScreenerView
-
-import scala.concurrent.Future
 
 class ControllingBodyChangeScreenerControllerSpec extends SpecBase with MockitoSugar {
 
@@ -212,9 +210,8 @@ class ControllingBodyChangeScreenerControllerSpec extends SpecBase with MockitoS
 
       "must save the answer and redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
+        val mockSessionRepository = savingSessionRepository
 
-        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
         val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
 
         val application =

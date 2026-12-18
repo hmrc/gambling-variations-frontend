@@ -23,8 +23,7 @@ import forms.tradingdetails.RemovePreviousRegNumberFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.tradingdetails.previousregnumbers.*
 import pages.tradingdetails.{MgdTradeDetailsSectionPage, TradingDetailsChangesPage}
@@ -35,8 +34,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.tradingdetails.RemovePreviousRegNumberView
-
-import scala.concurrent.Future
 
 class RemovePreviousRegNumberControllerSpec extends SpecBase with MockitoSugar {
 
@@ -177,13 +174,10 @@ class RemovePreviousRegNumberControllerSpec extends SpecBase with MockitoSugar {
     "must remove chosen previous registration number when user selects yes" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
+        savingSessionRepository
 
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answersWithChosenPreviousRegNumber))
@@ -221,13 +215,10 @@ class RemovePreviousRegNumberControllerSpec extends SpecBase with MockitoSugar {
     "must not remove previous registration number when user selects no" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
+        savingSessionRepository
 
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answersWithChosenPreviousRegNumber))
@@ -264,9 +255,7 @@ class RemovePreviousRegNumberControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -290,10 +279,8 @@ class RemovePreviousRegNumberControllerSpec extends SpecBase with MockitoSugar {
 
     "must update data correctly when submitted in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -318,10 +305,8 @@ class RemovePreviousRegNumberControllerSpec extends SpecBase with MockitoSugar {
 
     "must flag TradingDetailsChangesPage when data changed in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))

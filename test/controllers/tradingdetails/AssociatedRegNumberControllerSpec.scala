@@ -91,9 +91,7 @@ class AssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(requiredUserAnswers))
@@ -116,10 +114,8 @@ class AssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar {
 
     "must flag TradingDetailsChangesPage when data added in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val userAnswers =
         requiredUserAnswers
@@ -153,10 +149,8 @@ class AssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar {
 
     "must add the submitted registration number to associated registration numbers" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val userAnswers =
         requiredUserAnswers

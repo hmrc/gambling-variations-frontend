@@ -54,9 +54,8 @@ class BusinessNameDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "when business" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessName(any())(any())) thenReturn Future(businessNameModel)
           val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -78,9 +77,8 @@ class BusinessNameDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "when sole proprietor" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessName(any())(any())) thenReturn Future(soleProprietorModel)
           val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -106,9 +104,8 @@ class BusinessNameDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "getBusinessName throws an exception" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(false)
           when(gamblingConnector.getBusinessName(any())(any())) thenReturn Future.failed(UpstreamErrorResponse("Fail", INTERNAL_SERVER_ERROR))
           val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -151,9 +148,8 @@ class BusinessNameDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "with call to backend" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessName(any())(any())) thenReturn Future(soleProprietorModel)
           val action = new Harness(sessionRepository, gamblingConnector)
 

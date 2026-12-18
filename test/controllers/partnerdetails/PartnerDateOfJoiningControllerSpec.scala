@@ -287,13 +287,7 @@ class PartnerDateOfJoiningControllerSpec extends SpecBase with MockitoSugar with
       "must redirect to the next page when valid data is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any())
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val mockConnector =
           mockGamblingConnector()
@@ -341,13 +335,7 @@ class PartnerDateOfJoiningControllerSpec extends SpecBase with MockitoSugar with
       "must save the submitted date against the new partner index" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any())
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val mockConnector =
           mockGamblingConnector()
@@ -903,13 +891,7 @@ class PartnerDateOfJoiningControllerSpec extends SpecBase with MockitoSugar with
       "must redirect to the next page when valid data is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any())
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val mockConnector =
           mockGamblingConnector()
@@ -957,13 +939,7 @@ class PartnerDateOfJoiningControllerSpec extends SpecBase with MockitoSugar with
       "must save the submitted date against the existing partner index" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any())
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val mockConnector =
           mockGamblingConnector()

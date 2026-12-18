@@ -21,8 +21,6 @@ import controllers.routes
 import forms.controllingbody.ControllingBodyRemoveVATRegistrationNumberFormProvider
 import models.UserAnswers
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.{ControllingBodyRemoveVATRegistrationNumberPage, ControllingBodySection, ControllingBodyVrnPage}
 import play.api.inject.bind
@@ -32,8 +30,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyRemoveVATRegistrationNumberView
-
-import scala.concurrent.Future
 
 class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase with MockitoSugar {
 
@@ -95,8 +91,7 @@ class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase 
 
     Seq(true, false).foreach { answer =>
       s"must ${if (answer) "remove" else "preserve"} the VAT number when the answer is $answer" in {
-        val repository = mock[SessionRepository]
-        when(repository.set(any())) thenReturn Future.successful(true)
+        val repository = savingSessionRepository
         val application = applicationBuilder(userAnswers = Some(LoadedControllingBody("id", requiredAnswer)))
           .overrides(bind[SessionRepository].toInstance(repository))
           .build()
@@ -132,9 +127,7 @@ class ControllingBodyRemoveVATRegistrationNumberControllerSpec extends SpecBase 
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(LoadedControllingBody("id", requiredAnswer)))

@@ -34,8 +34,6 @@ import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.businesscontactdetails.RemoveEmailAddressView
 
-import scala.concurrent.Future
-
 class RemoveEmailAddressControllerSpec extends SpecBase with MockitoSugar {
 
   private val email = "test@test.com"
@@ -147,11 +145,8 @@ class RemoveEmailAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val mockNavigator = mock[Navigator]
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
 
       when(mockNavigator.nextPage(any(), any(), any()))
         .thenReturn(routes.PageNotFoundController.onPageLoad())
@@ -180,11 +175,9 @@ class RemoveEmailAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must update data correctly when submitted in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val mockNavigator = mock[Navigator]
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       when(mockNavigator.nextPage(any(), any(), any()))
         .thenReturn(routes.PageNotFoundController.onPageLoad())
@@ -213,11 +206,9 @@ class RemoveEmailAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must flag ContactDetailsChangesPage when data changed in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val mockNavigator = mock[Navigator]
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       when(mockNavigator.nextPage(any(), any(), any()))
         .thenReturn(routes.PageNotFoundController.onPageLoad())

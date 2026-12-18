@@ -22,7 +22,7 @@ import models.{BusinessType, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.inject.bind
@@ -33,7 +33,6 @@ import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyBusinessUKIncorporatedView
 
 import java.time.LocalDate
-import scala.concurrent.Future
 
 class ControllingBodyBusinessUKIncorporatedControllerSpec extends SpecBase with MockitoSugar {
 
@@ -78,10 +77,7 @@ class ControllingBodyBusinessUKIncorporatedControllerSpec extends SpecBase with 
     }
 
     "must redirect to date of incorporation when Yes is submitted for a new corporate body" in {
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithBusinessUKIncorporated))
@@ -108,10 +104,7 @@ class ControllingBodyBusinessUKIncorporatedControllerSpec extends SpecBase with 
     }
 
     "must redirect to country of incorporation when No is submitted for a new corporate body" in {
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithBusinessUKIncorporated))
@@ -148,10 +141,8 @@ class ControllingBodyBusinessUKIncorporatedControllerSpec extends SpecBase with 
       } yield answers).success.value
 
     def submitted(answers: UserAnswers, value: String): UserAnswers = {
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answers))
@@ -245,12 +236,9 @@ class ControllingBodyBusinessUKIncorporatedControllerSpec extends SpecBase with 
     }
 
     "must save 1 when true is submitted" in {
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithBusinessUKIncorporated))
@@ -281,12 +269,9 @@ class ControllingBodyBusinessUKIncorporatedControllerSpec extends SpecBase with 
     }
 
     "must save 0 when false is submitted" in {
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithBusinessUKIncorporated))

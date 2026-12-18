@@ -53,9 +53,8 @@ class LicencesPremisesDataRequiredActionSpec extends SpecBase with MockitoSugar 
       "return the request with User Answers holding the licences and premises as original answers" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getLicencesAndPremises(any())(any())) thenReturn Future(licencesAndPremises)
         val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -78,9 +77,8 @@ class LicencesPremisesDataRequiredActionSpec extends SpecBase with MockitoSugar 
       "mark the section as loaded when the backend returns no licences or premises" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getLicencesAndPremises(any())(any())) thenReturn Future(emptyLicencesAndPremises)
         val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -135,9 +133,8 @@ class LicencesPremisesDataRequiredActionSpec extends SpecBase with MockitoSugar 
       "load the section into the original answers, keeping the other answers, when it is not loaded yet" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getLicencesAndPremises(any())(any())) thenReturn Future(licencesAndPremises)
         val action = new Harness(sessionRepository, gamblingConnector)
 

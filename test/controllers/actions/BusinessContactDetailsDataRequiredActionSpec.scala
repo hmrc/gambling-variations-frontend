@@ -52,9 +52,8 @@ class BusinessContactDetailsDataRequiredActionSpec extends SpecBase with Mockito
       "return the request with a populated User Answers with data from the certificate" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getBusinessContactDetails(any())(any())) thenReturn Future(businessContactDetailsModel)
         val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -79,9 +78,8 @@ class BusinessContactDetailsDataRequiredActionSpec extends SpecBase with Mockito
         "getBusinessContactDetails throws an exception" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(false)
           when(gamblingConnector.getBusinessContactDetails(any())(any())) thenReturn Future.failed(
             UpstreamErrorResponse("Fail", INTERNAL_SERVER_ERROR)
           )
@@ -126,9 +124,8 @@ class BusinessContactDetailsDataRequiredActionSpec extends SpecBase with Mockito
         "with call to backend" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessContactDetails(any())(any())) thenReturn Future(businessContactDetailsModel)
           val action = new Harness(sessionRepository, gamblingConnector)
 

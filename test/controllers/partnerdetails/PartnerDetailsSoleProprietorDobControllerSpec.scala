@@ -23,7 +23,7 @@ import forms.partnerdetails.PartnerSoleProprietorDobFormProvider
 import models.{BusinessType, CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsBusinessTypePage, PartnerDetailsDateOfBirthPage, PartnerDetailsMgdRegNumberPage}
 import play.api.Application
@@ -37,7 +37,6 @@ import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsSoleProprietorDobView
 
 import java.time.{Clock, LocalDate, ZoneOffset}
-import scala.concurrent.Future
 
 class PartnerDetailsSoleProprietorDobControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -209,10 +208,7 @@ class PartnerDetailsSoleProprietorDobControllerSpec extends SpecBase with Mockit
       "must redirect to the next page when valid data is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any[UserAnswers]))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -307,10 +303,7 @@ class PartnerDetailsSoleProprietorDobControllerSpec extends SpecBase with Mockit
           today.minusYears(130)
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any[UserAnswers]))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -400,10 +393,7 @@ class PartnerDetailsSoleProprietorDobControllerSpec extends SpecBase with Mockit
           today.minusDays(1)
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any[UserAnswers]))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -644,10 +634,7 @@ class PartnerDetailsSoleProprietorDobControllerSpec extends SpecBase with Mockit
       "must redirect to the next page when valid data is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any[UserAnswers]))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -742,10 +729,7 @@ class PartnerDetailsSoleProprietorDobControllerSpec extends SpecBase with Mockit
           today.minusYears(130)
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any[UserAnswers]))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -835,10 +819,7 @@ class PartnerDetailsSoleProprietorDobControllerSpec extends SpecBase with Mockit
           today.minusDays(1)
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any[UserAnswers]))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(

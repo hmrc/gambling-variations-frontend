@@ -63,13 +63,8 @@ class ControllingBodyAddFaxNumberYesNoController @Inject() (
         value =>
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyAddFaxNumberYesNoPage, value))
-            saved          <- sessionRepository.set(updatedAnswers)
-          } yield {
-            saved match {
-              case true  => Redirect(navigator.nextPage(ControllingBodyAddFaxNumberYesNoPage, mode, updatedAnswers))
-              case false => Redirect(controllers.routes.SystemErrorController.onPageLoad())
-            }
-          }
+            _              <- sessionRepository.set(updatedAnswers)
+          } yield Redirect(navigator.nextPage(ControllingBodyAddFaxNumberYesNoPage, mode, updatedAnswers))
       )
   }
 }
