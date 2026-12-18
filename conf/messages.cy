@@ -294,13 +294,13 @@ partnerDetailsBusinessType.error.required = Dewiswch y math o fusnes ar gyfer y 
 partnerDetailsBusinessType.change.hidden = Pa fath o fusnes yw’r partner?
 
 # Licences & Premises
-licenceNumber.title = cy: What is the Gambling Commission operating or personal licence number?
-licenceNumber.heading = cy:  What is the Gambling Commission operating or personal licence number?
-licenceNumber.checkYourAnswersLabel = cy:  What is the Gambling Commission operating or personal licence number?
-licenceNumber.hint = cy: It is 23 characters long, including the hyphens, like 003-123456-N-987654-001
-licenceNumber.error.required = cy:  Enter the Gambling Commission operating or personal licence number
-licenceNumber.error.invalidCharacters = cy:  The Gambling Commission operating or personal licence number must only include numbers 0 to 9, letters a to z and hyphens
-licenceNumber.error.invalidFormat = cy:  The Gambling Commission operating or personal licence number must be in the correct format
+licenceDetailsLicenceNumber.title = cy: What is the Gambling Commission operating or personal licence number?
+licenceDetailsLicenceNumber.heading = cy:  What is the Gambling Commission operating or personal licence number?
+licenceDetailsLicenceNumber.checkYourAnswersLabel = cy:  What is the Gambling Commission operating or personal licence number?
+licenceDetailsLicenceNumber.hint = cy: It is 23 characters long, including the hyphens, like 003-123456-N-987654-001
+licenceDetailsLicenceNumber.error.required = cy:  Enter the Gambling Commission operating or personal licence number
+licenceDetailsLicenceNumber.error.invalidCharacters = cy:  The Gambling Commission operating or personal licence number must only include numbers 0 to 9, letters a to z and hyphens
+licenceDetailsLicenceNumber.error.invalidFormat = cy:  The Gambling Commission operating or personal licence number must be in the correct format
 
 removeLicenceNumber.title = cy: Are you sure you want to remove the licence number?
 removeLicenceNumber.heading = cy: Are you sure you want to remove the licence number {0}?
@@ -1013,3 +1013,11 @@ checkGroupMemberDetails.provideAddresses.byPost = cy: By post
 checkGroupMemberDetails.addressesOnline = cy: Addresses provided online
 checkGroupMemberDetails.addressesOnline.value = cy: {0} premises
 checkGroupMemberDetails.addressesOnline.hidden = cy: premises addresses provided
+
+groupMemberDetailsLicenceNumber.title = cy: What is the group member’s Gambling Commission operating or personal licence number?
+groupMemberDetailsLicenceNumber.heading = cy: What is the group member’s Gambling Commission operating or personal licence number?
+groupMemberDetailsLicenceNumber.checkYourAnswersLabel = cy: What is the group member’s Gambling Commission operating or personal licence number?
+groupMemberDetailsLicenceNumber.hint = cy: It is 23 characters long, including the hyphens, like 003-123456-N-987654-001
+groupMemberDetailsLicenceNumber.error.required = cy: Enter the group member’s Gambling Commission operating or personal licence number
+groupMemberDetailsLicenceNumber.error.invalidCharacters = cy: The group member’s Gambling Commission operating or personal licence number must only include numbers 0 to 9, letters a to z and hyphens
+groupMemberDetailsLicenceNumber.error.invalidFormat = cy: The group member’s Gambling Commission operating or personal licence number must be in the correct format
