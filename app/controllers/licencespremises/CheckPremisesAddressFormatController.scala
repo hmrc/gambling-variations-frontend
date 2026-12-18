@@ -49,12 +49,12 @@ class CheckPremisesAddressFormatController @Inject() (
   def onPageLoad(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       val index = request.userAnswers.get(PremisesAddressIndexPage)
-          for {
-            addressLookupUrlWithIndex <-
-              Future.successful(controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url)
-            address          <- addressLookupService.retrieveAddress(id)
-            formattedAddress <- Future.successful(address.mapToUkAddress)
-          } yield Ok(view(id, formattedAddress, addressLookupUrlWithIndex))
+      for {
+        addressLookupUrlWithIndex <-
+          Future.successful(controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url)
+        address          <- addressLookupService.retrieveAddress(id)
+        formattedAddress <- Future.successful(address.mapToUkAddress)
+      } yield Ok(view(id, formattedAddress, addressLookupUrlWithIndex))
     }
 
   def callback(id: String): Action[AnyContent] =
