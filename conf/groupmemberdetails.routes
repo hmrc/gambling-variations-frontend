@@ -77,6 +77,12 @@ POST    /provide-addresses/:index           controllers.groupmemberdetails.Group
 GET     /change-provide-addresses/:index    controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-provide-addresses/:index    controllers.groupmemberdetails.GroupMemberDetailsLicencesPremisesController.onSubmit(index: String, mode: Mode = CheckMode)
 
+GET     /remove-premises-details/:index           controllers.groupmemberdetails.GroupMemberDetailsRemovePremisesDetailsYesNoController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /remove-premises-details/:index           controllers.groupmemberdetails.GroupMemberDetailsRemovePremisesDetailsYesNoController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-remove-premises-details/:index    controllers.groupmemberdetails.GroupMemberDetailsRemovePremisesDetailsYesNoController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-remove-premises-details/:index    controllers.groupmemberdetails.GroupMemberDetailsRemovePremisesDetailsYesNoController.onSubmit(index: String, mode: Mode = CheckMode)
+
 
 GET        /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST       /business-incorporated-uk/:index                      controllers.groupmemberdetails.GroupMemberBusinessUKIncorporatedController.onSubmit(index: String, mode: Mode = NormalMode)

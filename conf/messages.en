@@ -1037,6 +1037,12 @@ groupMemberDetailsLicencesPremises.byPost = By post
 groupMemberDetailsLicencesPremises.byPost.hint = Providing premises addresses by post will delay updates to your records
 groupMemberDetailsLicencesPremises.error.required = Select how you will provide the group member’s premises addresses
 
+groupMemberDetailsRemovePremisesDetailsYesNo.title = This change will remove the group member’s premises details
+groupMemberDetailsRemovePremisesDetailsYesNo.heading = This change will remove the group member’s premises details
+groupMemberDetailsRemovePremisesDetailsYesNo.p1 = If you submit this change, HMRC will remove the premises details that have been provided.
+groupMemberDetailsRemovePremisesDetailsYesNo.confirmationPrompt = Are you sure you want to make this change?
+groupMemberDetailsRemovePremisesDetailsYesNo.error.required = Select yes if you want to make this change
+
 partnerSoleProprietorDob.title = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.heading = What is the sole proprietor’s date of birth?
 partnerSoleProprietorDob.hint = For example, 31 3 1980
