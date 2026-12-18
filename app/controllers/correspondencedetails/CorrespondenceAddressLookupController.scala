@@ -28,6 +28,7 @@ import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
+import controllers.AddressLookupHelper.isIomOrCiAddress
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -83,14 +84,5 @@ class CorrespondenceAddressLookupController @Inject() (
             _ <- sessionRepository.set(userAnswersWithAddress)
           } yield Redirect(controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad())
         }
-    }
-
-  private def isIomOrCiAddress(address: Address): Boolean =
-    address.postcode.exists { postcode =>
-      val normalised = postcode.trim.toUpperCase
-
-      normalised.startsWith("IM") ||
-      normalised.startsWith("JE") ||
-      normalised.startsWith("GY")
     }
 }

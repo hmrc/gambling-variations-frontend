@@ -30,6 +30,7 @@ import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
+import controllers.AddressLookupHelper.*
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -77,55 +78,27 @@ class PremisesAddressLookupController @Inject() (
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       val ua = request.userAnswers
-      val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
-
       addressLookupService
         .retrieveAddress(id)
-        .flatMap(rawAddress =>
-          /** we check if the raw address has an organisation, and, if so, we redirect to the format page to warn the user the organisation has been
-            * formatted out
-            */
+        .flatMap { rawAddress =>
           if (rawAddress.organisation.nonEmpty) {
-            Future.successful(
-              Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id).url.stripSuffix("?id="))
-            )
+              Future.successful(Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id).url.stripSuffix("?id=")))
           } else {
+            val formattedAddress = rawAddress.mapToUkAddress
+            val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
+            val newAddressList = appendNewAddress(ua, premisesAddressList, formattedAddress)
+            val isChanged = checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage)
             for {
-              // first we format to the address class with the method mapToUkAddress
-              formattedAddress <- Future.successful(rawAddress.mapToUkAddress)
-              // then update the address list with the individual address
-              newAddressList <- appendNewAddress(ua, premisesAddressList, formattedAddress)
-              // then the standard address checks
-              isChanged <- Future.successful(checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage))
-              // then we add the address to session and set the associated flags
               userAnswersWithAddress <- Future.fromTry(
-                                          ua.set(PremisesPage, Premises(newAddressList))
-                                            .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
-                                            .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
-                                            .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
-                                        )
+                ua.set(PremisesPage, Premises(newAddressList))
+                  .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
+                  .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
+                  .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
+              )
               finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
-              _            <- sessionRepository.set(finalAnswers)
+              _ <- sessionRepository.set(finalAnswers)
             } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
           }
-        )
+        }
     }
-
-  private def isIomOrCiAddress(address: Address): Boolean =
-    address.postcode.exists { postcode =>
-      val normalised = postcode.trim.toUpperCase
-
-      normalised.startsWith("IM") ||
-      normalised.startsWith("JE") ||
-      normalised.startsWith("GY")
-    }
-
-  /** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
-    */
-  private def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Future[Seq[Address]] =
-    ua.get(PremisesAddressIndexPage)
-      .fold(
-        Future.successful(addressList :+ address)
-      )(index => Future.successful(addressList.updated(index, address)))
-
 }
