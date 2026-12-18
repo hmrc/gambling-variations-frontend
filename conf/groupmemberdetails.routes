@@ -115,3 +115,5 @@ POST    /date-of-incorporation/:index                       controllers.groupmem
 
 GET     /change-date-of-incorporation/:index                controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-date-of-incorporation/:index                controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET     /check/:index        controllers.groupmemberdetails.CheckGroupMemberDetailsController.onPageLoad(index: String)
