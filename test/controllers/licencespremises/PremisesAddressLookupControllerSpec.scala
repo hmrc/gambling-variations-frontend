@@ -17,9 +17,9 @@
 package controllers.licencespremises
 
 import base.{LoadedSectionDetails, SpecBase}
-import models.addresslookup.{ConfirmedAddressFromLookup, SectionConfig}
+import models.addresslookup.SectionConfig
 import models.licencespremises.Premises
-import models.{Address, UserAnswers}
+import models.{Address, ConfirmedAddressFromLookup, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
