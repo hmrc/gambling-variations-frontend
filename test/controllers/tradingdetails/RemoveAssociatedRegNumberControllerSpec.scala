@@ -23,8 +23,7 @@ import forms.tradingdetails.RemoveAssociatedRegNumberFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.tradingdetails.associatedregnumbers.{AssociatedRegNumberSubmittedPage, AssociatedRegistrationNumbersPage, ChosenAssociatedRegNumberPage, RemoveAssociatedRegNumberPage}
 import pages.tradingdetails.{MgdTradeDetailsSectionPage, TradingDetailsChangesPage}
@@ -36,7 +35,6 @@ import repositories.SessionRepository
 import views.html.tradingdetails.RemoveAssociatedRegNumberView
 
 import scala.collection.immutable
-import scala.concurrent.Future
 
 class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar {
 
@@ -133,9 +131,7 @@ class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -213,13 +209,10 @@ class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar
     "must remove chosen associated registration number when user selects yes" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
+        savingSessionRepository
 
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answersWithChosenAssociatedRegNumber))
@@ -255,13 +248,10 @@ class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar
     "must not fail when user selects yes but AssociatedRegistrationNumbersPage is missing" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
+        savingSessionRepository
 
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answersWithChosenButNoAssociatedList))
@@ -298,13 +288,10 @@ class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar
     "must not remove associated registration number when user selects no" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
+        savingSessionRepository
 
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answersWithChosenAssociatedRegNumber))
@@ -340,10 +327,8 @@ class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar
 
     "must update data correctly when submitted in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -368,10 +353,8 @@ class RemoveAssociatedRegNumberControllerSpec extends SpecBase with MockitoSugar
 
     "must flag TradingDetailsChangesPage when data changed in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))

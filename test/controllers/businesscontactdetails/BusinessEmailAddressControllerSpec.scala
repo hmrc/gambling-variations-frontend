@@ -22,8 +22,7 @@ import forms.businesscontactdetails.EmailAddressFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.GroupMemberPage
 import pages.contactdetails.{BusinessEmailAddressPage, ContactDetailsChangesPage}
@@ -34,8 +33,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.businesscontactdetails.BusinessEmailAddressView
-
-import scala.concurrent.Future
 
 class BusinessEmailAddressControllerSpec extends SpecBase with MockitoSugar {
 
@@ -115,8 +112,7 @@ class BusinessEmailAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(noAnswers))
@@ -140,10 +136,8 @@ class BusinessEmailAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must update data correctly when submitted in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(noAnswers))
@@ -167,10 +161,8 @@ class BusinessEmailAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must flag ContactDetailsChangesPage when data changed in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(noAnswers))

@@ -22,7 +22,7 @@ import forms.partnerdetails.PartnerDetailsRemoveNationalInsuranceNumberYesNoForm
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsNinoPage, PartnerDetailsRemoveNationalInsuranceNumberYesNoPage}
 import play.api.data.Form
@@ -31,8 +31,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsRemoveNationalInsuranceNumberYesNoView
-
-import scala.concurrent.Future
 
 class PartnerDetailsRemoveNationalInsuranceNumberYesNoControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -150,9 +148,7 @@ class PartnerDetailsRemoveNationalInsuranceNumberYesNoControllerSpec extends Spe
 
         "must remove NINO, update UserAnswers and redirect when 'Yes' (true) is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(validUserAnswersExistingUsers))
@@ -185,9 +181,7 @@ class PartnerDetailsRemoveNationalInsuranceNumberYesNoControllerSpec extends Spe
 
         "must NOT remove NINO, update UserAnswers and redirect when 'No' (false) is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(validUserAnswersExistingUsers))
@@ -352,9 +346,7 @@ class PartnerDetailsRemoveNationalInsuranceNumberYesNoControllerSpec extends Spe
 
         "must remove NINO, update UserAnswers and redirect when 'Yes' (true) is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(validUserAnswersNewPartners))
@@ -387,9 +379,7 @@ class PartnerDetailsRemoveNationalInsuranceNumberYesNoControllerSpec extends Spe
 
         "must NOT remove NINO, update UserAnswers and redirect when 'No' (false) is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(validUserAnswersNewPartners))

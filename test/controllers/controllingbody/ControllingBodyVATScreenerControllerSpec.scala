@@ -22,8 +22,7 @@ import forms.controllingbody.ControllingBodyVATScreenerFormProvider
 import navigation.{FakeNavigator, Navigator}
 import models.UserAnswers
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.{ControllingBodySection, ControllingBodyVrnPage}
 import play.api.data.Form
@@ -34,8 +33,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyVATScreenerView
-
-import scala.concurrent.Future
 
 class ControllingBodyVATScreenerControllerSpec extends SpecBase with MockitoSugar {
 
@@ -69,9 +66,7 @@ class ControllingBodyVATScreenerControllerSpec extends SpecBase with MockitoSuga
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(LoadedControllingBody("id", requiredAnswer)))
@@ -97,10 +92,8 @@ class ControllingBodyVATScreenerControllerSpec extends SpecBase with MockitoSuga
 
       val loaded = LoadedControllingBody("id", requiredAnswer).setOriginal(ControllingBodyVrnPage, "123456789").success.value
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(loaded))

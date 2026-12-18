@@ -64,9 +64,8 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "when the address has a postcode" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk)
           val action = new Harness(sessionRepository, gamblingConnector, clock)
 
@@ -103,9 +102,8 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "when the IoM/CI flag is upper case" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk.copy(iomOrCiFlag = Some("FALSE")))
           val action = new Harness(sessionRepository, gamblingConnector, clock)
 
@@ -142,9 +140,8 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "when the address has no postcode" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressNonUk)
           val action = new Harness(sessionRepository, gamblingConnector, clock)
 
@@ -180,9 +177,8 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "when the address is Isle of Man" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressIom)
           val action = new Harness(sessionRepository, gamblingConnector, clock)
 
@@ -221,9 +217,8 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "getBusinessAddress throws an exception" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(false)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future.failed(UpstreamErrorResponse("Fail", INTERNAL_SERVER_ERROR))
           val action = new Harness(sessionRepository, gamblingConnector, clock)
 
@@ -272,9 +267,8 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "with call to backend" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk)
           val action = new Harness(sessionRepository, gamblingConnector, clock)
 

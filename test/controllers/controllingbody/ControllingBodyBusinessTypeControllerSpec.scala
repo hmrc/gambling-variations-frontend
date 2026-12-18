@@ -23,7 +23,7 @@ import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership, Partners
 import models.{BusinessType, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import org.mockito.ArgumentCaptor
 import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessPartnerNumberPage, ControllingBodyBusinessTypePage, ControllingBodyChangesPage, ControllingBodyCrnPage, ControllingBodyDateOfBirthPage, ControllingBodyDateOfIncorporationPage, ControllingBodyNinoPage, ControllingBodyPreviousBusinessTypePage, ControllingBodySection, ControllingBodySoleProprietorPage, ControllingBodySubmittedPage, ControllingBodyUtrPage}
@@ -37,7 +37,6 @@ import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyBusinessTypeView
 
 import java.time.LocalDate
-import scala.concurrent.Future
 
 class ControllingBodyBusinessTypeControllerSpec extends SpecBase with MockitoSugar {
   def onwardRoute = Call("GET", "/foo")
@@ -88,8 +87,7 @@ class ControllingBodyBusinessTypeControllerSpec extends SpecBase with MockitoSug
   )
 
   private def submit(answers: UserAnswers, businessType: BusinessType): UserAnswers = {
-    val mockSessionRepository = mock[SessionRepository]
-    when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+    val mockSessionRepository = savingSessionRepository
     val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
 
     val application =
@@ -157,9 +155,8 @@ class ControllingBodyBusinessTypeControllerSpec extends SpecBase with MockitoSug
 
       "must update UserAnswers and redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
+        val mockSessionRepository = savingSessionRepository
 
-        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
         val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
 
         val application =

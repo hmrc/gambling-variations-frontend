@@ -20,8 +20,6 @@ import controllers.routes
 import forms.partnerdetails.PartnerTradingNameFormProvider
 import models.{CheckMode, NormalMode}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsTradingNamePage}
 import play.api.data.Form
@@ -30,8 +28,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsTradingNameView
-
-import scala.concurrent.Future
 
 class PartnerDetailsTradingNameControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -119,10 +115,7 @@ class PartnerDetailsTradingNameControllerSpec extends SpecBase with MockitoSugar
       "must redirect to the next page when valid data is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersExistingPartners))
@@ -235,10 +228,7 @@ class PartnerDetailsTradingNameControllerSpec extends SpecBase with MockitoSugar
       "must redirect to the next page for a POST when trading name is missing" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersPartnerDetailsMinimalValidData))
@@ -320,10 +310,7 @@ class PartnerDetailsTradingNameControllerSpec extends SpecBase with MockitoSugar
       "must redirect to the next page when valid data is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersNewPartners))
@@ -447,10 +434,7 @@ class PartnerDetailsTradingNameControllerSpec extends SpecBase with MockitoSugar
           .value
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswers))

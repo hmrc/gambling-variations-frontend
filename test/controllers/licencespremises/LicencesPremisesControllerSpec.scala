@@ -23,7 +23,7 @@ import models.licencespremises.{LicencesAndPremisesRadioOptions, Premises}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.licencespremises.{LicencesPremisesDetailsChangesPage, LicencesPremisesDetailsSubmittedPage, LicencesPremisesPage, PremisesPage}
 import play.api.inject.bind
@@ -33,8 +33,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.licencespremises.LicencesPremisesView
-
-import scala.concurrent.Future
 
 class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
 
@@ -121,9 +119,7 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(emptyLicencesPremisesAnswers))
@@ -147,10 +143,8 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
 
     "must save the selected option" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(emptyLicencesPremisesAnswers))
@@ -205,10 +199,8 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
 
     "must save online and continue to the next page when there are premises" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val userAnswers = emptyLicencesPremisesAnswers
         .set(PremisesPage, Premises(premises))
@@ -239,10 +231,8 @@ class LicencesPremisesControllerSpec extends SpecBase with MockitoSugar {
 
     "must flag the section as submitted but not changed when the method is saved" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(emptyLicencesPremisesAnswers))

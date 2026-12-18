@@ -22,7 +22,7 @@ import forms.controllingbody.ControllingBodySoleProprietorDobFormProvider
 import models.{BusinessType, NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodyChangesPage, ControllingBodyDateOfBirthPage, ControllingBodySubmittedPage}
 import play.api.i18n.Messages
@@ -33,7 +33,6 @@ import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodySoleProprietorDobView
 
 import java.time.{Clock, LocalDate, ZoneOffset}
-import scala.concurrent.Future
 
 class ControllingBodySoleProprietorDobControllerSpec extends SpecBase with MockitoSugar {
 
@@ -274,9 +273,7 @@ class ControllingBodySoleProprietorDobControllerSpec extends SpecBase with Mocki
 
     "must accept a date in the past" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersForSoleProprietor))
@@ -294,9 +291,7 @@ class ControllingBodySoleProprietorDobControllerSpec extends SpecBase with Mocki
 
     "must accept yesterday's date" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersForSoleProprietor))
@@ -313,11 +308,9 @@ class ControllingBodySoleProprietorDobControllerSpec extends SpecBase with Mocki
 
     "must update UserAnswers correctly when a new date of birth is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
 
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersForSoleProprietor))
@@ -341,11 +334,9 @@ class ControllingBodySoleProprietorDobControllerSpec extends SpecBase with Mocki
 
     "must set the changes flag when the date of birth has changed" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
 
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
       val previousDob = LocalDate.of(1998, 3, 2)
 

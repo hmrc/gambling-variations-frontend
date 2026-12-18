@@ -62,10 +62,9 @@ class DeclareAndSubmitControllerSpec extends SpecBase with MockitoSugar {
   private def submitWith(result: Future[Option[SubmitVariationsResponse]]): (GamblingService, SessionRepository, play.api.Application) = {
 
     val mockService = mock[GamblingService]
-    val mockSession = mock[SessionRepository]
+    val mockSession = savingSessionRepository
 
     when(mockService.submitVariations(any[String](), any[UserAnswers]())(using any[HeaderCarrier]())).thenReturn(result)
-    when(mockSession.set(any[UserAnswers]())).thenReturn(Future.successful(true))
 
     val application = applicationBuilder(userAnswers = Some(declaringAnswers))
       .overrides(

@@ -23,8 +23,7 @@ import models.licencespremises.Premises
 import models.{Address, LicensePremisesJourney, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.licencespremises.{LicencesPremisesDetailsChangesPage, LicencesPremisesPage, LicencesPremisesSection, PremisesPage, RemovePremisesDetailsYesNoPage}
 import play.api.data.Form
@@ -35,8 +34,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.licencespremises.RemovePremisesDetailsYesNoView
-
-import scala.concurrent.Future
 
 class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSugar {
 
@@ -113,8 +110,7 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithPremisesDetails))
@@ -138,10 +134,8 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
     "must remove the premises details, switch to by post and flag the section as changed when the user selects yes" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithPremisesDetails))
@@ -169,10 +163,8 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
     "must assert the removal, so that the premises loaded from the backend do not show again" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithPremisesDetails))
@@ -201,10 +193,8 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
     "must keep the premises details and the online method and not flag the section as changed when the user selects no" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithPremisesDetails))
@@ -232,10 +222,8 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
     "must keep an earlier change to the section when the user selects no" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val answersWithEarlierChange = userAnswersWithPremisesDetails.set(LicencesPremisesDetailsChangesPage, true).success.value
 

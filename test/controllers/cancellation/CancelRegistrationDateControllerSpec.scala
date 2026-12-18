@@ -132,7 +132,7 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
     def buildApplication(
       userAnswers: Option[UserAnswers],
       businessDetails: BusinessDetails,
-      sessionRepository: SessionRepository = mock[SessionRepository],
+      sessionRepository: SessionRepository = savingSessionRepository,
       navigator: Navigator = new FakeNavigator(onwardRoute)
     ) = {
       val gamblingConnector =
@@ -144,12 +144,6 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
         )
       ).thenReturn(
         Future.successful(businessDetails)
-      )
-
-      when(
-        sessionRepository.set(any[UserAnswers])
-      ).thenReturn(
-        Future.successful(true)
       )
 
       applicationBuilder(userAnswers = userAnswers)
@@ -312,13 +306,7 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
 
       "must save the answer and redirect to the next page when valid data is submitted" in {
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any[UserAnswers])
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val application =
           buildApplication(
@@ -346,13 +334,7 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
 
       "must accept the registration date because the lower boundary is inclusive" in {
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any[UserAnswers])
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val application =
           buildApplication(
@@ -377,13 +359,7 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
 
       "must accept today plus 14 days because the upper boundary is inclusive" in {
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any[UserAnswers])
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val application =
           buildApplication(
@@ -546,13 +522,7 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
 
       "must save the answer and redirect to the next page when no existing user answers are found" in {
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any[UserAnswers])
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val application =
           buildApplication(
@@ -643,7 +613,7 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
     def buildApplication(
       userAnswers: Option[UserAnswers],
       businessDetails: BusinessDetails,
-      sessionRepository: SessionRepository = mock[SessionRepository],
+      sessionRepository: SessionRepository = savingSessionRepository,
       navigator: Navigator = new FakeNavigator(onwardRoute)
     ) = {
       val gamblingConnector = mock[GamblingConnector]
@@ -652,12 +622,6 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
         gamblingConnector.getBusinessDetails(any[String])(any[HeaderCarrier])
       ).thenReturn(
         Future.successful(businessDetails)
-      )
-
-      when(
-        sessionRepository.set(any[UserAnswers])
-      ).thenReturn(
-        Future.successful(true)
       )
 
       applicationBuilder(userAnswers = userAnswers)
@@ -757,13 +721,7 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
 
       "must save the answer and redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any[UserAnswers])
-        ).thenReturn(
-          Future.successful(true)
-        )
+        val mockSessionRepository = savingSessionRepository
 
         val application = buildApplication(
           userAnswers       = Some(answers),
@@ -788,13 +746,7 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
 
       "must accept the registration date because the lower boundary is inclusive" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any[UserAnswers])
-        ).thenReturn(
-          Future.successful(true)
-        )
+        val mockSessionRepository = savingSessionRepository
 
         val application = buildApplication(
           userAnswers       = Some(answers),
@@ -813,13 +765,7 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
 
       "must accept today plus 14 days because the upper boundary is inclusive" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any[UserAnswers])
-        ).thenReturn(
-          Future.successful(true)
-        )
+        val mockSessionRepository = savingSessionRepository
 
         val application = buildApplication(
           userAnswers       = Some(answers),
@@ -1006,13 +952,7 @@ class CancelRegistrationDateControllerSpec extends SpecBase with MockitoSugar {
 
       "must save the answer and redirect to the next page when no existing user answers are found" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(any[UserAnswers])
-        ).thenReturn(
-          Future.successful(true)
-        )
+        val mockSessionRepository = savingSessionRepository
 
         val application = buildApplication(
           userAnswers       = None,

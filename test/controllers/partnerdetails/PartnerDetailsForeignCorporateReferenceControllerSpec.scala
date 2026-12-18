@@ -23,8 +23,7 @@ import forms.partnerdetails.PartnerDetailsForeignCorporateReferenceFormProvider
 import models.BusinessType.{Corporatebody, Soleproprietor}
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.*
 import play.api.data.Form
@@ -33,8 +32,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsForeignCorporateReferenceView
-
-import scala.concurrent.Future
 
 class PartnerDetailsForeignCorporateReferenceControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -202,9 +199,7 @@ class PartnerDetailsForeignCorporateReferenceControllerSpec extends SpecBase wit
 
       "must redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersWithNoFcrExistingPartners))
@@ -443,9 +438,7 @@ class PartnerDetailsForeignCorporateReferenceControllerSpec extends SpecBase wit
 
       "must redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val userAnswersForSubmit: UserAnswers =
           userAnswersWithNoFcrNewPartners.set(PartnerDetailsAddPartnerCompletedPage(newPartnersIndex1), false).success.value

@@ -67,7 +67,7 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must save the index when initialising (change flow)" in {
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))
           .overrides(
@@ -78,7 +78,6 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
 
       when(mockAddressLookupService.initJourney(any[SectionConfig])(any[HeaderCarrier], any[Messages]))
         .thenReturn(Future.successful(addressLookupUrl))
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
 
@@ -98,14 +97,13 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
     "must retrieve and save the confirmed address when Address Lookup returns" in {
 
       val mockAddressLookupService = mock[AddressLookupService]
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
       val address =
         ConfirmedAddressFromLookup(None, "1 Test Street", Some("Testtown"), None, None, Some("JE1 1AA"), Some("GB"), Some("United Kingdom"))
 
       when(mockAddressLookupService.retrieveAddress(any())(any()))
         .thenReturn(Future.successful(address))
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))
@@ -135,7 +133,7 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
     "must reroute to CheckPremisesAddressFormatController when organisation is present" in {
 
       val mockAddressLookupService = mock[AddressLookupService]
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val address =
         ConfirmedAddressFromLookup(Some("ORGANISATION"),
                                    "1 Test Street",
@@ -149,7 +147,6 @@ class PremisesAddressLookupControllerSpec extends SpecBase with MockitoSugar {
 
       when(mockAddressLookupService.retrieveAddress(any())(any()))
         .thenReturn(Future.successful(address))
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))

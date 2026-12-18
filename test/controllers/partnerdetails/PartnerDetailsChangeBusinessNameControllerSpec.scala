@@ -24,8 +24,7 @@ import models.BusinessType.Partnership
 import models.{BusinessType, CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsBusinessNamePage}
 import play.api.inject.bind
@@ -35,8 +34,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.{PartnerDetailsChangeBusinessNameView, PartnerDetailsChangeSoleProprietorNameView}
-
-import scala.concurrent.Future
 
 class PartnerDetailsChangeBusinessNameControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -246,9 +243,7 @@ class PartnerDetailsChangeBusinessNameControllerSpec extends SpecBase with Mocki
 
         "to the next page when valid data is submitted" in new Setup(BusinessType.Partnership) {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersNewPartners))
@@ -274,9 +269,7 @@ class PartnerDetailsChangeBusinessNameControllerSpec extends SpecBase with Mocki
       "must redirect to next page when valid sole proprietor data is submitted" in
         new Setup(BusinessType.Soleproprietor) {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(soleProprietorUserAnswersNewPartners))
@@ -360,11 +353,9 @@ class PartnerDetailsChangeBusinessNameControllerSpec extends SpecBase with Mocki
       "must update data correctly when submitted in" in
         new Setup(BusinessType.Partnership) {
 
-          val mockSessionRepository = mock[SessionRepository]
+          val mockSessionRepository = savingSessionRepository
           val savedAnswersCaptor =
             ArgumentCaptor.forClass(classOf[UserAnswers])
-
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersNewPartners))
@@ -526,9 +517,7 @@ class PartnerDetailsChangeBusinessNameControllerSpec extends SpecBase with Mocki
 
         "to the next page when valid data is submitted" in new Setup(BusinessType.Partnership) {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersExistingPartners))
@@ -554,9 +543,7 @@ class PartnerDetailsChangeBusinessNameControllerSpec extends SpecBase with Mocki
       "must redirect to next page when valid sole proprietor data is submitted" in
         new Setup(BusinessType.Soleproprietor) {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(soleProprietorUserAnswersExistingPartners))
@@ -640,11 +627,9 @@ class PartnerDetailsChangeBusinessNameControllerSpec extends SpecBase with Mocki
       "must update data correctly when submitted in" in
         new Setup(BusinessType.Partnership) {
 
-          val mockSessionRepository = mock[SessionRepository]
+          val mockSessionRepository = savingSessionRepository
           val savedAnswersCaptor =
             ArgumentCaptor.forClass(classOf[UserAnswers])
-
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersExistingPartners))

@@ -22,8 +22,7 @@ import forms.correspondencedetails.RemoveCorrespondenceFaxNumberFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.correspondencedetails.*
 import play.api.inject.bind
@@ -33,8 +32,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.correspondencedetails.RemoveCorrespondenceFaxNumberView
-
-import scala.concurrent.Future
 
 class RemoveCorrespondenceFaxNumberControllerSpec extends SpecBase with MockitoSugar {
 
@@ -107,13 +104,10 @@ class RemoveCorrespondenceFaxNumberControllerSpec extends SpecBase with MockitoS
 
     "must remove CorrespondenceFaxNumberPage when user selects yes" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
 
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -151,12 +145,9 @@ class RemoveCorrespondenceFaxNumberControllerSpec extends SpecBase with MockitoS
 
     "must assert the removal, so the fax number loaded from backend does not show again" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -192,13 +183,10 @@ class RemoveCorrespondenceFaxNumberControllerSpec extends SpecBase with MockitoS
 
     "must keep CorrespondenceFaxNumberPage when user selects no" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
 
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -283,10 +271,7 @@ class RemoveCorrespondenceFaxNumberControllerSpec extends SpecBase with MockitoS
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -311,10 +296,8 @@ class RemoveCorrespondenceFaxNumberControllerSpec extends SpecBase with MockitoS
 
     "must update data correctly when submitted in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))
@@ -340,10 +323,8 @@ class RemoveCorrespondenceFaxNumberControllerSpec extends SpecBase with MockitoS
 
     "must flag CorrespondenceDetailsChangesPage when data changed in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(baseAnswers))

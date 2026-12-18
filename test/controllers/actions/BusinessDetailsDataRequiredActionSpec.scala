@@ -55,10 +55,9 @@ class BusinessDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
 
         val request = FakeRequest()
 
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
 
-        when(sessionRepository.set(any())) thenReturn Future.successful(true)
         when(gamblingConnector.getBusinessDetails(any())(any()))
           .thenReturn(Future.successful(businessDetails))
 
@@ -139,10 +138,9 @@ class BusinessDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
 
         val request = FakeRequest()
 
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
 
-        when(sessionRepository.set(any())) thenReturn Future.successful(true)
         when(gamblingConnector.getBusinessDetails(any())(any()))
           .thenReturn(Future.successful(businessDetails))
 

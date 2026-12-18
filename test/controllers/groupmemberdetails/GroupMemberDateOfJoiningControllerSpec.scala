@@ -23,7 +23,7 @@ import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsDateOfJoiningPage}
 import play.api.Application
@@ -37,7 +37,6 @@ import repositories.SessionRepository
 import views.html.groupmemberdetails.GroupMemberDateOfJoiningView
 
 import java.time.{Clock, Instant, LocalDate, ZoneOffset}
-import scala.concurrent.Future
 
 class GroupMemberDateOfJoiningControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
 
@@ -71,12 +70,6 @@ class GroupMemberDateOfJoiningControllerSpec extends SpecBase with MockitoSugar 
 
   private def dateFields(day: String, month: String, year: String): Seq[(String, String)] =
     Seq("value.day" -> day, "value.month" -> month, "value.year" -> year)
-
-  private def savingSessionRepository: SessionRepository = {
-    val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
-    sessionRepository
-  }
 
   private def savingApplication(userAnswers: UserAnswers, sessionRepository: SessionRepository): Application =
     builder(Some(userAnswers))

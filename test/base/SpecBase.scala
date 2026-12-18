@@ -49,7 +49,12 @@ trait SpecBase extends AnyFreeSpec with Matchers with TryValues with OptionValue
 
   def messages(app: Application): Messages = app.injector.instanceOf[MessagesApi].preferred(FakeRequest())
 
-  private def defaultSessionRepository: SessionRepository = {
+  /** A mock of the session repository, where every write succeeds and no session is found.
+    *
+    * A spec uses it in place of stubbing the writes itself, so that the spec does not depend on the value the writes complete with. Each call gives a
+    * new mock, that the spec can verify and capture on, and stub further where it needs to.
+    */
+  protected def savingSessionRepository: SessionRepository = {
     val repository = Mockito.mock(classOf[SessionRepository])
     Mockito.when(repository.get(ArgumentMatchers.any())).thenReturn(Future.successful(None))
     Mockito.when(repository.set(ArgumentMatchers.any())).thenReturn(Future.successful(true))
@@ -62,7 +67,7 @@ trait SpecBase extends AnyFreeSpec with Matchers with TryValues with OptionValue
     new GuiceApplicationBuilder()
       // The data required actions are eager singletons depending on SessionRepository, so without
       // this default every application would need a running Mongo. Specs may still override it.
-      .bindings(bind[SessionRepository].toInstance(defaultSessionRepository))
+      .bindings(bind[SessionRepository].toInstance(savingSessionRepository))
       .overrides(
         bind[DataRequiredAction].to[DataRequiredActionImpl],
         bind[BusinessNameDataRequiredAction].to[BusinessNameDataRequiredActionImpl],

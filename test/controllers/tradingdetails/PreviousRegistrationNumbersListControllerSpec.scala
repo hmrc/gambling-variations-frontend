@@ -23,8 +23,6 @@ import controllers.tradingdetails.routes.*
 import forms.tradingdetails.PreviousRegistrationNumbersFormProvider
 import models.{NormalMode, RegistrationNumbers, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.tradingdetails.MgdTradeDetailsSectionPage
 import pages.tradingdetails.previousregnumbers.{PreviousRegNumbersUpdatedPage, PreviousRegistrationNumbersListPage, UnsubmittedPreviousRegNumbersPage}
@@ -35,8 +33,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.tradingdetails.PreviousRegistrationNumbersView
-
-import scala.concurrent.Future
 
 class PreviousRegistrationNumbersListControllerSpec extends SpecBase with MockitoSugar {
 
@@ -128,9 +124,7 @@ class PreviousRegistrationNumbersListControllerSpec extends SpecBase with Mockit
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(lessThanMaxUserAnswers))
@@ -179,9 +173,7 @@ class PreviousRegistrationNumbersListControllerSpec extends SpecBase with Mockit
 
     "must redirect to change previous registration number on change redirect" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseUserAnswers))
@@ -201,9 +193,7 @@ class PreviousRegistrationNumbersListControllerSpec extends SpecBase with Mockit
 
     "must redirect to remove previous registration number on submission" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseUserAnswers))

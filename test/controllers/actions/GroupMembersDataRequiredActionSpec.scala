@@ -53,9 +53,8 @@ class GroupMembersDataRequiredActionSpec extends SpecBase with MockitoSugar {
       "return the request with User Answers holding every group member as original answers" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getGroupMembers(any())(any())) thenReturn Future(groupMembers)
         val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -78,9 +77,8 @@ class GroupMembersDataRequiredActionSpec extends SpecBase with MockitoSugar {
       "keep a member who has left the group" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getGroupMembers(any())(any())) thenReturn Future(groupMembers)
         val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -97,9 +95,8 @@ class GroupMembersDataRequiredActionSpec extends SpecBase with MockitoSugar {
       "mark the section as loaded when the backend returns no group members" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getGroupMembers(any())(any())) thenReturn Future(GroupMembers(Nil))
         val action = new Harness(sessionRepository, gamblingConnector)
 
@@ -154,9 +151,8 @@ class GroupMembersDataRequiredActionSpec extends SpecBase with MockitoSugar {
       "load the section into the original answers, keeping the other answers, when it is not loaded yet" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getGroupMembers(any())(any())) thenReturn Future(groupMembers)
         val action = new Harness(sessionRepository, gamblingConnector)
 

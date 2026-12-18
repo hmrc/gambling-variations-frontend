@@ -21,7 +21,7 @@ import controllers.groupmemberdetails.routes.GroupMemberBusinessUKIncorporatedCo
 import forms.groupmemberdetails.GroupMemberBusinessUKIncorporatedFormProvider
 import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsCountryOfIncorporationPage, MemberDetailsIsUkIncorporatedPage}
 import play.api.data.Form
@@ -32,7 +32,6 @@ import repositories.SessionRepository
 import views.html.groupmemberdetails.GroupMemberBusinessUKIncorporatedView
 
 import java.time.Instant
-import scala.concurrent.Future
 
 class GroupMemberBusinessUKIncorporatedControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
 
@@ -51,12 +50,6 @@ class GroupMemberBusinessUKIncorporatedControllerSpec extends SpecBase with Mock
 
   private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberBusinessUKIncorporatedController.onPageLoad(index, mode).url
   private def submitUrl(index: String, mode: Mode): String = GroupMemberBusinessUKIncorporatedController.onSubmit(index, mode).url
-
-  private def savingSessionRepository: SessionRepository = {
-    val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
-    sessionRepository
-  }
 
   "GroupMemberBusinessUKIncorporatedController" - {
 

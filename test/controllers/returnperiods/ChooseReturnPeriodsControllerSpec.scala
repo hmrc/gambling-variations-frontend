@@ -22,8 +22,7 @@ import forms.returnperiods.ChooseReturnPeriodsFormProvider
 import models.ChooseReturnPeriods.{Feb, Jan, Mar}
 import models.{CheckMode, GamblingReturnPeriods, NormalMode, ReturnPeriodsVariant, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.returnperiods.*
 import play.api.inject.bind
@@ -32,8 +31,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.returnperiods.ChooseReturnPeriodsView
-
-import scala.concurrent.Future
 
 class ChooseReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
@@ -482,13 +479,7 @@ class ChooseReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
     "must save the selected return period and redirect in NormalMode" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
-
-      when(
-        mockSessionRepository.set(any())
-      ).thenReturn(
-        Future.successful(true)
-      )
+        savingSessionRepository
 
       val application =
         applicationBuilder(
@@ -557,13 +548,7 @@ class ChooseReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
     "must save true for HasExistingNstpValuesPage for a NonStandard return period" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
-
-      when(
-        mockSessionRepository.set(any())
-      ).thenReturn(
-        Future.successful(true)
-      )
+        savingSessionRepository
 
       val application =
         applicationBuilder(
@@ -684,13 +669,7 @@ class ChooseReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
     "must use CheckMode for a valid POST" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
-
-      when(
-        mockSessionRepository.set(any())
-      ).thenReturn(
-        Future.successful(true)
-      )
+        savingSessionRepository
 
       val application =
         applicationBuilder(

@@ -24,7 +24,7 @@ import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.*
 import play.api.data.Form
@@ -35,8 +35,6 @@ import play.api.test.Helpers.*
 import queries.NewPartnersQueryFlags
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsRemovePartnerYesNoView
-
-import scala.concurrent.Future
 
 class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -75,12 +73,6 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
 
   private def newPartnersIn(userAnswers: UserAnswers): Seq[JsObject] =
     (userAnswers.data \ "newPartnersSection").asOpt[JsArray].map(_.value.toSeq.map(_.as[JsObject])).getOrElse(Seq.empty)
-
-  private def mockedSessionRepository: SessionRepository = {
-    val mockSessionRepository = mock[SessionRepository]
-    when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-    mockSessionRepository
-  }
 
   "partners" - {
     "PartnerDetailsRemovePartnerYesNo Controller" - {
@@ -186,7 +178,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
 
       "must save the chosen partner and redirect to the delete date page when yes is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersExistingPartners))
@@ -218,7 +210,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
 
       "must redirect to the next page without saving when no is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersExistingPartners))
@@ -348,7 +340,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
 
       "must delete the new partner and redirect to the next page when yes is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersNewPartners))
@@ -379,7 +371,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
 
       "must shift later new partners down when an earlier one is deleted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(twoNewPartners))
@@ -411,7 +403,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
 
       "must redirect to the next page without deleting when no is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersNewPartners))
@@ -547,7 +539,7 @@ class PartnerDetailsRemovePartnerYesNoControllerSpec extends SpecBase with Mocki
             .success
             .value
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(withFlags))
