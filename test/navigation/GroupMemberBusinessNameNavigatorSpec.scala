@@ -35,13 +35,13 @@ class GroupMemberBusinessNameNavigatorSpec extends SpecBase {
       "must go to the trading screener in the add journey" in {
         val userAnswers = answers.set(MemberDetailsBusinessNamePage(0), "1234").success.value
         navigator.nextPage(MemberDetailsBusinessNamePage(0), NormalMode, userAnswers) mustBe
-          TradingNameForGroupMemberController.onPageLoad("0", NormalMode,remove = false)
+          TradingNameForGroupMemberController.onPageLoad("0", NormalMode, remove = false)
       }
 
       "must go to the trading screener in the change journey" in {
         val userAnswers = answers.set(MemberDetailsBusinessNamePage(businessPartnerNumber), "1234").success.value
         navigator.nextPage(MemberDetailsBusinessNamePage(businessPartnerNumber), CheckMode, userAnswers) mustBe
-          TradingNameForGroupMemberController.onPageLoad(businessPartnerNumber, CheckMode,remove = false)
+          TradingNameForGroupMemberController.onPageLoad(businessPartnerNumber, CheckMode, remove = false)
       }
     }
   }
