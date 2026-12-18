@@ -1,0 +1,47 @@
+/*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package models.addresslookup
+
+import models.Address
+import play.api.libs.json.{Format, Json, OWrites, Reads}
+
+case class ConfirmedAddressFromLookup(
+  organisation: Option[String],
+  address1: String,
+  address2: Option[String],
+  address3: Option[String],
+  address4: Option[String],
+  postcode: Option[String],
+  country: Option[String],
+  countryName: Option[String]
+) {
+
+  /** this is for use in edge cases when Address Line 2 is missing */
+  def isMandatoryEmpty: Boolean =
+    address2.isEmpty
+
+  def mapToUkAddress: Address = {
+    Address(address1, address2, address3, address4, postcode, country)
+  }
+}
+
+object ConfirmedAddressFromLookup {
+  val reads: Reads[ConfirmedAddressFromLookup] = Json.reads[ConfirmedAddressFromLookup]
+  val writes: OWrites[ConfirmedAddressFromLookup] = Json.writes[ConfirmedAddressFromLookup]
+  implicit val format: Format[ConfirmedAddressFromLookup] =
+    Format(reads, writes)
+}

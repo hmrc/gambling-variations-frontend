@@ -18,7 +18,8 @@ package controllers
 
 import base.{LoadedSectionDetails, SpecBase}
 import models.licencespremises.Premises
-import models.{Address, ConfirmedAddressFromLookup, UserAnswers}
+import models.{Address, UserAnswers}
+import models.addresslookup.ConfirmedAddressFromLookup
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
@@ -42,7 +43,7 @@ class CheckPremisesAddressFormatControllerSpec extends SpecBase with MockitoSuga
 
   private val mockAddressLookupService = mock[AddressLookupService]
 
-  private def premisesAddressInitUrlWithIndex(i: Int) = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(i)).url
+  private def premisesAddressInitUrlWithIndex(i: Option[Int]) = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(i).url
 
   "CheckPremisesAddressFormatController" - {
 
@@ -71,7 +72,7 @@ class CheckPremisesAddressFormatControllerSpec extends SpecBase with MockitoSuga
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustBe view("id", address, premisesAddressInitUrlWithIndex(0))(request, messages(application)).toString
+        contentAsString(result) mustBe view("id", address, premisesAddressInitUrlWithIndex(Some(0)))(request, messages(application)).toString
       }
     }
 
@@ -109,6 +110,29 @@ class CheckPremisesAddressFormatControllerSpec extends SpecBase with MockitoSuga
         savedAnswersCaptor.getValue.get(LicencesPremisesDetailsSubmittedPage).value mustBe true
         savedAnswersCaptor.getValue.get(PremisesAddressIndexPage) mustBe None
 
+      }
+    }
+
+    "must not return error when index is None" in {
+      val confirmedAddressFromLookup =
+        ConfirmedAddressFromLookup(Some("org"), "18 Arundel Mews", Some("Worthing"), None, None, Some("BN11 5RG"), Some("GB"), Some("United Kingdom"))
+      val address = Address("18 Arundel Mews", Some("Worthing"), None, None, Some("BN11 5RG"), Some("United Kingdom"))
+      when(mockAddressLookupService.retrieveAddress(any[String])(any[HeaderCarrier]))
+        .thenReturn(Future.successful(confirmedAddressFromLookup))
+
+      val application =
+        applicationBuilder(userAnswers = Some(userAnswers))
+          .overrides(bind[AddressLookupService].toInstance(mockAddressLookupService))
+          .build()
+
+      val view = application.injector.instanceOf[CheckAddressFormatView]
+
+      running(application) {
+        val request = FakeRequest(GET, controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad("id").url)
+        val result = route(application, request).value
+
+        status(result) mustEqual OK
+        contentAsString(result) mustBe view("id", address, premisesAddressInitUrlWithIndex(None))(request, messages(application)).toString
       }
     }
   }

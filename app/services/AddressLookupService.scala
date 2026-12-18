@@ -18,7 +18,6 @@ package services
 
 import config.FrontendAppConfig
 import connectors.AddressLookupConnector
-import models.ConfirmedAddressFromLookup
 import models.addresslookup.*
 import play.api.i18n.Messages
 import uk.gov.hmrc.http.HeaderCarrier
