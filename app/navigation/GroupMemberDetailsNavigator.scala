@@ -32,6 +32,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case RemoveTradingNameForGroupMemberPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO: Go to GR-CR in the add journey and to GR-CYA in the change journey.
+    case MemberDetailsDateOfIncorporationPage(_) =>
+      _ => Call("GET", "#")
+
     // TODO: Go to GR-UTR-SC in the add journey and to GR-CYA in the change journey.
     case MemberDetailsCrnPage(_) =>
       _ => Call("GET", "#")
@@ -50,6 +54,10 @@ class GroupMemberDetailsNavigator @Inject() () {
 
     // TODO: Go to GR-VAT-SC in the add journey and to GR-CYA in the change journey.
     case MemberDetailsUtrPage(_) =>
+      _ => Call("GET", "#")
+
+    // TODO: Yes goes to GR-FX and No goes to GR-EA-SC, when those screens exist.
+    case GroupMemberFaxScreenerPage(_) =>
       _ => Call("GET", "#")
 
     // TODO: Yes goes to GR-LI-GC, when that screen exists.

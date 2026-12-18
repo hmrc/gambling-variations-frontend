@@ -1962,6 +1962,10 @@ groupMemberUtrScreener.title = Do you want to add a Unique Taxpayer Reference (U
 groupMemberUtrScreener.heading = Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
 groupMemberUtrScreener.error.required = Select yes to add a Unique Taxpayer Reference (UTR) for the group member
 
+groupMemberDetailsFaxNumberYesNo.title = Do you want to add a fax number for the group member?
+groupMemberDetailsFaxNumberYesNo.heading = Do you want to add a fax number for the group member?
+groupMemberDetailsFaxNumberYesNo.error.required = Select yes to add a fax number for the group member
+
 groupMemberLicenceNumberScreener.title = Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.heading = Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.error.required = Select yes to add a Gambling Commission operating or personal licence number for the group member
@@ -2009,6 +2013,15 @@ groupMemberAddForeignCorporateReference.error.required = Enter the group member'
 groupMemberAddForeignCorporateReference.error.invalid = The group member''s foreign corporate reference must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberAddForeignCorporateReference.error.length = The group member''s foreign corporate reference must be 100 characters or less
 groupMemberAddForeignCorporateReference.change.hidden = What is the group member''s foreign corporate reference?
+
+groupMemberDateOfIncorporation.title = When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.heading = When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.hint = For example, 27 3 2007
+groupMemberDateOfIncorporation.checkYourAnswersLabel = When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.error.required = Enter a date of incorporation for the group member
+groupMemberDateOfIncorporation.error.required.one = Date of incorporation must include a {0}
+groupMemberDateOfIncorporation.error.required.two = Date of incorporation must include a {0} and a {1}
+groupMemberDateOfIncorporation.error.invalid = Date of incorporation must be a real date
 
 checkAddressFormat.title = Check the formatting of the address
 checkAddressFormat.heading = Check the formatting of the address

@@ -798,6 +798,10 @@ groupMemberUtrScreener.title = cy: Do you want to add a Unique Taxpayer Referenc
 groupMemberUtrScreener.heading = cy: Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
 groupMemberUtrScreener.error.required = cy: Select yes to add a Unique Taxpayer Reference (UTR) for the group member
 
+groupMemberDetailsFaxNumberYesNo.title = cy: Do you want to add a fax number for the group member?
+groupMemberDetailsFaxNumberYesNo.heading = cy: Do you want to add a fax number for the group member?
+groupMemberDetailsFaxNumberYesNo.error.required = cy: Select yes to add a fax number for the group member
+
 groupMemberLicenceNumberScreener.title = cy: Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.heading = cy: Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.error.required = cy: Select yes to add a Gambling Commission operating or personal licence number for the group member
@@ -898,3 +902,12 @@ groupMemberTradingName.heading = Beth yw enw masnachu aelod y grŵp?
 groupMemberTradingName.error.required = Nodwch enw masnachu aelod y grŵp
 groupMemberTradingName.error.invalid = Mae’n rhaid i enw masnachu aelod y grŵp gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau, blaenslaesau neu fylchau yn unig
 groupMemberTradingName.error.length = Mae’n rhaid i enw masnachu aelod y grŵp fod yn 100 o gymeriadau neu lai
+
+groupMemberDateOfIncorporation.title = cy: When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.heading = cy: When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.hint = cy: For example, 27 3 2007
+groupMemberDateOfIncorporation.checkYourAnswersLabel = cy: When was the group member’s date of incorporation?
+groupMemberDateOfIncorporation.error.required = cy: Enter a date of incorporation for the group member
+groupMemberDateOfIncorporation.error.required.one = cy: Date of incorporation must include a {0}
+groupMemberDateOfIncorporation.error.required.two = cy: Date of incorporation must include a {0} and a {1}
+groupMemberDateOfIncorporation.error.invalid = cy: Date of incorporation must be a real date
