@@ -17,8 +17,7 @@
 package navigation
 
 import base.SpecBase
-import controllers.groupmemberdetails.routes.GroupMemberDetailsLandlordLicenceYesNoController
-import controllers.routes
+import controllers.groupmemberdetails.routes.{GroupMemberDetailsLandlordLicenceYesNoController, GroupMemberLicenceNumberController}
 import models.{CheckMode, NormalMode, UserAnswers}
 import pages.groupmemberdetails.MemberDetailsHaveGamblingLicenceNoPage
 
@@ -35,13 +34,14 @@ class GroupMemberLicenceNumberScreenerNavigatorSpec extends SpecBase {
 
       "must go to the page not found screen in the add journey when the answer is Yes" in {
         val userAnswers = answers.set(MemberDetailsHaveGamblingLicenceNoPage(0), true).success.value
-        navigator.nextPage(MemberDetailsHaveGamblingLicenceNoPage(0), NormalMode, userAnswers) mustBe routes.PageNotFoundController.onPageLoad()
+        navigator.nextPage(MemberDetailsHaveGamblingLicenceNoPage(0), NormalMode, userAnswers) mustBe
+          GroupMemberLicenceNumberController.onPageLoad("0", NormalMode)
       }
 
       "must go to the page not found screen in the change journey when the answer is Yes" in {
         val userAnswers = answers.set(MemberDetailsHaveGamblingLicenceNoPage(businessPartnerNumber), true).success.value
         navigator.nextPage(MemberDetailsHaveGamblingLicenceNoPage(businessPartnerNumber), CheckMode, userAnswers) mustBe
-          routes.PageNotFoundController.onPageLoad()
+          GroupMemberLicenceNumberController.onPageLoad(businessPartnerNumber, CheckMode)
       }
 
       "must go to the pub tenant screen in the add journey when the answer is No" in {
