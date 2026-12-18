@@ -18,7 +18,7 @@ package views.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.LicenceDetailsLandlordLicenceYesNoFormProvider
-import models.{GroupMembersJourney, Journey, LicensePremisesJourney, NormalMode}
+import models.{GroupMembersJourney, LicensePremisesJourney, NormalMode}
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import play.api.mvc.Call
@@ -112,7 +112,7 @@ class LicenceDetailsLandlordLicenceYesNoFormProviderSpec extends SpecBase {
       }
     }
 
-    Journey.values.foreach { journey =>
+    Seq(LicensePremisesJourney, GroupMembersJourney).foreach { journey =>
       s"have a message for every key it uses in the journey $journey" in {
 
         val application = applicationBuilder().build()

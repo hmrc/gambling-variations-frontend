@@ -798,6 +798,10 @@ groupMemberUtrScreener.title = cy: Do you want to add a Unique Taxpayer Referenc
 groupMemberUtrScreener.heading = cy: Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
 groupMemberUtrScreener.error.required = cy: Select yes to add a Unique Taxpayer Reference (UTR) for the group member
 
+groupMemberDetailsFaxNumberYesNo.title = cy: Do you want to add a fax number for the group member?
+groupMemberDetailsFaxNumberYesNo.heading = cy: Do you want to add a fax number for the group member?
+groupMemberDetailsFaxNumberYesNo.error.required = cy: Select yes to add a fax number for the group member
+
 groupMemberLicenceNumberScreener.title = cy: Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.heading = cy: Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.error.required = cy: Select yes to add a Gambling Commission operating or personal licence number for the group member

@@ -1937,6 +1937,10 @@ groupMemberUtrScreener.title = Do you want to add a Unique Taxpayer Reference (U
 groupMemberUtrScreener.heading = Do you want to add a Unique Taxpayer Reference (UTR) for the group member?
 groupMemberUtrScreener.error.required = Select yes to add a Unique Taxpayer Reference (UTR) for the group member
 
+groupMemberDetailsFaxNumberYesNo.title = Do you want to add a fax number for the group member?
+groupMemberDetailsFaxNumberYesNo.heading = Do you want to add a fax number for the group member?
+groupMemberDetailsFaxNumberYesNo.error.required = Select yes to add a fax number for the group member
+
 groupMemberLicenceNumberScreener.title = Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.heading = Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.error.required = Select yes to add a Gambling Commission operating or personal licence number for the group member

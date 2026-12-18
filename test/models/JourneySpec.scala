@@ -26,6 +26,7 @@ class JourneySpec extends AnyFreeSpec with Matchers {
     "must prefix the key with the prefix of the journey" in {
       LicensePremisesJourney.messageKey("LandlordLicenceYesNo.title") mustBe "licenceDetailsLandlordLicenceYesNo.title"
       GroupMembersJourney.messageKey("LandlordLicenceYesNo.title") mustBe "groupMemberDetailsLandlordLicenceYesNo.title"
+      CorrespondenceJourney.messageKey("FaxNumber.title") mustBe "correspondenceFaxNumber.title"
     }
 
     "must leave the prefix out for a Licences and Premises screen whose keys have none" in {
@@ -36,6 +37,14 @@ class JourneySpec extends AnyFreeSpec with Matchers {
     "must prefix the key of such a screen in the group member journey" in {
       GroupMembersJourney.messageKey("PremisesNotCoveredYesNo.error.required") mustBe "groupMemberDetailsPremisesNotCoveredYesNo.error.required"
       GroupMembersJourney.messageKey("LicencesPremises.error.required") mustBe "groupMemberDetailsLicencesPremises.error.required"
+    }
+
+    "must use the existing keys of the Correspondence fax number screener" in {
+      CorrespondenceJourney.messageKey("FaxNumberYesNo.error.required") mustBe "faxNumberForCorrespondenceYesNo.error.required"
+    }
+
+    "must prefix the key of the fax number screener in the group member journey" in {
+      GroupMembersJourney.messageKey("FaxNumberYesNo.error.required") mustBe "groupMemberDetailsFaxNumberYesNo.error.required"
     }
   }
 }

@@ -56,6 +56,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsUtrPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO: Yes goes to GR-FX and No goes to GR-EA-SC, when those screens exist.
+    case GroupMemberFaxScreenerPage(_) =>
+      _ => Call("GET", "#")
+
     // TODO: Yes goes to GR-LI-GC, when that screen exists.
     case MemberDetailsHaveGamblingLicenceNoPage(_) =>
       _ => routes.PageNotFoundController.onPageLoad()
