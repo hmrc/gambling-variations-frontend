@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import controllers.actions.*
 import forms.licencespremises.RemovePremisesAddressFormProvider
-import models.Journey.GroupMembersJourney
+import models.Journey.LicensePremisesJourney
 import models.{Mode, UserAnswers}
 import navigation.Navigator
 import pages.licencespremises.*
@@ -48,12 +48,12 @@ class RemovePremisesAddressController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  val form: Form[Boolean] = formProvider(GroupMembersJourney)
+  val form: Form[Boolean] = formProvider(LicensePremisesJourney)
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
     request.userAnswers.get(ChosenPremisesAddressPage) match {
       case Some(address) =>
-        Ok(view(form, GroupMembersJourney, mode, address, routes.RemovePremisesAddressController.onSubmit()))
+        Ok(view(form, LicensePremisesJourney, mode, address, routes.RemovePremisesAddressController.onSubmit()))
       case None =>
         Redirect(controllers.routes.SystemErrorController.onPageLoad())
     }
@@ -70,7 +70,7 @@ class RemovePremisesAddressController @Inject() (
               formWithErrors =>
                 Future.successful(
                   BadRequest(
-                    view(formWithErrors, GroupMembersJourney, mode, chosenPremisesAddress, routes.RemovePremisesAddressController.onSubmit())
+                    view(formWithErrors, LicensePremisesJourney, mode, chosenPremisesAddress, routes.RemovePremisesAddressController.onSubmit())
                   )
                 ),
               value =>

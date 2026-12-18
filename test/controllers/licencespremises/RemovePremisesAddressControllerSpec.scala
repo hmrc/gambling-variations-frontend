@@ -31,14 +31,14 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.licencespremises.RemovePremisesAddressView
-import models.{Address, GroupMembersJourney, NormalMode, UserAnswers}
+import models.{Address, LicensePremisesJourney, NormalMode, UserAnswers}
 
 import scala.concurrent.Future
 
 class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
 
   private val formProvider = new RemovePremisesAddressFormProvider()
-  private val form = formProvider(GroupMembersJourney)
+  private val form = formProvider(LicensePremisesJourney)
 
   private val chosenAddress: Address = Address(
     address1 = "Flat 1",
@@ -126,7 +126,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         contentAsString(result) mustEqual
           view(
             form,
-            GroupMembersJourney,
+            LicensePremisesJourney,
             NormalMode,
             chosenAddress,
             routes.RemovePremisesAddressController.onSubmit()
@@ -191,7 +191,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         contentAsString(result) mustEqual
           view(
             boundForm,
-            GroupMembersJourney,
+            LicensePremisesJourney,
             NormalMode,
             chosenAddress,
             routes.RemovePremisesAddressController.onSubmit()
