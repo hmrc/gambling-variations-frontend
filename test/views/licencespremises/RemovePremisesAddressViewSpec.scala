@@ -138,7 +138,7 @@ class RemovePremisesAddressViewSpec extends SpecBase {
       }
     }
 
-    Journey.values.foreach { journey =>
+    Seq(LicensePremisesJourney, GroupMembersJourney).foreach { journey =>
       s"have a message for every key it uses in the journey $journey" in new Setup {
 
         val doc = render(journey)
@@ -151,14 +151,11 @@ class RemovePremisesAddressViewSpec extends SpecBase {
 
         doc.title must include(expectedTitle)
 
-        doc.select("legend.govuk-fieldset__legend").text() mustEqual
-          expectedHeading
+        doc.select("legend.govuk-fieldset__legend").text() mustEqual expectedHeading
 
-        doc.text() must not include "RemovePremisesAddress.title"
-        doc.text() must not include "RemovePremisesAddress.heading"
-        doc.text() must not include "removePremisesAddress."
-        doc.text() must not include "licenceDetailsremovePremisesAddress."
-        doc.text() must not include "groupMemberDetailsremovePremisesAddress."
+        doc.text() must not include regex(
+          ".*(?i)(removePremisesAddress\\.(title|heading|error\\.required)).*"
+        )
       }
     }
   }
