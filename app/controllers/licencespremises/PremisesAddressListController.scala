@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import controllers.actions.*
 import controllers.routes
-import models.{Mode, NormalMode}
+import models.{LicensePremisesJourney, Mode}
 import pages.licencespremises.{AddPremisesAddressPage, LicencesPremisesDetailsChangesPage, LicencesPremisesDetailsSubmittedPage, PremisesPage}
 import forms.licencespremises.PremisesAddressListFormProvider
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -26,6 +26,7 @@ import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import utils.FlagsUtil.*
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import viewmodels.licencespremises.PremisesAddressListViewModel
 import views.html.licencespremises.PremisesAddressListView
 
 import javax.inject.Inject
@@ -44,8 +45,10 @@ class PremisesAddressListController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  private val form = formProvider()
+  private val form = formProvider(LicensePremisesJourney)
   private val maxPremisesAddresses = 100
+  private val submitCall = controllers.licencespremises.routes.PremisesAddressListController.onSubmit()
+  private val continueCall = controllers.licencespremises.routes.CheckLicencesAndPremisesController.onPageLoad()
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
 
@@ -64,7 +67,18 @@ class PremisesAddressListController @Inject() (
           Redirect(routes.AccessDeniedController.onPageLoad())
         } else {
           val isSubmitted = checkFlag(request.userAnswers, LicencesPremisesDetailsChangesPage, LicencesPremisesDetailsSubmittedPage)
-          Ok(view(preparedForm, NormalMode, addressList, maxPremisesAddresses, isSubmitted))
+          Ok(
+            view(
+              preparedForm,
+              LicensePremisesJourney,
+              PremisesAddressListViewModel.from(addressList),
+              maxPremisesAddresses,
+              isSubmitted,
+              returnsToCheckPage = true,
+              submitCall,
+              continueCall
+            )
+          )
         }
       )
   }
@@ -81,7 +95,21 @@ class PremisesAddressListController @Inject() (
         form
           .bindFromRequest()
           .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, NormalMode, addressList, maxPremisesAddresses, isSubmitted))),
+            formWithErrors =>
+              Future.successful(
+                BadRequest(
+                  view(
+                    formWithErrors,
+                    LicensePremisesJourney,
+                    PremisesAddressListViewModel.from(addressList),
+                    maxPremisesAddresses,
+                    isSubmitted,
+                    returnsToCheckPage = true,
+                    submitCall,
+                    continueCall
+                  )
+                )
+              ),
             value =>
               val isChanged = checkIfChanged(value, request.userAnswers, AddPremisesAddressPage, LicencesPremisesDetailsChangesPage)
 

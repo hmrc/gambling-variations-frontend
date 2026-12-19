@@ -18,7 +18,7 @@ package viewmodels.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.PremisesAddressListFormProvider
-import models.{NormalMode, UserAnswers}
+import models.{Address, LicensePremisesJourney, UserAnswers}
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import pages.licencespremises.PremisesPage
@@ -80,9 +80,18 @@ class PremisesAddressListViewModelSpec extends SpecBase {
     private val maxPremisesNumber = 100
     private val addressList = userAnswers.get(PremisesPage).fold(Seq.empty)(list => list.premises)
     private val view = app.injector.instanceOf[PremisesAddressListView]
-    private val formWithErrors = formProvider().bind(Map.empty[String, String])
-    private val html = view(formWithErrors, NormalMode, addressList, maxPremisesNumber, false)(request, messages)
+    private val formWithErrors = formProvider(LicensePremisesJourney).bind(Map.empty[String, String])
     val viewModel: SummaryList = PremisesAddressListViewModel.from(addressList)
+    private val html = view(
+      formWithErrors,
+      LicensePremisesJourney,
+      viewModel,
+      maxPremisesNumber,
+      false,
+      true,
+      controllers.licencespremises.routes.PremisesAddressListController.onSubmit(),
+      controllers.licencespremises.routes.CheckLicencesAndPremisesController.onPageLoad()
+    )(request, messages)
     val doc: Document = Jsoup.parse(html.body)
   }
 
@@ -100,6 +109,24 @@ class PremisesAddressListViewModelSpec extends SpecBase {
         viewModel.rows.head.actions.toString must include(messages("site.remove"))
         viewModel.rows(1).actions.toString   must include(messages("site.remove"))
         viewModel.rows(2).actions.toString   must include(messages("site.remove"))
+      }
+
+      "should link the Licences and Premises change to the address lookup at the stored position" in new Setup {
+        viewModel.rows(1).actions.value.items.head.href mustEqual
+          controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(1)).url
+      }
+
+      "should keep the given order and make the links from the stored positions" in new Setup {
+        private val ordered = Seq(
+          (Address("B Road", None, None, None, Some("E8 2EA"), None), 0),
+          (Address("A Road", None, None, None, Some("E8 1EA"), None), 1)
+        )
+
+        private val rows = PremisesAddressListViewModel.from(ordered, index => s"/change/$index", index => s"/remove/$index").rows
+
+        rows.map(_.value.content.asHtml.toString) mustBe Seq("B Road, E8 2EA", "A Road, E8 1EA")
+        rows.map(_.actions.value.items.map(_.href)) mustBe Seq(Seq("/change/0", "/remove/0"), Seq("/change/1", "/remove/1"))
+        rows.head.actions.value.items.flatMap(_.visuallyHiddenText) mustBe Seq("B Road, E8 2EA", "B Road, E8 2EA")
       }
 
     }

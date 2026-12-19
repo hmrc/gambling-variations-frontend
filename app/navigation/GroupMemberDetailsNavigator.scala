@@ -96,6 +96,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsContactNumberPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO: Yes goes to GR-LI-ADLK-F and No goes to GR-CYA, when those screens exist.
+    case MemberDetailsAddPremisesAddressPage(_) =>
+      _ => Call("GET", "#")
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }

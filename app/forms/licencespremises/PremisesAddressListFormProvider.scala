@@ -19,12 +19,13 @@ package forms.licencespremises
 import javax.inject.Inject
 
 import forms.mappings.Mappings
+import models.Journey
 import play.api.data.Form
 
 class PremisesAddressListFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[Boolean] =
+  def apply(journey: Journey): Form[Boolean] =
     Form(
-      "addPremisesAddress" -> boolean("premisesAddressList.error.required")
+      "addPremisesAddress" -> boolean(journey.messageKey("PremisesAddressList.error.required"))
     )
 }

@@ -15,8 +15,9 @@
  *@
 
 @import views.html.components.*
-@import models.licencespremises.Premises
-@import viewmodels.licencespremises.PremisesAddressListViewModel
+@import models.Journey
+@import models.Journey.LicensePremisesJourney
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryList
 
 
 @this(
@@ -31,39 +32,48 @@
         caption: Caption
 )
 
-@(form: Form[_], mode: Mode, addressList: Seq[Address], maxPremisesAddresses: Int, isSubmitted: Boolean)(implicit request: Request[_], messages: Messages)
+@*
+ * The premises addresses, with the question whether to add another one, in the add to a list pattern. It is shared by the journeys that
+ * keep a list of premises addresses, and the caller gives the rows with their links, where the form is sent and where Continue goes when
+ * the list is full. The No option returns to the check page with the label of the journey when returnsToCheckPage, and is a plain No
+ * otherwise.
+ *@
+@(form: Form[_], journey: Journey, addresses: SummaryList, maxPremisesAddresses: Int, isSubmitted: Boolean, returnsToCheckPage: Boolean, submitCall: Call, continueCall: Call)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = titleNoForm(messages("premisesAddressList.title"), Some(messages("changeRegistrationDetails.caption")))) {
+@addressCount = @{addresses.rows.size}
 
-    @formHelper(action = controllers.licencespremises.routes.PremisesAddressListController.onSubmit(), Symbol("autoComplete") -> "off") {
+@layout(pageTitle = titleNoForm(messages(journey.messageKey("PremisesAddressList.title")), Some(messages("changeRegistrationDetails.caption")))) {
+
+    @formHelper(action = submitCall, Symbol("autoComplete") -> "off") {
 
     @caption(messages("changeRegistrationDetails.caption"))
-    @h1("premisesAddressList.heading", classes="govuk-heading-l")
-    @if(isSubmitted){@p("premisesAddressList.message.submit")}
+    @h1(journey.messageKey("PremisesAddressList.heading"), classes="govuk-heading-l")
+    @if(isSubmitted){@p(journey.messageKey("PremisesAddressList.message.submit"))}
 <!--the bold values below will need to be updated when creating pagination-->
-     @if(addressList.length > 9){@p(message = "premisesAddressList.records", args = Seq(<strong>1</strong>, <strong>{addressList.length}</strong>,
-     <strong>{addressList.length}</strong>))}
-    @govukSummaryList(PremisesAddressListViewModel.from(addressList))
+    @* TODO: Show the record count in every journey together with the pagination, which is not built yet *@
+     @if(journey == LicensePremisesJourney && addressCount > 9){@p(message = journey.messageKey("PremisesAddressList.records"), args = Seq(<strong>1</strong>, <strong>{addressCount}</strong>,
+     <strong>{addressCount}</strong>))}
+    @govukSummaryList(addresses)
     @if(form.errors.nonEmpty){
         @govukErrorSummary(ErrorSummaryViewModel(form))
     }
-    @if(addressList.length < maxPremisesAddresses) {
+    @if(addressCount < maxPremisesAddresses) {
         @govukRadios(
             RadiosViewModel.yesNo(
                 field = form("addPremisesAddress"),
-                legend = LegendViewModel(messages("premisesAddressList.question.add")).withCssClass("govuk-fieldset__legend--m"),
-                yesLabel = messages("premisesAddressList.yesLabel"),
-                noLabel = messages("premisesAddressList.noLabel")
-            ).withHint(HintViewModel(messages("premisesAddressList.hint"))))
+                legend = LegendViewModel(messages(journey.messageKey("PremisesAddressList.question.add"))).withCssClass("govuk-fieldset__legend--m"),
+                yesLabel = messages(journey.messageKey("PremisesAddressList.yesLabel")),
+                noLabel = messages(if (returnsToCheckPage) journey.messageKey("PremisesAddressList.noLabel") else "site.no")
+            ).withHint(HintViewModel(messages(journey.messageKey("PremisesAddressList.hint")))))
 
         @govukButton(ButtonViewModel(messages("site.continue")))
         } else {
-            @p("premisesAddressList.max")
+            @p(journey.messageKey("PremisesAddressList.max"))
             <p class="govuk-body">
                 @govukButton(
                 ButtonViewModel(messages("site.continue"))
                 .withCssClass("govuk-button")
-                .asLink(controllers.licencespremises.routes.CheckLicencesAndPremisesController.onPageLoad().url)
+                .asLink(continueCall.url)
                 )
             </p>
         }

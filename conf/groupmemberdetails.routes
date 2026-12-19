@@ -123,6 +123,11 @@ POST    /remove-address/:index          controllers.groupmemberdetails.GroupMemb
 GET     /change-remove-address/:index   controllers.groupmemberdetails.GroupMemberRemovePremisesAddressController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-remove-address/:index   controllers.groupmemberdetails.GroupMemberRemovePremisesAddressController.onSubmit(index: String, mode: Mode = CheckMode)
 
+GET     /addresses/:index               controllers.groupmemberdetails.GroupMemberPremisesAddressListController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /addresses/:index               controllers.groupmemberdetails.GroupMemberPremisesAddressListController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-addresses/:index        controllers.groupmemberdetails.GroupMemberPremisesAddressListController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-addresses/:index        controllers.groupmemberdetails.GroupMemberPremisesAddressListController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /date-of-incorporation/:index                       controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /date-of-incorporation/:index                       controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onSubmit(index: String, mode: Mode = NormalMode)
 
