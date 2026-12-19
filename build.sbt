@@ -13,6 +13,7 @@ lazy val microservice = (project in file("."))
   .disablePlugins(JUnitXmlReportPlugin) // Required to prevent https://github.com/scalatest/scalatest/issues/1427
   .settings(inConfig(Test)(testSettings): _*)
   .settings(scalafmtSettings)
+  .settings(headerCheckSettings)
   .settings(ThisBuild / useSuperShell := false)
   .settings(
     name := appName,
@@ -67,6 +68,22 @@ lazy val scalafmtSettings: Seq[Def.Setting[?]] = Seq(
   }.value
 )
 
+// sbt-auto-build makes compile depend on headerCreate, which adds the licence header to any source
+// file that lacks it. In a CI build that would happen in a workspace that is thrown away, and the
+// file would merge without a header. In CI headerCreate therefore runs headerCheck instead, which
+// fails the build when a file has no header. It replaces headerCreate rather than running beside it,
+// since two tasks that compile depends on run in no fixed order.
+lazy val headerCheckSettings: Seq[Def.Setting[?]] = Seq(
+  Compile / headerCreate := Def.taskIf {
+    if (insideCI.value) (Compile / headerCheck).value
+    else (Compile / headerCreate).value
+  }.value,
+  Test / headerCreate := Def.taskIf {
+    if (insideCI.value) (Test / headerCheck).value
+    else (Test / headerCreate).value
+  }.value
+)
+
 lazy val testSettings: Seq[Def.Setting[?]] = Seq(
   fork := true,
   unmanagedSourceDirectories += baseDirectory.value / "test-utils",
@@ -77,4 +94,5 @@ lazy val it =
   (project in file("it"))
     .enablePlugins(PlayScala)
     .settings(scalafmtSettings)
+    .settings(headerCheckSettings)
     .dependsOn(microservice % "test->test")
