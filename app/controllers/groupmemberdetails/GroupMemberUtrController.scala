@@ -31,8 +31,6 @@ import views.html.groupmemberdetails.GroupMemberUtrView
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-// GR-UTR. The index is the business partner number of an existing member in the change journey (CheckMode),
-// and the position of a new member in the add journey (NormalMode).
 class GroupMemberUtrController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,

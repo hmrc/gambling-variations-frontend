@@ -54,7 +54,7 @@ class AddEmailAddressForCorrespondenceYesNoController @Inject() (
       case Some(value) => form.fill(value)
     }
 
-    Ok(view(preparedForm, CorrespondenceJourney, routes.AddEmailAddressForCorrespondenceYesNoController.onPageLoad()))
+    Ok(view(preparedForm, CorrespondenceJourney, routes.AddEmailAddressForCorrespondenceYesNoController.onSubmit()))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
@@ -64,7 +64,7 @@ class AddEmailAddressForCorrespondenceYesNoController @Inject() (
       .fold(
         formWithErrors =>
           Future
-            .successful(BadRequest(view(formWithErrors, CorrespondenceJourney, routes.AddEmailAddressForCorrespondenceYesNoController.onPageLoad()))),
+            .successful(BadRequest(view(formWithErrors, CorrespondenceJourney, routes.AddEmailAddressForCorrespondenceYesNoController.onSubmit()))),
         value =>
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(AddEmailAddressForCorrespondenceYesNoPage, value))

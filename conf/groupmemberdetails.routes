@@ -41,7 +41,6 @@ POST    /change-unique-taxpayer-reference-yes-no/:index    controllers.groupmemb
 
 GET     /unique-taxpayer-reference/:index           controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /unique-taxpayer-reference/:index           controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = NormalMode)
-
 GET     /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = CheckMode)
 
@@ -49,6 +48,12 @@ GET     /fax-number-yes-no/:index           controllers.groupmemberdetails.Group
 POST    /fax-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberFaxScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
 GET     /change-fax-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberFaxScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-fax-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberFaxScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET     /fax-number/:index           controllers.groupmemberdetails.GroupMemberFaxNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /fax-number/:index           controllers.groupmemberdetails.GroupMemberFaxNumberController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-fax-number/:index    controllers.groupmemberdetails.GroupMemberFaxNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-fax-number/:index    controllers.groupmemberdetails.GroupMemberFaxNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+
 
 GET     /email-address-yes-no/:index           controllers.groupmemberdetails.GroupMemberEmailScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /email-address-yes-no/:index           controllers.groupmemberdetails.GroupMemberEmailScreenerController.onSubmit(index: String, mode: Mode = NormalMode)

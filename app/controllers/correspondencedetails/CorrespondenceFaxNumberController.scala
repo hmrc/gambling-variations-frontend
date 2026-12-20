@@ -54,7 +54,7 @@ class CorrespondenceFaxNumberController @Inject() (
       case Some(value) => form.fill(value)
     }
 
-    Ok(view(preparedForm, mode))
+    Ok(view(preparedForm, mode, routes.CorrespondenceFaxNumberController.onSubmit()))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
@@ -62,7 +62,7 @@ class CorrespondenceFaxNumberController @Inject() (
     form
       .bindFromRequest()
       .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
+        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, routes.CorrespondenceFaxNumberController.onSubmit()))),
         value =>
           val isChanged: Boolean =
             checkIfChanged(value, request.userAnswers, CorrespondenceFaxNumberPage, CorrespondenceDetailsChangesPage)
