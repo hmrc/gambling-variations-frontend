@@ -50,6 +50,11 @@ POST    /fax-number-yes-no/:index           controllers.groupmemberdetails.Group
 GET     /change-fax-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberFaxScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-fax-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberFaxScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
 
+GET     /email-address-yes-no/:index           controllers.groupmemberdetails.GroupMemberEmailScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /email-address-yes-no/:index           controllers.groupmemberdetails.GroupMemberEmailScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-email-address-yes-no/:index    controllers.groupmemberdetails.GroupMemberEmailScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-email-address-yes-no/:index    controllers.groupmemberdetails.GroupMemberEmailScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /licence-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /licence-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
 GET     /change-licence-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)

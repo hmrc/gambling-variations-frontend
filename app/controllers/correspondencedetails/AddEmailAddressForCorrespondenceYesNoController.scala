@@ -17,7 +17,8 @@
 package controllers.correspondencedetails
 
 import controllers.actions.*
-import forms.correspondencedetails.AddEmailAddressForCorrespondenceYesNoFormProvider
+import forms.correspondencedetails.CorrespondenceEmailAddressYesNoFormProvider
+import models.Journey.CorrespondenceJourney
 import models.Mode
 import navigation.Navigator
 import pages.correspondencedetails.{AddCorrespondingDetailsYesNoPage, AddEmailAddressForCorrespondenceYesNoPage}
@@ -37,14 +38,14 @@ class AddEmailAddressForCorrespondenceYesNoController @Inject() (
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: DataRequiredAction,
-  formProvider: AddEmailAddressForCorrespondenceYesNoFormProvider,
+  formProvider: CorrespondenceEmailAddressYesNoFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: AddEmailAddressForCorrespondenceYesNoView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
-  val form = formProvider()
+  val form = formProvider(CorrespondenceJourney)
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
 
@@ -53,7 +54,7 @@ class AddEmailAddressForCorrespondenceYesNoController @Inject() (
       case Some(value) => form.fill(value)
     }
 
-    Ok(view(preparedForm, mode))
+    Ok(view(preparedForm, CorrespondenceJourney, routes.AddEmailAddressForCorrespondenceYesNoController.onPageLoad()))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
@@ -61,7 +62,9 @@ class AddEmailAddressForCorrespondenceYesNoController @Inject() (
     form
       .bindFromRequest()
       .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
+        formWithErrors =>
+          Future
+            .successful(BadRequest(view(formWithErrors, CorrespondenceJourney, routes.AddEmailAddressForCorrespondenceYesNoController.onPageLoad()))),
         value =>
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(AddEmailAddressForCorrespondenceYesNoPage, value))

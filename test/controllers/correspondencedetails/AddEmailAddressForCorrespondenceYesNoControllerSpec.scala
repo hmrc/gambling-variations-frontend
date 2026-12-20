@@ -17,7 +17,7 @@
 package controllers.correspondencedetails
 
 import base.SpecBase
-import forms.correspondencedetails.AddEmailAddressForCorrespondenceYesNoFormProvider
+import forms.correspondencedetails.CorrespondenceEmailAddressYesNoFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.scalatestplus.mockito.MockitoSugar
@@ -33,7 +33,7 @@ class AddEmailAddressForCorrespondenceYesNoControllerSpec extends SpecBase with 
 
   def onwardRoute = Call("GET", "/foo")
 
-  val formProvider = new AddEmailAddressForCorrespondenceYesNoFormProvider()
+  val formProvider = new CorrespondenceEmailAddressYesNoFormProvider()
   val form = formProvider()
 
   lazy val addEmailAddressForCorrespondenceYesNoRoute =

@@ -19,12 +19,12 @@ package forms.correspondencedetails
 import forms.behaviours.BooleanFieldBehaviours
 import play.api.data.FormError
 
-class AddEmailAddressForCorrespondenceYesNoFormProviderSpec extends BooleanFieldBehaviours {
+class CorrespondenceEmailAddressYesNoFormProviderSpec extends BooleanFieldBehaviours {
 
   val requiredKey = "addEmailAddressForCorrespondenceYesNo.error.required"
   val invalidKey = "error.boolean"
 
-  val form = new AddEmailAddressForCorrespondenceYesNoFormProvider()()
+  val form = new CorrespondenceEmailAddressYesNoFormProvider()()
 
   ".value" - {
 

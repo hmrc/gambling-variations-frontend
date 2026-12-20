@@ -17,7 +17,7 @@
 package views.correspondencedetails
 
 import base.SpecBase
-import forms.correspondencedetails.AddEmailAddressForCorrespondenceYesNoFormProvider
+import forms.correspondencedetails.CorrespondenceEmailAddressYesNoFormProvider
 import models.NormalMode
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -27,7 +27,7 @@ import views.html.correspondencedetails.AddEmailAddressForCorrespondenceYesNoVie
 
 class AddEmailAddressForCorrespondenceYesNoViewSpec extends SpecBase {
 
-  private val form = new AddEmailAddressForCorrespondenceYesNoFormProvider()()
+  private val form = new CorrespondenceEmailAddressYesNoFormProvider()()
 
   "AddEmailAddressForCorrespondenceYesNoView" - {
 

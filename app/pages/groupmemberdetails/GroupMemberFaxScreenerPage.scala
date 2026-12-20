@@ -22,8 +22,6 @@ import play.api.libs.json.JsPath
 
 import scala.util.Try
 
-// Whether the user wants to give a fax number for the group member. The answer is journey state, so it is never submitted.
-// A No removes the fax number.
 final case class GroupMemberFaxScreenerPage(businessNumberOrIndex: BusinessNumberOrIndex) extends FlagPage[Boolean] {
 
   override val path: JsPath = businessNumberOrIndex match {

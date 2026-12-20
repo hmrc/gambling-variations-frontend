@@ -44,8 +44,8 @@ class GroupMemberTradeClassControllerSpec extends SpecBase with MockitoSugar wit
     controllers.groupmemberdetails.routes.GroupMemberTradeClassController.onPageLoad(businessPartnerNumber1, mode).url
   lazy val businessTradeClassSubmitCall: Call =
     controllers.groupmemberdetails.routes.GroupMemberTradeClassController.onSubmit(businessPartnerNumber1, mode)
- lazy val businessTradeClassSubmitRoute: String =
-   businessTradeClassSubmitCall.url
+  lazy val businessTradeClassSubmitRoute: String =
+    businessTradeClassSubmitCall.url
 
   override val businessPartnerNumber1 = "0"
 

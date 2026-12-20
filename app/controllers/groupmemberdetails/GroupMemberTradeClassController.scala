@@ -20,7 +20,7 @@ import controllers.actions.*
 import forms.tradingdetails.BusinessTradeClassFormProvider
 import models.Journey.GroupMembersJourney
 import models.{BusinessTradeClass, Mode}
-import navigation.Navigator
+import navigation.GroupMemberDetailsNavigator
 import pages.groupmemberdetails.MemberDetailsTradeClassPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -35,7 +35,7 @@ import scala.concurrent.{ExecutionContext, Future}
 class GroupMemberTradeClassController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
-  navigator: Navigator,
+  navigator: GroupMemberDetailsNavigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: GroupMemberDetailsDataRequiredAction,
