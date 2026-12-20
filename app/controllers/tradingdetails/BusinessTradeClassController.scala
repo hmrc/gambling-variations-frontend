@@ -18,6 +18,7 @@ package controllers.tradingdetails
 
 import controllers.actions.*
 import forms.tradingdetails.BusinessTradeClassFormProvider
+import models.Journey.{GroupMembersJourney, TradeClassJourney}
 import models.{BusinessTradeClass, CheckMode, Mode, NormalMode}
 import navigation.Navigator
 import pages.tradingdetails.*
@@ -45,7 +46,7 @@ class BusinessTradeClassController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  val form = formProvider()
+  val form = formProvider(TradeClassJourney)
 
   def onPageLoad(mode: Mode): Action[AnyContent] =
     (authorise andThen getData andThen mgdTradeDetailsDataRequired) { implicit request =>
@@ -55,7 +56,7 @@ class BusinessTradeClassController @Inject() (
         case Some(value) => form.fill(value)
       }
 
-      Ok(view(preparedForm, mode))
+      Ok(view(preparedForm, mode, routes.BusinessTradeClassController.onSubmit()))
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
@@ -64,7 +65,7 @@ class BusinessTradeClassController @Inject() (
       form
         .bindFromRequest()
         .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, routes.BusinessTradeClassController.onSubmit()))),
           value =>
             val isChanged: Boolean =
               checkIfChanged(value, request.userAnswers, BusinessTradeClassPage, TradingDetailsChangesPage)
