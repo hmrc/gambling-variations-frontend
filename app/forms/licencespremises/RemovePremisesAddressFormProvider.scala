@@ -17,15 +17,14 @@
 package forms.licencespremises
 
 import forms.mappings.Mappings
-import models.Journey
 import play.api.data.Form
 
 import javax.inject.Inject
 
 class RemovePremisesAddressFormProvider @Inject() extends Mappings {
 
-  def apply(journey: Journey): Form[Boolean] =
+  def apply(): Form[Boolean] =
     Form(
-      "value" -> boolean(journey.messageKey("RemovePremisesAddress.error.required"))
+      "value" -> boolean("removePremisesAddress.error.required")
     )
 }
