@@ -65,7 +65,7 @@ class BusinessAddressLookupControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    "must retrieve and save the confirmed address when Address Lookup returns" in {
+    "must retrieve and save the confirmed address when Address Lookup returns in Uk mode" in {
 
       val mockAddressLookupService = mock[AddressLookupService]
       val mockSessionRepository = savingSessionRepository
@@ -107,4 +107,77 @@ class BusinessAddressLookupControllerSpec extends SpecBase with MockitoSugar {
       }
     }
   }
+
+  "must retrieve and save the confirmed address when Address Lookup returns in NonUk mode" in {
+
+    val mockAddressLookupService = mock[AddressLookupService]
+    val mockSessionRepository = savingSessionRepository
+    val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
+    val address =
+      ConfirmedAddressFromLookup(None, "1 Test Street", Some("Testtown"), None, None, Some("FR 1"), Some("FR"), Some("France"))
+    val existingUkAddress = Address("18 Arundel Mews", Some("Worthing"), None, None, Some("BN11 5RG"), None)
+
+    val userAnswersWithNonUkAddress = userAnswers
+      .set(BusinessAddressUkPage, existingUkAddress)
+      .success
+      .value
+      .set(IsUkJourneyAddressLookupPage, false)
+      .success
+      .value
+
+    when(mockAddressLookupService.retrieveAddress(any())(any()))
+      .thenReturn(Future.successful(address))
+
+    val application =
+      applicationBuilder(userAnswers = Some(userAnswersWithNonUkAddress))
+        .overrides(
+          bind[AddressLookupService].toInstance(mockAddressLookupService),
+          bind[SessionRepository].toInstance(mockSessionRepository)
+        )
+        .build()
+
+    running(application) {
+      val request = FakeRequest(GET, controllers.businessaddress.routes.BusinessAddressLookupController.callback("journey-id").url)
+      val result = route(application, request).value
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad().url
+
+      verify(mockSessionRepository).set(savedAnswersCaptor.capture())
+      savedAnswersCaptor.getValue.get(BusinessAddressNonUkPage).value mustBe address.mapToNonUkAddress
+      savedAnswersCaptor.getValue.get(BusinessAddressUkPage) mustBe None
+      savedAnswersCaptor.getValue.get(BusinessAddressIsleMOrChannelFlagPage).value mustBe false
+      savedAnswersCaptor.getValue.get(BusinessAddressSubmittedPage).value mustBe true
+      savedAnswersCaptor.getValue.get(BusinessAddressChangesPage).value mustBe true
+    }
+  }
+
+  "must fail if uk or non uk mode has not been flagged" in {
+
+    val mockAddressLookupService = mock[AddressLookupService]
+    val mockSessionRepository = savingSessionRepository
+    val address =
+      ConfirmedAddressFromLookup(None, "1 Test Street", Some("Testtown"), None, None, Some("FR 1"), Some("FR"), Some("France"))
+
+    when(mockAddressLookupService.retrieveAddress(any())(any()))
+      .thenReturn(Future.successful(address))
+
+    val application =
+      applicationBuilder(userAnswers = Some(userAnswers))
+        .overrides(
+          bind[AddressLookupService].toInstance(mockAddressLookupService),
+          bind[SessionRepository].toInstance(mockSessionRepository)
+        )
+        .build()
+
+    running(application) {
+      val request = FakeRequest(GET, controllers.businessaddress.routes.BusinessAddressLookupController.callback("journey-id").url)
+      val result = route(application, request).value
+
+
+      status(result) mustEqual SEE_OTHER
+
+      redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+    }
+  }
+
 }

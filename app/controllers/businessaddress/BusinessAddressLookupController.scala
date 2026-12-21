@@ -76,7 +76,7 @@ class BusinessAddressLookupController @Inject() (
           Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad().url))
         } { isUkMode =>
           addressLookupService.retrieveAddress(id).flatMap { address =>
-            val formattedAddress = address.mapToUkAddress
+            val formattedAddress = if(isUkMode) address.mapToUkAddress else address.mapToNonUkAddress
             val countryPage = getUkOrNonUkPage(isUk = isUkMode, ukPage = BusinessAddressUkPage, nonUkPage = BusinessAddressNonUkPage)
             val countryPageToRemove = getCountryPageToRemove(isUk = isUkMode, ukPage = BusinessAddressUkPage, nonUkPage = BusinessAddressNonUkPage)
             val isChanged = checkIfChanged(
