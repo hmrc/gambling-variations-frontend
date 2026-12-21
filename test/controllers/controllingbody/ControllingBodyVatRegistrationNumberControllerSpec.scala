@@ -21,8 +21,7 @@ import controllers.controllingbody.routes.ControllingBodyVatRegistrationNumberCo
 import forms.controllingbody.ControllingBodyVatRegistrationNumberFormProvider
 import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.inject.bind
@@ -30,8 +29,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyVatRegistrationNumberView
-
-import scala.concurrent.Future
 
 class ControllingBodyVatRegistrationNumberControllerSpec extends SpecBase with MockitoSugar {
 
@@ -50,10 +47,8 @@ class ControllingBodyVatRegistrationNumberControllerSpec extends SpecBase with M
 
   private def submitAndCapture(answers: UserAnswers, value: String): UserAnswers = {
 
-    val mockSessionRepository = mock[SessionRepository]
+    val mockSessionRepository = savingSessionRepository
     val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-    when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
     val application =
       applicationBuilder(userAnswers = Some(answers))

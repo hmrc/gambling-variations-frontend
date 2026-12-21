@@ -21,8 +21,6 @@ import controllers.routes
 import forms.partnerdetails.RemovePartnerTradingNameYesNoFormProvider
 import models.{CheckMode, NormalMode}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsMgdRegNumberPage, PartnerDetailsRemovePartnerTradingNameYesNoPage, PartnerDetailsTradingNamePage}
 import play.api.inject.bind
@@ -30,8 +28,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsRemovePartnerTradingNameYesNoView
-
-import scala.concurrent.Future
 
 class PartnerDetailsRemovePartnerTradingNameYesNoControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -136,10 +132,7 @@ class PartnerDetailsRemovePartnerTradingNameYesNoControllerSpec extends SpecBase
       "must redirect to the next page when true is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersWithoutRemoveAnswerExistingPartners))
@@ -165,10 +158,7 @@ class PartnerDetailsRemovePartnerTradingNameYesNoControllerSpec extends SpecBase
       "must redirect to the next page when false is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersWithoutRemoveAnswerExistingPartners))
@@ -361,10 +351,7 @@ class PartnerDetailsRemovePartnerTradingNameYesNoControllerSpec extends SpecBase
       "must redirect to the next page when true is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersWithoutRemoveAnswerNewPartners))
@@ -390,10 +377,7 @@ class PartnerDetailsRemovePartnerTradingNameYesNoControllerSpec extends SpecBase
       "must redirect to the next page when false is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
+          savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersWithoutRemoveAnswerNewPartners))

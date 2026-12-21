@@ -19,12 +19,13 @@ package forms.licencespremises
 import javax.inject.Inject
 
 import forms.mappings.Mappings
+import models.Journey
 import play.api.data.Form
 
 class RemovePremisesDetailsYesNoFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[Boolean] =
+  def apply(journey: Journey): Form[Boolean] =
     Form(
-      "value" -> boolean("removePremisesDetailsYesNo.error.required")
+      "value" -> boolean(journey.messageKey("RemovePremisesDetailsYesNo.error.required"))
     )
 }

@@ -20,8 +20,6 @@ import base.SpecBase
 import forms.partnerdetails.RemoveAdditionalInfoForPartnerAddressYesNoFormProvider
 import models.{CheckMode, NormalMode}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{PartnerDetailsAdditionalAddressInfoPage, PartnerDetailsMgdRegNumberPage, PartnerDetailsRemoveAdditionalInfoForPartnerAddressYesNoPage}
 import play.api.inject.bind
@@ -29,8 +27,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsRemoveAdditionalInfoForPartnerAddressYesNoView
-
-import scala.concurrent.Future
 
 class PartnerDetailsRemoveAdditionalInfoForPartnerAddressYesNoControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -138,9 +134,7 @@ class PartnerDetailsRemoveAdditionalInfoForPartnerAddressYesNoControllerSpec ext
             .success
             .value
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswers))
@@ -313,9 +307,7 @@ class PartnerDetailsRemoveAdditionalInfoForPartnerAddressYesNoControllerSpec ext
             .success
             .value
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswers))

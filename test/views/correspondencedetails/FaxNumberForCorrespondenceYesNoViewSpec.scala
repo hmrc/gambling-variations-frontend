@@ -18,11 +18,12 @@ package views.correspondencedetails
 
 import base.SpecBase
 import forms.correspondencedetails.FaxNumberForCorrespondenceYesNoFormProvider
-import models.NormalMode
+import models.{CorrespondenceJourney, GroupMembersJourney, Journey}
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.scalatest.matchers.must.Matchers.*
 import play.api.i18n.Messages
+import play.api.mvc.Call
 import play.api.test.FakeRequest
 import views.html.correspondencedetails.FaxNumberForCorrespondenceYesNoView
 
@@ -39,11 +40,14 @@ class FaxNumberForCorrespondenceYesNoViewSpec extends SpecBase {
       app.injector.instanceOf[play.api.i18n.MessagesApi].preferred(request)
 
     private val formProvider = new FaxNumberForCorrespondenceYesNoFormProvider()
-    private val form = formProvider()
 
-    private val html = view(form, NormalMode)(request, messages)
+    def render(journey: Journey, call: Call = Call("POST", "/"), data: Option[Map[String, String]] = None): Document = {
+      val form = formProvider(journey)
+      val html = view(data.fold(form)(d => form.bind(d)), journey, call)(request, messages)
+      Jsoup.parse(html.body)
+    }
 
-    val doc: Document = Jsoup.parse(html.body)
+    val doc: Document = render(CorrespondenceJourney)
 
   }
 
@@ -59,6 +63,30 @@ class FaxNumberForCorrespondenceYesNoViewSpec extends SpecBase {
 
       doc.select("button.govuk-button").text must include(messages("site.continue"))
 
+    }
+
+    "must render the group member copy in the group member journey" in new Setup {
+
+      private val groupMemberDoc = render(GroupMembersJourney, data = Some(Map("value" -> "")))
+
+      groupMemberDoc.title must include(messages("groupMemberDetailsFaxNumberYesNo.title"))
+
+      groupMemberDoc.select("h1").select(".govuk-fieldset__heading").text() mustEqual messages("groupMemberDetailsFaxNumberYesNo.heading")
+
+      groupMemberDoc.select(".govuk-error-summary").text() must include(messages("groupMemberDetailsFaxNumberYesNo.error.required"))
+    }
+
+    "must post the form to the given action" in new Setup {
+
+      render(GroupMembersJourney, Call("POST", "/some-action")).select("form").attr("action") mustEqual "/some-action"
+    }
+
+    Seq(CorrespondenceJourney, GroupMembersJourney).foreach { journey =>
+      s"must have a message for every key it uses in the journey $journey" in new Setup {
+
+        // A key without a message is rendered as the key itself.
+        render(journey, data = Some(Map("value" -> ""))).html().toLowerCase must not include "faxnumberyesno."
+      }
     }
 
   }

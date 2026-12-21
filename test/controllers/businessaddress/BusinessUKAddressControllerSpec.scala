@@ -22,8 +22,6 @@ import controllers.routes
 import forms.businessaddress.BusinessUKAddressFormProvider
 import models.{Address, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.businessaddress.{BusinessAddressSection, BusinessAddressUkPage}
 import play.api.data.Form
@@ -33,8 +31,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.businessaddress.BusinessUKAddressView
-
-import scala.concurrent.Future
 
 class BusinessUKAddressControllerSpec extends SpecBase with MockitoSugar {
 
@@ -108,10 +104,7 @@ class BusinessUKAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(noAnswers))

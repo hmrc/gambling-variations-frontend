@@ -24,7 +24,7 @@ import models.ChooseReturnPeriods.Jan
 import models.{GamblingReturnPeriods, NoReturnPeriodsSet, NonStandardNotSubmittedReturnPeriodsOptions, NonStandardReturnPeriodsOptions, NormalMode, StandardReturnPeriodsOptions, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.returnperiods.*
 import play.api.inject.bind
@@ -36,19 +36,12 @@ import viewmodels.checkAnswers.returnperiods.*
 import views.html.returnperiods.*
 
 import java.time.LocalDate
-import scala.concurrent.Future
 
 class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
   def onwardRoute = Call("GET", "/foo")
 
   lazy val returnPeriodsRoute: String = routes.ReturnPeriodsController.onPageLoad(NormalMode).url
-
-  private def mockedSessionRepository: SessionRepository = {
-    val mockSessionRepository = mock[SessionRepository]
-    when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-    mockSessionRepository
-  }
 
   private def gamblingDutiesEnquiries(
     application: play.api.Application
@@ -204,7 +197,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
       "must save the selected answer and redirect when Switchtononstandard is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -254,7 +247,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
       "must save the selected answer when ChangeMonthsStandardPeriodCover is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -304,7 +297,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
       "must save the selected answer when Keepstandardreturnperiod is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -641,7 +634,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
       "must save the answer and redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersNonStandardNotLastReturnPeriods))
@@ -774,7 +767,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
       "must redirect to SystemError for a POST if isInLastNstp is None, without saving" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersNonStandardNotLastReturnPeriodsMissingIsInLastNstp))
@@ -1098,7 +1091,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
       "must save the answer and redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersNonStandardReturnPeriods))
@@ -1219,7 +1212,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
       "must redirect to SystemError for a POST if isInLastNstp is None, without saving" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersNonStandardReturnPeriodsMissingIsInLastNstp))
@@ -1303,7 +1296,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
       "must clear all non-standard dates when changing from Nonstandard to Standard" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val userAnswersPreviouslyNonStandard =
           userAnswersWithNonStandardDates
@@ -1390,7 +1383,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
       "must preserve non-standard dates when Nonstandard is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersWithNonStandardDates))
@@ -1494,7 +1487,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
       "must save the answer and redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(userAnswersNoPeriodsSet))
@@ -1767,7 +1760,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
       "must redirect to change registration details on POST without saving" in {
 
         val mockSessionRepository =
-          mockedSessionRepository
+          savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -1908,7 +1901,7 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
 
       "must save the answer and redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mockedSessionRepository
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(notSubmittedAnswers))

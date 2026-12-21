@@ -23,8 +23,7 @@ import models.BusinessType.Partnership
 import models.{BusinessType, NormalMode, SoleProprietorName, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.*
 import pages.businessname.{BusinessNameChangesPage, BusinessNamePage, BusinessNameSection, SoleProprietorPage}
@@ -35,8 +34,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.businessname.{ChangeBusinessNameView, SoleProprietorNameView}
-
-import scala.concurrent.Future
 
 class ChangeBusinessNameControllerSpec extends SpecBase with MockitoSugar {
 
@@ -246,8 +243,7 @@ class ChangeBusinessNameControllerSpec extends SpecBase with MockitoSugar {
 
       "to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val application =
           applicationBuilder(userAnswers = Some(LoadedBusinessName("id", data)))
@@ -272,9 +268,7 @@ class ChangeBusinessNameControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to next page when valid sole proprietor data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val userAnswers =
         LoadedBusinessName(userAnswersId, Json.obj())
@@ -328,10 +322,8 @@ class ChangeBusinessNameControllerSpec extends SpecBase with MockitoSugar {
 
     "must replace the loaded sole proprietor name whole, so that a removed middle name does not show again" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val userAnswers =
         LoadedBusinessName(userAnswersId, Json.obj())
@@ -472,10 +464,8 @@ class ChangeBusinessNameControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must update data correctly when submitted in" in {
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(LoadedBusinessName("id", data)))
@@ -500,10 +490,8 @@ class ChangeBusinessNameControllerSpec extends SpecBase with MockitoSugar {
 
     "must flag BusinessNameChangesPage when data changed in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(LoadedBusinessName("id", data)))

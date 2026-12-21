@@ -22,7 +22,6 @@ import controllers.routes.JourneyRecoveryController
 import forms.partnerdetails.PartnerDetailsRemoveEmailAddressYesNoFormProvider
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsCorrespondenceEmailAddressPage, PartnerDetailsRemoveEmailAddressYesNoPage}
@@ -32,8 +31,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsRemoveEmailAddressYesNoView
-
-import scala.concurrent.Future
 
 class PartnerDetailsRemoveEmailAddressYesNoControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -143,8 +140,7 @@ class PartnerDetailsRemoveEmailAddressYesNoControllerSpec extends SpecBase with 
       "onSubmit" - {
 
         "must remove the email address and redirect to next page when 'Yes' (true) is submitted" in {
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(baseUserAnswersExistingPartners))
@@ -167,8 +163,7 @@ class PartnerDetailsRemoveEmailAddressYesNoControllerSpec extends SpecBase with 
         }
 
         "must retain the email address and redirect when 'No' (false) is submitted" in {
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(baseUserAnswersExistingPartners))
@@ -303,8 +298,7 @@ class PartnerDetailsRemoveEmailAddressYesNoControllerSpec extends SpecBase with 
       "onSubmit" - {
 
         "must remove the email address and redirect to next page when 'Yes' (true) is submitted" in {
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(baseUserAnswersNewPartners))
@@ -327,8 +321,7 @@ class PartnerDetailsRemoveEmailAddressYesNoControllerSpec extends SpecBase with 
         }
 
         "must retain the email address and redirect when 'No' (false) is submitted" in {
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(baseUserAnswersNewPartners))

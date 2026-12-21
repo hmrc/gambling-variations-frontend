@@ -26,7 +26,7 @@ import models.{Address, CheckMode, GroupMembersJourney, Mode, NormalMode, UserAn
 import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsLicencesPremisesPage, MemberDetailsPremisesPage}
 import play.api.data.Form
@@ -38,7 +38,6 @@ import repositories.SessionRepository
 import views.html.licencespremises.LicencesPremisesView
 
 import java.time.Instant
-import scala.concurrent.Future
 
 class GroupMemberDetailsLicencesPremisesControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
 
@@ -62,12 +61,6 @@ class GroupMemberDetailsLicencesPremisesControllerSpec extends SpecBase with Moc
 
   private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberDetailsLicencesPremisesController.onPageLoad(index, mode).url
   private def submitUrl(index: String, mode: Mode): String = GroupMemberDetailsLicencesPremisesController.onSubmit(index, mode).url
-
-  private def savingSessionRepository: SessionRepository = {
-    val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
-    sessionRepository
-  }
 
   private def renderedOnLoad(userAnswers: UserAnswers, index: String, mode: Mode, expectedForm: Form[LicencesAndPremisesRadioOptions]): Unit = {
     val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
@@ -173,12 +166,37 @@ class GroupMemberDetailsLicencesPremisesControllerSpec extends SpecBase with Moc
 
       "must save the answer as a flag, record no change and leave the premises as they are" in {
 
-        val saved = submitAndCapture(loadedWithPremises, businessPartnerNumber1, CheckMode, ByPost)
+        val saved = submitAndCapture(loadedWithPremises, businessPartnerNumber1, CheckMode, Online)
 
-        saved.get(MemberDetailsLicencesPremisesPage(businessPartnerNumber1)).value mustBe ByPost
-        saved.flags.data mustBe Json.obj("groupMemberDetailsSection" -> Json.obj(businessPartnerNumber1 -> Json.obj("licencesPremises" -> "byPost")))
+        saved.get(MemberDetailsLicencesPremisesPage(businessPartnerNumber1)).value mustBe Online
+        saved.flags.data mustBe Json.obj("groupMemberDetailsSection" -> Json.obj(businessPartnerNumber1 -> Json.obj("licencesPremises" -> "online")))
         saved.hasChanges(GroupMemberDetailsSection(businessPartnerNumber1)) mustBe false
         saved.get(MemberDetailsPremisesPage(businessPartnerNumber1)).value.premises must have size 1
+      }
+
+      "must save by post when the member has no premises" in {
+
+        val saved = submitAndCapture(loadedMember, businessPartnerNumber1, CheckMode, ByPost)
+
+        saved.get(MemberDetailsLicencesPremisesPage(businessPartnerNumber1)).value mustBe ByPost
+      }
+
+      "must ask to confirm the removal of the premises, without saving, when by post is chosen and the member has premises" in {
+
+        val sessionRepository = mock[SessionRepository]
+        val application = applicationBuilder(userAnswers = Some(loadedWithPremises))
+          .overrides(bind[SessionRepository].toInstance(sessionRepository))
+          .build()
+
+        running(application) {
+          val request = FakeRequest(POST, submitUrl(businessPartnerNumber1, CheckMode)).withFormUrlEncodedBody("value" -> "byPost")
+          val result = route(application, request).value
+
+          status(result) mustBe SEE_OTHER
+          redirectLocation(result).value mustBe
+            routes.GroupMemberDetailsRemovePremisesDetailsYesNoController.onPageLoad(businessPartnerNumber1, CheckMode).url
+          verify(sessionRepository, never()).set(any())
+        }
       }
 
       "must return a Bad Request and not save when nothing is selected" in {

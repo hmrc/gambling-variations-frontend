@@ -20,8 +20,6 @@ import base.SpecBase
 import forms.correspondencedetails.AddEmailAddressForCorrespondenceYesNoFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.correspondencedetails.AddEmailAddressForCorrespondenceYesNoPage
 import play.api.inject.bind
@@ -30,8 +28,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.correspondencedetails.AddEmailAddressForCorrespondenceYesNoView
-
-import scala.concurrent.Future
 
 class AddEmailAddressForCorrespondenceYesNoControllerSpec extends SpecBase with MockitoSugar {
 
@@ -81,9 +77,7 @@ class AddEmailAddressForCorrespondenceYesNoControllerSpec extends SpecBase with 
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(emptyUserAnswers))
@@ -143,9 +137,7 @@ class AddEmailAddressForCorrespondenceYesNoControllerSpec extends SpecBase with 
 
     "must redirect to the next page for a POST if no existing data is found" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = None)

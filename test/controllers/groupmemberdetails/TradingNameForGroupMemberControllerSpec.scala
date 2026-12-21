@@ -79,9 +79,8 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
     "must keep a new member’s trading name when removal is declined" in {
       val namePage = MemberDetailsTradingNamePage(0)
       val answers = emptyUserAnswers.set(namePage, tradingName).success.value
-      val repository = mock[SessionRepository]
+      val repository = savingSessionRepository
       val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
-      when(repository.set(any())).thenReturn(Future.successful(true))
       val application = applicationBuilder(userAnswers = Some(answers)).overrides(bind[SessionRepository].toInstance(repository)).build()
 
       running(application) {
@@ -156,9 +155,8 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
 
         Seq(true, false).foreach { answer =>
           s"must save $answer for the selected existing member and redirect" in {
-            val repository = mock[SessionRepository]
+            val repository = savingSessionRepository
             val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
-            when(repository.set(any())).thenReturn(Future.successful(true))
 
             val application = applicationBuilder(userAnswers = Some(loadedAnswers))
               .overrides(bind[SessionRepository].toInstance(repository))
@@ -215,9 +213,8 @@ class TradingNameForGroupMemberControllerSpec extends SpecBase with MockitoSugar
             .success
             .value
           val connector = mock[GamblingConnector]
-          val repository = mock[SessionRepository]
+          val repository = savingSessionRepository
           val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
-          when(repository.set(any())).thenReturn(Future.successful(true))
           val application = applicationBuilder(userAnswers = Some(userAnswers))
             .overrides(bind[GamblingConnector].toInstance(connector), bind[SessionRepository].toInstance(repository))
             .build()

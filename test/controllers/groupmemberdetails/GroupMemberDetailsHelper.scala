@@ -16,11 +16,13 @@
 
 package controllers.groupmemberdetails
 
-import models.UserAnswers
+import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import org.scalatest.TryValues.convertTryToSuccessOrFailure
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsBusinessNamePage}
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.Call
+import models.Address
+import models.licencespremises.Premises
 
 import java.time.Instant
 
@@ -31,6 +33,9 @@ trait GroupMemberDetailsHelper {
 
   val newMemberIndex1: Int = 0
   val newMemberIndex2: Int = 1
+
+  val normal: Mode = NormalMode
+  val check: Mode = CheckMode
 
   val mgdRegNumber: String = "XGM00000001762"
 
@@ -49,6 +54,32 @@ trait GroupMemberDetailsHelper {
   val foreignCorporateReference2: String = "ValidRef2"
   val newMemberForeignCorporateReference1: String = "ValidRef3"
   val newMemberForeignCorporateReference2: String = "ValidRef4"
+
+  val premises1: Premises = Premises(
+    Seq(
+      Address(
+        address1 = "1.Dalford court",
+        address2 = Some("TeLford"),
+        address3 = Some("Shropshire"),
+        address4 = None,
+        postcode = Some("TF3 2BP"),
+        country  = None
+      )
+    )
+  )
+
+  val premises2: Premises = Premises(
+    Seq(
+      Address(
+        address1 = "2.Dalford court",
+        address2 = Some("TeLford"),
+        address3 = Some("Shropshire"),
+        address4 = None,
+        postcode = Some("TF3 2BP"),
+        country  = None
+      )
+    )
+  )
 
   val emptyData: JsObject = Json.obj()
 
@@ -114,9 +145,6 @@ trait GroupMemberDetailsHelper {
         GroupMemberDetailsSection(businessPartnerNumber1),
         Instant.parse("2026-12-03T21:57:30.720Z")
       )
-
-  val newGroupMemberUserAnswers: UserAnswers =
-    userAnswersOfNewGroupMemberDetails
 
   val userAnswersOfNewGroupMemberDetails: UserAnswers =
     UserAnswers(mgdRegNumber)

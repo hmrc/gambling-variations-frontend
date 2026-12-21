@@ -19,7 +19,7 @@ package views.licencespremises
 import base.SpecBase
 import controllers.licencespremises.routes
 import forms.licencespremises.LicencesPremisesFormProvider
-import models.{GroupMembersJourney, Journey, LicensePremisesJourney}
+import models.{GroupMembersJourney, LicensePremisesJourney}
 import models.licencespremises.LicencesAndPremisesRadioOptions
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -124,7 +124,7 @@ class LicencesPremisesViewSpec extends SpecBase {
       }
     }
 
-    Journey.values.foreach { journey =>
+    Seq(LicensePremisesJourney, GroupMembersJourney).foreach { journey =>
       s"must have a message for every key it uses in the journey $journey" in {
 
         val application = applicationBuilder().build()

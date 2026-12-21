@@ -14,14 +14,17 @@
  * limitations under the License.
  */
 
-package pages.cancellation
+package forms.groupmemberdetails
 
-import pages.QuestionPage
-import play.api.libs.json.JsPath
+import forms.mappings.Mappings
+import play.api.data.Form
 
-case object RegistrationCancellationConfirmationReferencePage extends QuestionPage[String] {
+import javax.inject.Inject
 
-  override def path: JsPath = JsPath \ toString
+class GroupMemberRemoveLicenceNumberFormProvider @Inject() extends Mappings {
 
-  override def toString: String = "registrationCancellationConfirmationReference"
+  def apply(): Form[Boolean] =
+    Form(
+      "value" -> boolean("groupMemberRemoveLicenceNumber.error.required")
+    )
 }

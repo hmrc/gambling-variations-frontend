@@ -22,8 +22,7 @@ import models.licencespremises.OtherLicencesAndPermitsNI
 import models.licencespremises.OtherLicencesAndPermitsNI.*
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import org.mockito.ArgumentCaptor
 import pages.licencespremises.*
@@ -35,8 +34,6 @@ import play.api.test.Helpers.*
 import repositories.SessionRepository
 import viewmodels.licencespremises.OtherLicencesAndPermitsNIViewModel
 import views.html.licencespremises.OtherLicencesAndPermitsNIView
-
-import scala.concurrent.Future
 
 class OtherLicencesAndPermitsNIControllerSpec extends SpecBase with MockitoSugar {
 
@@ -101,9 +98,7 @@ class OtherLicencesAndPermitsNIControllerSpec extends SpecBase with MockitoSugar
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))
@@ -128,9 +123,8 @@ class OtherLicencesAndPermitsNIControllerSpec extends SpecBase with MockitoSugar
 
     "must save correct user answers data" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))
@@ -162,9 +156,8 @@ class OtherLicencesAndPermitsNIControllerSpec extends SpecBase with MockitoSugar
 
     "must set all to 0 if none option submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))
@@ -196,9 +189,8 @@ class OtherLicencesAndPermitsNIControllerSpec extends SpecBase with MockitoSugar
 
     "must flag the section as submitted but not changed when the same licences and permits are submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))
@@ -224,9 +216,8 @@ class OtherLicencesAndPermitsNIControllerSpec extends SpecBase with MockitoSugar
 
     "must flag the section as changed when different licences and permits are submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))

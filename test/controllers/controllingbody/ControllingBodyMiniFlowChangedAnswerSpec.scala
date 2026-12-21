@@ -33,7 +33,6 @@ import play.api.test.Helpers.*
 import repositories.SessionRepository
 
 import java.time.LocalDate
-import scala.concurrent.Future
 
 // The screens of the mini-flows tell the navigator whether the user changed the answer, since an unchanged answer
 // leads back to CB-CYA once no mandatory detail is missing
@@ -163,9 +162,8 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
 
   private def submit(screen: Screen, fields: Seq[(String, String)]): Navigator = {
     val navigator = mock[Navigator]
-    val repository = mock[SessionRepository]
+    val repository = savingSessionRepository
     when(navigator.nextPage(any(), any(), any(), any())) thenReturn onwardRoute
-    when(repository.set(any())) thenReturn Future.successful(true)
 
     val answers = screen.answers(LoadedControllingBody(userAnswersId).set(ControllingBodyBusinessTypePage, screen.businessType).success.value)
     val application = applicationBuilder(userAnswers = Some(answers))

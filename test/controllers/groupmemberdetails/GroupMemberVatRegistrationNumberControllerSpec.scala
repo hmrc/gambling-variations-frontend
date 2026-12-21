@@ -23,7 +23,7 @@ import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsVrnPage}
 import play.api.data.Form
@@ -34,7 +34,6 @@ import repositories.SessionRepository
 import views.html.groupmemberdetails.GroupMemberVatRegistrationNumberView
 
 import java.time.Instant
-import scala.concurrent.Future
 
 class GroupMemberVatRegistrationNumberControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
 
@@ -56,12 +55,6 @@ class GroupMemberVatRegistrationNumberControllerSpec extends SpecBase with Mocki
 
   private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberVatRegistrationNumberController.onPageLoad(index, mode).url
   private def submitUrl(index: String, mode: Mode): String = GroupMemberVatRegistrationNumberController.onSubmit(index, mode).url
-
-  private def savingSessionRepository: SessionRepository = {
-    val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
-    sessionRepository
-  }
 
   "GroupMemberVatRegistrationNumberController" - {
 

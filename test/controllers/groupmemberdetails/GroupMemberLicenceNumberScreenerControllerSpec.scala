@@ -23,7 +23,7 @@ import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsHaveGamblingLicenceNoPage, MemberDetailsLicenceNumberPage}
 import play.api.data.Form
@@ -35,7 +35,6 @@ import repositories.SessionRepository
 import views.html.groupmemberdetails.GroupMemberLicenceNumberScreenerView
 
 import java.time.Instant
-import scala.concurrent.Future
 
 class GroupMemberLicenceNumberScreenerControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
 
@@ -65,12 +64,6 @@ class GroupMemberLicenceNumberScreenerControllerSpec extends SpecBase with Mocki
 
   private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberLicenceNumberScreenerController.onPageLoad(index, mode).url
   private def submitUrl(index: String, mode: Mode): String = GroupMemberLicenceNumberScreenerController.onSubmit(index, mode).url
-
-  private def savingSessionRepository: SessionRepository = {
-    val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
-    sessionRepository
-  }
 
   private def submitAndCapture(userAnswers: UserAnswers, index: String, mode: Mode, answer: Boolean): UserAnswers = {
     val sessionRepository = savingSessionRepository

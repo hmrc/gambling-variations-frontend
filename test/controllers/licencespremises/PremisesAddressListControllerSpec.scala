@@ -20,8 +20,6 @@ import base.SpecBase
 import controllers.routes
 import forms.licencespremises.PremisesAddressListFormProvider
 import models.{NormalMode, UserAnswers}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.licencespremises.{AddPremisesAddressPage, PremisesPage}
 import play.api.inject.bind
@@ -30,8 +28,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.licencespremises.PremisesAddressListView
-
-import scala.concurrent.Future
 
 class PremisesAddressListControllerSpec extends SpecBase with MockitoSugar {
 
@@ -107,10 +103,7 @@ class PremisesAddressListControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))
@@ -134,10 +127,7 @@ class PremisesAddressListControllerSpec extends SpecBase with MockitoSugar {
     }
     "must redirect to AccessDenied when premises empty" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(uaNoPremises))

@@ -21,8 +21,7 @@ import forms.controllingbody.ControllingBodyUTRFormProvider
 import controllers.controllingbody.routes.ControllingBodyUTRController
 import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.{ControllingBodyChangesPage, ControllingBodySubmittedPage, ControllingBodyUtrPage}
 import play.api.data.Form
@@ -31,8 +30,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyUTRView
-
-import scala.concurrent.Future
 
 class ControllingBodyUTRControllerSpec extends SpecBase with MockitoSugar {
 
@@ -156,10 +153,7 @@ class ControllingBodyUTRControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect after valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))
@@ -181,12 +175,9 @@ class ControllingBodyUTRControllerSpec extends SpecBase with MockitoSugar {
 
     "must update UserAnswers correctly when a UTR is submitted for the first time" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))
@@ -216,12 +207,9 @@ class ControllingBodyUTRControllerSpec extends SpecBase with MockitoSugar {
 
     "must mark changes as false when the submitted UTR has not changed" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answersWithUtr))
@@ -251,7 +239,7 @@ class ControllingBodyUTRControllerSpec extends SpecBase with MockitoSugar {
 
     "must mark changes as true when the submitted UTR differs from the existing UTR" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
 
@@ -262,9 +250,6 @@ class ControllingBodyUTRControllerSpec extends SpecBase with MockitoSugar {
           .set(ControllingBodyUtrPage, existingUtr)
           .success
           .value
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answers))

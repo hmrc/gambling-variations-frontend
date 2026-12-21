@@ -3,13 +3,36 @@
 
 This is the new gambling-variations-frontend repository
 
-## Git Hooks
+## Formatting and licence headers
 
-This project includes a pre-push hook that checks code formatting with scalafmt before pushing.
+The Scala sources in `app`, `test` and `it` are formatted with scalafmt, and every file starts with the
+HMRC licence header. A local build formats the files and adds any missing header every time it compiles.
+A CI build checks them instead and fails when a file is not formatted or has no header, so commit the
+files as the local build left them.
 
-To activate it, run once after cloning:
+To format everything and add the missing headers without compiling:
 
-If the check fails, format your code with `sbt scalafmtAll` and try again.
+```
+sbt scalafmtAll it/scalafmtAll scalafmtSbt headerCreateAll it/headerCreateAll
+```
+
+### Checking before a push
+
+A git pre-push hook can run the same checks as CI, so that a push of unformatted code or of a file
+without a licence header is stopped before it reaches the PR build. Git does not install hooks from the
+repository, so each clone needs it once. To install it, run this in the root of the clone:
+
+```
+cat > .git/hooks/pre-push <<'EOF'
+#!/bin/sh
+sbt -Dsbt.supershell=false scalafmtCheckAll it/scalafmtCheckAll scalafmtSbtCheck headerCheckAll it/headerCheckAll
+EOF
+chmod +x .git/hooks/pre-push
+```
+
+When a check fails, run the `scalafmtAll` command above to format the files and add the headers, commit
+the result and push again. To push once without the checks, use `git push --no-verify`. To remove the
+hook, delete `.git/hooks/pre-push`.
 
 ## Running the service
 

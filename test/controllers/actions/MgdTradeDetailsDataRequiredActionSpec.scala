@@ -67,10 +67,9 @@ class MgdTradeDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
       "return the request with a populated User Answers with data from the certificate" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
 
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getMgdTradeDetails(any())(any())) thenReturn Future(mgdTradeDetails)
 
         val action = new Harness(sessionRepository, gamblingConnector, clock)
@@ -114,10 +113,9 @@ class MgdTradeDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
       "redirect to SystemError when getMgdTradeDetails throws an exception" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
 
-        when(sessionRepository.set(any())) thenReturn Future(false)
         when(gamblingConnector.getMgdTradeDetails(any())(any())) thenReturn Future.failed(
           UpstreamErrorResponse("Fail", INTERNAL_SERVER_ERROR)
         )
@@ -171,10 +169,9 @@ class MgdTradeDetailsDataRequiredActionSpec extends SpecBase with MockitoSugar {
         "with call to backend" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
 
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getMgdTradeDetails(any())(any())) thenReturn Future(mgdTradeDetails)
 
           val action = new Harness(sessionRepository, gamblingConnector, clock)

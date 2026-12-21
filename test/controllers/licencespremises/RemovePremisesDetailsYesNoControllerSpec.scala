@@ -20,11 +20,10 @@ import base.SpecBase
 import forms.licencespremises.RemovePremisesDetailsYesNoFormProvider
 import models.licencespremises.LicencesAndPremisesRadioOptions.{ByPost, Online}
 import models.licencespremises.Premises
-import models.{Address, NormalMode, UserAnswers}
+import models.{Address, LicensePremisesJourney, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.licencespremises.{LicencesPremisesDetailsChangesPage, LicencesPremisesPage, LicencesPremisesSection, PremisesPage, RemovePremisesDetailsYesNoPage}
 import play.api.data.Form
@@ -36,14 +35,12 @@ import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.licencespremises.RemovePremisesDetailsYesNoView
 
-import scala.concurrent.Future
-
 class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSugar {
 
   def onwardRoute: Call = Call("GET", "/foo")
 
   val formProvider = new RemovePremisesDetailsYesNoFormProvider()
-  val form: Form[Boolean] = formProvider()
+  val form: Form[Boolean] = formProvider(LicensePremisesJourney)
 
   private val premisesDetails = Premises(premises =
     Seq(
@@ -82,7 +79,7 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual
-          view(form, NormalMode)(request, messages(application)).toString
+          view(form, LicensePremisesJourney, routes.RemovePremisesDetailsYesNoController.onSubmit())(request, messages(application)).toString
       }
     }
 
@@ -105,14 +102,15 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual
-          view(form.fill(true), NormalMode)(request, messages(application)).toString
+          view(form.fill(true), LicensePremisesJourney, routes.RemovePremisesDetailsYesNoController.onSubmit())(request,
+                                                                                                                messages(application)
+                                                                                                               ).toString
       }
     }
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithPremisesDetails))
@@ -136,10 +134,8 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
     "must remove the premises details, switch to by post and flag the section as changed when the user selects yes" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithPremisesDetails))
@@ -167,10 +163,8 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
     "must assert the removal, so that the premises loaded from the backend do not show again" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithPremisesDetails))
@@ -199,10 +193,8 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
     "must keep the premises details and the online method and not flag the section as changed when the user selects no" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithPremisesDetails))
@@ -230,10 +222,8 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
     "must keep an earlier change to the section when the user selects no" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val answersWithEarlierChange = userAnswersWithPremisesDetails.set(LicencesPremisesDetailsChangesPage, true).success.value
 
@@ -274,7 +264,7 @@ class RemovePremisesDetailsYesNoControllerSpec extends SpecBase with MockitoSuga
 
         status(result) mustEqual BAD_REQUEST
         contentAsString(result) mustEqual
-          view(boundForm, NormalMode)(request, messages(application)).toString
+          view(boundForm, LicensePremisesJourney, routes.RemovePremisesDetailsYesNoController.onSubmit())(request, messages(application)).toString
       }
     }
 

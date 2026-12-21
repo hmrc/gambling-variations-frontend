@@ -21,8 +21,7 @@ import forms.controllingbody.DateOfIncorporationFormProvider
 import models.{BusinessType, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, verifyNoInteractions, when}
+import org.mockito.Mockito.{verify, verifyNoInteractions}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodyChangesPage, ControllingBodyDateOfIncorporationPage, ControllingBodySubmittedPage}
 import play.api.i18n.Messages
@@ -34,7 +33,6 @@ import repositories.SessionRepository
 import views.html.controllingbody.DateOfIncorporationView
 
 import java.time.{LocalDate, ZoneOffset}
-import scala.concurrent.Future
 
 class DateOfIncorporationControllerSpec extends SpecBase with MockitoSugar {
 
@@ -96,9 +94,7 @@ class DateOfIncorporationControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(validUserAnswers))
@@ -131,8 +127,7 @@ class DateOfIncorporationControllerSpec extends SpecBase with MockitoSugar {
       }
 
       s"must redirect a new $businessType to company registration number when a valid date is submitted" in {
-        val mockSessionRepository = mock[SessionRepository]
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val answers = emptyUserAnswers.set(ControllingBodyBusinessTypePage, businessType).success.value
         val application = applicationBuilder(userAnswers = Some(answers))
@@ -258,8 +253,7 @@ class DateOfIncorporationControllerSpec extends SpecBase with MockitoSugar {
           .set(ControllingBodySubmittedPage, false)
           .success
           .value
-        val mockSessionRepository = mock[SessionRepository]
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
         val application = applicationBuilder(userAnswers = Some(initialAnswers))
           .overrides(
             bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),

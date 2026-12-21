@@ -32,6 +32,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case RemoveTradingNameForGroupMemberPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO: Go to GR-CR in the add journey and to GR-CYA in the change journey.
+    case MemberDetailsDateOfIncorporationPage(_) =>
+      _ => Call("GET", "#")
+
     // TODO: Go to GR-UTR-SC in the add journey and to GR-CYA in the change journey.
     case MemberDetailsCrnPage(_) =>
       _ => Call("GET", "#")
@@ -52,9 +56,17 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsUtrPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO: Yes goes to GR-FX and No goes to GR-EA-SC, when those screens exist.
+    case GroupMemberFaxScreenerPage(_) =>
+      _ => Call("GET", "#")
+
     // TODO: Yes goes to GR-LI-GC, when that screen exists.
     case MemberDetailsHaveGamblingLicenceNoPage(_) =>
       _ => routes.PageNotFoundController.onPageLoad()
+
+    // TODO: Go to GR-CYA, when that screen exists.
+    case RemoveMemberDetailsLicenceNumberPage(_) =>
+      _ => Call("GET", "#")
 
     // TODO: Go to the next licence screen in the add journey and to GR-CYA in the change journey, when those screens exist.
     case MemberDetailsLicenceHeldByLandlordPage(_) =>
@@ -68,6 +80,14 @@ class GroupMemberDetailsNavigator @Inject() () {
     // when those screens exist.
     case MemberDetailsLicencesPremisesPage(_) =>
       _ => Call("GET", "#")
+
+    // TODO: Goes to GR-CYA when that screen exists.
+    case MemberDetailsRemovePremisesDetailsYesNoPage(_) =>
+      _ => Call("GET", "#")
+
+    // TODO : Yes or No goes to GR-LI-AD
+    case MemberDetailsRemovePremisesAddressPage(_) =>
+      _ => routes.ChangeRegistrationDetailsController.onPageLoad()
 
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()

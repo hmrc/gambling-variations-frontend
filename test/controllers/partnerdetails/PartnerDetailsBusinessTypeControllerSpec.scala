@@ -24,7 +24,7 @@ import models.{BusinessType, CheckMode, NormalMode, SoleProprietorName, UserAnsw
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsBusinessNamePage, PartnerDetailsBusinessTypePage, PartnerDetailsDateOfBirthPage, PartnerDetailsSoleProprietorPage}
 import play.api.data.Form
@@ -33,8 +33,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsBusinessTypeView
-
-import scala.concurrent.Future
 
 class PartnerDetailsBusinessTypeControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -69,8 +67,7 @@ class PartnerDetailsBusinessTypeControllerSpec extends SpecBase with MockitoSuga
         .value
 
     def savedAnswersAfterSubmitting(businessType: BusinessType): UserAnswers = {
-      val mockSessionRepository = mock[SessionRepository]
-      when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(soleProprietorAnswers))
@@ -171,9 +168,7 @@ class PartnerDetailsBusinessTypeControllerSpec extends SpecBase with MockitoSuga
       "onSubmit" - {
         "must update UserAnswers and redirect to the next page when valid data is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(validUserAnswersNewPartners))
@@ -313,9 +308,7 @@ class PartnerDetailsBusinessTypeControllerSpec extends SpecBase with MockitoSuga
       "onSubmit" - {
         "must update UserAnswers and redirect to the next page when valid data is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(validUserAnswersExistingPartners))
@@ -348,9 +341,7 @@ class PartnerDetailsBusinessTypeControllerSpec extends SpecBase with MockitoSuga
 
         "must update UserAnswers, remove the previous business name and redirect to the next page when the business type changes" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(validUserAnswersNewPartners))
