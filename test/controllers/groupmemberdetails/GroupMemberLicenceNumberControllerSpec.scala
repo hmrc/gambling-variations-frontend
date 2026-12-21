@@ -24,7 +24,7 @@ import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.MemberDetailsLicenceNumberPage
 import play.api.data.Form
@@ -33,8 +33,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.licencespremises.LicenceNumberView
-
-import scala.concurrent.Future
 
 class GroupMemberLicenceNumberControllerSpec extends SpecBase with MockitoSugar with GroupMemberDetailsHelper {
 
@@ -58,12 +56,6 @@ class GroupMemberLicenceNumberControllerSpec extends SpecBase with MockitoSugar 
   private def pageLoadUrl(index: String, mode: Mode): String = GroupMemberLicenceNumberController.onPageLoad(index, mode).url
 
   private def submitUrl(index: String, mode: Mode): String = GroupMemberLicenceNumberController.onSubmit(index, mode).url
-
-  private def savingSessionRepository: SessionRepository = {
-    val sessionRepository = mock[SessionRepository]
-    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
-    sessionRepository
-  }
 
   private def renderedOnLoad(userAnswers: UserAnswers, index: String, mode: Mode, expectedForm: Form[String]): Unit = {
     val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
