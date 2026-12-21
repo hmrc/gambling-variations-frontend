@@ -17,6 +17,7 @@
 package forms.licencespremises
 
 import forms.mappings.Mappings
+import models.Journey
 import play.api.data.Form
 
 import javax.inject.Inject
@@ -28,20 +29,20 @@ class LicenceNumberFormProvider @Inject() extends Mappings {
   private val licenceNumberRegex =
     "^([0-9]{3})-([0-9]{6})-([A-Z])-([0-9]{6})-([0-9]{3})$"
 
-  def apply(): Form[String] =
+  def apply(journey: Journey): Form[String] =
     Form(
-      "gamblingLicenceNo" -> text("licenceNumber.error.required")
+      "gamblingLicenceNo" -> text(journey.messageKey("LicenceNumber.error.required"))
         .transform[String](_.replace(" ", ""), identity)
         .verifying(
-          "licenceNumber.error.required",
+          journey.messageKey("LicenceNumber.error.required"),
           _.nonEmpty
         )
         .verifying(
-          "licenceNumber.error.invalidCharacters",
+          journey.messageKey("LicenceNumber.error.invalidCharacters"),
           _.matches(allowedCharactersRegex)
         )
         .verifying(
-          "licenceNumber.error.invalidFormat",
+          journey.messageKey("LicenceNumber.error.invalidFormat"),
           _.matches(licenceNumberRegex)
         )
     )

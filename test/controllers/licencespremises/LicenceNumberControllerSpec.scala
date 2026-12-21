@@ -18,6 +18,7 @@ package controllers.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.LicenceNumberFormProvider
+import models.Journey.LicensePremisesJourney
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
@@ -38,13 +39,16 @@ class LicenceNumberControllerSpec extends SpecBase with MockitoSugar {
   def onwardRoute = Call("GET", "/foo")
 
   val formProvider = new LicenceNumberFormProvider()
-  val form: Form[String] = formProvider()
+  val form: Form[String] = formProvider(LicensePremisesJourney)
 
   val noAnswers =
     LoadedLicencesPremises(userAnswersId, Json.obj())
 
   lazy val licenceAndPremisesRoute: String =
     routes.LicenceNumberController.onPageLoad().url
+
+  lazy val submitRoute: Call =
+    controllers.licencespremises.routes.LicenceNumberController.onSubmit()
 
   "LicenceNumberController Controller" - {
 
@@ -61,7 +65,7 @@ class LicenceNumberControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual
-          view(form, NormalMode)(request, messages(application)).toString
+          view(form, LicensePremisesJourney, NormalMode, submitRoute)(request, messages(application)).toString
       }
     }
 
@@ -84,7 +88,7 @@ class LicenceNumberControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual
-          view(form.fill("123-456789-A-123456-789"), NormalMode)(request, messages(application)).toString
+          view(form.fill("123-456789-A-123456-789"), LicensePremisesJourney, NormalMode, submitRoute)(request, messages(application)).toString
       }
     }
 
@@ -182,7 +186,7 @@ class LicenceNumberControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual BAD_REQUEST
         contentAsString(result) mustEqual
-          view(boundForm, NormalMode)(request, messages(application)).toString
+          view(boundForm, LicensePremisesJourney, NormalMode, submitRoute)(request, messages(application)).toString
       }
     }
 
