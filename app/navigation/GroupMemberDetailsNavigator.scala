@@ -85,6 +85,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsRemovePremisesDetailsYesNoPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO : Yes or No goes to GR-LI-AD
+    case MemberDetailsRemovePremisesAddressPage(_) =>
+      _ => routes.ChangeRegistrationDetailsController.onPageLoad()
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }
