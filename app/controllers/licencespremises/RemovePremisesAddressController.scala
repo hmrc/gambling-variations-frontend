@@ -19,7 +19,7 @@ package controllers.licencespremises
 import controllers.actions.*
 import forms.licencespremises.RemovePremisesAddressFormProvider
 import models.Journey.LicensePremisesJourney
-import models.{Mode, UserAnswers}
+import models.{Address, Mode, UserAnswers}
 import navigation.Navigator
 import pages.licencespremises.*
 import play.api.data.Form
@@ -50,19 +50,18 @@ class RemovePremisesAddressController @Inject() (
 
   val form: Form[Boolean] = formProvider(LicensePremisesJourney)
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    request.userAnswers.get(ChosenPremisesAddressPage) match {
+  def onPageLoad(premisesAddressIndex: Int, mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
+    premisesAddress(request.userAnswers, premisesAddressIndex) match {
       case Some(address) =>
-        Ok(view(form, LicensePremisesJourney, mode, address, routes.RemovePremisesAddressController.onSubmit()))
+        Ok(view(form, LicensePremisesJourney, mode, address, routes.RemovePremisesAddressController.onSubmit(premisesAddressIndex)))
       case None =>
         Redirect(controllers.routes.SystemErrorController.onPageLoad())
     }
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] =
+  def onSubmit(premisesAddressIndex: Int, mode: Mode): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      request.userAnswers
-        .get(ChosenPremisesAddressPage)
+      premisesAddress(request.userAnswers, premisesAddressIndex)
         .map { chosenPremisesAddress =>
           form
             .bindFromRequest()
@@ -70,16 +69,21 @@ class RemovePremisesAddressController @Inject() (
               formWithErrors =>
                 Future.successful(
                   BadRequest(
-                    view(formWithErrors, LicensePremisesJourney, mode, chosenPremisesAddress, routes.RemovePremisesAddressController.onSubmit())
+                    view(
+                      formWithErrors,
+                      LicensePremisesJourney,
+                      mode,
+                      chosenPremisesAddress,
+                      routes.RemovePremisesAddressController.onSubmit(premisesAddressIndex)
+                    )
                   )
                 ),
               value =>
                 for {
-                  updatedAnswers                   <- Future.fromTry(updateUserAnswers(request.userAnswers, value))
-                  updatedAnswersWithSubmitted      <- Future.fromTry(updatedAnswers.set(LicencesPremisesDetailsSubmittedPage, true))
-                  updatedAnswersWithAddressRemoved <- Future.fromTry(updatedAnswersWithSubmitted.remove(ChosenPremisesAddressPage))
-                  finalAnswer                      <- Future.fromTry(updatedAnswersWithAddressRemoved.set(LicencesPremisesDetailsChangesPage, value))
-                  _                                <- sessionRepository.set(finalAnswer)
+                  updatedAnswers              <- Future.fromTry(updateUserAnswers(request.userAnswers, premisesAddressIndex, value))
+                  updatedAnswersWithSubmitted <- Future.fromTry(updatedAnswers.set(LicencesPremisesDetailsSubmittedPage, true))
+                  finalAnswer                 <- Future.fromTry(updatedAnswersWithSubmitted.set(LicencesPremisesDetailsChangesPage, value))
+                  _                           <- sessionRepository.set(finalAnswer)
                 } yield Redirect(navigator.nextPage(RemovePremisesAddressPage, mode, finalAnswer))
             )
             .recover { case ex =>
@@ -89,7 +93,11 @@ class RemovePremisesAddressController @Inject() (
         .getOrElse(Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad())))
     }
 
-  private def updateUserAnswers(userAnswers: UserAnswers, value: Boolean): Try[UserAnswers] = {
+  // The index is the position of the address in the stored premises list, which can differ from the order a screen shows it in
+  private def premisesAddress(userAnswers: UserAnswers, premisesAddressIndex: Int): Option[Address] =
+    userAnswers.get(PremisesPage).flatMap(_.premises.lift(premisesAddressIndex))
+
+  private def updateUserAnswers(userAnswers: UserAnswers, premisesAddressIndex: Int, value: Boolean): Try[UserAnswers] = {
     for {
       updatedAnswers <- userAnswers.set(RemovePremisesAddressPage, value)
 
@@ -97,29 +105,12 @@ class RemovePremisesAddressController @Inject() (
         if (!value) {
           Try(updatedAnswers)
         } else {
-
-          val chosenAddress = userAnswers.get(ChosenPremisesAddressPage)
-          val premisesDetails = userAnswers.get(PremisesPage)
-
-          (chosenAddress, premisesDetails) match {
-
-            case (Some(address), Some(details)) =>
-              val updatedPremises = details.premises.filterNot { premises =>
-                premises.address1 == address.address1 &&
-                premises.address2 == address.address2 &&
-                premises.address3 == address.address3 &&
-                premises.address4 == address.address4 &&
-                premises.postcode == address.postcode
-              }
-
-              if (updatedPremises.size == details.premises.size) {
-                Failure(new RuntimeException("Chosen premises address was not found in premises details"))
-              } else {
-                val updatedDetails = details.copy(premises = updatedPremises)
-                updatedAnswers.set(PremisesPage, updatedDetails)
-              }
+          userAnswers.get(PremisesPage) match {
+            case Some(details) if details.premises.isDefinedAt(premisesAddressIndex) =>
+              val updatedDetails = details.copy(premises = details.premises.patch(premisesAddressIndex, Nil, 1))
+              updatedAnswers.set(PremisesPage, updatedDetails)
             case _ =>
-              Failure(new RuntimeException("Chosen premises address or premises details are missing"))
+              Failure(new RuntimeException("No premises address at the chosen index"))
           }
         }
       }

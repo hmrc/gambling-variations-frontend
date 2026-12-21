@@ -15,8 +15,8 @@ POST       /remove-licence-number                        controllers.licencespre
 GET        /premises-not-covered                  controllers.licencespremises.PremisesNotCoveredYesNoController.onPageLoad(mode: Mode = NormalMode)
 POST       /premises-not-covered                  controllers.licencespremises.PremisesNotCoveredYesNoController.onSubmit(mode: Mode = NormalMode)
 
-GET        /remove-address                        controllers.licencespremises.RemovePremisesAddressController.onPageLoad(mode: Mode = NormalMode)
-POST       /remove-address                        controllers.licencespremises.RemovePremisesAddressController.onSubmit(mode: Mode = NormalMode)
+GET        /remove-address/:premisesAddressIndex  controllers.licencespremises.RemovePremisesAddressController.onPageLoad(premisesAddressIndex: Int, mode: Mode = NormalMode)
+POST       /remove-address/:premisesAddressIndex  controllers.licencespremises.RemovePremisesAddressController.onSubmit(premisesAddressIndex: Int, mode: Mode = NormalMode)
 
 GET        /addresses                       controllers.licencespremises.PremisesAddressListController.onPageLoad(mode: Mode = NormalMode)
 POST       /addresses                       controllers.licencespremises.PremisesAddressListController.onSubmit(mode: Mode = NormalMode)
