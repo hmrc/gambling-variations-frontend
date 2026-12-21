@@ -18,145 +18,74 @@ package views.licencespremises
 
 import base.SpecBase
 import forms.licencespremises.RemovePremisesAddressFormProvider
-import models.{Address, GroupMembersJourney, Journey, LicensePremisesJourney, NormalMode}
+import models.{Address, NormalMode}
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.select.Elements
+import org.scalatest.matchers.must.Matchers.*
 import play.api.i18n.Messages
-import play.api.mvc.Call
 import play.api.test.FakeRequest
 import utils.AddressFormatter
 import views.html.licencespremises.RemovePremisesAddressView
 
 class RemovePremisesAddressViewSpec extends SpecBase {
 
-  private val chosenAddress: Address = Address(
-    address1 = "Flat 1",
-    address2 = Some("10 Market Calle"),
-    address3 = Some("Madrid"),
-    address4 = None,
-    postcode = Some("28085"),
-    country  = None
-  )
-
-  private val call: Call = Call("GET", "/")
-
   trait Setup {
-    val application = applicationBuilder().build()
+    private val app = applicationBuilder().build()
 
-    val view = application.injector.instanceOf[RemovePremisesAddressView]
+    private val view = app.injector.instanceOf[RemovePremisesAddressView]
 
-    implicit val request: play.api.mvc.Request[?] = FakeRequest()
+    implicit private val request: play.api.mvc.Request[?] = FakeRequest()
 
     implicit val messages: Messages =
-      application.injector
-        .instanceOf[play.api.i18n.MessagesApi]
-        .preferred(request)
+      app.injector.instanceOf[play.api.i18n.MessagesApi].preferred(request)
 
-    def render(journey: Journey): Document = {
-      val journeyForm = new RemovePremisesAddressFormProvider()(journey)
+    private val formProvider = new RemovePremisesAddressFormProvider()
+    private val form = formProvider()
 
-      val html = view(
-        journeyForm,
-        journey,
-        NormalMode,
-        chosenAddress,
-        call
-      )(request, messages)
+    val chosenAddress: Address = Address(
+      address1 = "Flat 1",
+      address2 = Some("10 Market Calle"),
+      address3 = Some("Madrid"),
+      address4 = None,
+      postcode = Some("28085"),
+      country  = None
+    )
 
-      Jsoup.parse(html.toString)
-    }
+    private val html = view(form, NormalMode, chosenAddress)(request, messages)
+
+    val doc: Document = Jsoup.parse(html.body)
+
   }
 
   "RemovePremisesAddressView" - {
 
-    "render the page correctly for the licence premises journey" in new Setup {
+    "must render page correctly" in new Setup {
 
-      val doc = render(LicensePremisesJourney)
+      doc.title must include(messages("removePremisesAddress.title"))
 
-      val expectedTitle =
-        messages(LicensePremisesJourney.messageKey("RemovePremisesAddress.title"))
-
-      val expectedHeading =
-        messages(LicensePremisesJourney.messageKey("RemovePremisesAddress.heading"))
-
-      doc.title must include(expectedTitle)
-
-      doc.select(".govuk-caption-l").text() mustEqual
-        messages("changeRegistrationDetails.caption")
-
-      doc.select(".govuk-hint").text() must include(
-        "Flat 1 10 Market Calle"
-      )
+      doc.select("span").select(".govuk-caption-l").text() must include(messages("changeRegistrationDetails.caption"))
+      doc.select(".govuk-hint").text()                     must include("Flat 1 10 Market Calle")
 
       val legend: Elements = doc.select("legend.govuk-fieldset__legend")
+      legend.text must include(messages("removePremisesAddress.heading"))
 
-      legend.text() mustEqual expectedHeading
+      doc.select("button.govuk-button").text must include(messages("site.continue"))
 
-      doc.select("button.govuk-button").text() mustEqual
-        messages("site.continue")
     }
 
-    "render the page correctly for the group members journey" in new Setup {
-
-      val doc = render(GroupMembersJourney)
-
-      val expectedTitle =
-        messages(GroupMembersJourney.messageKey("RemovePremisesAddress.title"))
-
-      val expectedHeading =
-        messages(GroupMembersJourney.messageKey("RemovePremisesAddress.heading"))
-
-      doc.title must include(expectedTitle)
-
-      doc.select(".govuk-caption-l").text() mustEqual
-        messages("changeRegistrationDetails.caption")
-
-      doc.select(".govuk-hint").text() must include(
-        "Flat 1 10 Market Calle"
-      )
-
-      val legend: Elements = doc.select("legend.govuk-fieldset__legend")
-
-      legend.text() mustEqual expectedHeading
-
-      doc.select("button.govuk-button").text() mustEqual
-        messages("site.continue")
-    }
-
-    "render the premises address correctly" in new Setup {
-
-      val doc = render(LicensePremisesJourney)
+    "must render the premises address" in new Setup {
 
       val addressLines: Seq[String] = AddressFormatter.format(chosenAddress)
 
-      val renderedAddress: String =
-        doc.select(".govuk-hint").text()
+      val renderedAddress: String = doc
+        .select(".govuk-hint")
+        .text()
 
       addressLines.foreach { line =>
         renderedAddress must include(line)
       }
-    }
 
-    Seq(LicensePremisesJourney, GroupMembersJourney).foreach { journey =>
-      s"have a message for every key it uses in the journey $journey" in new Setup {
-
-        val doc = render(journey)
-
-        val expectedTitle =
-          messages(journey.messageKey("RemovePremisesAddress.title"))
-
-        val expectedHeading =
-          messages(journey.messageKey("RemovePremisesAddress.heading"))
-
-        doc.title must include(expectedTitle)
-
-        doc.select("legend.govuk-fieldset__legend").text() mustEqual expectedHeading
-
-        doc.text() must not include regex(
-          ".*(?i)(removePremisesAddress\\.(title|heading|error\\.required)).*"
-        )
-      }
     }
   }
 }
