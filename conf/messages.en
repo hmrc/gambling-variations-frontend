@@ -1245,9 +1245,9 @@ controllingBodyNotProvidedYesNo.text = Do you want {0} to be your controlling bo
 controllingBodyNotProvidedYesNo.error.required = Select yes if you want your group''s representative member to also be your controlling body
 controllingBodyNotProvidedYesNo.noLabel = No, I want to provide new details
 
-removePremisesAddress.title = Are you sure you want to remove this premises address?
-removePremisesAddress.heading = Are you sure you want to remove this premises address?
-removePremisesAddress.error.required = Select yes if you want to remove this premises address
+licenceDetailsRemovePremisesAddress.title = Are you sure you want to remove this premises address?
+licenceDetailsRemovePremisesAddress.heading = Are you sure you want to remove this premises address?
+licenceDetailsRemovePremisesAddress.error.required = Select yes if you want to remove this premises address
 
 premisesAddressList.title = Premises addresses
 premisesAddressList.heading = Premises addresses
@@ -1996,6 +1996,10 @@ groupMemberAddForeignCorporateReference.error.required = Enter the group member'
 groupMemberAddForeignCorporateReference.error.invalid = The group member''s foreign corporate reference must only include letters a to z, numbers 0 to 9, apostrophes, hyphens or spaces
 groupMemberAddForeignCorporateReference.error.length = The group member''s foreign corporate reference must be 100 characters or less
 groupMemberAddForeignCorporateReference.change.hidden = What is the group member''s foreign corporate reference?
+
+groupMemberDetailsRemovePremisesAddress.title = Are you sure you want to remove this group member’s premises address?
+groupMemberDetailsRemovePremisesAddress.heading = Are you sure you want to remove this group member’s premises address?
+groupMemberDetailsRemovePremisesAddress.error.required = Select yes if you want to remove this group member’s premises address
 
 groupMemberDateOfIncorporation.title = When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.heading = When was the group member’s date of incorporation?

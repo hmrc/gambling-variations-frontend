@@ -446,9 +446,9 @@ previousRegistrationNumber.error.invalid.format = Mae’n rhaid i’ch rhif cofr
 previousRegistrationNumber.error.invalidReference = Nodwch rif cofrestru blaenorol go iawn
 previousRegistrationNumber.error.duplicate = Mae’r rhif cofrestru hwn eisoes wedi’i gyflwyno, mae’n rhaid i chi nodi rif cofrestru gwahanol
 
-removePremisesAddress.title = cy: Are you sure you want to remove this premises address?
-removePremisesAddress.heading = cy: Are you sure you want to remove this premises address?
-removePremisesAddress.error.required = cy: Select yes if you want to remove this premises address
+licenceDetailsRemovePremisesAddress.title = cy: Are you sure you want to remove this premises address?
+licenceDetailsRemovePremisesAddress.heading = cy: Are you sure you want to remove this premises address?
+licenceDetailsRemovePremisesAddress.error.required = cy: Select yes if you want to remove this premises address
 
 controllingBodyBusinessType.title = cy: What type of business is the controlling body?
 controllingBodyBusinessType.heading = cy: What type of business is the controlling body?
@@ -912,6 +912,10 @@ groupMemberTradingName.heading = Beth yw enw masnachu aelod y grŵp?
 groupMemberTradingName.error.required = Nodwch enw masnachu aelod y grŵp
 groupMemberTradingName.error.invalid = Mae’n rhaid i enw masnachu aelod y grŵp gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau, blaenslaesau neu fylchau yn unig
 groupMemberTradingName.error.length = Mae’n rhaid i enw masnachu aelod y grŵp fod yn 100 o gymeriadau neu lai
+
+groupMemberRemovePremisesAddress.title = cy: Are you sure you want to remove this group member’s premises address?
+groupMemberRemovePremisesAddress.heading = cy: Are you sure you want to remove this group member’s premises address?
+groupMemberRemovePremisesAddress.error.required =cy: Select yes if you want to remove this group member’s premises address
 
 groupMemberDateOfIncorporation.title = cy: When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.heading = cy: When was the group member’s date of incorporation?
