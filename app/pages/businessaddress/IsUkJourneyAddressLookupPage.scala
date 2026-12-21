@@ -23,5 +23,5 @@ case object IsUkJourneyAddressLookupPage extends FlagPage[Boolean] {
 
   override def path: JsPath = BusinessAddressSection.path \ toString
 
-  override def toString: String = "isChangingToUk"
+  override def toString: String = "isUkJourneyAddressLookupPage"
 }
