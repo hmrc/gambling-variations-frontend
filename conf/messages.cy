@@ -682,6 +682,18 @@ groupMemberDateOfJoining.error.required.two = cy: Date of joining must include a
 groupMemberDateOfJoining.error.required = cy: Date of joining must include a {0}
 groupMemberDateOfJoining.error.invalid = cy: Date of joining must be a real date
 groupMemberDateOfJoining.error.afterLatestDate = cy: Date of joining must be before {0}
+
+groupMemberDateOfLeaving.title = cy: Tell us when to remove this group member
+groupMemberDateOfLeaving.heading = cy: Tell us when to remove this group member
+groupMemberDateOfLeaving.paragraph = cy: If this group member is still liable to pay Machine Games Duty, they must register as an individual.
+groupMemberDateOfLeaving.legend = cy: When is {0} no longer a group member?
+groupMemberDateOfLeaving.hint = cy: The date must be before {0}
+groupMemberDateOfLeaving.error.required.all = cy: Enter the date to remove this group member
+groupMemberDateOfLeaving.error.required.two = cy: The date must include a {0} and a {1}
+groupMemberDateOfLeaving.error.required = cy: The date must include a {0}
+groupMemberDateOfLeaving.error.invalid = cy: The date must be a real date
+groupMemberDateOfLeaving.error.afterLatestDate = cy: The date must be before {0}
+
 groupMemberVatScreener.title = cy: Do you want to add a VAT registration number for the group member?
 groupMemberVatScreener.heading = cy: Do you want to add a VAT registration number for the group member?
 groupMemberVatScreener.error.required = cy: Select yes to add a VAT registration number for the group member
