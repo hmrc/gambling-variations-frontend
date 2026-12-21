@@ -38,7 +38,7 @@ object ControllingBodyJourneyPages {
     RemoveControllingBodyFaxNumberPage,
     RemoveControllingBodyEmailPage,
     ControllingBodyPreviousBusinessTypePage,
-    ControllingBodyContinuePage,
+    ControllingBodyChangeFlowPage,
     ControllingBodyCheckDetailsShownPage
   )
 }

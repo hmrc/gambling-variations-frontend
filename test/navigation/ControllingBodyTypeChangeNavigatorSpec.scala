@@ -666,7 +666,7 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
         }
 
         "must route to the check page for a new controlling body once the user has continued from the check page" in {
-          val continued = withoutBusinessPartnerNumber(loaded).set(ControllingBodyContinuePage, true).success.value
+          val continued = withoutBusinessPartnerNumber(loaded).set(ControllingBodyChangeFlowPage, true).success.value
 
           navigator.nextPage(page, NormalMode, continued, isPageChanged = false) mustBe
             controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()

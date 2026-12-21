@@ -17,7 +17,7 @@
 package controllers.controllingbody
 
 import controllers.actions.{AuthorisedAction, ControllingBodyDetailsDataRequiredAction, DataRetrievalAction}
-import pages.controllingbody.{ControllingBodyCheckDetailsShownPage, ControllingBodyContinuePage, ControllingBodyIsRepMemSameAsCbPage}
+import pages.controllingbody.{ControllingBodyChangeFlowPage, ControllingBodyCheckDetailsShownPage, ControllingBodyIsRepMemSameAsCbPage}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
@@ -62,7 +62,7 @@ class CheckControllingBodyDetailsController @Inject() (
       Future.successful(Redirect(viewModel.continueUrl))
     } else {
       for {
-        updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyContinuePage, true))
+        updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyChangeFlowPage, true))
         // A controlling body of its own is only recorded once its details are complete, so that a journey left halfway
         // does not leave the representative member without a controlling body
         updatedAnswers <- Future.fromTry(updatedAnswers.set(ControllingBodyIsRepMemSameAsCbPage, false))

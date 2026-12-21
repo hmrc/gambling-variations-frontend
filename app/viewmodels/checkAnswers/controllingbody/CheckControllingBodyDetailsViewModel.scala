@@ -33,7 +33,8 @@ import viewmodels.implicits.*
 import java.time.LocalDate
 
 /** CB-CYA in the add flow: screener questions are shown once answered, optional details read "Not provided" while they have no data, and missing
-  * mandatory details link to the screen that provides them.
+  * mandatory details link to the screen that provides them. In the change flow the screener questions are not shown, and an optional detail can be
+  * removed.
   */
 case class CheckControllingBodyDetailsViewModel(
   businessType: Option[BusinessType] = None,
@@ -177,13 +178,7 @@ case class CheckControllingBodyDetailsViewModel(
         Option.when(isSoleProprietor)(screenerRow("addNino", addNino, addNinoUrl)).flatten,
         Option
           .when(isSoleProprietor)(
-            optionalRow("nino",
-                        addNino,
-                        nino,
-                        ninoUrl,
-                        removeHref = Option.when(isChangeFlow)(removeNinoUrl),
-                        locked     = lockedPages.contains(ControllingBodyNinoPage)
-                       )
+            optionalRow("nino", addNino, nino, ninoUrl, removeHref = Some(removeNinoUrl), locked = lockedPages.contains(ControllingBodyNinoPage))
           )
           .flatten,
         isUkIncorporatedDetail.map(_.row),
@@ -211,11 +206,12 @@ case class CheckControllingBodyDetailsViewModel(
       ).flatten
     )
 
-  // A screener question is only shown once it has been answered
+  // A screener question is only shown in the add flow, once it has been answered
   private def screenerRow(key: String, answer: Option[Boolean], href: String)(implicit messages: Messages): Option[SummaryListRow] =
-    answer.map(value => changeableRow(key, Text(yesNo(value)), href))
+    answer.filterNot(_ => isChangeFlow).map(value => changeableRow(key, Text(yesNo(value)), href))
 
-  // An optional detail is hidden once its screener has been answered no, otherwise it is shown with "Not provided" in place of missing data.
+  // An optional detail is shown with "Not provided" in place of missing data. In the add flow it is hidden once its screener has been answered
+  // no, and it cannot be removed. In the change flow, where the screener is not shown, it is always shown, so that it can still be added.
   private def optionalRow(
     key: String,
     screenerAnswer: Option[Boolean],
@@ -224,12 +220,12 @@ case class CheckControllingBodyDetailsViewModel(
     removeHref: Option[String] = None,
     locked: Boolean = false
   )(implicit messages: Messages): Option[SummaryListRow] =
-    Option.unless(screenerAnswer.contains(false)) {
+    Option.unless(!isChangeFlow && screenerAnswer.contains(false)) {
       value match {
         case Some(answer) if locked =>
           readOnlyRow(key, Text(answer))
         case Some(answer) =>
-          changeableRow(key, Text(answer), href, removeHref)
+          changeableRow(key, Text(answer), href, removeHref.filter(_ => isChangeFlow))
         case None =>
           changeableRow(key, Text(messages("site.notProvided")), href)
       }
@@ -376,7 +372,7 @@ object CheckControllingBodyDetailsViewModel {
       addEmailAddress          = answers.get(ControllingBodyAddEmailAddressYesNoPage),
       emailAddress             = text(ControllingBodyEmailPage),
       hasBusinessPartnerNumber = text(ControllingBodyBusinessPartnerNumberPage).isDefined,
-      hasContinued             = answers.get(ControllingBodyContinuePage).getOrElse(false),
+      hasContinued             = answers.get(ControllingBodyChangeFlowPage).getOrElse(false),
       lockedPages              = restrictedDetails.filter(_.isLocked(answers))
     )
   }

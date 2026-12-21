@@ -166,24 +166,17 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         hrefs(rowFor(business, "typeOfBusiness")) mustEqual Seq(routes.ControllingBodyBusinessTypeController.onPageLoad().url)
         hrefs(rowFor(business, "corporateBodyName")) mustEqual Seq(routes.ChangeControllingBodyNameController.onPageLoad(Corporatebody).url)
         hrefs(rowFor(business, "addTradingName")) mustEqual Seq(routes.ControllingBodyAddTradingNameYesNoController.onPageLoad().url)
-        hrefs(rowFor(business, "tradingName")) mustEqual Seq(routes.ControllingBodyTradingNameController.onPageLoad().url,
-                                                             routes.RemoveControllingBodyTradeNameController.onPageLoad().url
-                                                            )
+        hrefs(rowFor(business, "tradingName")) mustEqual Seq(routes.ControllingBodyTradingNameController.onPageLoad().url)
         hrefs(rowFor(business, "isIncorporated")) mustEqual Seq(routes.ControllingBodyBusinessUKIncorporatedController.onPageLoad().url)
         hrefs(rowFor(business, "dateOfInc")) mustEqual Seq(routes.DateOfIncorporationController.onPageLoad().url)
         hrefs(rowFor(business, "companyRegNumber")) mustEqual Seq(routes.ControllingBodyCompanyRegistrationNumberController.onPageLoad().url)
         hrefs(rowFor(business, "addVat")) mustEqual Seq(routes.ControllingBodyVATScreenerController.onPageLoad().url)
-        hrefs(rowFor(business, "vat")) mustEqual Seq(routes.ControllingBodyVatRegistrationNumberController.onPageLoad().url,
-                                                     routes.ControllingBodyRemoveVATRegistrationNumberController.onPageLoad().url
-                                                    )
+        hrefs(rowFor(business, "vat")) mustEqual Seq(routes.ControllingBodyVatRegistrationNumberController.onPageLoad().url)
         hrefs(rowFor(corporateBody.contactDetails, "addFaxNumber")) mustEqual Seq(routes.ControllingBodyAddFaxNumberYesNoController.onPageLoad().url)
-        hrefs(rowFor(corporateBody.contactDetails, "faxNumber")) mustEqual Seq(routes.ControllingBodyFaxNumberController.onPageLoad().url,
-                                                                               routes.RemoveControllingBodyFaxNumberController.onPageLoad().url
-                                                                              )
+        hrefs(rowFor(corporateBody.contactDetails, "faxNumber")) mustEqual Seq(routes.ControllingBodyFaxNumberController.onPageLoad().url)
         hrefs(rowFor(corporateBody.contactDetails, "addEmailAddress")) mustEqual
           Seq(routes.ControllingBodyAddEmailAddressYesNoController.onPageLoad().url)
-        hrefs(rowFor(corporateBody.contactDetails, "emailAddress")) mustEqual
-          Seq(routes.ControllingBodyEmailAddressController.onPageLoad().url, routes.RemoveControllingBodyEmailController.onPageLoad().url)
+        hrefs(rowFor(corporateBody.contactDetails, "emailAddress")) mustEqual Seq(routes.ControllingBodyEmailAddressController.onPageLoad().url)
 
         hrefs(rowFor(business, "utr")) mustEqual Seq(routes.ControllingBodyUTRController.onPageLoad().url)
         hrefs(rowFor(corporateBody.addressDetails, "address")) mustEqual Seq("#")
@@ -200,7 +193,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         }
         hiddenTexts(rowFor(corporateBody.businessDetails, "typeOfBusiness")) mustEqual Seq(key("typeOfBusiness.hidden"))
         hiddenTexts(rowFor(corporateBody.businessDetails, "isIncorporated")) mustEqual Seq(key("isIncorporated.hidden"))
-        hiddenTexts(rowFor(corporateBody.contactDetails, "emailAddress")) mustEqual
+        hiddenTexts(rowFor(corporateBody.copy(hasContinued = true).contactDetails, "emailAddress")) mustEqual
           Seq(key("emailAddress.hidden"), key("emailAddress.hidden"))
       }
 
@@ -213,10 +206,10 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         hiddenTexts(rowFor(corporateBody.businessDetails, "isIncorporated")) mustEqual Seq("is this business incorporated in the UK")
       }
 
-      "must only offer to remove the trading name, VAT number, fax number and email address" in {
+      "must only offer to remove the trading name, VAT number, fax number and email address in the change flow" in {
         val removable = removableRows.map(key)
 
-        allRows(corporateBody).foreach { row =>
+        allRows(corporateBody.copy(hasContinued = true)).foreach { row =>
           if (removable.contains(row.key.content.asInstanceOf[Text].value)) {
             actionTexts(row) mustEqual Seq(change, remove)
           } else {
@@ -567,7 +560,7 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       }
 
       "must still let the other details be changed, and the removable ones be removed" in {
-        Seq("corporateBodyName", "addTradingName", "utr", "addVat").foreach { name =>
+        Seq("corporateBodyName", "utr").foreach { name =>
           actionTexts(rowFor(withBpn.businessDetails, name)) mustEqual Seq(change)
         }
         actionTexts(rowFor(withBpn.businessDetails, "tradingName")) mustEqual Seq(change, remove)
@@ -623,8 +616,10 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         }
       }
 
-      "must let a partnership change and remove its VAT number" in {
-        actionTexts(rowFor(corporateBody.copy(businessType = Some(Partnership)).businessDetails, "vat")) mustEqual Seq(change, remove)
+      "must let a partnership change and remove its VAT number in the change flow" in {
+        val partnership = corporateBody.copy(businessType = Some(Partnership), hasContinued = true)
+
+        actionTexts(rowFor(partnership.businessDetails, "vat")) mustEqual Seq(change, remove)
       }
 
       "must let an existing NINO be changed" in {
@@ -651,13 +646,11 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       "must not be shown once the user has continued" in {
         keys(corporateBody.copy(hasContinued = true).businessDetails) mustEqual Seq(
           key("corporateBodyName"),
-          key("addTradingName"),
           key("tradingName"),
           key("isIncorporated"),
           key("dateOfInc"),
           key("companyRegNumber"),
           key("utr"),
-          key("addVat"),
           key("vat")
         )
       }
@@ -675,6 +668,70 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
         keys(viewModel.businessDetails) must not contain key("typeOfBusiness")
         viewModel.isMissingMandatoryDetails mustBe true
         viewModel.continueUrl mustEqual routes.ControllingBodyBusinessTypeController.onPageLoad().url
+      }
+    }
+
+    "the add and change flows" - {
+
+      val screenerRows = Seq("addTradingName", "addNino", "addVat", "addFaxNumber", "addEmailAddress").map(key)
+
+      // A sole proprietor with every optional detail, so that each of the five removable details has data
+      val withEveryOptionalDetail = soleProprietor.copy(
+        addTradingName = Some(true),
+        tradingName    = Some("Controlling Traders"),
+        addVrn         = Some(true),
+        vrn            = Some("123456789")
+      )
+
+      "must not offer to remove any detail in the add flow" in {
+        (allRows(withEveryOptionalDetail) ++ allRows(corporateBody)).foreach { row =>
+          actionTexts(row) must not contain remove
+        }
+      }
+
+      "must show the screener questions in the add flow" in {
+        (keys(withEveryOptionalDetail.businessDetails) ++ keys(withEveryOptionalDetail.contactDetails)) must contain allElementsOf screenerRows
+      }
+
+      "must offer to remove the trading name, National Insurance number, VAT number, fax number and email address in the change flow" in {
+        Seq(withEveryOptionalDetail.copy(hasContinued = true), withEveryOptionalDetail.copy(hasBusinessPartnerNumber = true)).foreach { viewModel =>
+          Seq("tradingName", "nino", "vat").foreach { name =>
+            actionTexts(rowFor(viewModel.businessDetails, name)) mustEqual Seq(change, remove)
+          }
+          Seq("faxNumber", "emailAddress").foreach { name =>
+            actionTexts(rowFor(viewModel.contactDetails, name)) mustEqual Seq(change, remove)
+          }
+          hrefs(rowFor(viewModel.businessDetails, "nino")).last mustEqual routes.RemoveControllingBodyNINumberController.onPageLoad().url
+        }
+      }
+
+      "must not show the screener questions in the change flow" in {
+        Seq(withEveryOptionalDetail.copy(hasContinued = true), withEveryOptionalDetail.copy(hasBusinessPartnerNumber = true)).foreach { viewModel =>
+          (keys(viewModel.businessDetails) ++ keys(viewModel.contactDetails)) must contain noElementsOf screenerRows
+        }
+      }
+
+      "must show an optional detail in the change flow as not provided, even when its screener was answered no" in {
+        val declined = soleProprietor.copy(
+          addNino         = Some(false),
+          nino            = None,
+          addFaxNumber    = Some(false),
+          faxNumber       = None,
+          addEmailAddress = Some(false),
+          emailAddress    = None,
+          hasContinued    = true
+        )
+
+        Seq(
+          declined.businessDetails -> "tradingName",
+          declined.businessDetails -> "nino",
+          declined.businessDetails -> "vat",
+          declined.contactDetails  -> "faxNumber",
+          declined.contactDetails  -> "emailAddress"
+        ).foreach { case (list, name) =>
+          valueText(rowFor(list, name)) mustEqual msgs("site.notProvided")
+          actionTexts(rowFor(list, name)) mustEqual Seq(change)
+        }
       }
     }
 
@@ -778,8 +835,8 @@ class CheckControllingBodyDetailsViewModelSpec extends SpecBase {
       }
 
       "must read whether the user has continued" in {
-        val continued = emptyUserAnswers.set(ControllingBodyContinuePage, true).success.value
-        val notYet = emptyUserAnswers.set(ControllingBodyContinuePage, false).success.value
+        val continued = emptyUserAnswers.set(ControllingBodyChangeFlowPage, true).success.value
+        val notYet = emptyUserAnswers.set(ControllingBodyChangeFlowPage, false).success.value
 
         CheckControllingBodyDetailsViewModel.from(continued).hasContinued mustBe true
         CheckControllingBodyDetailsViewModel.from(notYet).hasContinued mustBe false

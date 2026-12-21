@@ -19,7 +19,9 @@ package pages.controllingbody
 import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object ControllingBodyContinuePage extends FlagPage[Boolean] {
+// Set when the user continues from the check page with the details of a new controlling body complete. From then on
+// the body is in the change flow, as an existing body is through its business partner number.
+case object ControllingBodyChangeFlowPage extends FlagPage[Boolean] {
   override def path: JsPath = ControllingBodySection.path \ toString
-  override def toString: String = "Continue"
+  override def toString: String = "isInChangeFlow"
 }

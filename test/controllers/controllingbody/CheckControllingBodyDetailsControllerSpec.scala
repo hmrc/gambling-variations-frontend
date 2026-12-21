@@ -187,7 +187,7 @@ class CheckControllingBodyDetailsControllerSpec extends SpecBase with MockitoSug
           val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
           verify(mockSessionRepository).set(captor.capture())
           captor.getValue.get(ControllingBodyIsRepMemSameAsCbPage).value mustBe false
-          captor.getValue.get(ControllingBodyContinuePage).value mustBe true
+          captor.getValue.get(ControllingBodyChangeFlowPage).value mustBe true
         }
       }
 
