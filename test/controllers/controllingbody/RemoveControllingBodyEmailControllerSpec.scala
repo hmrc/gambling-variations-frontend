@@ -20,8 +20,7 @@ import base.SpecBase
 import forms.controllingbody.RemoveControllingBodyEmailFormProvider
 import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.*
 import play.api.inject.bind
@@ -30,8 +29,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.RemoveControllingBodyEmailView
-
-import scala.concurrent.Future
 
 class RemoveControllingBodyEmailControllerSpec extends SpecBase with MockitoSugar {
 
@@ -80,10 +77,7 @@ class RemoveControllingBodyEmailControllerSpec extends SpecBase with MockitoSuga
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithEmail))
@@ -226,12 +220,9 @@ class RemoveControllingBodyEmailControllerSpec extends SpecBase with MockitoSuga
 
     "must update UserAnswers correctly when true is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithEmail))
@@ -270,12 +261,9 @@ class RemoveControllingBodyEmailControllerSpec extends SpecBase with MockitoSuga
 
     "must update UserAnswers correctly when false is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithEmail))
@@ -311,12 +299,9 @@ class RemoveControllingBodyEmailControllerSpec extends SpecBase with MockitoSuga
 
     "must keep an earlier change to the section when false is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val answersWithEarlierChange =
         userAnswersWithEmail

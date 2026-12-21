@@ -54,9 +54,8 @@ class CorrespondenceDetailsDataRequiredActionSpec extends SpecBase with MockitoS
       "return the request with a populated User Answers with data from the certificate" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-        when(sessionRepository.set(any())) thenReturn Future(true)
         when(gamblingConnector.getCorrespondenceDetails(any())(any())) thenReturn Future(correspondenceDetailsUk)
         val action = new Harness(sessionRepository, gamblingConnector)
         val data = Json.obj(
@@ -106,9 +105,8 @@ class CorrespondenceDetailsDataRequiredActionSpec extends SpecBase with MockitoS
         "getCorrespondenceDetails throws an exception" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(false)
           when(gamblingConnector.getCorrespondenceDetails(any())(any())) thenReturn Future.failed(
             UpstreamErrorResponse("Fail", INTERNAL_SERVER_ERROR)
           )
@@ -153,9 +151,8 @@ class CorrespondenceDetailsDataRequiredActionSpec extends SpecBase with MockitoS
         "with call to backend" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getCorrespondenceDetails(any())(any())) thenReturn Future(correspondenceDetailsNonUk)
           val action = new Harness(sessionRepository, gamblingConnector)
 

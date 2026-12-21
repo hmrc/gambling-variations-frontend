@@ -3,13 +3,34 @@
 
 This is the new gambling-variations-frontend repository
 
-## Git Hooks
+## Formatting
 
-This project includes a pre-push hook that checks code formatting with scalafmt before pushing.
+The Scala sources in `app`, `test` and `it` are formatted with scalafmt. A local build formats them
+every time it compiles. A CI build checks them instead and fails when a file is not formatted, so commit
+the files as the local build left them.
 
-To activate it, run once after cloning:
+To format everything without compiling:
 
-If the check fails, format your code with `sbt scalafmtAll` and try again.
+```
+sbt scalafmtAll it/scalafmtAll scalafmtSbt
+```
+
+### Checking before a push
+
+A git pre-push hook can run the same check as CI, so that a push of unformatted code is stopped before
+it reaches the PR build. Git does not install hooks from the repository, so each clone needs it once. To
+install it, run this in the root of the clone:
+
+```
+cat > .git/hooks/pre-push <<'EOF'
+#!/bin/sh
+sbt -Dsbt.supershell=false scalafmtCheckAll it/scalafmtCheckAll scalafmtSbtCheck
+EOF
+chmod +x .git/hooks/pre-push
+```
+
+When the check fails, format with the command above, commit the result and push again. To push once
+without the check, use `git push --no-verify`. To remove the hook, delete `.git/hooks/pre-push`.
 
 ## Running the service
 

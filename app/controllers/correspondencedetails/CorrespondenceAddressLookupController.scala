@@ -19,15 +19,16 @@ package controllers.correspondencedetails
 import config.FrontendAppConfig
 import controllers.actions.*
 import models.Address
-import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.addresslookup.labels.AddressLookupSectionLabels
-import pages.correspondencedetails.{CorrespondenceAddressIsleMOrChannelFlagPage, CorrespondenceAddressNonUkPage, CorrespondenceAddressUkPage, CorrespondenceDetailsChangesPage, CorrespondenceDetailsSubmittedPage}
+import models.addresslookup.{ConfigBooleanValues, SectionConfig}
+import pages.correspondencedetails.*
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
+import controllers.AddressLookupHelper.isIomOrCiAddress
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -61,32 +62,27 @@ class CorrespondenceAddressLookupController @Inject() (
 
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      for {
-        address <- addressLookupService.retrieveAddress(id)
-        isChanged = checkIfChanged(
-                      address,
-                      request.userAnswers,
-                      CorrespondenceAddressUkPage,
-                      CorrespondenceDetailsChangesPage
-                    )
-        userAnswersWithAddress <- Future.fromTry(
-                                    request.userAnswers
-                                      .set(CorrespondenceAddressUkPage, address)
-                                      .flatMap(_.remove(CorrespondenceAddressNonUkPage))
-                                      .flatMap(_.set(CorrespondenceAddressIsleMOrChannelFlagPage, isIomOrCiAddress(address)))
-                                      .flatMap(_.set(CorrespondenceDetailsSubmittedPage, true))
-                                      .flatMap(_.set(CorrespondenceDetailsChangesPage, isChanged))
-                                  )
-        _ <- sessionRepository.set(userAnswersWithAddress)
-      } yield Redirect(controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad())
-    }
-
-  private def isIomOrCiAddress(address: Address): Boolean =
-    address.postcode.exists { postcode =>
-      val normalised = postcode.trim.toUpperCase
-
-      normalised.startsWith("IM") ||
-      normalised.startsWith("JE") ||
-      normalised.startsWith("GY")
+      addressLookupService
+        .retrieveAddress(id)
+        .flatMap { address =>
+          val formattedAddress = address.mapToUkAddress
+          val isChanged = checkIfChanged(
+            formattedAddress,
+            request.userAnswers,
+            CorrespondenceAddressUkPage,
+            CorrespondenceDetailsChangesPage
+          )
+          for {
+            userAnswersWithAddress <- Future.fromTry(
+                                        request.userAnswers
+                                          .set(CorrespondenceAddressUkPage, formattedAddress)
+                                          .flatMap(_.remove(CorrespondenceAddressNonUkPage))
+                                          .flatMap(_.set(CorrespondenceAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
+                                          .flatMap(_.set(CorrespondenceDetailsSubmittedPage, true))
+                                          .flatMap(_.set(CorrespondenceDetailsChangesPage, isChanged))
+                                      )
+            _ <- sessionRepository.set(userAnswersWithAddress)
+          } yield Redirect(controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad())
+        }
     }
 }

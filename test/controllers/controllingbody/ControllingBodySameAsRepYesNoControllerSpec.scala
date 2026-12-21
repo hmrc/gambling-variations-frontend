@@ -23,7 +23,7 @@ import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.{ControllingBodyBusinessNamePage, ControllingBodyBusinessTypePage, ControllingBodyDetailsPages, ControllingBodyIsRepMemSameAsCbPage, ControllingBodyJourneyPages, ControllingBodySameAsRepYesNoPage, ControllingBodySection, ControllingBodyTradingNamePage}
 import play.api.inject.bind
@@ -32,8 +32,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodySameAsRepYesNoView
-
-import scala.concurrent.Future
 
 class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoSugar {
 
@@ -58,8 +56,7 @@ class ControllingBodySameAsRepYesNoControllerSpec extends SpecBase with MockitoS
   private val noRepresentativeMemberName = answersWith(Some(true), LoadedGroupMembers.withoutRepresentativeMember)
 
   private def submit(answers: UserAnswers, value: String): (SessionRepository, Int, Option[String]) = {
-    val mockSessionRepository = mock[SessionRepository]
-    when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+    val mockSessionRepository = savingSessionRepository
 
     val application =
       applicationBuilder(userAnswers = Some(answers))

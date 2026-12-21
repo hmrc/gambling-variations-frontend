@@ -73,10 +73,8 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
       "return the request with populated User Answers from the backend" in {
 
         val request = FakeRequest()
-        val sessionRepository = mock[SessionRepository]
+        val sessionRepository = savingSessionRepository
         val gamblingConnector = mock[GamblingConnector]
-
-        when(sessionRepository.set(any())) thenReturn Future(true)
 
         when(
           gamblingConnector.getGamblingReturnPeriods(any())(any())
@@ -204,10 +202,8 @@ class GamblingReturnPeriodsDataRequiredActionSpec extends SpecBase with MockitoS
         "populate User Answers from the backend and save them" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-
-          when(sessionRepository.set(any())) thenReturn Future(true)
 
           when(
             gamblingConnector.getGamblingReturnPeriods(any())(any())

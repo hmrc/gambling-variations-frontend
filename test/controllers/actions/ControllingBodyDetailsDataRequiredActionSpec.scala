@@ -49,10 +49,9 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
   // Loads the given controlling body into answers that hold nothing yet, and returns the answers that were saved
   private def load(controllingBody: ControllingBody): UserAnswers = {
     val request = FakeRequest()
-    val sessionRepository = mock[SessionRepository]
+    val sessionRepository = savingSessionRepository
     val gamblingConnector = mock[GamblingConnector]
 
-    when(sessionRepository.set(any())) thenReturn Future(true)
     when(gamblingConnector.getControllingBodyDetails(any())(any())) thenReturn Future(controllingBody)
 
     val result = new Harness(sessionRepository, gamblingConnector).callRefine(OptionalDataRequest(request, mgdRegNum, None)).futureValue
@@ -192,10 +191,9 @@ class ControllingBodyDetailsDataRequiredActionSpec extends SpecBase with Mockito
         "with call to backend" in {
 
           val request = FakeRequest()
-          val sessionRepository = mock[SessionRepository]
+          val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
 
-          when(sessionRepository.set(any())) thenReturn Future(true)
           when(gamblingConnector.getControllingBodyDetails(any())(any())) thenReturn Future(controllingBodyDetails)
 
           val existingUserAnswers =

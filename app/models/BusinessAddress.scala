@@ -32,7 +32,7 @@ object BusinessAddress {
 
   // Address.reads requires address1, so the entire address block would need to be omitted if no address exists
   private val optionalAddressReads: Reads[Option[Address]] =
-    Address.reads.map(Option(_)).orElse(Reads.pure(None))
+    Address.format.map(Option(_)).orElse(Reads.pure(None))
 
   implicit val reads: Reads[BusinessAddress] = (
     (__ \ "mgdRegNumber").read[String] and

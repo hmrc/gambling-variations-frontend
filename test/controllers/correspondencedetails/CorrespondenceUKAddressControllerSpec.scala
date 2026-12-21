@@ -21,8 +21,6 @@ import controllers.routes
 import forms.correspondencedetails.CorrespondenceUKAddressFormProvider
 import models.{Address, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.correspondencedetails.{CorrespondenceAddressUkPage, CorrespondenceDetailsSection}
 import play.api.inject.bind
@@ -32,8 +30,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.correspondencedetails.CorrespondenceUKAddressView
-
-import scala.concurrent.Future
 
 class CorrespondenceUKAddressControllerSpec extends SpecBase with MockitoSugar {
 
@@ -107,10 +103,7 @@ class CorrespondenceUKAddressControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(noAnswers))

@@ -21,8 +21,6 @@ import controllers.businesscontactdetails.LoadedPartnerDetails
 import controllers.routes
 import models.BusinessType.Soleproprietor
 import models.{ModifiedAnswers, NormalMode, UserAnswers}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{ExistingPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage}
 import play.api.inject.bind
@@ -31,8 +29,6 @@ import play.api.test.Helpers.*
 import repositories.SessionRepository
 import viewmodels.checkAnswers.partnerdetails.CheckPartnerDetailsViewModel
 import views.html.partnerdetails.PartnerDetailsCheckYourAnswersView
-
-import scala.concurrent.Future
 
 class PartnerDetailsCheckYourAnswersControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -72,8 +68,7 @@ class PartnerDetailsCheckYourAnswersControllerSpec extends SpecBase with Mockito
       }
 
       "must redirect to PartnerDetailsController when all mandatory fields have been filled" in {
-        val repository = mock[SessionRepository]
-        when(repository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+        val repository = savingSessionRepository
 
         val completeAnswers =
           LoadedPartnerDetails.apply(mgdRegNumber, cleanedDataExistingPartners(partnerDetailsBusinessType = 4), ExistingPartnerDetailsSection)
@@ -169,8 +164,7 @@ class PartnerDetailsCheckYourAnswersControllerSpec extends SpecBase with Mockito
          * When we click on continue we should head back to PartnerDetailsChangeBusinessNameController
          * */
 
-        val repository = mock[SessionRepository]
-        when(repository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+        val repository = savingSessionRepository
 
         val completeAnswers = LoadedPartnerDetails.apply(mgdRegNumber, cleanedDataNewPartnersRouting(businessType = 1), ExistingPartnerDetailsSection)
         val application = applicationBuilder(userAnswers = Some(completeAnswers))
@@ -194,8 +188,7 @@ class PartnerDetailsCheckYourAnswersControllerSpec extends SpecBase with Mockito
       }
 
       "must redirect to PartnerDetailsController when all mandatory fields have been filled" in {
-        val repository = mock[SessionRepository]
-        when(repository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+        val repository = savingSessionRepository
 
         val completeAnswers = LoadedPartnerDetails
           .apply(mgdRegNumber, cleanedDataNewPartners(businessType = 4), ExistingPartnerDetailsSection)
@@ -238,8 +231,7 @@ class PartnerDetailsCheckYourAnswersControllerSpec extends SpecBase with Mockito
 
       "must redirect to SystemError for an invalid index" in {
 
-        val repository = mock[SessionRepository]
-        when(repository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+        val repository = savingSessionRepository
 
         val completeAnswers = LoadedPartnerDetails.apply(mgdRegNumber, cleanedDataNewPartnersRouting(businessType = 1), ExistingPartnerDetailsSection)
         val application = applicationBuilder(userAnswers = Some(completeAnswers))

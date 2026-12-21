@@ -22,7 +22,7 @@ import forms.partnerdetails.AddAnotherPartnerFormProvider
 import models.{BusinessType, CheckMode, Mode, NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{atLeastOnce, never, verify, when}
+import org.mockito.Mockito.{atLeastOnce, never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.BusinessNumberOrIndex
 import pages.partnerdetails.*
@@ -35,8 +35,6 @@ import repositories.SessionRepository
 import utils.PartnerUtils
 import viewmodels.checkAnswers.partnerdetails.PartnerDetailsViewModel
 import views.html.partnerdetails.PartnerDetailsView
-
-import scala.concurrent.Future
 
 class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
   private val existingPartners =
@@ -532,15 +530,7 @@ class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with Partn
       "must redirect to the new partner business type page when Yes is submitted below the maximum" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(
-            any[UserAnswers]
-          )
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -588,15 +578,7 @@ class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with Partn
       "must increment the new partner index for each completed new partner" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(
-            any[UserAnswers]
-          )
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val answersWithNewPartnerZero =
           userAnswersWithPartner
@@ -726,15 +708,7 @@ class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with Partn
       "must allow a Yes submission when one of 100 partners has a future leaving date" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(
-            any[UserAnswers]
-          )
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val answers =
           userAnswersWithPartnerMaxSize
@@ -791,15 +765,7 @@ class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with Partn
       "must allow a Yes submission when one of 100 partners has a past leaving date" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(
-            any[UserAnswers]
-          )
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val answers =
           userAnswersWithPartnerMaxSize
@@ -851,15 +817,7 @@ class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with Partn
       "must redirect to Change Registration Details when No is submitted" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(
-            any[UserAnswers]
-          )
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -899,15 +857,7 @@ class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with Partn
       "must allow No to be submitted when the maximum partner count has been reached" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(
-            any[UserAnswers]
-          )
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -1106,15 +1056,7 @@ class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with Partn
       "must save the selected partner and redirect to the delete date page in CheckMode" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(
-            any[UserAnswers]
-          )
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val application =
           applicationBuilder(
@@ -1168,15 +1110,7 @@ class PartnerDetailsControllerSpec extends SpecBase with MockitoSugar with Partn
       "must save the selected partner and redirect to the delete date page in NormalMode" in {
 
         val mockSessionRepository =
-          mock[SessionRepository]
-
-        when(
-          mockSessionRepository.set(
-            any[UserAnswers]
-          )
-        ).thenReturn(
-          Future.successful(true)
-        )
+          savingSessionRepository
 
         val application =
           applicationBuilder(

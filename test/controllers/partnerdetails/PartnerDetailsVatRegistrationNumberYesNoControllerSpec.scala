@@ -20,8 +20,7 @@ import base.SpecBase
 import forms.partnerdetails.VatRegistrationNumberYesNoFormProvider
 import models.NormalMode
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{PartnerDetailsAddPartnerCompletedPage, PartnerDetailsMgdRegNumberPage, PartnerDetailsVatRegistrationNumberYesNoPage}
 import play.api.data.Form
@@ -30,8 +29,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsVatRegistrationNumberYesNoView
-
-import scala.concurrent.Future
 
 class PartnerDetailsVatRegistrationNumberYesNoControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -113,10 +110,7 @@ class PartnerDetailsVatRegistrationNumberYesNoControllerSpec extends SpecBase wi
     "must redirect to the next page when true is submitted" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
+        savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithoutVatAnswerNewPartners))
@@ -149,10 +143,7 @@ class PartnerDetailsVatRegistrationNumberYesNoControllerSpec extends SpecBase wi
     "must redirect to the next page when false is submitted" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
+        savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithoutVatAnswerNewPartners))

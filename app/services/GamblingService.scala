@@ -20,9 +20,10 @@ import connectors.GamblingConnector
 import models.licencespremises.LicencesPremisesAnswers.provideAddressesAnswer
 import models.submissions.*
 import models.{BusinessType, UserAnswers}
-import pages.BusinessTypePage
+import pages.{BusinessTypePage, GroupMemberPage}
 import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
+import pages.cancellation.{CancelRegistrationDatePage, ChangeGroupRegistrationNumberPage, ReasonForCancellationPage}
 import pages.contactdetails.BusinessContactDetailsSection
 import pages.controllingbody.ControllingBodySection
 import pages.correspondencedetails.*
@@ -58,10 +59,17 @@ class GamblingService @Inject() (
       partners              = partners(userAnswers),
       controllingBody       = controllingBody(userAnswers)
     )
+    submit(mgdRegNumber, request)
+  }
 
+  // Posted separately to Variations
+  def submitCancellation(mgdRegNumber: String, userAnswers: UserAnswers)(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] =
+    submit(mgdRegNumber, SubmitVariationsRequest(cancellation = cancellation(userAnswers)))
+
+  // When nothing's sent, no need to call backend.
+  private def submit(mgdRegNumber: String, request: SubmitVariationsRequest)(using HeaderCarrier): Future[Option[SubmitVariationsResponse]] =
     if (request.isEmpty) Future.successful(None)
     else connector.submitVariations(mgdRegNumber = mgdRegNumber, submission = request).map(Some(_))
-  }
 
   // The whole name, with the business type, when the sole proprietor and or business name changed.
   private def businessName(userAnswers: UserAnswers): Option[SubmittedBusinessName] =
@@ -176,5 +184,16 @@ class GamblingService @Inject() (
       val added = VariationChanges.completedNewPartners(userAnswers).flatMap(index => newPartners(index).asOpt[SubmittedPartner])
 
       existing ++ added.flatMap(_.cleanUp)
+    }
+
+  private def cancellation(userAnswers: UserAnswers): Option[SubmittedCancellation] =
+    userAnswers.get(GroupMemberPage).flatMap { isGroupMember =>
+      if (isGroupMember)
+        userAnswers.get(CancelRegistrationDatePage).map(SubmittedCancellation.disband)
+      else
+        for {
+          date   <- userAnswers.get(CancelRegistrationDatePage)
+          reason <- userAnswers.get(ReasonForCancellationPage)
+        } yield SubmittedCancellation.deRegister(date, reason, userAnswers.get(ChangeGroupRegistrationNumberPage))
     }
 }

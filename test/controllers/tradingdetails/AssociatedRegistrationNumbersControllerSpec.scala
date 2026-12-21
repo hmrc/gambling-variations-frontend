@@ -22,8 +22,7 @@ import controllers.routes
 import forms.tradingdetails.AssociatedRegistrationNumbersFormProvider
 import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.tradingdetails.MgdTradeDetailsSectionPage
 import pages.tradingdetails.associatedregnumbers.*
@@ -34,8 +33,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.tradingdetails.AssociatedRegistrationNumbersView
-
-import scala.concurrent.Future
 
 class AssociatedRegistrationNumbersControllerSpec extends SpecBase with MockitoSugar {
 
@@ -113,9 +110,7 @@ class AssociatedRegistrationNumbersControllerSpec extends SpecBase with MockitoS
 
     "must redirect to AssociatedRegNumber page when true is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseUserAnswers))
@@ -138,9 +133,7 @@ class AssociatedRegistrationNumbersControllerSpec extends SpecBase with MockitoS
 
     "must redirect to CheckTradingDetails page when false is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseUserAnswers))
@@ -272,9 +265,7 @@ class AssociatedRegistrationNumbersControllerSpec extends SpecBase with MockitoS
 
     "must set the chosen associated registration number and redirect to remove page" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseUserAnswers))
@@ -306,9 +297,7 @@ class AssociatedRegistrationNumbersControllerSpec extends SpecBase with MockitoS
 
     "must set the chosen associated registration number and redirect to associated registration number page when changing" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(baseUserAnswers))
@@ -340,9 +329,8 @@ class AssociatedRegistrationNumbersControllerSpec extends SpecBase with MockitoS
 
     "must remove AssociatedRegNumberPage and ChosenAssociatedRegNumberPage when valid data is submitted and redirect to associated registration number page" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
 
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
       val userAnswers =
         UserAnswers(userAnswersId)
           .set(MgdTradeDetailsSectionPage, mgdRegNum)

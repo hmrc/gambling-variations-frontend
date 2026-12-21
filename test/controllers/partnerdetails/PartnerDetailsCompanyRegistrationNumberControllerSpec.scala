@@ -24,7 +24,7 @@ import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership, Soleprop
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsBusinessTypePage, PartnerDetailsCrnPage, PartnerDetailsIsBusinessIncorporatedUkPage}
 import play.api.data.Form
@@ -33,8 +33,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsCompanyRegistrationNumberView
-
-import scala.concurrent.Future
 
 class PartnerDetailsCompanyRegistrationNumberControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
   val form: Form[String] = (new PartnerDetailsCompanyRegistrationNumberFormProvider())()
@@ -222,9 +220,7 @@ class PartnerDetailsCompanyRegistrationNumberControllerSpec extends SpecBase wit
 
       "must redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val answers = crnApplicableExisting()
 
@@ -483,9 +479,7 @@ class PartnerDetailsCompanyRegistrationNumberControllerSpec extends SpecBase wit
 
       "must redirect to the next page when valid data is submitted" in {
 
-        val mockSessionRepository = mock[SessionRepository]
-
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        val mockSessionRepository = savingSessionRepository
 
         val answers = crnApplicableNew()
 

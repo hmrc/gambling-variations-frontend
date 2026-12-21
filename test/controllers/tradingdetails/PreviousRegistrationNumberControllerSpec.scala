@@ -118,9 +118,7 @@ class PreviousRegistrationNumberControllerSpec extends SpecBase with MockitoSuga
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(requiredUserAnswers))
@@ -143,10 +141,8 @@ class PreviousRegistrationNumberControllerSpec extends SpecBase with MockitoSuga
 
     "must update data correctly when submitted in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(requiredUserAnswers))
@@ -170,10 +166,8 @@ class PreviousRegistrationNumberControllerSpec extends SpecBase with MockitoSuga
 
     "must flag TradingDetailsChangesPage when data changed in" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(requiredUserAnswers))
@@ -198,10 +192,8 @@ class PreviousRegistrationNumberControllerSpec extends SpecBase with MockitoSuga
 
     "must add the submitted registration number to unsubmitted previous registration numbers" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val userAnswers =
         requiredUserAnswers
@@ -232,10 +224,8 @@ class PreviousRegistrationNumberControllerSpec extends SpecBase with MockitoSuga
 
     "must append the submitted registration number to existing unsubmitted previous registration numbers" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val userAnswers =
         requiredUserAnswers
@@ -272,10 +262,8 @@ class PreviousRegistrationNumberControllerSpec extends SpecBase with MockitoSuga
 
     "must replace the chosen unsubmitted previous registration number when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val userAnswers =
         requiredUserAnswers
@@ -312,10 +300,8 @@ class PreviousRegistrationNumberControllerSpec extends SpecBase with MockitoSuga
 
     "must allow the chosen unsubmitted previous registration number to be submitted unchanged" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val userAnswers =
         requiredUserAnswers

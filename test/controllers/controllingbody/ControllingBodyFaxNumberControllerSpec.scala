@@ -20,8 +20,6 @@ import base.SpecBase
 import forms.controllingbody.ControllingBodyFaxNumberFormProvider
 import models.NormalMode
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.ControllingBodyFaxNumberPage
 import play.api.inject.bind
@@ -31,8 +29,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyFaxNumberView
-
-import scala.concurrent.Future
 
 class ControllingBodyFaxNumberControllerSpec extends SpecBase with MockitoSugar {
 
@@ -93,10 +89,7 @@ class ControllingBodyFaxNumberControllerSpec extends SpecBase with MockitoSugar 
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any()))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(noAnswers))

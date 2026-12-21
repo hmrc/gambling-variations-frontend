@@ -32,8 +32,6 @@ import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.correspondencedetails.AddCorrespondenceDetailsYesNoView
 
-import scala.concurrent.Future
-
 class AddCorrespondenceDetailsYesNoControllerSpec extends SpecBase with MockitoSugar {
 
   private val formProvider = new AddCorrespondingDetailsYesNoFormProvider()
@@ -95,11 +93,8 @@ class AddCorrespondenceDetailsYesNoControllerSpec extends SpecBase with MockitoS
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val mockNavigator = mock[Navigator]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       when(mockNavigator.nextPage(any(), any(), any()))
         .thenReturn(onwardRoute)

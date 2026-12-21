@@ -23,7 +23,6 @@ import controllers.routes
 import forms.partnerdetails.PartnerDetailsRemoveFaxNumberYesNoFormProvider
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.*
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsCorrespondenceFaxNumberPage, PartnerDetailsRemoveFaxNumberYesNoPage}
@@ -33,8 +32,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsRemoveFaxNumberYesNoView
-
-import scala.concurrent.Future
 
 class PartnerDetailsRemoveFaxNumberYesNoControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -133,8 +130,7 @@ class PartnerDetailsRemoveFaxNumberYesNoControllerSpec extends SpecBase with Moc
       "onSubmit" - {
 
         "must remove the fax number and redirect to next page when 'Yes' (true) is submitted" in {
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val userAnswers = validUserAnswersExistingPartners
 
@@ -158,8 +154,7 @@ class PartnerDetailsRemoveFaxNumberYesNoControllerSpec extends SpecBase with Moc
         }
 
         "must retain the fax number and redirect when 'No' (false) is submitted" in {
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val userAnswers = validUserAnswersExistingPartners
 
@@ -294,8 +289,7 @@ class PartnerDetailsRemoveFaxNumberYesNoControllerSpec extends SpecBase with Moc
       "onSubmit" - {
 
         "must remove the fax number and redirect to next page when 'Yes' (true) is submitted" in {
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val userAnswers = validUserAnswersNewPartners
 
@@ -319,8 +313,7 @@ class PartnerDetailsRemoveFaxNumberYesNoControllerSpec extends SpecBase with Moc
         }
 
         "must retain the fax number and redirect when 'No' (false) is submitted" in {
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val userAnswers = validUserAnswersNewPartners
 

@@ -21,8 +21,6 @@ import controllers.routes
 import forms.correspondencedetails.RemoveCorrespondenceDetailsYesNoFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.correspondencedetails.{CorrespondenceDetailsSection, RemoveCorrespondenceDetailsYesNoPage}
 import play.api.inject.bind
@@ -32,8 +30,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.correspondencedetails.RemoveCorrespondenceDetailsYesNoView
-
-import scala.concurrent.Future
 
 class RemoveCorrespondenceDetailsYesNoControllerSpec extends SpecBase with MockitoSugar {
 
@@ -97,10 +93,7 @@ class RemoveCorrespondenceDetailsYesNoControllerSpec extends SpecBase with Mocki
 
     "must redirect to the next page when valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(validUserAnswers))
@@ -124,10 +117,7 @@ class RemoveCorrespondenceDetailsYesNoControllerSpec extends SpecBase with Mocki
 
     "must redirect to the next page when false is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(validUserAnswers))

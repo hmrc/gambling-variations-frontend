@@ -18,7 +18,6 @@ package controllers.cancellation
 
 import config.FrontendAppConfig
 import controllers.actions.*
-import pages.cancellation.RegistrationCancellationConfirmationReferencePage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
@@ -43,10 +42,9 @@ class RegistrationCancellationConfirmationController @Inject() (
 
   private def show(isGroup: Boolean): Action[AnyContent] =
     (authorise andThen getData andThen requireData) { implicit request =>
-      request.userAnswers
-        .get(RegistrationCancellationConfirmationReferencePage)
-        .fold(
-          Redirect(controllers.routes.SystemErrorController.onPageLoad().url)
-        )(referenceNumber => Ok(view(appConfig.gamblingManagementHomeUrl, referenceNumber, isGroup)))
+      request.userAnswers.submitVariationsResponse
+        .fold(Redirect(controllers.routes.SystemErrorController.onPageLoad()))(response =>
+          Ok(view(appConfig.gamblingManagementHomeUrl, response.acknowledgementReference, isGroup))
+        )
     }
 }

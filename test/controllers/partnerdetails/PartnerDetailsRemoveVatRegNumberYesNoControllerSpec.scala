@@ -21,8 +21,7 @@ import controllers.businesscontactdetails.LoadedPartnerDetails
 import forms.partnerdetails.PartnerDetailsRemoveVatRegNumberYesNoFormProvider
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{ExistingPartnerDetailsSection, NewPartnerDetailsSection, PartnerDetailsAddPartnerCompletedPage, PartnerDetailsRemoveVatRegNumberYesNoPage, PartnerDetailsVrnPage}
 import play.api.data.Form
@@ -31,8 +30,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsRemoveVatRegNumberYesNoView
-
-import scala.concurrent.Future
 
 class PartnerDetailsRemoveVatRegNumberYesNoControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -131,8 +128,7 @@ class PartnerDetailsRemoveVatRegNumberYesNoControllerSpec extends SpecBase with 
       "onSubmit" - {
 
         "must remove VRN, save updated answers, and redirect to the next page when Yes is selected" in {
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application = applicationBuilder(userAnswers = Some(userAnswersWithVrnExistingUsers))
             .overrides(
@@ -162,8 +158,7 @@ class PartnerDetailsRemoveVatRegNumberYesNoControllerSpec extends SpecBase with 
 
         "must retain VRN, save answers, and redirect to the next page when No is selected" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application = applicationBuilder(userAnswers = Some(userAnswersWithVrnExistingUsers))
             .overrides(
@@ -299,8 +294,7 @@ class PartnerDetailsRemoveVatRegNumberYesNoControllerSpec extends SpecBase with 
       "onSubmit" - {
 
         "must remove VRN, save updated answers, and redirect to the next page when Yes is selected" in {
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application = applicationBuilder(userAnswers = Some(userAnswersWithVrnNewPartners))
             .overrides(
@@ -330,8 +324,7 @@ class PartnerDetailsRemoveVatRegNumberYesNoControllerSpec extends SpecBase with 
 
         "must retain VRN, save answers, and redirect to the next page when No is selected" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val mockSessionRepository = savingSessionRepository
 
           val application = applicationBuilder(userAnswers = Some(userAnswersWithVrnNewPartners))
             .overrides(

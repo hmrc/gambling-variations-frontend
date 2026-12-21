@@ -22,8 +22,7 @@ import forms.controllingbody.ControllingBodyForeignCorpRefFormProvider
 import models.BusinessType.Corporatebody
 import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.controllingbody.{ControllingBodyBusinessTypePage, ControllingBodyChangesPage, ControllingBodyForeignCorpRefPage, ControllingBodyIsUkIncorporatedPage, ControllingBodySubmittedPage}
 import play.api.data.Form
@@ -32,8 +31,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.controllingbody.ControllingBodyForeignCorpRefView
-
-import scala.concurrent.Future
 
 class ControllingBodyForeignCorpRefControllerSpec extends SpecBase with MockitoSugar {
 
@@ -208,10 +205,7 @@ class ControllingBodyForeignCorpRefControllerSpec extends SpecBase with MockitoS
 
     "must redirect after valid data is submitted" in {
 
-      val mockSessionRepository = mock[SessionRepository]
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(corporateBodyAnswers))
@@ -233,12 +227,9 @@ class ControllingBodyForeignCorpRefControllerSpec extends SpecBase with MockitoS
 
     "must update UserAnswers correctly when a FCR is submitted for the first time" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(corporateBodyAnswers))
@@ -268,12 +259,9 @@ class ControllingBodyForeignCorpRefControllerSpec extends SpecBase with MockitoS
 
     "must mark changes as false when the submitted FCR has not changed" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answersWithFcr))
@@ -303,7 +291,7 @@ class ControllingBodyForeignCorpRefControllerSpec extends SpecBase with MockitoS
 
     "must mark changes as true when the submitted FCR differs from the existing FCR" in {
 
-      val mockSessionRepository = mock[SessionRepository]
+      val mockSessionRepository = savingSessionRepository
       val savedAnswersCaptor =
         ArgumentCaptor.forClass(classOf[UserAnswers])
 
@@ -314,9 +302,6 @@ class ControllingBodyForeignCorpRefControllerSpec extends SpecBase with MockitoS
           .set(ControllingBodyForeignCorpRefPage, existingFcr)
           .success
           .value
-
-      when(mockSessionRepository.set(any[UserAnswers]))
-        .thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(answers))

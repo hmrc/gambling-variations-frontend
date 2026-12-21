@@ -23,7 +23,7 @@ import models.BusinessType.Corporatebody
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, verify, when}
+import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.partnerdetails.{PartnerDetailsBusinessTypePage, PartnerDetailsNinoPage}
 import play.api.data.Form
@@ -32,8 +32,6 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import views.html.partnerdetails.PartnerDetailsAddNationalInsuranceNumberView
-
-import scala.concurrent.Future
 
 class PartnerDetailsAddNationalInsuranceNumberControllerSpec extends SpecBase with MockitoSugar with PartnerDetailsHelper {
 
@@ -167,9 +165,7 @@ class PartnerDetailsAddNationalInsuranceNumberControllerSpec extends SpecBase wi
 
         "must save unmodified 9-character NINO to UserAnswers and redirect when valid 9-char NINO is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersNewPartners))
@@ -199,9 +195,7 @@ class PartnerDetailsAddNationalInsuranceNumberControllerSpec extends SpecBase wi
 
         "must append an underscore to an 8-character NINO before saving to UserAnswers and redirect" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersNewPartners))
@@ -394,9 +388,7 @@ class PartnerDetailsAddNationalInsuranceNumberControllerSpec extends SpecBase wi
 
         "must save unmodified 9-character NINO to UserAnswers and redirect when valid 9-char NINO is submitted" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersExistingPartners))
@@ -426,9 +418,7 @@ class PartnerDetailsAddNationalInsuranceNumberControllerSpec extends SpecBase wi
 
         "must append an underscore to an 8-character NINO before saving to UserAnswers and redirect" in {
 
-          val mockSessionRepository = mock[SessionRepository]
-
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          val mockSessionRepository = savingSessionRepository
 
           val application =
             applicationBuilder(userAnswers = Some(userAnswersExistingPartners))

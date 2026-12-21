@@ -150,18 +150,12 @@ class EnterNonStandardPeriodDateControllerSpec extends SpecBase with MockitoSuga
 
   private def buildApplication(
     answers: Option[UserAnswers] = Some(userAnswers),
-    mockSessionRepository: SessionRepository = mock[SessionRepository],
+    mockSessionRepository: SessionRepository = savingSessionRepository,
     mockNavigator: Navigator = new FakeNavigator(onwardRoute)
   ) = {
 
     val connector = mockGamblingConnector()
     val calculator = mockPeriodCalculator()
-
-    when(
-      mockSessionRepository.set(any[UserAnswers])
-    ).thenReturn(
-      Future.successful(true)
-    )
 
     applicationBuilder(userAnswers = answers)
       .overrides(
@@ -239,7 +233,7 @@ class EnterNonStandardPeriodDateControllerSpec extends SpecBase with MockitoSuga
     "must save a valid date and redirect to the next page" in {
 
       val mockSessionRepository =
-        mock[SessionRepository]
+        savingSessionRepository
 
       val application =
         buildApplication(
