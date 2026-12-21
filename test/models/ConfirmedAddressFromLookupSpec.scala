@@ -20,7 +20,6 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.*
 
-
 class ConfirmedAddressFromLookupSpec extends AnyWordSpec with Matchers {
 
   private val ukModel =

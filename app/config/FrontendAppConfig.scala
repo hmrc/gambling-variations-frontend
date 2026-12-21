@@ -53,7 +53,6 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
     configuration.get[String]("address-lookup.timeout-keep-alive-url")
   lazy val retrieveAddressUrl: String = addressLookupFrontendBaseUrl + "/api/v2/confirmed"
 
-
   def feedbackUrl(implicit request: RequestHeader): String =
     s"$contactHost/contact/beta-feedback?service=$contactFormServiceIdentifier&backUrl=${host + request.uri}"
 

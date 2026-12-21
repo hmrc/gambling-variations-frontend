@@ -18,7 +18,7 @@ package controllers.groupmemberdetails
 
 import controllers.actions.*
 import forms.licencespremises.RemovePremisesAddressFormProvider
-import models.{GroupMembersJourney, Mode}
+import models.GroupMembersJourney
 import models.{Mode, UserAnswers}
 import navigation.GroupMemberDetailsNavigator
 import pages.BusinessNumberOrIndex
@@ -26,7 +26,7 @@ import pages.groupmemberdetails.{MemberDetailsChosenPremisesAddressPage, MemberD
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.Results.Ok
-import play.api.mvc.{Action, AnyContent, Call, MessagesControllerComponents}
+import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.PartnerUtils

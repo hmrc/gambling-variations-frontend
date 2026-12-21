@@ -92,7 +92,6 @@ class AddressLookupConnector @Inject() (
         }
       }
   }
-  
 
   def retrieveAddress(
     id: String
