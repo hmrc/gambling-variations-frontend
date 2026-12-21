@@ -104,7 +104,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
           val request = FakeRequest()
           val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk.copy(iomOrCiFlag = Some("FALSE")))
+          when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk.copy(iomOrCiFlag = Some(false)))
           val action = new Harness(sessionRepository, gamblingConnector, clock)
 
           val data = Json.obj(

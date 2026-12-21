@@ -81,7 +81,6 @@ class BusinessAddressLookupControllerSpec extends SpecBase with MockitoSugar {
       when(mockAddressLookupService.retrieveAddress(any())(any()))
         .thenReturn(Future.successful(address))
 
-
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithNonUkAddress))
           .overrides(
@@ -93,7 +92,6 @@ class BusinessAddressLookupControllerSpec extends SpecBase with MockitoSugar {
       running(application) {
         val request = FakeRequest(GET, controllers.businessaddress.routes.BusinessAddressLookupController.callback("journey-id").url)
         val result = route(application, request).value
-
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad().url
 
