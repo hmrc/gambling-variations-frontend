@@ -18,6 +18,7 @@ package controllers.licencespremises
 
 import controllers.actions.*
 import forms.licencespremises.LicenceNumberFormProvider
+import models.Journey.LicensePremisesJourney
 import models.Mode
 import navigation.Navigator
 import pages.licencespremises.{HaveGamblingLicenceNoPage, LicenceNumberPage, LicencesPremisesDetailsChangesPage, LicencesPremisesDetailsSubmittedPage}
@@ -46,14 +47,14 @@ class LicenceNumberController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  val form: Form[String] = formProvider()
+  val form: Form[String] = formProvider(LicensePremisesJourney)
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
     val preparedForm = request.userAnswers
       .get(LicenceNumberPage)
       .fold(form)(form.fill)
 
-    Ok(view(preparedForm, mode))
+    Ok(view(preparedForm, LicensePremisesJourney, mode, routes.LicenceNumberController.onSubmit()))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
@@ -61,7 +62,8 @@ class LicenceNumberController @Inject() (
     form
       .bindFromRequest()
       .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
+        formWithErrors =>
+          Future.successful(BadRequest(view(formWithErrors, LicensePremisesJourney, mode, routes.LicenceNumberController.onSubmit()))),
         value => {
           val isChanged: Boolean =
             checkIfChanged(value, request.userAnswers, LicenceNumberPage, LicencesPremisesDetailsChangesPage)

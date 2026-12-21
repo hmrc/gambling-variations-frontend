@@ -17,17 +17,21 @@
 package forms.licencespremises
 
 import forms.behaviours.StringFieldBehaviours
+import models.{GroupMembersJourney, LicensePremisesJourney}
 import org.scalacheck.Gen
 import play.api.data.FormError
 
 class LicenceNumberFormProviderSpec extends StringFieldBehaviours {
 
-  private val requiredKey = "licenceNumber.error.required"
-  private val invalidCharactersKey = "licenceNumber.error.invalidCharacters"
-  private val invalidFormatKey = "licenceNumber.error.invalidFormat"
+  private val journey = LicensePremisesJourney
 
-  private val formProvider = new LicenceNumberFormProvider()
-  private val form = formProvider()
+  private val requiredKey = journey.messageKey("LicenceNumber.error.required")
+
+  private val invalidCharactersKey = journey.messageKey("LicenceNumber.error.invalidCharacters")
+
+  private val invalidFormatKey = journey.messageKey("LicenceNumber.error.invalidFormat")
+
+  private val form = new LicenceNumberFormProvider()(journey)
 
   ".gamblingLicenceNo" - {
 
@@ -109,6 +113,24 @@ class LicenceNumberFormProviderSpec extends StringFieldBehaviours {
       form,
       fieldName,
       requiredError = FormError(fieldName, requiredKey)
+    )
+  }
+
+  ".gamblingLicenceNo in the group member journey" - {
+
+    val groupMemberJourney = GroupMembersJourney
+    val fieldName = "gamblingLicenceNo"
+
+    val groupMemberForm =
+      new LicenceNumberFormProvider()(groupMemberJourney)
+
+    behave like mandatoryField(
+      groupMemberForm,
+      fieldName,
+      requiredError = FormError(
+        fieldName,
+        groupMemberJourney.messageKey("LicenceNumber.error.required")
+      )
     )
   }
 }
