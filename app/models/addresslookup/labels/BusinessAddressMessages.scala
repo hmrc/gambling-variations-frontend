@@ -64,14 +64,14 @@ object BusinessAddressMessages {
 
   def international(implicit messages: Messages) = International(
     EditPageLabels(
-      title         = Some("businessNonUkAddressEditAddress.title"),
-      heading       = Some("businessNonUkAddressEditAddress.heading"),
-      line1Label    = Some("businessNonUkAddressEditAddress.addressLine1"),
-      line2Label    = Some("businessNonUkAddressEditAddress.addressLine2"),
-      line3Label    = Some("businessNonUkAddressEditAddress.Region"),
-      townLabel     = Some("businessNonUkAddressEditAddress.townOrCity"),
-      postcodeLabel = Some("businessNonUkAddressEditAddress.region"),
-      countryLabel  = Some("businessNonUkAddressEditAddress.Country"),
+      title         = Some("businessAddressEditNonUkAddress.title"),
+      heading       = Some("businessAddressEditNonUkAddress.heading"),
+      line1Label    = Some("businessAddressEditNonUkAddress.addressLine1"),
+      line2Label    = Some("businessAddressEditNonUkAddress.addressLine2"),
+      line3Label    = Some("businessAddressEditNonUkAddress.region"),
+      townLabel     = Some("businessAddressEditNonUkAddress.townOrCity"),
+      postcodeLabel = Some("businessAddressEditNonUkAddress.region"),
+      countryLabel  = Some("businessAddressEditNonUkAddress.country"),
       submitLabel   = Some("site.continue")
     ).messages
   )
