@@ -72,8 +72,7 @@ class BusinessAddressLookupController @Inject() (
       request.userAnswers
         .get(isUkJourneyAddressLookupPage)
         .fold {
-          logger.error("[ERROR][ADDRESS LOOKUP] Cannot determine whether in Uk or Non-UK user journey")
-          logger.error("[ERROR][ADDRESS LOOKUP] Please check initialise process to ensure Uk or Non-Uk mode is saved")
+          logger.error("[ERROR][BUSINESS ADDRESS] Cannot determine whether in Uk or Non-UK journey")
           Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad().url))
         } { isUkMode =>
           addressLookupService.retrieveAddress(id).flatMap { address =>
