@@ -53,6 +53,12 @@ trait GroupMemberDetailsHelper {
   val newMemberForeignCorporateReference1: String = "ValidRef3"
   val newMemberForeignCorporateReference2: String = "ValidRef4"
 
+  val licenceNumber1: String = "123-456789-A-123456-001"
+  val licenceNumber2: String = "987-654321-B-654321-002"
+
+  val newMemberLicenceNumber1: String = "111-222333-C-444555-003"
+  val newMemberLicenceNumber2: String = "222-333444-D-555666-004"
+
   val emptyData: JsObject = Json.obj()
 
   lazy val onwardRoute: Call = Call("GET", "/foo")
