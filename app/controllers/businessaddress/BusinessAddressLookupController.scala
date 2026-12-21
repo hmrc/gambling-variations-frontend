@@ -51,24 +51,29 @@ class BusinessAddressLookupController @Inject() (
 
   def initialise(isUkMode: Boolean): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
-      addressLookupService
-        .initJourney(
-          SectionConfig(
-            callback = appConfig.host + controllers.businessaddress.routes.BusinessAddressLookupController.callback("").url.stripSuffix("?id="),
-            labels   = AddressLookupSectionLabels.businessAddress,
-            booleans = ConfigBooleanValues(ukMode = isUkMode, showOrganisation = false, showSearchAgain = true)
-          )
+      def addressLookupUrl: Future[String] = addressLookupService.initJourney(
+        SectionConfig(
+          callback = appConfig.host + controllers.businessaddress.routes.BusinessAddressLookupController.callback("").url.stripSuffix("?id="),
+          labels   = AddressLookupSectionLabels.businessAddress,
+          booleans = ConfigBooleanValues(ukMode = isUkMode, showOrganisation = false, showSearchAgain = true)
         )
-        .map(Redirect(_))
+      )
+      for {
+        // we remove the journey flag to ensure user doesn't navigate out and back, accidentally flagging incorrectly
+        userAnswersWithoutUkModeFlag <- Future.fromTry(request.userAnswers.remove(isUkJourneyAddressLookupPage))
+        userAnswersWithUkModeFlag    <- Future.fromTry(userAnswersWithoutUkModeFlag.set(isUkJourneyAddressLookupPage, isUkMode))
+        url                          <- addressLookupUrl
+        _                            <- sessionRepository.set(userAnswersWithUkModeFlag)
+      } yield Redirect(url)
     }
 
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       request.userAnswers
-        .get(isChangingToUkPage)
+        .get(isUkJourneyAddressLookupPage)
         .fold {
-          logger.error("[ERROR][ADDRESS LOOKUP] Cannot determine whether in Uk or Non-UK user journey.")
-          logger.error("[ERROR][ADDRESS LOOKUP] Please check initialise process to ensure Uk or Non-Uk mode is saved.")
+          logger.error("[ERROR][ADDRESS LOOKUP] Cannot determine whether in Uk or Non-UK user journey")
+          logger.error("[ERROR][ADDRESS LOOKUP] Please check initialise process to ensure Uk or Non-Uk mode is saved")
           Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad().url))
         } { isUkMode =>
           addressLookupService.retrieveAddress(id).flatMap { address =>
@@ -89,7 +94,7 @@ class BusinessAddressLookupController @Inject() (
                                             .flatMap(_.set(BusinessAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
                                             .flatMap(_.set(BusinessAddressSubmittedPage, true))
                                             .flatMap(_.set(BusinessAddressChangesPage, isChanged))
-                                            .flatMap(_.remove(isChangingToUkPage))
+                                            .flatMap(_.remove(isUkJourneyAddressLookupPage))
                                         )
               _ <- sessionRepository.set(userAnswersWithAddress)
             } yield Redirect(controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad())
