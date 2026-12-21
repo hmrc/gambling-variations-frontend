@@ -60,8 +60,8 @@ class BusinessAddressLookupController @Inject() (
       )
       for {
         // we remove the journey flag to ensure user doesn't navigate out and back, accidentally flagging incorrectly
-        userAnswersWithoutUkModeFlag <- Future.fromTry(request.userAnswers.remove(isUkJourneyAddressLookupPage))
-        userAnswersWithUkModeFlag    <- Future.fromTry(userAnswersWithoutUkModeFlag.set(isUkJourneyAddressLookupPage, isUkMode))
+        userAnswersWithoutUkModeFlag <- Future.fromTry(request.userAnswers.remove(IsUkJourneyAddressLookupPage))
+        userAnswersWithUkModeFlag    <- Future.fromTry(userAnswersWithoutUkModeFlag.set(IsUkJourneyAddressLookupPage, isUkMode))
         url                          <- addressLookupUrl
         _                            <- sessionRepository.set(userAnswersWithUkModeFlag)
       } yield Redirect(url)
@@ -70,7 +70,7 @@ class BusinessAddressLookupController @Inject() (
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       request.userAnswers
-        .get(isUkJourneyAddressLookupPage)
+        .get(IsUkJourneyAddressLookupPage)
         .fold {
           logger.error("[ERROR][BUSINESS ADDRESS] Cannot determine whether in Uk or Non-UK journey")
           Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad().url))
@@ -93,7 +93,7 @@ class BusinessAddressLookupController @Inject() (
                                             .flatMap(_.set(BusinessAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
                                             .flatMap(_.set(BusinessAddressSubmittedPage, true))
                                             .flatMap(_.set(BusinessAddressChangesPage, isChanged))
-                                            .flatMap(_.remove(isUkJourneyAddressLookupPage))
+                                            .flatMap(_.remove(IsUkJourneyAddressLookupPage))
                                         )
               _ <- sessionRepository.set(userAnswersWithAddress)
             } yield Redirect(controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad())

@@ -77,6 +77,9 @@ class BusinessAddressLookupControllerSpec extends SpecBase with MockitoSugar {
         .set(BusinessAddressNonUkPage, existingNonUkAddress)
         .success
         .value
+        .set(IsUkJourneyAddressLookupPage, true)
+        .success
+        .value
 
       when(mockAddressLookupService.retrieveAddress(any())(any()))
         .thenReturn(Future.successful(address))

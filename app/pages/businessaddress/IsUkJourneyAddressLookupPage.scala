@@ -19,7 +19,7 @@ package pages.businessaddress
 import pages.FlagPage
 import play.api.libs.json.JsPath
 
-case object isUkJourneyAddressLookupPage extends FlagPage[Boolean] {
+case object IsUkJourneyAddressLookupPage extends FlagPage[Boolean] {
 
   override def path: JsPath = BusinessAddressSection.path \ toString
 
