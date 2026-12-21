@@ -56,7 +56,7 @@ class BusinessAddressSpec extends AnyWordSpec with Matchers {
           Some("England")
         )
       )
-      result.get.iomOrCiFlag shouldBe Some("FALSE")
+      result.get.iomOrCiFlag shouldBe Some(false)
     }
 
     "set address to None when all address fields are missing" in {

@@ -903,7 +903,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(BusinessChangeAddrScreenerPage, NormalMode, answers) mustBe
-          controllers.businessaddress.routes.BusinessUKAddressController.onPageLoad()
+          controllers.businessaddress.routes.BusinessAddressLookupController.initialise(true)
       }
 
       "should route BusinessChangeAddrScreenerPage to BusinessNonUkAddress when changing to a non-UK address" in {

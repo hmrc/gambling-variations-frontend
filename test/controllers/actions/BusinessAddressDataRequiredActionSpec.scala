@@ -81,7 +81,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
                 "country"  -> "England"
               ),
               "businessAddressAdditionalInformation" -> "1st floor",
-              "businessAddressIomOrCiFlag"           -> "false"
+              "businessAddressIomOrCiFlag"           -> false
             )
           )
 
@@ -119,7 +119,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
                 "country"  -> "England"
               ),
               "businessAddressAdditionalInformation" -> "1st floor",
-              "businessAddressIomOrCiFlag"           -> "false"
+              "businessAddressIomOrCiFlag"           -> false
             )
           )
 
@@ -156,7 +156,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
                 "country"  -> "Spain"
               ),
               "businessAddressAdditionalInformation" -> "1st floor",
-              "businessAddressIomOrCiFlag"           -> "false"
+              "businessAddressIomOrCiFlag"           -> false
             )
           )
 
@@ -193,7 +193,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
                 "country"  -> "Isle of Man"
               ),
               "businessAddressAdditionalInformation" -> "1st floor",
-              "businessAddressIomOrCiFlag"           -> "true"
+              "businessAddressIomOrCiFlag"           -> true
             )
           )
 
@@ -287,7 +287,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
                 "country"  -> "England"
               ),
               "businessAddressAdditionalInformation" -> "1st floor",
-              "businessAddressIomOrCiFlag"           -> "false"
+              "businessAddressIomOrCiFlag"           -> false
             )
           )
 
