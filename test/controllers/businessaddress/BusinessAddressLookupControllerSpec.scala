@@ -99,7 +99,7 @@ class BusinessAddressLookupControllerSpec extends SpecBase with MockitoSugar {
         redirectLocation(result).value mustEqual controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad().url
 
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
-        savedAnswersCaptor.getValue.get(BusinessAddressUkPage).value mustBe address.mapToUkAddress
+        savedAnswersCaptor.getValue.get(BusinessAddressUkPage).value mustBe address.mapToAddress
         savedAnswersCaptor.getValue.get(BusinessAddressNonUkPage) mustBe None
         savedAnswersCaptor.getValue.get(BusinessAddressIsleMOrChannelFlagPage).value mustBe true
         savedAnswersCaptor.getValue.get(BusinessAddressSubmittedPage).value mustBe true
@@ -143,7 +143,7 @@ class BusinessAddressLookupControllerSpec extends SpecBase with MockitoSugar {
       redirectLocation(result).value mustEqual controllers.businessaddress.routes.CheckBusinessAddressController.onPageLoad().url
 
       verify(mockSessionRepository).set(savedAnswersCaptor.capture())
-      savedAnswersCaptor.getValue.get(BusinessAddressNonUkPage).value mustBe address.mapToNonUkAddress
+      savedAnswersCaptor.getValue.get(BusinessAddressNonUkPage).value mustBe address.mapToAddress
       savedAnswersCaptor.getValue.get(BusinessAddressUkPage) mustBe None
       savedAnswersCaptor.getValue.get(BusinessAddressIsleMOrChannelFlagPage).value mustBe false
       savedAnswersCaptor.getValue.get(BusinessAddressSubmittedPage).value mustBe true
@@ -172,7 +172,6 @@ class BusinessAddressLookupControllerSpec extends SpecBase with MockitoSugar {
     running(application) {
       val request = FakeRequest(GET, controllers.businessaddress.routes.BusinessAddressLookupController.callback("journey-id").url)
       val result = route(application, request).value
-
 
       status(result) mustEqual SEE_OTHER
 

@@ -65,7 +65,7 @@ class CorrespondenceAddressLookupController @Inject() (
       addressLookupService
         .retrieveAddress(id)
         .flatMap { address =>
-          val formattedAddress = address.mapToUkAddress
+          val formattedAddress = address.mapToAddress
           val isChanged = checkIfChanged(
             formattedAddress,
             request.userAnswers,

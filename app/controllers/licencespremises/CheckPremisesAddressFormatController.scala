@@ -51,7 +51,7 @@ class CheckPremisesAddressFormatController @Inject() (
     (authorise andThen getData andThen requireData).async { implicit request =>
       val index = request.userAnswers.get(PremisesAddressIndexPage)
       val addressLookupUrlWithIndex = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url
-      addressLookupService.retrieveAddress(id).map(address => Ok(view(id, address.mapToUkAddress, addressLookupUrlWithIndex)))
+      addressLookupService.retrieveAddress(id).map(address => Ok(view(id, address.mapToAddress, addressLookupUrlWithIndex)))
     }
 
   def callback(id: String): Action[AnyContent] =
@@ -59,7 +59,7 @@ class CheckPremisesAddressFormatController @Inject() (
       val ua = request.userAnswers
       val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
       addressLookupService.retrieveAddress(id).flatMap { address =>
-        val formattedAddress = address.mapToUkAddress
+        val formattedAddress = address.mapToAddress
         val newAddressList = appendNewAddress(ua, premisesAddressList, formattedAddress)
         val isChanged = checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage)
         for {
