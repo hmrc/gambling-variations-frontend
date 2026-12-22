@@ -44,7 +44,7 @@ class GroupMemberFaxNumberController @Inject() (
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
-  
+
   def onPageLoad(index: String, mode: Mode): Action[AnyContent] = {
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
     (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>

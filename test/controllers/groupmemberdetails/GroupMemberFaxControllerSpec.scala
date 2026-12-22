@@ -68,7 +68,10 @@ class GroupMemberFaxControllerSpec extends SpecBase with MockitoSugar with Group
           val view = application.injector.instanceOf[CorrespondenceFaxNumberView]
 
           status(result) mustBe OK
-          contentAsString(result) mustBe view(form, NormalMode, GroupMemberFaxNumberController.onSubmit(newMemberIndex, NormalMode))(request, messages(application)).toString
+          contentAsString(result) mustBe view(form, NormalMode, GroupMemberFaxNumberController.onSubmit(newMemberIndex, NormalMode))(
+            request,
+            messages(application)
+          ).toString
         }
       }
 
@@ -83,7 +86,10 @@ class GroupMemberFaxControllerSpec extends SpecBase with MockitoSugar with Group
           val view = application.injector.instanceOf[CorrespondenceFaxNumberView]
 
           status(result) mustBe OK
-          contentAsString(result) mustBe view(form.fill(validFax), NormalMode, GroupMemberFaxNumberController.onSubmit(newMemberIndex, NormalMode))(request, messages(application)).toString
+          contentAsString(result) mustBe view(form.fill(validFax), NormalMode, GroupMemberFaxNumberController.onSubmit(newMemberIndex, NormalMode))(
+            request,
+            messages(application)
+          ).toString
         }
       }
 
@@ -124,7 +130,10 @@ class GroupMemberFaxControllerSpec extends SpecBase with MockitoSugar with Group
           val boundForm = form.bind(Map("faxNumber" -> "112176691A"))
 
           status(result) mustBe BAD_REQUEST
-          contentAsString(result) mustBe view(boundForm, NormalMode, GroupMemberFaxNumberController.onSubmit(newMemberIndex, NormalMode))(request, messages(application)).toString
+          contentAsString(result) mustBe view(boundForm, NormalMode, GroupMemberFaxNumberController.onSubmit(newMemberIndex, NormalMode))(
+            request,
+            messages(application)
+          ).toString
           verify(sessionRepository, never()).set(any())
         }
       }
@@ -142,7 +151,10 @@ class GroupMemberFaxControllerSpec extends SpecBase with MockitoSugar with Group
           val view = application.injector.instanceOf[CorrespondenceFaxNumberView]
 
           status(result) mustBe OK
-          contentAsString(result) mustBe view(form.fill(loadedFax), CheckMode, GroupMemberFaxNumberController.onSubmit(businessPartnerNumber1, CheckMode))(request, messages(application)).toString
+          contentAsString(result) mustBe view(form.fill(loadedFax),
+                                              CheckMode,
+                                              GroupMemberFaxNumberController.onSubmit(businessPartnerNumber1, CheckMode)
+                                             )(request, messages(application)).toString
         }
       }
 
@@ -185,7 +197,10 @@ class GroupMemberFaxControllerSpec extends SpecBase with MockitoSugar with Group
           val boundForm = form.bind(Map("faxNumber" -> ""))
 
           status(result) mustBe BAD_REQUEST
-          contentAsString(result) mustBe view(boundForm, CheckMode, GroupMemberFaxNumberController.onSubmit(businessPartnerNumber1, CheckMode))(request, messages(application)).toString
+          contentAsString(result) mustBe view(boundForm, CheckMode, GroupMemberFaxNumberController.onSubmit(businessPartnerNumber1, CheckMode))(
+            request,
+            messages(application)
+          ).toString
           verify(sessionRepository, never()).set(any())
         }
       }
