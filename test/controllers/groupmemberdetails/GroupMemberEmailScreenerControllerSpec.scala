@@ -153,7 +153,7 @@ class GroupMemberEmailScreenerControllerSpec extends SpecBase with MockitoSugar 
 
           status(result) mustBe BAD_REQUEST
           contentAsString(result) mustBe renderedView(application, request, boundForm, newMemberIndex, NormalMode)
-          contentAsString(result) must include(messages(application)("groupMemberDetailsFaxNumberYesNo.error.required"))
+          contentAsString(result) must include(messages(application)("addEmailAddressForCorrespondenceYesNo.error.required"))
           verify(sessionRepository, never()).set(any())
         }
       }
