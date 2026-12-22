@@ -2117,3 +2117,19 @@ groupMemberDetailsLicenceNumber.error.required = Enter the group member’s Gamb
 groupMemberDetailsLicenceNumber.error.invalidCharacters = The group member’s Gambling Commission operating or personal licence number must only include numbers 0 to 9, letters a to z and hyphens
 groupMemberDetailsLicenceNumber.error.invalidFormat = The group member’s Gambling Commission operating or personal licence number must be in the correct format
 
+groupMemberDetailsContactNumber.title = What contact numbers should we use for the group member?
+groupMemberDetailsContactNumber.heading = What contact numbers should we use for the group member?
+groupMemberDetailsContactNumber.p1 = You must provide at least one contact number.
+groupMemberDetailsContactNumber.phoneNumber = Phone number
+groupMemberDetailsContactNumber.mobileNumber = Mobile number
+
+# Phone errors
+groupMemberDetailsContactNumber.error.phoneNumber.required = Enter the phone number for the group member
+groupMemberDetailsContactNumber.error.phoneNumber.invalid = The phone number must only include numbers 0 to 9 and spaces
+groupMemberDetailsContactNumber.error.phoneNumber.length = The phone number must be 20 characters or less
+
+# Mobile errors
+groupMemberDetailsContactNumber.error.mobileNumber.required = Enter the mobile number for the group member
+groupMemberDetailsContactNumber.error.mobileNumber.invalid = The mobile number must only include numbers 0 to 9 and spaces
+groupMemberDetailsContactNumber.error.mobileNumber.length = The mobile number must be 20 characters or less
+

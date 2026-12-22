@@ -1025,3 +1025,19 @@ groupMemberDetailsLicenceNumber.hint = cy: It is 23 characters long, including t
 groupMemberDetailsLicenceNumber.error.required = cy: Enter the group member’s Gambling Commission operating or personal licence number
 groupMemberDetailsLicenceNumber.error.invalidCharacters = cy: The group member’s Gambling Commission operating or personal licence number must only include numbers 0 to 9, letters a to z and hyphens
 groupMemberDetailsLicenceNumber.error.invalidFormat = cy: The group member’s Gambling Commission operating or personal licence number must be in the correct format
+
+groupMemberDetailsContactNumber.title = cy: What contact numbers should we use for the group member?
+groupMemberDetailsContactNumber.heading = cy: What contact numbers should we use for the group member?
+groupMemberDetailsContactNumber.p1 = cy: You must provide at least one contact number.
+groupMemberDetailsContactNumber.phoneNumber = cy: Phone number
+groupMemberDetailsContactNumber.mobileNumber = cy: Mobile number
+
+# Phone errors
+groupMemberDetailsContactNumber.error.phoneNumber.required = cy: Enter the phone number for the group member
+groupMemberDetailsContactNumber.error.phoneNumber.invalid = cy: The phone number must only include numbers 0 to 9 and spaces
+groupMemberDetailsContactNumber.error.phoneNumber.length = cy: The phone number must be 20 characters or less
+
+# Mobile errors
+groupMemberDetailsContactNumber.error.mobileNumber.required = cy: Enter the mobile number for the group member
+groupMemberDetailsContactNumber.error.mobileNumber.invalid = cy: The mobile number must only include numbers 0 to 9 and spaces
+groupMemberDetailsContactNumber.error.mobileNumber.length = cy: The mobile number must be 20 characters or less
