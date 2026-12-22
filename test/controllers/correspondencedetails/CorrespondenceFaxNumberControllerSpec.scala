@@ -39,8 +39,11 @@ class CorrespondenceFaxNumberControllerSpec extends SpecBase {
   private lazy val onPageLoadRoute =
     controllers.correspondencedetails.routes.CorrespondenceFaxNumberController.onPageLoad().url
 
+  private lazy val onSubmitCall =
+    controllers.correspondencedetails.routes.CorrespondenceFaxNumberController.onSubmit()
+
   private lazy val onSubmitRoute =
-    controllers.correspondencedetails.routes.CorrespondenceFaxNumberController.onSubmit().url
+    onSubmitCall.url
 
   "CorrespondenceFaxNumberController" - {
 
@@ -67,7 +70,7 @@ class CorrespondenceFaxNumberControllerSpec extends SpecBase {
           Jsoup.parse(contentAsString(result)).text() mustEqual
             Jsoup
               .parse(
-                view(form, NormalMode)(request, messages(application)).toString
+                view(form, NormalMode, onSubmitCall)(request, messages(application)).toString
               )
               .text()
         }

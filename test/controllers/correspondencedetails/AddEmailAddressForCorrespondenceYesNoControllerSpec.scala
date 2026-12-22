@@ -18,6 +18,7 @@ package controllers.correspondencedetails
 
 import base.SpecBase
 import forms.correspondencedetails.CorrespondenceEmailAddressYesNoFormProvider
+import models.Journey.CorrespondenceJourney
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.scalatestplus.mockito.MockitoSugar
@@ -34,10 +35,13 @@ class AddEmailAddressForCorrespondenceYesNoControllerSpec extends SpecBase with 
   def onwardRoute = Call("GET", "/foo")
 
   val formProvider = new CorrespondenceEmailAddressYesNoFormProvider()
-  val form = formProvider()
+  val form = formProvider(CorrespondenceJourney)
 
   lazy val addEmailAddressForCorrespondenceYesNoRoute =
     controllers.correspondencedetails.routes.AddEmailAddressForCorrespondenceYesNoController.onPageLoad().url
+
+  lazy val addEmailAddressForCorrespondenceYesNoSubmitCall =
+    controllers.correspondencedetails.routes.AddEmailAddressForCorrespondenceYesNoController.onPageLoad()
 
   "AddEmailAddressForCorrespondenceYesNo Controller" - {
 
@@ -53,7 +57,8 @@ class AddEmailAddressForCorrespondenceYesNoControllerSpec extends SpecBase with 
         val view = application.injector.instanceOf[AddEmailAddressForCorrespondenceYesNoView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual
+          view(form, CorrespondenceJourney, addEmailAddressForCorrespondenceYesNoSubmitCall)(request, messages(application)).toString
       }
     }
 
@@ -71,7 +76,10 @@ class AddEmailAddressForCorrespondenceYesNoControllerSpec extends SpecBase with 
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(true), NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(true), CorrespondenceJourney, addEmailAddressForCorrespondenceYesNoSubmitCall)(
+          request,
+          messages(application)
+        ).toString
       }
     }
 
@@ -115,7 +123,8 @@ class AddEmailAddressForCorrespondenceYesNoControllerSpec extends SpecBase with 
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual
+          view(boundForm, CorrespondenceJourney, addEmailAddressForCorrespondenceYesNoSubmitCall)(request, messages(application)).toString
       }
     }
 
@@ -131,7 +140,8 @@ class AddEmailAddressForCorrespondenceYesNoControllerSpec extends SpecBase with 
         val view = application.injector.instanceOf[AddEmailAddressForCorrespondenceYesNoView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual
+          view(form, CorrespondenceJourney, addEmailAddressForCorrespondenceYesNoSubmitCall)(request, messages(application)).toString
       }
     }
 
