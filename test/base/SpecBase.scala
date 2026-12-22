@@ -57,9 +57,9 @@ trait SpecBase extends AnyFreeSpec with Matchers with TryValues with OptionValue
   protected def savingSessionRepository: SessionRepository = {
     val repository = Mockito.mock(classOf[SessionRepository])
     Mockito.when(repository.get(ArgumentMatchers.any())).thenReturn(Future.successful(None))
-    Mockito.when(repository.set(ArgumentMatchers.any())).thenReturn(Future.successful(true))
-    Mockito.when(repository.clear(ArgumentMatchers.any())).thenReturn(Future.successful(true))
-    Mockito.when(repository.keepAlive(ArgumentMatchers.any())).thenReturn(Future.successful(true))
+    Mockito.when(repository.set(ArgumentMatchers.any())).thenReturn(Future.successful(()))
+    Mockito.when(repository.clear(ArgumentMatchers.any())).thenReturn(Future.successful(()))
+    Mockito.when(repository.keepAlive(ArgumentMatchers.any())).thenReturn(Future.successful(()))
     repository
   }
 

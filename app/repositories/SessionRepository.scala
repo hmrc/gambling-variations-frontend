@@ -31,6 +31,10 @@ import java.util.concurrent.TimeUnit
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
+/** The session data, one document per registration.
+  *
+  * The writes complete with no value. A write that fails fails the future, so a caller has no result to check.
+  */
 @Singleton
 class SessionRepository @Inject() (
   mongoComponent: MongoComponent,
@@ -55,14 +59,14 @@ class SessionRepository @Inject() (
 
   private def byId(id: String): Bson = Filters.equal("_id", id)
 
-  def keepAlive(id: String): Future[Boolean] = {
+  def keepAlive(id: String): Future[Unit] = {
     collection
       .updateOne(
         filter = byId(id),
         update = Updates.set("lastUpdated", Instant.now(clock))
       )
       .toFuture()
-      .map(_ => true)
+      .map(_ => ())
   }
 
   def get(id: String): Future[Option[UserAnswers]] = {
@@ -75,7 +79,7 @@ class SessionRepository @Inject() (
     }
   }
 
-  def set(answers: UserAnswers): Future[Boolean] = {
+  def set(answers: UserAnswers): Future[Unit] = {
 
     val updatedAnswers = answers copy (lastUpdated = Instant.now(clock))
 
@@ -86,13 +90,13 @@ class SessionRepository @Inject() (
         options     = ReplaceOptions().upsert(true)
       )
       .toFuture()
-      .map(_ => true)
+      .map(_ => ())
   }
 
-  def clear(id: String): Future[Boolean] = {
+  def clear(id: String): Future[Unit] = {
     collection
       .deleteOne(byId(id))
       .toFuture()
-      .map(_ => true)
+      .map(_ => ())
   }
 }
