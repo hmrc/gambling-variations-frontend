@@ -174,7 +174,7 @@ class GroupMemberRemovePremisesAddressControllerSpec extends SpecBase with Mocki
           val mockSessionRepository = mock[SessionRepository]
           val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[models.UserAnswers])
 
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          when(mockSessionRepository.set(any())).thenReturn(Future.successful(()))
 
           val application =
             applicationBuilder(userAnswers = Some(newMemberUserAnswers))
@@ -207,7 +207,7 @@ class GroupMemberRemovePremisesAddressControllerSpec extends SpecBase with Mocki
           val mockSessionRepository = mock[SessionRepository]
           val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[models.UserAnswers])
 
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          when(mockSessionRepository.set(any())).thenReturn(Future.successful(()))
 
           val application =
             applicationBuilder(userAnswers = Some(newMemberUserAnswers))
@@ -290,7 +290,7 @@ class GroupMemberRemovePremisesAddressControllerSpec extends SpecBase with Mocki
           val mockSessionRepository = mock[SessionRepository]
           val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[models.UserAnswers])
 
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          when(mockSessionRepository.set(any())).thenReturn(Future.successful(()))
 
           val application =
             applicationBuilder(userAnswers = Some(existingMemberUserAnswers))
@@ -327,7 +327,7 @@ class GroupMemberRemovePremisesAddressControllerSpec extends SpecBase with Mocki
           val mockSessionRepository = mock[SessionRepository]
           val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[models.UserAnswers])
 
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          when(mockSessionRepository.set(any())).thenReturn(Future.successful(()))
 
           val application =
             applicationBuilder(userAnswers = Some(existingMemberUserAnswers))
@@ -401,7 +401,7 @@ class GroupMemberRemovePremisesAddressControllerSpec extends SpecBase with Mocki
 
           val mockSessionRepository = mock[SessionRepository]
 
-          when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+          when(mockSessionRepository.set(any())).thenReturn(Future.successful(()))
 
           val application =
             applicationBuilder(userAnswers = Some(existingMemberWithBadAddress))
