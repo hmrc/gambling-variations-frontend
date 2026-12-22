@@ -183,11 +183,11 @@ class GroupMemberEmailScreenerControllerSpec extends SpecBase with MockitoSugar 
         saved.hasChanges(GroupMemberDetailsSection(businessPartnerNumber1)) mustBe false
       }
 
-      "must assert the removal when No is submitted, so that the loaded fax number does not show again" in {
+      "must assert the removal when No is submitted, so that the loaded email number does not show again" in {
 
         val saved = submitAndCapture(loadedMemberAnswers, businessPartnerNumber1, CheckMode, answer = false)
 
-        saved.get(GroupMemberEmailScreenerPage(businessPartnerNumber1)) mustBe None
+        saved.get(MemberDetailsEmailAddressPage(businessPartnerNumber1)) mustBe None
         saved.original.get[String](MemberDetailsEmailAddressPage(businessPartnerNumber1).path).value mustEqual loadedEmail
         saved.changes(GroupMemberDetailsSection(businessPartnerNumber1)) mustBe Json.obj(
           "groupMemberDetailsSection" -> Json.obj(businessPartnerNumber1 -> Json.obj("correspondenceSection" -> Json.obj("emailAddress" -> JsNull)))

@@ -50,8 +50,9 @@ class GroupMemberEmailScreenerController @Inject() (
     (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
 
       val form = formProvider(GroupMembersJourney)
+      val preparedForm = request.userAnswers.get(GroupMemberEmailScreenerPage(businessNumberOrIndex)).fold(form)(form.fill)
 
-      Ok(view(form, GroupMembersJourney, routes.GroupMemberEmailScreenerController.onSubmit(index, mode)))
+      Ok(view(preparedForm, GroupMembersJourney, routes.GroupMemberEmailScreenerController.onSubmit(index, mode)))
     }
   }
 
