@@ -147,3 +147,9 @@ POST       /contact-numbers/:index                   controllers.groupmemberdeta
 
 GET        /change-contact-numbers/:index                   controllers.groupmemberdetails.GroupMemberContactNumbersController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST       /change-contact-numbers/:index                   controllers.groupmemberdetails.GroupMemberContactNumbersController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET         /associated-registration-numbers-yes-no/:index           controllers.groupmemberdetails.GroupMemberAssociatedRegNumberScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST        /associated-registration-numbers-yes-no/:index           controllers.groupmemberdetails.GroupMemberAssociatedRegNumberScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET         /change-associated-registration-numbers-yes-no/:index    controllers.groupmemberdetails.GroupMemberAssociatedRegNumberScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST        /change-associated-registration-numbers-yes-no/:index    controllers.groupmemberdetails.GroupMemberAssociatedRegNumberScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
