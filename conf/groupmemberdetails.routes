@@ -92,6 +92,9 @@ POST    /change-foreign-corporate-reference/:index        controllers.groupmembe
 GET       /permits-great-britain/:index        controllers.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGBController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST      /permits-great-britain/:index        controllers.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGBController.onSubmit(index: String, mode: Mode = NormalMode)
 
+GET       /change-permits-great-britain/:index        controllers.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGBController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST      /change-permits-great-britain/:index        controllers.groupmemberdetails.GroupMemberOtherLicencesAndPermitsGBController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET       /permits-northern-ireland/:index        controllers.groupmemberdetails.GroupMemberOtherLicencesAndPermitsNIController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST      /permits-northern-ireland/:index        controllers.groupmemberdetails.GroupMemberOtherLicencesAndPermitsNIController.onSubmit(index: String, mode: Mode = NormalMode)
 
