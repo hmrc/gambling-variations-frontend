@@ -68,7 +68,7 @@ class SessionRepositorySpec
 
       val expectedResult = userAnswers copy (lastUpdated = instant)
 
-      val setResult = repository.set(userAnswers).futureValue
+      repository.set(userAnswers).futureValue
       val updatedRecord = find(Filters.equal("_id", userAnswers.id)).futureValue.headOption.value
 
       updatedRecord mustEqual expectedResult
@@ -90,7 +90,7 @@ class SessionRepositorySpec
         .success
         .value
 
-      repository.set(answers).futureValue mustBe true
+      repository.set(answers).futureValue
 
       val result = repository.get(answers.id).futureValue.value
       result.original mustBe answers.original
@@ -107,14 +107,14 @@ class SessionRepositorySpec
                                    "controllingBodyDetails" -> Json.obj("mgdRegNum" -> "XGM00000001761", "vrn" -> "123456789")
                                  )
                                 )
-      repository.set(original).futureValue mustBe true
+      repository.set(original).futureValue
       val loaded = repository.get(original.id).futureValue.value
       val removed = loaded
         .remove(ControllingBodyVrnPage)
         .get
         .set(ControllingBodyRemoveVATRegistrationNumberPage, true)
         .get
-      repository.set(removed).futureValue mustBe true
+      repository.set(removed).futureValue
 
       val reloaded = repository.get(original.id).futureValue.value
       reloaded.get(ControllingBodyVrnPage) mustBe None
@@ -152,15 +152,13 @@ class SessionRepositorySpec
 
       insert(userAnswers).futureValue
 
-      val result = repository.clear(userAnswers.id).futureValue
+      repository.clear(userAnswers.id).futureValue
 
       repository.get(userAnswers.id).futureValue must not be defined
     }
 
-    "must return true when there is no record to remove" in {
-      val result = repository.clear("id that does not exist").futureValue
-
-      result mustEqual true
+    "must succeed when there is no record to remove" in {
+      noException must be thrownBy repository.clear("id that does not exist").futureValue
     }
 
     mustPreserveMdc(repository.clear(userAnswers.id))
@@ -170,11 +168,11 @@ class SessionRepositorySpec
 
     "when there is a record for this id" - {
 
-      "must update its lastUpdated to `now` and return true" in {
+      "must update its lastUpdated to `now`" in {
 
         insert(userAnswers).futureValue
 
-        val result = repository.keepAlive(userAnswers.id).futureValue
+        repository.keepAlive(userAnswers.id).futureValue
 
         val expectedUpdatedAnswers = userAnswers copy (lastUpdated = instant)
 
@@ -185,9 +183,9 @@ class SessionRepositorySpec
 
     "when there is no record for this id" - {
 
-      "must return true" in {
+      "must succeed" in {
 
-        repository.keepAlive("id that does not exist").futureValue mustEqual true
+        noException must be thrownBy repository.keepAlive("id that does not exist").futureValue
       }
     }
 
