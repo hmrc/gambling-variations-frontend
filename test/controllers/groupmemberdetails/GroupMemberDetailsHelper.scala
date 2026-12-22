@@ -21,6 +21,8 @@ import org.scalatest.TryValues.convertTryToSuccessOrFailure
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsBusinessNamePage, MemberDetailsLicenceNumberPage}
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.Call
+import models.Address
+import models.licencespremises.Premises
 
 import java.time.Instant
 
@@ -58,6 +60,32 @@ trait GroupMemberDetailsHelper {
 
   val newMemberLicenceNumber1: String = "111-222333-C-444555-003"
   val newMemberLicenceNumber2: String = "222-333444-D-555666-004"
+
+  val premises1: Premises = Premises(
+    Seq(
+      Address(
+        address1 = "1.Dalford court",
+        address2 = Some("TeLford"),
+        address3 = Some("Shropshire"),
+        address4 = None,
+        postcode = Some("TF3 2BP"),
+        country  = None
+      )
+    )
+  )
+
+  val premises2: Premises = Premises(
+    Seq(
+      Address(
+        address1 = "2.Dalford court",
+        address2 = Some("TeLford"),
+        address3 = Some("Shropshire"),
+        address4 = None,
+        postcode = Some("TF3 2BP"),
+        country  = None
+      )
+    )
+  )
 
   val emptyData: JsObject = Json.obj()
 

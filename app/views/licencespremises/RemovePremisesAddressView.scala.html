@@ -15,8 +15,8 @@
  *@
 
 @import views.html.components._
-@import controllers.licencespremises.routes
 @import utils.AddressFormatter
+@import models.Journey
 
 
 @this(
@@ -30,11 +30,11 @@
     paragraph: Paragraph
 )
 
-@(form: Form[_], mode: Mode, premisesAddress: Address)(implicit request: Request[_], messages: Messages)
+@(form: Form[_], journey: Journey, mode: Mode, premisesAddress: Address,call: Call)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = title(form, messages("removePremisesAddress.title"), Some("changeRegistrationDetails.caption"))) {
+@layout(pageTitle = title(form, messages(journey.messageKey("RemovePremisesAddress.title")), Some("changeRegistrationDetails.caption"))) {
 
-    @formHelper(action = routes.RemovePremisesAddressController.onSubmit(), Symbol("autoComplete") -> "off") {
+    @formHelper(action = call, Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))
@@ -45,7 +45,7 @@
         @govukRadios(
         RadiosViewModel.yesNo(
             field = form("value"),
-            legend = LegendViewModel(messages("removePremisesAddress.heading")).asPageHeading(viewmodels.LegendSize.Large)
+            legend = LegendViewModel(messages(journey.messageKey("RemovePremisesAddress.heading"))).asPageHeading(viewmodels.LegendSize.Large)
             ).withHint(HintViewModel(HtmlContent(
                  HtmlFormat.raw(
                     AddressFormatter.format(premisesAddress).mkString("<br/>")
