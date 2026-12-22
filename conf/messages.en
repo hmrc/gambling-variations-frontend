@@ -2157,3 +2157,6 @@ groupMemberDetailsContactNumber.error.mobileNumber.length = The mobile number mu
 groupMemberDetailsAssociatedRegNumberScreener.title = Do you want to add associated registration numbers for the group member?
 groupMemberDetailsAssociatedRegNumberScreener.heading = Do you want to add associated registration numbers for the group member?
 groupMemberDetailsAssociatedRegNumberScreener.error.required = Select yes to add associated registration numbers for the group member
+groupMemberDetailsPreviousRegNumberScreener.title = Do you want to add previous registration numbers for the group member?
+groupMemberDetailsPreviousRegNumberScreener.heading = Do you want to add previous registration numbers for the group member?
+groupMemberDetailsPreviousRegNumberScreener.error.required = Select yes to add previous registration numbers for the group member
