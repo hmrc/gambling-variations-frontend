@@ -21,12 +21,12 @@ import controllers.routes
 import forms.tradingdetails.BusinessTradeClassFormProvider
 import models.Journey.GroupMembersJourney
 import models.{BusinessTradeClass, NormalMode, UserAnswers}
-import navigation.{FakeNavigator, Navigator}
+import navigation.{FakeGroupMemberDetailsNavigator, GroupMemberDetailsNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.Mockito.verify
 import org.scalatestplus.mockito.MockitoSugar
 import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsTradeClassPage}
-import pages.tradingdetails.{BusinessTradeClassPage, TradingDetailsChangesPage}
+import pages.tradingdetails.TradingDetailsChangesPage
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -40,6 +40,11 @@ class GroupMemberTradeClassControllerSpec extends SpecBase with MockitoSugar wit
 
   val mode = NormalMode
 
+  val formProvider = new BusinessTradeClassFormProvider()
+  val form = formProvider(GroupMembersJourney)
+
+  override val businessPartnerNumber1 = "0"
+
   lazy val businessTradeClassRoute: String =
     controllers.groupmemberdetails.routes.GroupMemberTradeClassController.onPageLoad(businessPartnerNumber1, mode).url
   lazy val businessTradeClassSubmitCall: Call =
@@ -47,28 +52,24 @@ class GroupMemberTradeClassControllerSpec extends SpecBase with MockitoSugar wit
   lazy val businessTradeClassSubmitRoute: String =
     businessTradeClassSubmitCall.url
 
-  override val businessPartnerNumber1 = "0"
+  private val loadedMember: UserAnswers =
+    UserAnswers(mgdRegNumber).withSectionLoaded(GroupMemberDetailsSection(businessPartnerNumber1), Instant.parse("2026-12-09T10:00:00Z"))
 
-  val formProvider = new BusinessTradeClassFormProvider()
-  val form = formProvider(GroupMembersJourney)
-
-  private val baseUserAnswers =
-    UserAnswers(userAnswersId)
-      .withSectionLoaded(GroupMemberDetailsSection(businessPartnerNumber1), Instant.parse("2026-12-14T10:00:00Z"))
-
-  private val answeredUserAnswers =
-    baseUserAnswers
-      .set(MemberDetailsTradeClassPage(businessPartnerNumber1), BusinessTradeClass.Casino)
+  private val loadedWithAnswer: UserAnswers =
+    loadedMember
+      .setOriginal(
+        MemberDetailsTradeClassPage(businessPartnerNumber1),
+        BusinessTradeClass.Casino
+      )
       .success
       .value
-      .withSectionLoaded(GroupMemberDetailsSection(businessPartnerNumber1), Instant.parse("2026-12-14T10:00:00Z"))
 
   "GroupMemberTradeClassController Controller" - {
 
     "must return OK and render page for a GET" in {
 
       val application =
-        applicationBuilder(userAnswers = Some(baseUserAnswers)).build()
+        applicationBuilder(userAnswers = Some(loadedMember)).build()
 
       running(application) {
         val request = FakeRequest(GET, businessTradeClassRoute)
@@ -86,7 +87,7 @@ class GroupMemberTradeClassControllerSpec extends SpecBase with MockitoSugar wit
     "must populate the view correctly on GET when answer exists" in {
 
       val application =
-        applicationBuilder(userAnswers = Some(answeredUserAnswers)).build()
+        applicationBuilder(userAnswers = Some(loadedWithAnswer)).build()
 
       running(application) {
         val request = FakeRequest(GET, businessTradeClassRoute)
@@ -109,9 +110,9 @@ class GroupMemberTradeClassControllerSpec extends SpecBase with MockitoSugar wit
       val mockSessionRepository = savingSessionRepository
 
       val application =
-        applicationBuilder(userAnswers = Some(baseUserAnswers))
+        applicationBuilder(userAnswers = Some(loadedMember))
           .overrides(
-            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+            bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
             bind[SessionRepository].toInstance(mockSessionRepository)
           )
           .build()
@@ -136,9 +137,9 @@ class GroupMemberTradeClassControllerSpec extends SpecBase with MockitoSugar wit
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
 
       val application =
-        applicationBuilder(userAnswers = Some(baseUserAnswers))
+        applicationBuilder(userAnswers = Some(loadedMember))
           .overrides(
-            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+            bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
             bind[SessionRepository].toInstance(mockSessionRepository)
           )
           .build()
@@ -164,9 +165,9 @@ class GroupMemberTradeClassControllerSpec extends SpecBase with MockitoSugar wit
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
 
       val application =
-        applicationBuilder(userAnswers = Some(baseUserAnswers))
+        applicationBuilder(userAnswers = Some(loadedMember))
           .overrides(
-            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+            bind[GroupMemberDetailsNavigator].toInstance(new FakeGroupMemberDetailsNavigator(onwardRoute)),
             bind[SessionRepository].toInstance(mockSessionRepository)
           )
           .build()
@@ -190,7 +191,7 @@ class GroupMemberTradeClassControllerSpec extends SpecBase with MockitoSugar wit
     "must return BAD REQUEST when invalid data is submitted" in {
 
       val application =
-        applicationBuilder(userAnswers = Some(baseUserAnswers)).build()
+        applicationBuilder(userAnswers = Some(loadedMember)).build()
 
       running(application) {
         val request =
