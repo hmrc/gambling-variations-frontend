@@ -19,7 +19,7 @@ package controllers.groupmemberdetails
 import controllers.actions.*
 import forms.businesscontactdetails.FaxNumberFormProvider
 import models.Mode
-import navigation.Navigator
+import navigation.GroupMemberDetailsNavigator
 import pages.groupmemberdetails.MemberDetailsFaxNumberPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -34,7 +34,7 @@ import scala.concurrent.{ExecutionContext, Future}
 class GroupMemberFaxNumberController @Inject() (
   override val messagesApi: MessagesApi,
   sessionRepository: SessionRepository,
-  navigator: Navigator,
+  navigator: GroupMemberDetailsNavigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   requireData: GroupMemberDetailsDataRequiredAction,
@@ -44,9 +44,7 @@ class GroupMemberFaxNumberController @Inject() (
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
-
-  val form = formProvider("correspondenceFaxNumber")
-
+  
   def onPageLoad(index: String, mode: Mode): Action[AnyContent] = {
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
     (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>

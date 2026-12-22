@@ -2098,6 +2098,8 @@ checkGroupMemberDetails.addressesOnline = Addresses provided online
 checkGroupMemberDetails.addressesOnline.value = {0} premises
 checkGroupMemberDetails.addressesOnline.hidden = premises addresses provided
 
+groupmemberdetails.error.invalid.characters = The fax number must only include numbers 0 to 9 and spaces
+
 checkAddressFormat.title = Check the formatting of the address
 checkAddressFormat.heading = Check the formatting of the address
 checkAddressFormat.body = We have changed some address lines to fit our format restrictions.
