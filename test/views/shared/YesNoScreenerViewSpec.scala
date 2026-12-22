@@ -29,7 +29,6 @@ import views.html.shared.YesNoScreenerView
 
 import scala.jdk.CollectionConverters.*
 
-
 class YesNoScreenerViewSpec extends SpecBase {
 
   trait Setup {

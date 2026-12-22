@@ -64,12 +64,12 @@ class GroupMemberAssociatedRegNumberScreenerControllerSpec extends SpecBase with
     GroupMemberAssociatedRegNumberScreenerController.onSubmit(index, mode).url
 
   private def renderedView(
-                            application: play.api.Application,
-                            request: play.api.mvc.Request[?],
-                            form: Form[Boolean],
-                            index: String,
-                            mode: Mode
-                          ): String =
+    application: play.api.Application,
+    request: play.api.mvc.Request[?],
+    form: Form[Boolean],
+    index: String,
+    mode: Mode
+  ): String =
     application.injector
       .instanceOf[YesNoScreenerView]
       .apply(
@@ -82,11 +82,11 @@ class GroupMemberAssociatedRegNumberScreenerControllerSpec extends SpecBase with
       .toString
 
   private def submitAndCapture(
-                                userAnswers: UserAnswers,
-                                index: String,
-                                mode: Mode,
-                                answer: Boolean
-                              ): UserAnswers = {
+    userAnswers: UserAnswers,
+    index: String,
+    mode: Mode,
+    answer: Boolean
+  ): UserAnswers = {
 
     val sessionRepository = savingSessionRepository
 

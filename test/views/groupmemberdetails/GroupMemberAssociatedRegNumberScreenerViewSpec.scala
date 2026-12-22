@@ -48,10 +48,10 @@ class GroupMemberAssociatedRegNumberScreenerViewSpec extends SpecBase {
       app.injector.instanceOf[MessagesApi].preferred(request)
 
     def render(
-                f: Form[Boolean] = form,
-                mode: Mode = NormalMode,
-                index: String = "0"
-              ): Document =
+      f: Form[Boolean] = form,
+      mode: Mode = NormalMode,
+      index: String = "0"
+    ): Document =
       Jsoup.parse(
         view(
           f,
@@ -94,7 +94,8 @@ class GroupMemberAssociatedRegNumberScreenerViewSpec extends SpecBase {
         .select("form")
         .attr("action") mustEqual
         controllers.groupmemberdetails.routes.GroupMemberAssociatedRegNumberScreenerController
-          .onSubmit("0", NormalMode).url
+          .onSubmit("0", NormalMode)
+          .url
     }
 
     "must post to the change journey action for an existing member" in new Setup {
@@ -103,7 +104,8 @@ class GroupMemberAssociatedRegNumberScreenerViewSpec extends SpecBase {
         .select("form")
         .attr("action") mustEqual
         controllers.groupmemberdetails.routes.GroupMemberAssociatedRegNumberScreenerController
-          .onSubmit("0100001762", CheckMode).url
+          .onSubmit("0100001762", CheckMode)
+          .url
     }
   }
 }

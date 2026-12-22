@@ -33,14 +33,14 @@ class YesNoScreenerFormProviderSpec extends AnyWordSpec with Matchers {
       val result = form.bind(Map("value" -> "true"))
 
       result.hasErrors shouldBe false
-      result.value shouldBe Some(true)
+      result.value     shouldBe Some(true)
     }
 
     "bind a no answer successfully" in {
       val result = form.bind(Map("value" -> "false"))
 
       result.hasErrors shouldBe false
-      result.value shouldBe Some(false)
+      result.value     shouldBe Some(false)
     }
 
     "fail to bind when no answer is provided" in {
