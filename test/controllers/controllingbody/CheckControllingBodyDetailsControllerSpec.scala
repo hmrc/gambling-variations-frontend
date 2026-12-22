@@ -71,8 +71,7 @@ class CheckControllingBodyDetailsControllerSpec extends SpecBase with MockitoSug
     }
 
     "must record that the page has been shown the first time it is shown" in {
-      val mockSessionRepository = mock[SessionRepository]
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val mockSessionRepository = savingSessionRepository
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswers))
