@@ -41,13 +41,11 @@ class PartnerDetailsVatRegistrationNumberFormProvider @Inject() extends Mappings
 
 object PartnerDetailsVatRegistrationNumberFormProvider {
 
-  // message keys
   private[forms] val required = "partnerDetailsVatRegistrationNumber.error.required"
   private[forms] val invalidLength = "partnerDetailsVatRegistrationNumber.error.length"
   private[forms] val invalidChars = "partnerDetailsVatRegistrationNumber.error.invalid.characters"
   private[forms] val invalidRealVat = "partnerDetailsVatRegistrationNumber.error.invalid"
 
-  // Regex
   private[forms] val vrnLength = 9
   private[forms] val zeroToNineRegex = "^[0-9]+$"
 }

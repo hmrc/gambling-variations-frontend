@@ -26,7 +26,6 @@ final case class NstpReturnPeriod(month: String, endDate: String)
 
 object NstpReturnPeriod {
 
-  /** Quarter-end months for each return period ID. */
   private val quarterEndMonths: Map[Int, Seq[Month]] = Map(
     1 -> Seq(Month.JANUARY, Month.APRIL, Month.JULY, Month.OCTOBER),
     2 -> Seq(Month.FEBRUARY, Month.MAY, Month.AUGUST, Month.NOVEMBER),

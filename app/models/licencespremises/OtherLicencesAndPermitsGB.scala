@@ -50,9 +50,6 @@ object OtherLicencesAndPermitsGB extends Enumerable.Implicits {
     Seq(clubGaming, clubMachine, clubPremises, familyEntertainment, localAuthority, onPremises, prizeGaming)
 
   def getSelectedLicencesAndPermits(ua: UserAnswers): Set[OtherLicencesAndPermitsGB] = {
-    // iterates the licence/permit pages to check which are selected, and the page for no other licences and permits
-    // then converts to a Set type so the form can populate previous answers
-    // defaults to noOtherLicencesAndPermits if none is selected
     val setOfLicencesAndPremises = mappedValuesWithPages.keys
       .filter(value =>
         ua.get(mappedValuesWithPages(value))

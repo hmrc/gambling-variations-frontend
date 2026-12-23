@@ -117,8 +117,6 @@ class CheckPartnerDetailsViewModelSpec extends SpecBase {
       companyRegistrationNumber = None
     )
 
-  // --- Helpers ---
-
   private def label(key: String): Content =
     Text(messages(s"partnerDetailsCheckYourAnswers.$key"))
 
@@ -163,8 +161,6 @@ class CheckPartnerDetailsViewModelSpec extends SpecBase {
 
     "notices" - {
 
-      // --- New partners ---
-
       "show only missing details for a new partner with missing mandatory fields" in {
 
         val viewModel =
@@ -200,8 +196,6 @@ class CheckPartnerDetailsViewModelSpec extends SpecBase {
 
         noticeBodies(viewModel) mustBe Seq(missingChanges)
       }
-
-      // --- Existing partners ---
 
       "show only contact us for an existing partner with no changes" in {
 

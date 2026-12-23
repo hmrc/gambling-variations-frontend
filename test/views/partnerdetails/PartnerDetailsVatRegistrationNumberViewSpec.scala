@@ -56,7 +56,6 @@ class PartnerDetailsVatRegistrationNumberViewSpec extends SpecBase {
 
       val doc: Document = render(form)
 
-      // text
       doc.title must include(messages("partnerDetailsVatRegistrationNumber.title"))
 
       doc.select(".govuk-caption-l").text mustEqual messages("changeRegistrationDetails.caption")

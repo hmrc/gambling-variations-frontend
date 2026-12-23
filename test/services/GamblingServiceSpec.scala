@@ -70,7 +70,6 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
   private def loadedBusinessName(data: JsObject = originalCompany): UserAnswers =
     LoadedSectionDetails(mgdRegNum, data, BusinessNameSection)
 
-  // Business address
   private val loadedUkAddress = Address("1 High Street", Some("Newcastle"), None, None, Some("NE1 1AA"), None)
 
   private val loadedBusinessAddress: UserAnswers =
@@ -87,7 +86,6 @@ class GamblingServiceSpec extends AnyFreeSpec with Matchers with ScalaFutures wi
       BusinessAddressSection
     )
 
-  // Contact details
   private val originalContactDetails: JsObject = Json.obj(
     "businessContactNumber" -> Json.obj("phoneNumber" -> "01111 1111", "mobilePhoneNumber" -> "02222 2222"),
     "businessFaxNumber"     -> "03333 3333",

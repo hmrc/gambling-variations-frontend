@@ -59,7 +59,6 @@ object PartnerMandatoryDetails {
   /** Pages are keyed by the typed index; routes only take the string form. */
   private def urlIndex(index: BusinessNumberOrIndex): String = index.toString
 
-  /** Mandatory fields for a given business type. */
   private[partnerdetails] def businessFieldsFor(userAnswers: UserAnswers, index: BusinessNumberOrIndex, bt: BusinessType): Seq[Field] = {
     val key = urlIndex(index)
     val mode = PartnerUtils.modeFor(index)

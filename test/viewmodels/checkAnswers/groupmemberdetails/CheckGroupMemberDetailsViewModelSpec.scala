@@ -69,7 +69,6 @@ class CheckGroupMemberDetailsViewModelSpec extends SpecBase {
     hasPremisesNotCovered   = Some(false)
   )
 
-  // A member with nothing given yet
   private val emptyMember = CheckGroupMemberDetailsViewModel()
 
   private val change: Content = Text(msgs("site.change"))

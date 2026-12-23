@@ -93,7 +93,6 @@ class ControllingBodyChangeScreenerController @Inject() (
     }
   }
 
-  /** The business name is shown, or the sole proprietor's name when the controlling body does not have a business name. */
   private def controllingBodyName(userAnswers: UserAnswers): Option[String] =
     userAnswers
       .get(ControllingBodyBusinessNamePage)

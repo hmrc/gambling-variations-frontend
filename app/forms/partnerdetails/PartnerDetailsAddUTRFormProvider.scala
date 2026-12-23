@@ -42,13 +42,11 @@ class PartnerDetailsAddUTRFormProvider @Inject() extends Mappings with ChecksumC
 
 object PartnerDetailsAddUTRFormProvider {
 
-  // message keys
   private[forms] val requiredKey = "partnerDetailsAddUTR.error.required"
   private[forms] val invalidCharsKey = "partnerDetailsAddUTR.error.invalidChars"
   private[forms] val invalidLengthKey = "partnerDetailsAddUTR.error.length"
   private[forms] val invalidKey = "partnerDetailsAddUTR.error.invalid"
 
-  // Regex
   private[forms] val lengthRegex = ChecksumValidator.utrFormatRegex
   private[forms] val digitsOnlyRegex = """^\d+$"""
 }

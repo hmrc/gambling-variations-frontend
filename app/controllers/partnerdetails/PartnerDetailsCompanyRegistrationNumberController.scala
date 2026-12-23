@@ -80,7 +80,6 @@ class PartnerDetailsCompanyRegistrationNumberController @Inject() (
     }
   }
 
-  /** CRN applies to UK-incorporated corporate bodies and to LLPs. */
   private def crnApplies(answers: UserAnswers, index: BusinessNumberOrIndex): Boolean =
     (answers.get(PartnerDetailsBusinessTypePage(index)), answers.get(PartnerDetailsIsBusinessIncorporatedUkPage(index))) match {
       case (Some(Corporatebody), Some(true)) | (Some(LimitedLiabilityPartnership), _) => true

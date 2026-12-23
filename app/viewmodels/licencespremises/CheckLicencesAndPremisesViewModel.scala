@@ -42,7 +42,6 @@ case class CheckLicencesAndPremisesViewModel(
   isSubmitted: Boolean
 ) {
 
-  // The find premises address screen is not built yet
   private val findPremisesAddressUrl = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(premisesAddressIndex = None).url
 
   // The premises not covered question is only asked when the user has provided some kind of licence or permit

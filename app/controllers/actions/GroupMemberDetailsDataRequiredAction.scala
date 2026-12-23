@@ -56,11 +56,9 @@ class GroupMemberDetailsDataRequiredActionImpl @Inject() (
       override protected def refine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = {
         businessNumberOrIndex match {
           case _: Int =>
-            // New group member: initialise UserAnswers without calling the backend
             loadNewMember(request)
 
           case businessPartnerNumber: String =>
-            // Existing group member: load details from backend
             load(businessPartnerNumber, request)
         }
       }
