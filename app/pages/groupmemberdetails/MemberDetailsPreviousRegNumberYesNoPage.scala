@@ -16,8 +16,11 @@
 
 package pages.groupmemberdetails
 
+import models.UserAnswers
 import pages.{BusinessNumberOrIndex, FlagPage}
 import play.api.libs.json.JsPath
+
+import scala.util.Try
 
 final case class MemberDetailsPreviousRegNumberYesNoPage(businessNumberOrIndex: BusinessNumberOrIndex) extends FlagPage[Boolean] {
 
@@ -30,6 +33,12 @@ final case class MemberDetailsPreviousRegNumberYesNoPage(businessNumberOrIndex: 
   }
 
   override def toString: String = "previousRegNumberYesNo"
+
+  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
+    value match {
+      case Some(false) => userAnswers.remove(MemberDetailsPreviousRegistrationNumbersPage(businessNumberOrIndex))
+      case _           => Try(userAnswers)
+    }
 }
 
 object MemberDetailsPreviousRegNumberYesNoPage {

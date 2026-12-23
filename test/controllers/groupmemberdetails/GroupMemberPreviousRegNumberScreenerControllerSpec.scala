@@ -25,7 +25,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsPreviousRegNumberYesNoPage}
+import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsPreviousRegNumberYesNoPage, MemberDetailsPreviousRegistrationNumbersPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -76,7 +76,6 @@ class GroupMemberPreviousRegNumberScreenerControllerSpec extends SpecBase with M
         form,
         GroupMembersJourney,
         screenerKey,
-        mode,
         GroupMemberPreviousRegNumberScreenerController.onSubmit(index, mode)
       )(request, messages(application))
       .toString
@@ -208,6 +207,28 @@ class GroupMemberPreviousRegNumberScreenerControllerSpec extends SpecBase with M
           verify(sessionRepository, never()).set(any())
         }
       }
+
+      "must remove previous registration numbers when No is submitted" in {
+
+        val previousRegNumberPage =
+          MemberDetailsPreviousRegistrationNumbersPage(newMemberIndex1)
+
+        val userAnswers =
+          UserAnswers(mgdRegNumber)
+            .set(previousRegNumberPage, Seq("12345678", "87654321"))
+            .success
+            .value
+
+        val saved = submitAndCapture(
+          userAnswers,
+          newMemberIndex,
+          NormalMode,
+          answer = false
+        )
+
+        saved.get(newMemberPage).value mustBe false
+        saved.get(previousRegNumberPage) mustBe None
+      }
     }
 
     "for an existing member" - {
@@ -318,6 +339,28 @@ class GroupMemberPreviousRegNumberScreenerControllerSpec extends SpecBase with M
           redirectLocation(result).value mustBe
             controllers.routes.SystemErrorController.onPageLoad().url
         }
+      }
+
+      "must remove previous registration numbers when No is submitted for an existing member" in {
+
+        val previousRegNumberPage =
+          MemberDetailsPreviousRegistrationNumbersPage(businessPartnerNumber1)
+
+        val userAnswers =
+          loadedMemberAnswers
+            .set(previousRegNumberPage, Seq("12345678", "87654321"))
+            .success
+            .value
+
+        val saved = submitAndCapture(
+          userAnswers,
+          businessPartnerNumber1,
+          CheckMode,
+          answer = false
+        )
+
+        saved.get(existingMemberPage).value mustBe false
+        saved.get(previousRegNumberPage) mustBe None
       }
     }
   }
