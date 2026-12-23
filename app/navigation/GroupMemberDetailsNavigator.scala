@@ -92,6 +92,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsRemovePremisesAddressPage(_) =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
 
+    // TODO: Goes to GR-EA-SC when that screen exists.
+    case MemberDetailsContactNumberPage(_) =>
+      _ => Call("GET", "#")
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }

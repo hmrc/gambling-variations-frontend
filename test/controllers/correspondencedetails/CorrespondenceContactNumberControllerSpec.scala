@@ -19,6 +19,7 @@ package controllers.correspondencedetails
 import base.{LoadedSectionDetails, SpecBase}
 import controllers.routes
 import forms.businesscontactdetails.BusinessContactNumberFormProvider
+import models.Journey.CorrespondenceJourney
 import models.{ContactNumber, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
@@ -54,6 +55,9 @@ class CorrespondenceContactNumberControllerSpec extends SpecBase with MockitoSug
   lazy val correspondenceContactNumberRoute =
     controllers.correspondencedetails.routes.CorrespondenceContactNumberController.onPageLoad().url
 
+  lazy val correspondenceContactNumberSubmitRoute =
+    controllers.correspondencedetails.routes.CorrespondenceContactNumberController.onSubmit()
+
   val userAnswers = LoadedSectionDetails(userAnswersId, data, CorrespondenceDetailsSection)
 
   "CorrespondenceContact Controller" - {
@@ -74,7 +78,7 @@ class CorrespondenceContactNumberControllerSpec extends SpecBase with MockitoSug
         status(result) mustEqual OK
 
         contentAsString(result) mustEqual
-          view(form, NormalMode)(request, messages(application)).toString
+          view(form, CorrespondenceJourney, NormalMode, correspondenceContactNumberSubmitRoute)(request, messages(application)).toString
       }
     }
 
@@ -101,7 +105,9 @@ class CorrespondenceContactNumberControllerSpec extends SpecBase with MockitoSug
                 Some("07700900000")
               )
             ),
-            NormalMode
+            CorrespondenceJourney,
+            NormalMode,
+            correspondenceContactNumberSubmitRoute
           )(request, messages(application)).toString
       }
     }
@@ -226,7 +232,7 @@ class CorrespondenceContactNumberControllerSpec extends SpecBase with MockitoSug
         status(result) mustEqual BAD_REQUEST
 
         contentAsString(result) mustEqual
-          view(boundForm, NormalMode)(request, messages(application)).toString
+          view(boundForm, CorrespondenceJourney, NormalMode, correspondenceContactNumberSubmitRoute)(request, messages(application)).toString
       }
     }
 

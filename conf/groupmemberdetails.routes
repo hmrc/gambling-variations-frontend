@@ -151,3 +151,9 @@ POST       /add-licence-number/:index                   controllers.groupmemberd
 
 GET        /change-licence-number/:index                   controllers.groupmemberdetails.GroupMemberLicenceNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST       /change-licence-number/:index                   controllers.groupmemberdetails.GroupMemberLicenceNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET        /contact-numbers/:index                   controllers.groupmemberdetails.GroupMemberContactNumbersController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST       /contact-numbers/:index                   controllers.groupmemberdetails.GroupMemberContactNumbersController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET        /change-contact-numbers/:index                   controllers.groupmemberdetails.GroupMemberContactNumbersController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST       /change-contact-numbers/:index                   controllers.groupmemberdetails.GroupMemberContactNumbersController.onSubmit(index: String, mode: Mode = CheckMode)
