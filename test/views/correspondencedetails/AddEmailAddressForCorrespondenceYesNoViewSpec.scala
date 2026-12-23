@@ -17,17 +17,19 @@
 package views.correspondencedetails
 
 import base.SpecBase
-import forms.correspondencedetails.AddEmailAddressForCorrespondenceYesNoFormProvider
+import forms.correspondencedetails.CorrespondenceEmailAddressYesNoFormProvider
+import models.Journey.CorrespondenceJourney
 import models.NormalMode
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.running
 import views.html.correspondencedetails.AddEmailAddressForCorrespondenceYesNoView
 
 class AddEmailAddressForCorrespondenceYesNoViewSpec extends SpecBase {
 
-  private val form = new AddEmailAddressForCorrespondenceYesNoFormProvider()()
+  private val form = new CorrespondenceEmailAddressYesNoFormProvider()(CorrespondenceJourney)
 
   "AddEmailAddressForCorrespondenceYesNoView" - {
 
@@ -41,7 +43,8 @@ class AddEmailAddressForCorrespondenceYesNoViewSpec extends SpecBase {
 
         val html = view(
           form,
-          NormalMode
+          CorrespondenceJourney,
+          Call("GET", "/")
         )(FakeRequest(), messages(application))
 
         val document: Document = Jsoup.parse(html.toString)
@@ -76,7 +79,8 @@ class AddEmailAddressForCorrespondenceYesNoViewSpec extends SpecBase {
 
         val html = view(
           boundForm,
-          NormalMode
+          CorrespondenceJourney,
+          Call("GET", "/")
         )(FakeRequest(), messages(application))
 
         val document: Document = Jsoup.parse(html.toString)

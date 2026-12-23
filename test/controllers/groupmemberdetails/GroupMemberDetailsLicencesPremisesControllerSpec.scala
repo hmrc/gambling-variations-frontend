@@ -45,11 +45,9 @@ class GroupMemberDetailsLicencesPremisesControllerSpec extends SpecBase with Moc
 
   private val newMemberIndex = newMemberIndex1.toString
 
-  // The member as the loader leaves it, with the section marked loaded and no premises from the backend
   private val loadedMember: UserAnswers =
     UserAnswers(mgdRegNumber).withSectionLoaded(GroupMemberDetailsSection(businessPartnerNumber1), Instant.parse("2026-12-09T10:00:00Z"))
 
-  // The member as the loader leaves it when the backend returns premises for the member
   private val loadedWithPremises: UserAnswers =
     loadedMember
       .setOriginal(

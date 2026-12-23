@@ -18,19 +18,11 @@ package models
 
 import play.api.mvc.JavascriptLiteral
 
-/** The journey that a shared screen is shown in.
-  *
-  * Some screens are shown in more than one journey with the same form and layout, and differ only in their copy. The view and the form provider of
-  * such a screen take the journey and look up each message key through [[messageKey]], so that the choice of copy is made in one place.
-  *
-  * Each journey has a prefix of its own for the message keys, its [[messagePrefix]]. A shared screen gives the rest of the key, which is the same in
-  * every journey, for example `LandlordLicenceYesNo.title` becomes `licenceDetailsLandlordLicenceYesNo.title` in the Licences and Premises journey
-  * and `groupMemberDetailsLandlordLicenceYesNo.title` in the group member journey.
-  */
 enum Journey(private val messagePrefix: String):
   case LicensePremisesJourney extends Journey("licenceDetails")
   case GroupMembersJourney    extends Journey("groupMemberDetails")
   case CorrespondenceJourney  extends Journey("correspondence")
+  case TradeClassJourney      extends Journey("tradeclass")
 
   // We provide a function here rather than performing a plain concatenation at each call site, so that we can add exceptions for keys that do not
   // follow the prefix scheme. Some Licences and Premises keys are named without the prefix, for example otherLicencesAndPermitsGB, licenceNumber

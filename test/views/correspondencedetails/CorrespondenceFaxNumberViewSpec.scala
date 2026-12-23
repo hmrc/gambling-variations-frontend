@@ -23,6 +23,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.scalatest.matchers.must.Matchers.*
 import play.api.i18n.Messages
+import play.api.mvc.Call
 import play.api.test.FakeRequest
 import views.html.correspondencedetails.CorrespondenceFaxNumberView
 
@@ -41,7 +42,7 @@ class CorrespondenceFaxNumberViewSpec extends SpecBase {
     private val formProvider = new FaxNumberFormProvider()
     private val form = formProvider("TEST")
 
-    private val html = view(form, NormalMode)(request, messages)
+    private val html = view(form, NormalMode, Call("GET", "/"))(request, messages)
 
     val doc: Document = Jsoup.parse(html.body)
 

@@ -18,11 +18,12 @@ package forms.tradingdetails
 
 import forms.behaviours.OptionFieldBehaviours
 import models.BusinessTradeClass
+import models.Journey.TradeClassJourney
 import play.api.data.FormError
 
 class BusinessTradeClassFormProviderSpec extends OptionFieldBehaviours {
 
-  val form = new BusinessTradeClassFormProvider()()
+  val form = new BusinessTradeClassFormProvider()(TradeClassJourney)
 
   ".value" - {
 

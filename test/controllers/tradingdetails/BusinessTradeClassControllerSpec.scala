@@ -20,6 +20,7 @@ import base.SpecBase
 import base.UserAnswersExtension.withTradingDetailsSectionLoaded
 import controllers.routes
 import forms.tradingdetails.BusinessTradeClassFormProvider
+import models.Journey.TradeClassJourney
 import models.{BusinessTradeClass, BusinessType, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
@@ -39,10 +40,11 @@ class BusinessTradeClassControllerSpec extends SpecBase with MockitoSugar {
   def onwardRoute = Call("GET", "/foo")
 
   lazy val businessTradeClassRoute: String = controllers.tradingdetails.routes.BusinessTradeClassController.onPageLoad().url
-  lazy val businessTradeClassSubmitRoute: String = controllers.tradingdetails.routes.BusinessTradeClassController.onSubmit().url
+  lazy val businessTradeClassSubmitCall: Call = controllers.tradingdetails.routes.BusinessTradeClassController.onSubmit()
+  lazy val businessTradeClassSubmitRoute: String = businessTradeClassSubmitCall.url
 
   val formProvider = new BusinessTradeClassFormProvider()
-  val form = formProvider()
+  val form = formProvider(TradeClassJourney)
 
   private val baseUserAnswers =
     UserAnswers(userAnswersId)
@@ -80,7 +82,7 @@ class BusinessTradeClassControllerSpec extends SpecBase with MockitoSugar {
         status(result) mustEqual OK
 
         contentAsString(result) mustEqual
-          view(form, NormalMode)(request, messages(application)).toString
+          view(form, NormalMode, businessTradeClassSubmitCall)(request, messages(application)).toString
       }
     }
 
@@ -98,7 +100,7 @@ class BusinessTradeClassControllerSpec extends SpecBase with MockitoSugar {
         status(result) mustEqual OK
 
         contentAsString(result) mustEqual
-          view(form.fill(BusinessTradeClass.Casino), NormalMode)(
+          view(form.fill(BusinessTradeClass.Casino), NormalMode, businessTradeClassSubmitCall)(
             request,
             messages(application)
           ).toString
@@ -204,7 +206,7 @@ class BusinessTradeClassControllerSpec extends SpecBase with MockitoSugar {
         status(result) mustEqual BAD_REQUEST
 
         contentAsString(result) mustEqual
-          view(form.bind(Map("value" -> "invalid value")), NormalMode)(
+          view(form.bind(Map("value" -> "invalid value")), NormalMode, businessTradeClassSubmitCall)(
             request,
             messages(application)
           ).toString

@@ -17,15 +17,15 @@
 package forms.tradingdetails
 
 import forms.mappings.Mappings
-import models.BusinessTradeClass
+import models.{BusinessTradeClass, Journey}
 import play.api.data.Form
 
 import javax.inject.Inject
 
 class BusinessTradeClassFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[BusinessTradeClass] =
+  def apply(journey: Journey): Form[BusinessTradeClass] =
     Form(
-      "value" -> enumerable[BusinessTradeClass]("businessTradeClass.error.required")
+      "value" -> enumerable[BusinessTradeClass](journey.messageKey("BusinessTradeClass.error.required"))
     )
 }

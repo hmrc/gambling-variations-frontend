@@ -17,12 +17,18 @@
 package pages.groupmemberdetails
 
 import models.BusinessTradeClass
-import pages.QuestionPage
+import pages.{BusinessNumberOrIndex, QuestionPage}
 import play.api.libs.json.JsPath
 
-final case class MemberDetailsTradeClassPage(businessPartnerNumber: String) extends QuestionPage[BusinessTradeClass] {
+final case class MemberDetailsTradeClassPage(businessNumberOrIndex: BusinessNumberOrIndex) extends QuestionPage[BusinessTradeClass] {
 
-  override def path: JsPath = GroupMemberDetailsSection(businessPartnerNumber).path \ toString
+  override val path: JsPath = businessNumberOrIndex match {
+    case businessPartnerNumber: String =>
+      GroupMemberDetailsSection(businessPartnerNumber).path \ toString
+
+    case index: Int =>
+      NewMemberDetailsSection.path \ index \ toString
+  }
 
   override def toString: String = "businessTradeClass"
 }

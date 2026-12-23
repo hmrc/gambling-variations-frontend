@@ -16,12 +16,11 @@ POST    /change-remove-trading-name/:index   controllers.groupmemberdetails.Trad
 
 GET     /company-registration-number/:index           controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /company-registration-number/:index           controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onSubmit(index: String, mode: Mode = NormalMode)
-
 GET     /change-company-registration-number/:index    controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-company-registration-number/:index    controllers.groupmemberdetails.GroupMemberCompanyRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /date-of-joining/:index             controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /date-of-joining/:index             controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onSubmit(index: String, mode: Mode = NormalMode)
-
 GET     /change-date-of-joining/:index      controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-date-of-joining/:index      controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onSubmit(index: String, mode: Mode = CheckMode)
 
@@ -35,11 +34,12 @@ GET     /vat-registration-number-yes-no/:index           controllers.groupmember
 POST    /vat-registration-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberVatScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
 GET     /change-vat-registration-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberVatScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-vat-registration-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberVatScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /vat-registration-number/:index           controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /vat-registration-number/:index           controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = NormalMode)
-
 GET     /change-vat-registration-number/:index    controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-vat-registration-number/:index    controllers.groupmemberdetails.GroupMemberVatRegistrationNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /unique-taxpayer-reference-yes-no/:index           controllers.groupmemberdetails.GroupMemberUtrScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /unique-taxpayer-reference-yes-no/:index           controllers.groupmemberdetails.GroupMemberUtrScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
 GET     /change-unique-taxpayer-reference-yes-no/:index    controllers.groupmemberdetails.GroupMemberUtrScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
@@ -47,7 +47,6 @@ POST    /change-unique-taxpayer-reference-yes-no/:index    controllers.groupmemb
 
 GET     /unique-taxpayer-reference/:index           controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /unique-taxpayer-reference/:index           controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = NormalMode)
-
 GET     /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-unique-taxpayer-reference/:index    controllers.groupmemberdetails.GroupMemberUtrController.onSubmit(index: String, mode: Mode = CheckMode)
 
@@ -55,6 +54,17 @@ GET     /fax-number-yes-no/:index           controllers.groupmemberdetails.Group
 POST    /fax-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberFaxScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
 GET     /change-fax-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberFaxScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-fax-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberFaxScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET     /fax-number/:index           controllers.groupmemberdetails.GroupMemberFaxNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /fax-number/:index           controllers.groupmemberdetails.GroupMemberFaxNumberController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-fax-number/:index    controllers.groupmemberdetails.GroupMemberFaxNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-fax-number/:index    controllers.groupmemberdetails.GroupMemberFaxNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+
+
+GET     /email-address-yes-no/:index           controllers.groupmemberdetails.GroupMemberEmailScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /email-address-yes-no/:index           controllers.groupmemberdetails.GroupMemberEmailScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-email-address-yes-no/:index    controllers.groupmemberdetails.GroupMemberEmailScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-email-address-yes-no/:index    controllers.groupmemberdetails.GroupMemberEmailScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
 
 GET     /licence-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /licence-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
@@ -128,6 +138,11 @@ POST    /date-of-incorporation/:index                       controllers.groupmem
 
 GET     /change-date-of-incorporation/:index                controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-date-of-incorporation/:index                controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onSubmit(index: String, mode: Mode = CheckMode)
+
+GET     /trade-class/:index                controllers.groupmemberdetails.GroupMemberTradeClassController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /trade-class/:index                controllers.groupmemberdetails.GroupMemberTradeClassController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-trade-class/:index                controllers.groupmemberdetails.GroupMemberTradeClassController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-trade-class/:index                controllers.groupmemberdetails.GroupMemberTradeClassController.onSubmit(index: String, mode: Mode = CheckMode)
 
 GET     /check/:index        controllers.groupmemberdetails.CheckGroupMemberDetailsController.onPageLoad(index: String)
 
