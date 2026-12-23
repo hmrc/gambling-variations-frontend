@@ -18,6 +18,7 @@ package controllers.correspondencedetails
 
 import controllers.actions.*
 import forms.businesscontactdetails.BusinessContactNumberFormProvider
+import models.Journey.CorrespondenceJourney
 import models.Mode
 import navigation.Navigator
 import pages.correspondencedetails.*
@@ -55,7 +56,7 @@ class CorrespondenceContactNumberController @Inject() (
         .map(form.fill)
         .getOrElse(form)
 
-      Ok(view(preparedForm, mode))
+      Ok(view(preparedForm, CorrespondenceJourney, mode, routes.CorrespondenceContactNumberController.onSubmit()))
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
@@ -77,7 +78,8 @@ class CorrespondenceContactNumberController @Inject() (
         }
 
       validatedForm.fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
+        formWithErrors =>
+          Future.successful(BadRequest(view(formWithErrors, CorrespondenceJourney, mode, routes.CorrespondenceContactNumberController.onSubmit()))),
         value =>
           val isChanged: Boolean =
             checkIfChanged(value, request.userAnswers, CorrespondenceContactNumberPage, CorrespondenceDetailsChangesPage)

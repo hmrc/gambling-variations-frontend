@@ -18,48 +18,160 @@ package views.correspondencedetails
 
 import base.SpecBase
 import forms.businesscontactdetails.BusinessContactNumberFormProvider
-import models.NormalMode
+import models.{Journey, NormalMode}
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.scalatest.matchers.must.Matchers.*
 import play.api.i18n.Messages
 import play.api.test.FakeRequest
 import views.html.correspondencedetails.CorrespondenceContactNumberView
+import models.Journey.{CorrespondenceJourney, GroupMembersJourney}
+import play.api.mvc.Call
 
 class CorrespondenceContactNumberViewSpec extends SpecBase {
 
+  private val call: Call = Call("POST", "/")
+
+  private val journeys: Seq[Journey] = Seq(GroupMembersJourney, CorrespondenceJourney)
+
   trait Setup {
-    private val app = applicationBuilder().build()
 
-    private val view = app.injector.instanceOf[CorrespondenceContactNumberView]
+    val application = applicationBuilder().build()
 
-    implicit private val request: play.api.mvc.Request[?] = FakeRequest()
+    val view =
+      application.injector.instanceOf[CorrespondenceContactNumberView]
+
+    implicit val request: play.api.mvc.Request[?] = FakeRequest()
 
     implicit val messages: Messages =
-      app.injector.instanceOf[play.api.i18n.MessagesApi].preferred(request)
+      application.injector
+        .instanceOf[play.api.i18n.MessagesApi]
+        .preferred(request)
 
-    private val formProvider = new BusinessContactNumberFormProvider()
-    private val form = formProvider("TEST")
+    val form =
+      new BusinessContactNumberFormProvider()("groupMemberDetailsContactNumber")
 
-    private val html = view(form, NormalMode)(request, messages)
+    def render(journey: Journey): Document = {
+      val html = view(
+        form,
+        journey,
+        NormalMode,
+        call
+      )(request, messages)
 
-    val doc: Document = Jsoup.parse(html.body)
-
+      Jsoup.parse(html.toString)
+    }
   }
 
   "CorrespondenceContactNumberView" - {
 
-    "must render page correctly" in new Setup {
+    journeys.foreach { journey =>
 
-      doc.title must include(messages("correspondenceContactNumber.title"))
+      s"render the page correctly for $journey" in new Setup {
 
-      doc.select("h1").select(".govuk-heading-l").text()   must include(messages("correspondenceContactNumber.heading"))
-      doc.select("p").select(".govuk-body").text()         must include(messages("correspondenceContactNumber.p1"))
-      doc.select("span").select(".govuk-caption-l").text() must include(messages("changeRegistrationDetails.caption"))
+        val doc = render(journey)
 
-      doc.select("button.govuk-button").text must include(messages("site.continue"))
+        val expectedTitle =
+          messages(journey.messageKey("ContactNumber.title"))
 
+        val expectedHeading =
+          messages(journey.messageKey("ContactNumber.heading"))
+
+        doc.title must include(expectedTitle)
+
+        doc.select(".govuk-caption-l").text() mustEqual
+          messages("changeRegistrationDetails.caption")
+
+        doc.select("h1.govuk-heading-l").text() mustEqual expectedHeading
+
+        doc.select("button.govuk-button").text() mustEqual
+          messages("site.continue")
+      }
+
+      s"render the phone number and mobile number fields for $journey" in new Setup {
+
+        val doc = render(journey)
+
+        doc.select("#phoneNumber").size mustBe 1
+        doc.select("#mobileNumber").size mustBe 1
+
+        doc.select("#phoneNumber").attr("autocomplete") mustEqual "tel"
+        doc.select("#mobileNumber").attr("autocomplete") mustEqual "tel"
+
+        doc.select("#phoneNumber").attr("inputmode") mustEqual "tel"
+        doc.select("#mobileNumber").attr("inputmode") mustEqual "tel"
+      }
+
+      s"render the correct labels for $journey" in new Setup {
+
+        val doc = render(journey)
+
+        doc.select("label[for=phoneNumber]").text() mustEqual
+          messages(journey.messageKey("ContactNumber.phoneNumber"))
+
+        doc.select("label[for=mobileNumber]").text() mustEqual
+          messages(journey.messageKey("ContactNumber.mobileNumber"))
+      }
+
+      s"render the explanatory paragraph for $journey" in new Setup {
+
+        val doc = render(journey)
+
+        val expectedParagraph =
+          messages(journey.messageKey("ContactNumber.p1"))
+
+        doc.select("main p").text() must include(expectedParagraph)
+      }
+
+      s"render the error summary for $journey" in new Setup {
+
+        val formWithErrors =
+          form.withError(
+            "phoneNumber",
+            journey.messageKey("ContactNumber.error.phoneNumber.required")
+          )
+
+        val html = view(
+          formWithErrors,
+          journey,
+          NormalMode,
+          call
+        )(request, messages)
+
+        val doc = Jsoup.parse(html.toString)
+
+        doc.select(".govuk-error-summary").size mustBe 1
+
+        doc.select(".govuk-error-summary__list a").text() must include(
+          messages(journey.messageKey("ContactNumber.error.phoneNumber.required"))
+        )
+      }
+
+      s"not render an error summary when there are no errors for $journey" in new Setup {
+
+        val doc = render(journey)
+
+        doc.select(".govuk-error-summary").size mustBe 0
+      }
+
+      s"have a message for every key it uses in $journey" in new Setup {
+
+        val doc = render(journey)
+
+        val expectedTitle =
+          messages(journey.messageKey("ContactNumber.title"))
+
+        val expectedHeading =
+          messages(journey.messageKey("ContactNumber.heading"))
+
+        doc.title must include(expectedTitle)
+
+        doc.select("h1.govuk-heading-l").text() mustEqual expectedHeading
+
+        doc.text() must not include regex(
+          ".*(?i)(contactNumber\\.(title|heading|p1|phoneNumber|mobileNumber)).*"
+        )
+      }
     }
-
   }
 }

@@ -16,9 +16,9 @@
 
 package controllers.groupmemberdetails
 
-import models.{CheckMode, Mode, NormalMode, UserAnswers}
+import models.{CheckMode, ContactNumber, Mode, NormalMode, UserAnswers}
 import org.scalatest.TryValues.convertTryToSuccessOrFailure
-import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsBusinessNamePage, MemberDetailsLicenceNumberPage}
+import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsBusinessNamePage}
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.Call
 import models.Address
@@ -85,6 +85,26 @@ trait GroupMemberDetailsHelper {
         country  = None
       )
     )
+  )
+
+  val contactNumber1 = ContactNumber(
+    phoneNumber       = Some("01234567890"),
+    mobilePhoneNumber = None
+  )
+
+  val contactNumber2 = ContactNumber(
+    phoneNumber       = None,
+    mobilePhoneNumber = Some("07123456789")
+  )
+
+  val newMemberContactNumber1 = ContactNumber(
+    phoneNumber       = Some("02012345678"),
+    mobilePhoneNumber = None
+  )
+
+  val newMemberContactNumber2 = ContactNumber(
+    phoneNumber       = None,
+    mobilePhoneNumber = Some("07987654321")
   )
 
   val emptyData: JsObject = Json.obj()
