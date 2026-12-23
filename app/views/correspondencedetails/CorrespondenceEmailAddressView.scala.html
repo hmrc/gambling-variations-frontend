@@ -17,6 +17,7 @@
 @import viewmodels.InputWidth._
 @import viewmodels.LabelSize
 @import views.html.components.Caption
+@import models.Journey
 
 @this(
         layout: templates.Layout,
@@ -27,11 +28,11 @@
         caption: Caption
 )
 
-@(form: Form[_], mode: Mode)(implicit request: Request[_], messages: Messages)
+@(form: Form[_], journey: Journey, mode: Mode, call: Call)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = title(form, messages("correspondenceEmailAddress.title"), Some("changeRegistrationDetails.caption"))) {
+@layout(pageTitle = title(form, messages(journey.messageKey("EmailAddress.title")), Some("changeRegistrationDetails.caption"))) {
 
-    @formHelper(action = controllers.correspondencedetails.routes.CorrespondenceEmailAddressController.onSubmit(), Symbol("autoComplete") -> "on") {
+    @formHelper(action = call, Symbol("autoComplete") -> "on") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))
@@ -42,7 +43,7 @@
         @govukInput(
             InputViewModel(
                 field = form("value"),
-                label = LabelViewModel(messages("correspondenceEmailAddress.heading")).asPageHeading(LabelSize.Large)
+                label = LabelViewModel(messages(journey.messageKey("EmailAddress.heading"))).asPageHeading(LabelSize.Large)
             )
             .withAttribute("autocomplete" -> "email")
             .withInputType("email")
