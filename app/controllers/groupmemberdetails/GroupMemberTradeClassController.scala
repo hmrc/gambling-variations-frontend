@@ -53,7 +53,7 @@ class GroupMemberTradeClassController @Inject() (
     (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
       val page = MemberDetailsTradeClassPage(businessNumberOrIndex)
       val preparedForm = request.userAnswers.get(page).fold(form)(form.fill)
-      Ok(view(preparedForm, mode, routes.GroupMemberTradeClassController.onSubmit(index, mode)))
+      Ok(view(preparedForm, GroupMembersJourney, routes.GroupMemberTradeClassController.onSubmit(index, mode)))
     }
   }
 
@@ -64,7 +64,8 @@ class GroupMemberTradeClassController @Inject() (
       form
         .bindFromRequest()
         .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, routes.GroupMemberTradeClassController.onSubmit(index, mode)))),
+          formWithErrors =>
+            Future.successful(BadRequest(view(formWithErrors, GroupMembersJourney, routes.GroupMemberTradeClassController.onSubmit(index, mode)))),
           value =>
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))

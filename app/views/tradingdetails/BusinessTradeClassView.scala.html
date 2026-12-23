@@ -26,9 +26,9 @@
     caption: Caption
 )
 
-@(form: Form[_], mode: Mode, call: Call)(implicit request: Request[_], messages: Messages)
+@(form: Form[_], journey:Journey, call: Call)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = title(form, messages("businessTradeClass.title"), Some("changeRegistrationDetails.caption"))) {
+@layout(pageTitle = title(form, messages(journey.messageKey("BusinessTradeClass.title")), Some("changeRegistrationDetails.caption"))) {
 
     @formHelper(action = call) {
 
@@ -40,7 +40,7 @@
         @govukRadios(
             RadiosViewModel(
                 field  = form("value"),
-                legend = LegendViewModel(messages("businessTradeClass.heading"))
+                legend = LegendViewModel(messages(journey.messageKey("BusinessTradeClass.heading")))
                     .asPageHeading(LegendSize.Large)
                     .withCssClass("govuk-fieldset__legend--l"),
                 items  = BusinessTradeClass.options

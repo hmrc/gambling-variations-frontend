@@ -18,12 +18,14 @@ package controllers.tradingdetails
 
 import controllers.actions.*
 import forms.tradingdetails.BusinessTradeClassFormProvider
-import models.Journey.{GroupMembersJourney, TradeClassJourney}
+import models.Journey.TradeClassJourney
 import models.{BusinessTradeClass, CheckMode, Mode, NormalMode}
 import navigation.Navigator
 import pages.tradingdetails.*
+import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Request}
+import play.twirl.api.HtmlFormat
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
@@ -41,12 +43,15 @@ class BusinessTradeClassController @Inject() (
   mgdTradeDetailsDataRequired: MgdTradeDetailsDataRequiredAction,
   formProvider: BusinessTradeClassFormProvider,
   val controllerComponents: MessagesControllerComponents,
-  view: BusinessTradeClassView
+  businessTradeClassView: BusinessTradeClassView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
-  val form = formProvider(TradeClassJourney)
+  val form: Form[BusinessTradeClass] = formProvider(TradeClassJourney)
+
+  def view(form: Form[BusinessTradeClass])(implicit request: Request[?]): HtmlFormat.Appendable =
+    businessTradeClassView(form, TradeClassJourney, routes.BusinessTradeClassController.onSubmit())
 
   def onPageLoad(mode: Mode): Action[AnyContent] =
     (authorise andThen getData andThen mgdTradeDetailsDataRequired) { implicit request =>
@@ -56,7 +61,7 @@ class BusinessTradeClassController @Inject() (
         case Some(value) => form.fill(value)
       }
 
-      Ok(view(preparedForm, mode, routes.BusinessTradeClassController.onSubmit()))
+      Ok(view(preparedForm))
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
@@ -65,7 +70,7 @@ class BusinessTradeClassController @Inject() (
       form
         .bindFromRequest()
         .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, routes.BusinessTradeClassController.onSubmit()))),
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors))),
           value =>
             val isChanged: Boolean =
               checkIfChanged(value, request.userAnswers, BusinessTradeClassPage, TradingDetailsChangesPage)

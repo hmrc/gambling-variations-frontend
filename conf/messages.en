@@ -332,8 +332,9 @@ associatedRegistrationNumbers.error.required = Select yes if you want to add ano
 associatedRegistrationNumbers.change.hidden =  registration number {0}
 
 
-businessTradeClass.title = What is the business trade class?
-businessTradeClass.heading = What is the business trade class?
+tradeclassBusinessTradeClass.title = What is the business trade class?
+tradeclassBusinessTradeClass.heading = What is the business trade class?
+tradeclassBusinessTradeClass.error.required = Select the trade class for this business
 businessTradeClass.adultGamingCentre = Adult gaming centre
 businessTradeClass.amusementOrGamingMachineSupplier = Amusement or gaming machine supplier
 businessTradeClass.bingopromoter = Bingo promoter
@@ -344,7 +345,6 @@ businessTradeClass.familyentertainmentcentre = Family entertainment centre
 businessTradeClass.publichouse = Public house
 businessTradeClass.other = Other
 businessTradeClass.checkYourAnswersLabel = What is the business trade class?
-businessTradeClass.error.required = Select the trade class for this business
 businessTradeClass.change.hidden = What is the business trade class?
 
 seasonalBusiness.title = Is this a seasonal business?
@@ -378,16 +378,6 @@ checkTradingDetails.associatedRegistrationNumbers.change.hidden = associated MGD
 
 checkTradingDetails.otherBusinessTradeClassDescription.checkYourAnswersLabel = Description of business activity
 checkTradingDetails.otherBusinessTradeClassDescription.change.hidden = description of business activity
-
-businessTradeClass.amusementOrGamingMachineSupplier = Amusement or gaming machine supplier
-businessTradeClass.adultGamingCentre = Adult gaming centre
-businessTradeClass.familyentertainmentcentre = Family entertainment centre
-businessTradeClass.bookmakerorbettingactivities = Bookmaker or betting activities
-businessTradeClass.bingopromoter = Bingo promoter
-businessTradeClass.casino = Casino
-businessTradeClass.publichouse = Public house
-businessTradeClass.club = Club
-businessTradeClass.other = Other
 
 correspondenceContactNumber.title = What contact numbers should we use for correspondence?
 correspondenceContactNumber.heading = What contact numbers should we use for correspondence?
@@ -2147,3 +2137,6 @@ groupMemberDetailsContactNumber.error.mobileNumber.required = Enter the mobile n
 groupMemberDetailsContactNumber.error.mobileNumber.invalid = The mobile number must only include numbers 0 to 9 and spaces
 groupMemberDetailsContactNumber.error.mobileNumber.length = The mobile number must be 20 characters or less
 
+groupMemberDetailsBusinessTradeClass.title = What is the group member’s trade class?
+groupMemberDetailsBusinessTradeClass.heading = What is the group member’s trade class?
+groupMemberDetailsBusinessTradeClass.error.required = Select the trade class for the group member

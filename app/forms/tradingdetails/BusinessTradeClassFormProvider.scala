@@ -26,6 +26,6 @@ class BusinessTradeClassFormProvider @Inject() extends Mappings {
 
   def apply(journey: Journey): Form[BusinessTradeClass] =
     Form(
-      "value" -> enumerable[BusinessTradeClass]("businessTradeClass.error.required")
+      "value" -> enumerable[BusinessTradeClass](journey.messageKey("BusinessTradeClass.error.required"))
     )
 }
