@@ -112,7 +112,7 @@ private[mappings] class LocalDateFormatter(
     val cleaned = data ++ fieldKeys.flatMap { field =>
       data
         .get(s"$key.$field")
-        .map(value => s"$key.$field" -> value.replaceAll("\\s", ""))
+        .map(value => s"$key.$field" -> value.replaceAll("\\s+", ""))
     }
 
     val fields = fieldKeys.map { field =>

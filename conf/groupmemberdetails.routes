@@ -24,6 +24,12 @@ POST    /date-of-joining/:index             controllers.groupmemberdetails.Group
 GET     /change-date-of-joining/:index      controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-date-of-joining/:index      controllers.groupmemberdetails.GroupMemberDateOfJoiningController.onSubmit(index: String, mode: Mode = CheckMode)
 
+GET     /date-to-remove/:index              controllers.groupmemberdetails.GroupMemberDateOfLeavingController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /date-to-remove/:index              controllers.groupmemberdetails.GroupMemberDateOfLeavingController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET     /change-date-to-remove/:index       controllers.groupmemberdetails.GroupMemberDateOfLeavingController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-date-to-remove/:index       controllers.groupmemberdetails.GroupMemberDateOfLeavingController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /vat-registration-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberVatScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /vat-registration-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberVatScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
 GET     /change-vat-registration-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberVatScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
@@ -121,6 +127,12 @@ POST    /foreign-corporate-reference/:index        controllers.groupmemberdetail
 GET     /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = CheckMode)
 
+
+GET     /remove-address/:index          controllers.groupmemberdetails.GroupMemberRemovePremisesAddressController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /remove-address/:index          controllers.groupmemberdetails.GroupMemberRemovePremisesAddressController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-remove-address/:index   controllers.groupmemberdetails.GroupMemberRemovePremisesAddressController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-remove-address/:index   controllers.groupmemberdetails.GroupMemberRemovePremisesAddressController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /date-of-incorporation/:index                       controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /date-of-incorporation/:index                       controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onSubmit(index: String, mode: Mode = NormalMode)
 
@@ -133,3 +145,9 @@ GET     /change-trade-class/:index                controllers.groupmemberdetails
 POST    /change-trade-class/:index                controllers.groupmemberdetails.GroupMemberTradeClassController.onSubmit(index: String, mode: Mode = CheckMode)
 
 GET     /check/:index        controllers.groupmemberdetails.CheckGroupMemberDetailsController.onPageLoad(index: String)
+
+GET        /add-licence-number/:index                   controllers.groupmemberdetails.GroupMemberLicenceNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST       /add-licence-number/:index                   controllers.groupmemberdetails.GroupMemberLicenceNumberController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET        /change-licence-number/:index                   controllers.groupmemberdetails.GroupMemberLicenceNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST       /change-licence-number/:index                   controllers.groupmemberdetails.GroupMemberLicenceNumberController.onSubmit(index: String, mode: Mode = CheckMode)

@@ -294,13 +294,13 @@ partnerDetailsBusinessType.error.required = Dewiswch y math o fusnes ar gyfer y 
 partnerDetailsBusinessType.change.hidden = Pa fath o fusnes yw’r partner?
 
 # Licences & Premises
-licenceNumber.title = cy: What is the Gambling Commission operating or personal licence number?
-licenceNumber.heading = cy:  What is the Gambling Commission operating or personal licence number?
-licenceNumber.checkYourAnswersLabel = cy:  What is the Gambling Commission operating or personal licence number?
-licenceNumber.hint = cy: It is 23 characters long, including the hyphens, like 003-123456-N-987654-001
-licenceNumber.error.required = cy:  Enter the Gambling Commission operating or personal licence number
-licenceNumber.error.invalidCharacters = cy:  The Gambling Commission operating or personal licence number must only include numbers 0 to 9, letters a to z and hyphens
-licenceNumber.error.invalidFormat = cy:  The Gambling Commission operating or personal licence number must be in the correct format
+licenceDetailsLicenceNumber.title = cy: What is the Gambling Commission operating or personal licence number?
+licenceDetailsLicenceNumber.heading = cy:  What is the Gambling Commission operating or personal licence number?
+licenceDetailsLicenceNumber.checkYourAnswersLabel = cy:  What is the Gambling Commission operating or personal licence number?
+licenceDetailsLicenceNumber.hint = cy: It is 23 characters long, including the hyphens, like 003-123456-N-987654-001
+licenceDetailsLicenceNumber.error.required = cy:  Enter the Gambling Commission operating or personal licence number
+licenceDetailsLicenceNumber.error.invalidCharacters = cy:  The Gambling Commission operating or personal licence number must only include numbers 0 to 9, letters a to z and hyphens
+licenceDetailsLicenceNumber.error.invalidFormat = cy:  The Gambling Commission operating or personal licence number must be in the correct format
 
 removeLicenceNumber.title = cy: Are you sure you want to remove the licence number?
 removeLicenceNumber.heading = cy: Are you sure you want to remove the licence number {0}?
@@ -446,9 +446,9 @@ previousRegistrationNumber.error.invalid.format = Mae’n rhaid i’ch rhif cofr
 previousRegistrationNumber.error.invalidReference = Nodwch rif cofrestru blaenorol go iawn
 previousRegistrationNumber.error.duplicate = Mae’r rhif cofrestru hwn eisoes wedi’i gyflwyno, mae’n rhaid i chi nodi rif cofrestru gwahanol
 
-removePremisesAddress.title = cy: Are you sure you want to remove this premises address?
-removePremisesAddress.heading = cy: Are you sure you want to remove this premises address?
-removePremisesAddress.error.required = cy: Select yes if you want to remove this premises address
+licenceDetailsRemovePremisesAddress.title = cy: Are you sure you want to remove this premises address?
+licenceDetailsRemovePremisesAddress.heading = cy: Are you sure you want to remove this premises address?
+licenceDetailsRemovePremisesAddress.error.required = cy: Select yes if you want to remove this premises address
 
 controllingBodyBusinessType.title = cy: What type of business is the controlling body?
 controllingBodyBusinessType.heading = cy: What type of business is the controlling body?
@@ -682,6 +682,18 @@ groupMemberDateOfJoining.error.required.two = cy: Date of joining must include a
 groupMemberDateOfJoining.error.required = cy: Date of joining must include a {0}
 groupMemberDateOfJoining.error.invalid = cy: Date of joining must be a real date
 groupMemberDateOfJoining.error.afterLatestDate = cy: Date of joining must be before {0}
+
+groupMemberDateOfLeaving.title = cy: Tell us when to remove this group member
+groupMemberDateOfLeaving.heading = cy: Tell us when to remove this group member
+groupMemberDateOfLeaving.paragraph = cy: If this group member is still liable to pay Machine Games Duty, they must register as an individual.
+groupMemberDateOfLeaving.legend = cy: When is {0} no longer a group member?
+groupMemberDateOfLeaving.hint = cy: The date must be before {0}
+groupMemberDateOfLeaving.error.required.all = cy: Enter the date to remove this group member
+groupMemberDateOfLeaving.error.required.two = cy: The date must include a {0} and a {1}
+groupMemberDateOfLeaving.error.required = cy: The date must include a {0}
+groupMemberDateOfLeaving.error.invalid = cy: The date must be a real date
+groupMemberDateOfLeaving.error.afterLatestDate = cy: The date must be before {0}
+
 groupMemberVatScreener.title = cy: Do you want to add a VAT registration number for the group member?
 groupMemberVatScreener.heading = cy: Do you want to add a VAT registration number for the group member?
 groupMemberVatScreener.error.required = cy: Select yes to add a VAT registration number for the group member
@@ -913,6 +925,10 @@ groupMemberTradingName.error.required = Nodwch enw masnachu aelod y grŵp
 groupMemberTradingName.error.invalid = Mae’n rhaid i enw masnachu aelod y grŵp gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau, blaenslaesau neu fylchau yn unig
 groupMemberTradingName.error.length = Mae’n rhaid i enw masnachu aelod y grŵp fod yn 100 o gymeriadau neu lai
 
+groupMemberRemovePremisesAddress.title = cy: Are you sure you want to remove this group member’s premises address?
+groupMemberRemovePremisesAddress.heading = cy: Are you sure you want to remove this group member’s premises address?
+groupMemberRemovePremisesAddress.error.required =cy: Select yes if you want to remove this group member’s premises address
+
 groupMemberDateOfIncorporation.title = cy: When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.heading = cy: When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.hint = cy: For example, 27 3 2007
@@ -1013,3 +1029,11 @@ checkGroupMemberDetails.provideAddresses.byPost = cy: By post
 checkGroupMemberDetails.addressesOnline = cy: Addresses provided online
 checkGroupMemberDetails.addressesOnline.value = cy: {0} premises
 checkGroupMemberDetails.addressesOnline.hidden = cy: premises addresses provided
+
+groupMemberDetailsLicenceNumber.title = cy: What is the group member’s Gambling Commission operating or personal licence number?
+groupMemberDetailsLicenceNumber.heading = cy: What is the group member’s Gambling Commission operating or personal licence number?
+groupMemberDetailsLicenceNumber.checkYourAnswersLabel = cy: What is the group member’s Gambling Commission operating or personal licence number?
+groupMemberDetailsLicenceNumber.hint = cy: It is 23 characters long, including the hyphens, like 003-123456-N-987654-001
+groupMemberDetailsLicenceNumber.error.required = cy: Enter the group member’s Gambling Commission operating or personal licence number
+groupMemberDetailsLicenceNumber.error.invalidCharacters = cy: The group member’s Gambling Commission operating or personal licence number must only include numbers 0 to 9, letters a to z and hyphens
+groupMemberDetailsLicenceNumber.error.invalidFormat = cy: The group member’s Gambling Commission operating or personal licence number must be in the correct format

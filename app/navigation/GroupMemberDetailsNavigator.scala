@@ -16,9 +16,9 @@
 
 package navigation
 
-import controllers.groupmemberdetails.routes.{GroupMemberDetailsLandlordLicenceYesNoController, GroupMemberTradingNameController, TradingNameForGroupMemberController}
+import controllers.groupmemberdetails.routes.{GroupMemberDetailsLandlordLicenceYesNoController, GroupMemberLicenceNumberController, GroupMemberTradingNameController, TradingNameForGroupMemberController}
 import controllers.routes
-import models.{Mode, NormalMode, UserAnswers}
+import models.{Mode, UserAnswers}
 import pages.Page
 import pages.groupmemberdetails.*
 import play.api.mvc.Call
@@ -41,6 +41,9 @@ class GroupMemberDetailsNavigator @Inject() () {
       _ => Call("GET", "#")
     // TODO: Go to GR-IN in the add journey and back to GR-CYA in the change journey, when those screens exist.
     case MemberDetailsDateOfJoiningPage(_) =>
+      _ => Call("GET", "#")
+    // TODO: Go to GR-RM-CYA when that screen exists.
+    case MemberDetailsDateOfLeavingPage(_) =>
       _ => Call("GET", "#")
     // TODO: Yes goes to GR-VAT. No goes to the group member address screen in the add journey and to GR-CYA in the change journey.
     case GroupMemberVatScreenerPage(_) =>
@@ -85,20 +88,30 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsRemovePremisesDetailsYesNoPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO : Yes or No goes to GR-LI-AD
+    case MemberDetailsRemovePremisesAddressPage(_) =>
+      _ => routes.ChangeRegistrationDetailsController.onPageLoad()
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }
 
   def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call =
     (page, mode) match {
-      case (MemberDetailsBusinessNamePage(index: Int), NormalMode) =>
-        TradingNameForGroupMemberController.onPageLoad(index.toString, NormalMode, remove = false)
+      case (MemberDetailsBusinessNamePage(index), mode) =>
+        TradingNameForGroupMemberController.onPageLoad(index.toString, mode, remove = false)
 
       case (screener @ TradingNameForGroupMemberPage(index), _) if userAnswers.get(screener).contains(true) =>
         GroupMemberTradingNameController.onPageLoad(index.toString, mode)
 
       case (screener @ MemberDetailsHaveGamblingLicenceNoPage(businessNumberOrIndex), _) if userAnswers.get(screener).contains(false) =>
         GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(businessNumberOrIndex.toString, mode)
+
+      case (screener @ MemberDetailsHaveGamblingLicenceNoPage(businessNumberOrIndex), _) if userAnswers.get(screener).contains(true) =>
+        GroupMemberLicenceNumberController.onPageLoad(businessNumberOrIndex.toString, mode)
+
+      case (MemberDetailsLicenceNumberPage(index), mode) =>
+        GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index.toString, mode)
 
       case _ =>
         normalRoutes(page)(userAnswers)
