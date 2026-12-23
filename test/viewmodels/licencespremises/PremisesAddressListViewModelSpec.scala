@@ -116,6 +116,11 @@ class PremisesAddressListViewModelSpec extends SpecBase {
           controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(1)).url
       }
 
+      "should link the Licences and Premises remove to the remove screen at the stored position" in new Setup {
+        viewModel.rows(1).actions.value.items(1).href mustEqual
+          controllers.licencespremises.routes.RemovePremisesAddressController.onPageLoad(1).url
+      }
+
       "should keep the given order and make the links from the stored positions" in new Setup {
         private val ordered = Seq(
           (Address("B Road", None, None, None, Some("E8 2EA"), None), 0),

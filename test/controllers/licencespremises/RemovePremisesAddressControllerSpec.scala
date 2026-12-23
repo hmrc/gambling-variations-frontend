@@ -46,15 +46,6 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
     country  = None
   )
 
-  private val badAddress: Address = Address(
-    address1 = "Flat 1  bad",
-    address2 = Some("10 Market Calle"),
-    address3 = Some("Madrid"),
-    address4 = None,
-    postcode = Some("28085"),
-    country  = None
-  )
-
   val premises = Premises(premises =
     Seq(
       Address(
@@ -76,28 +67,13 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
     )
   )
 
+  private val chosenIndex = 0
+  private val indexWithoutAddress = 2
+
   private lazy val removePremisesAddressRoute =
-    routes.RemovePremisesAddressController.onPageLoad().url
+    routes.RemovePremisesAddressController.onPageLoad(chosenIndex).url
 
-  private val userAnswersWithChosenAddress: UserAnswers =
-    LoadedLicencesPremises(userAnswersId, Json.obj())
-      .set(ChosenPremisesAddressPage, chosenAddress)
-      .success
-      .value
-      .setOriginal(PremisesPage, premises)
-      .success
-      .value
-
-  private val userAnswersWithBadAddress: UserAnswers =
-    LoadedLicencesPremises(userAnswersId, Json.obj())
-      .set(ChosenPremisesAddressPage, badAddress)
-      .success
-      .value
-      .setOriginal(PremisesPage, premises)
-      .success
-      .value
-
-  private val userAnswersWithoutChosenAddress: UserAnswers =
+  private val userAnswersWithPremises: UserAnswers =
     LoadedLicencesPremises(userAnswersId, Json.obj())
       .setOriginal(PremisesPage, premises)
       .success
@@ -108,7 +84,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
     "must return OK and the correct view for a GET" in {
 
       val application =
-        applicationBuilder(userAnswers = Some(userAnswersWithChosenAddress))
+        applicationBuilder(userAnswers = Some(userAnswersWithPremises))
           .build()
 
       running(application) {
@@ -126,7 +102,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
             LicensePremisesJourney,
             NormalMode,
             chosenAddress,
-            routes.RemovePremisesAddressController.onSubmit()
+            routes.RemovePremisesAddressController.onSubmit(chosenIndex)
           )(
             request,
             messages(application)
@@ -139,7 +115,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
       val mockSessionRepository = savingSessionRepository
 
       val application =
-        applicationBuilder(userAnswers = Some(userAnswersWithChosenAddress))
+        applicationBuilder(userAnswers = Some(userAnswersWithPremises))
           .overrides(
             bind[SessionRepository].toInstance(mockSessionRepository)
           )
@@ -149,7 +125,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         val request =
           FakeRequest(
             POST,
-            routes.RemovePremisesAddressController.onSubmit().url
+            routes.RemovePremisesAddressController.onSubmit(chosenIndex).url
           )
             .withFormUrlEncodedBody("value" -> "true")
 
@@ -163,14 +139,14 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
     "must return a Bad Request and errors when invalid data is submitted" in {
 
       val application =
-        applicationBuilder(userAnswers = Some(userAnswersWithChosenAddress))
+        applicationBuilder(userAnswers = Some(userAnswersWithPremises))
           .build()
 
       running(application) {
         val request =
           FakeRequest(
             POST,
-            routes.RemovePremisesAddressController.onSubmit().url
+            routes.RemovePremisesAddressController.onSubmit(chosenIndex).url
           )
             .withFormUrlEncodedBody("value" -> "")
 
@@ -188,7 +164,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
             LicensePremisesJourney,
             NormalMode,
             chosenAddress,
-            routes.RemovePremisesAddressController.onSubmit()
+            routes.RemovePremisesAddressController.onSubmit(chosenIndex)
           )(
             request,
             messages(application)
@@ -197,17 +173,34 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    "must redirect to System Error page for a POST when ChosenAddress is missing" in {
+    "must redirect to System Error for a GET when there is no premises address at the index" in {
 
       val application =
-        applicationBuilder(userAnswers = Some(userAnswersWithoutChosenAddress))
+        applicationBuilder(userAnswers = Some(userAnswersWithPremises))
+          .build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.RemovePremisesAddressController.onPageLoad(indexWithoutAddress).url)
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.routes.SystemErrorController.onPageLoad().url
+      }
+    }
+
+    "must redirect to System Error for a POST when there is no premises address at the index" in {
+
+      val application =
+        applicationBuilder(userAnswers = Some(userAnswersWithPremises))
           .build()
 
       running(application) {
         val request =
           FakeRequest(
             POST,
-            routes.RemovePremisesAddressController.onSubmit().url
+            routes.RemovePremisesAddressController.onSubmit(indexWithoutAddress).url
           )
             .withFormUrlEncodedBody("value" -> "true")
 
@@ -246,7 +239,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         val request =
           FakeRequest(
             POST,
-            routes.RemovePremisesAddressController.onSubmit().url
+            routes.RemovePremisesAddressController.onSubmit(chosenIndex).url
           )
             .withFormUrlEncodedBody("value" -> "true")
 
@@ -265,7 +258,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         ArgumentCaptor.forClass(classOf[UserAnswers])
 
       val application =
-        applicationBuilder(userAnswers = Some(userAnswersWithChosenAddress))
+        applicationBuilder(userAnswers = Some(userAnswersWithPremises))
           .overrides(
             bind[SessionRepository].toInstance(mockSessionRepository)
           )
@@ -275,7 +268,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         val request =
           FakeRequest(
             POST,
-            routes.RemovePremisesAddressController.onSubmit().url
+            routes.RemovePremisesAddressController.onSubmit(chosenIndex).url
           )
             .withFormUrlEncodedBody("value" -> "true")
 
@@ -290,7 +283,6 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         savedAnswers.get(RemovePremisesAddressPage).value mustEqual true
         savedAnswers.get(LicencesPremisesDetailsSubmittedPage).value mustEqual true
         savedAnswers.get(LicencesPremisesDetailsChangesPage).value mustEqual true
-        savedAnswers.get(ChosenPremisesAddressPage) mustEqual None
       }
     }
 
@@ -300,13 +292,13 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
       val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
 
       val application =
-        applicationBuilder(userAnswers = Some(userAnswersWithChosenAddress))
+        applicationBuilder(userAnswers = Some(userAnswersWithPremises))
           .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
           .build()
 
       running(application) {
         val request =
-          FakeRequest(POST, routes.RemovePremisesAddressController.onSubmit().url)
+          FakeRequest(POST, routes.RemovePremisesAddressController.onSubmit(chosenIndex).url)
             .withFormUrlEncodedBody("value" -> "true")
 
         status(route(application, request).value) mustEqual SEE_OTHER
@@ -330,7 +322,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         ArgumentCaptor.forClass(classOf[UserAnswers])
 
       val application =
-        applicationBuilder(userAnswers = Some(userAnswersWithChosenAddress))
+        applicationBuilder(userAnswers = Some(userAnswersWithPremises))
           .overrides(
             bind[SessionRepository].toInstance(mockSessionRepository)
           )
@@ -340,7 +332,7 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         val request =
           FakeRequest(
             POST,
-            routes.RemovePremisesAddressController.onSubmit().url
+            routes.RemovePremisesAddressController.onSubmit(chosenIndex).url
           )
             .withFormUrlEncodedBody("value" -> "false")
 
@@ -353,34 +345,55 @@ class RemovePremisesAddressControllerSpec extends SpecBase with MockitoSugar {
         val savedAnswers = savedAnswersCaptor.getValue
 
         savedAnswers.get(RemovePremisesAddressPage).value mustEqual false
-        savedAnswers.get(ChosenPremisesAddressPage) mustEqual None
       }
     }
 
-    "must return failure when chosen address differs from similar premises list" in {
+    "must remove the address at the index and keep the others" in {
 
+      val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
       val mockSessionRepository = savingSessionRepository
 
       val application =
-        applicationBuilder(userAnswers = Some(userAnswersWithBadAddress))
-          .overrides(
-            bind[SessionRepository].toInstance(mockSessionRepository)
-          )
+        applicationBuilder(userAnswers = Some(userAnswersWithPremises))
+          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
           .build()
 
       running(application) {
         val request =
-          FakeRequest(
-            POST,
-            routes.RemovePremisesAddressController.onSubmit().url
-          )
+          FakeRequest(POST, routes.RemovePremisesAddressController.onSubmit(1).url)
             .withFormUrlEncodedBody("value" -> "true")
 
-        val result = route(application, request).value
+        status(route(application, request).value) mustEqual SEE_OTHER
 
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.routes.SystemErrorController.onPageLoad().url
+        verify(mockSessionRepository).set(savedAnswersCaptor.capture())
 
+        savedAnswersCaptor.getValue.get(PremisesPage).value.premises mustEqual premises.premises.take(1)
+      }
+    }
+
+    "must remove only the address at the index when the list holds the same address twice" in {
+
+      val sameAddressTwice = Premises(premises = Seq(chosenAddress, chosenAddress))
+      val savedAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
+      val mockSessionRepository = savingSessionRepository
+
+      val userAnswers = LoadedLicencesPremises(userAnswersId, Json.obj()).setOriginal(PremisesPage, sameAddressTwice).success.value
+
+      val application =
+        applicationBuilder(userAnswers = Some(userAnswers))
+          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, routes.RemovePremisesAddressController.onSubmit(1).url)
+            .withFormUrlEncodedBody("value" -> "true")
+
+        status(route(application, request).value) mustEqual SEE_OTHER
+
+        verify(mockSessionRepository).set(savedAnswersCaptor.capture())
+
+        savedAnswersCaptor.getValue.get(PremisesPage).value.premises mustEqual Seq(chosenAddress)
       }
     }
   }

@@ -16,7 +16,6 @@
 
 package viewmodels.licencespremises
 
-import controllers.routes
 import models.Address
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{ActionItem, SummaryList}
@@ -30,7 +29,7 @@ case object PremisesAddressListViewModel {
     from(
       premisesList.zipWithIndex,
       changeUrl = index => controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(index)).url,
-      removeUrl = _ => routes.PageNotFoundController.onPageLoad().url
+      removeUrl = index => controllers.licencespremises.routes.RemovePremisesAddressController.onPageLoad(index).url
     )
 
   // Each address comes with its position in the stored list, and the links are made from that position. The list can then be shown
