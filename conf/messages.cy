@@ -814,6 +814,12 @@ groupMemberDetailsFaxNumberYesNo.title = cy: Do you want to add a fax number for
 groupMemberDetailsFaxNumberYesNo.heading = cy: Do you want to add a fax number for the group member?
 groupMemberDetailsFaxNumberYesNo.error.required = cy: Select yes to add a fax number for the group member
 
+groupMemberDetailsEmailAddress.title = cy: What is the group member’s email address?
+groupMemberDetailsEmailAddress.heading = cy: What is the group member’s email address?
+groupMemberDetailsEmailAddress.error.required = cy: Enter the group member’s email address
+groupMemberDetailsEmailAddress.error.invalid = cy: The email address must only include letters a to z, numbers 0 to 9, dots, hyphens or underscores, with one @ symbol in the middle, like name@example.com
+groupMemberDetailsEmailAddress.error.length = cy: The email address must be 70 characters or less
+
 groupMemberLicenceNumberScreener.title = cy: Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.heading = cy: Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.error.required = cy: Select yes to add a Gambling Commission operating or personal licence number for the group member

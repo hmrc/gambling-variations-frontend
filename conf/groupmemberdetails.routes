@@ -66,6 +66,11 @@ POST    /email-address-yes-no/:index           controllers.groupmemberdetails.Gr
 GET     /change-email-address-yes-no/:index    controllers.groupmemberdetails.GroupMemberEmailScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-email-address-yes-no/:index    controllers.groupmemberdetails.GroupMemberEmailScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
 
+GET     /email-address/:index           controllers.groupmemberdetails.GroupMemberEmailAddressController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST    /email-address/:index           controllers.groupmemberdetails.GroupMemberEmailAddressController.onSubmit(index: String, mode: Mode = NormalMode)
+GET     /change-email-address/:index    controllers.groupmemberdetails.GroupMemberEmailAddressController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST    /change-email-address/:index    controllers.groupmemberdetails.GroupMemberEmailAddressController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET     /licence-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /licence-number-yes-no/:index           controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
 GET     /change-licence-number-yes-no/:index    controllers.groupmemberdetails.GroupMemberLicenceNumberScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)

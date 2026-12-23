@@ -19,7 +19,7 @@ package controllers.correspondencedetails
 import base.{LoadedSectionDetails, SpecBase}
 import controllers.routes
 import forms.businesscontactdetails.EmailAddressFormProvider
-import models.{NormalMode, UserAnswers}
+import models.{CorrespondenceJourney, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.Mockito.verify
@@ -45,6 +45,8 @@ class CorrespondenceEmailAddressControllerSpec extends SpecBase with MockitoSuga
   lazy val emailAddressRoute =
     controllers.correspondencedetails.routes.CorrespondenceEmailAddressController.onPageLoad().url
 
+  private val submitCall = controllers.correspondencedetails.routes.CorrespondenceEmailAddressController.onSubmit()
+
   "CorrespondenceEmailAddress Controller" - {
 
     "must return OK and the correct view for a GET" in {
@@ -60,7 +62,7 @@ class CorrespondenceEmailAddressControllerSpec extends SpecBase with MockitoSuga
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual
-          view(form, NormalMode)(request, messages(application)).toString
+          view(form, CorrespondenceJourney, NormalMode, submitCall)(request, messages(application)).toString
       }
     }
 
@@ -84,7 +86,7 @@ class CorrespondenceEmailAddressControllerSpec extends SpecBase with MockitoSuga
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual
-          view(form.fill("validEmail@example.com"), NormalMode)(request, messages(application)).toString
+          view(form.fill("validEmail@example.com"), CorrespondenceJourney, NormalMode, submitCall)(request, messages(application)).toString
       }
     }
 
@@ -182,7 +184,7 @@ class CorrespondenceEmailAddressControllerSpec extends SpecBase with MockitoSuga
 
         status(result) mustEqual BAD_REQUEST
         contentAsString(result) mustEqual
-          view(boundForm, NormalMode)(request, messages(application)).toString
+          view(boundForm, CorrespondenceJourney, NormalMode, submitCall)(request, messages(application)).toString
       }
     }
 

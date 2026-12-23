@@ -18,6 +18,7 @@ package controllers.correspondencedetails
 
 import controllers.actions.*
 import forms.businesscontactdetails.EmailAddressFormProvider
+import models.Journey.CorrespondenceJourney
 import models.Mode
 import navigation.Navigator
 import pages.correspondencedetails.*
@@ -52,7 +53,7 @@ class CorrespondenceEmailAddressController @Inject() (
       .get(CorrespondenceEmailPage)
       .fold(form)(form.fill)
 
-    Ok(view(preparedForm, mode))
+    Ok(view(preparedForm, CorrespondenceJourney, mode, routes.CorrespondenceEmailAddressController.onSubmit()))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
@@ -60,7 +61,8 @@ class CorrespondenceEmailAddressController @Inject() (
     form
       .bindFromRequest()
       .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
+        formWithErrors =>
+          Future.successful(BadRequest(view(formWithErrors, CorrespondenceJourney, mode, routes.CorrespondenceEmailAddressController.onSubmit()))),
         value =>
           val isChanged: Boolean =
             checkIfChanged(value, request.userAnswers, CorrespondenceEmailPage, CorrespondenceDetailsChangesPage)

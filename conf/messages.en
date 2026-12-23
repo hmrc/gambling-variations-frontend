@@ -1959,6 +1959,12 @@ groupMemberDetailsFaxNumberYesNo.title = Do you want to add a fax number for the
 groupMemberDetailsFaxNumberYesNo.heading = Do you want to add a fax number for the group member?
 groupMemberDetailsFaxNumberYesNo.error.required = Select yes to add a fax number for the group member
 
+groupMemberDetailsEmailAddress.title = What is the group member’s email address?
+groupMemberDetailsEmailAddress.heading = What is the group member’s email address?
+groupMemberDetailsEmailAddress.error.required = Enter the group member’s email address
+groupMemberDetailsEmailAddress.error.invalid = The email address must only include letters a to z, numbers 0 to 9, dots, hyphens or underscores, with one @ symbol in the middle, like name@example.com
+groupMemberDetailsEmailAddress.error.length = The email address must be 70 characters or less
+
 groupMemberLicenceNumberScreener.title = Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.heading = Do you want to add a Gambling Commission operating or personal licence number for the group member?
 groupMemberLicenceNumberScreener.error.required = Select yes to add a Gambling Commission operating or personal licence number for the group member
