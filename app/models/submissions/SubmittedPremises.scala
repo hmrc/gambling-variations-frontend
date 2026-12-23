@@ -35,7 +35,6 @@ object SubmittedPremises {
   def apply(mgdRegNumber: String, address: Address): SubmittedPremises =
     SubmittedPremises(mgdRegNumber, address.address1, address.address2, address.address3, address.address4, address.postcode)
 
-  // The backend's premisesDetails, or nothing when there are none.
   def premisesDetails(premises: Seq[SubmittedPremises]): JsObject =
     if (premises.isEmpty) Json.obj()
     else Json.obj("premisesDetails" -> Json.obj("premises" -> premises))

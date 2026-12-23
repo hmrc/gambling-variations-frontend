@@ -52,7 +52,6 @@ class GroupMemberDetailsLandlordLicenceYesNoController @Inject() (
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
     (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
 
-      // The screen spec asks for No to be preselected when there is no answer
       val answer = request.userAnswers.get(MemberDetailsLicenceHeldByLandlordPage(businessNumberOrIndex)).getOrElse(false)
 
       Ok(

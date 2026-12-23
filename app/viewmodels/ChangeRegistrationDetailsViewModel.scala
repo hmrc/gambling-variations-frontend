@@ -144,9 +144,6 @@ object ChangeRegistrationDetailsViewModel {
     )
   }
 
-  /*
-    Any changes in existing partners OR Any changes in new partners AND there is at least one completed new partner
-   */
   private def partnerDetailsStatus(userAnswers: UserAnswers): SectionStatus =
     if userAnswers.hasChanges(ExistingPartnerDetailsSection) || (userAnswers
         .hasChanges(NewPartnerDetailsSection) && PartnerUtils.getCompletedNewPartners(userAnswers).nonEmpty)

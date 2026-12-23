@@ -33,7 +33,6 @@ class PartnerDetailsAddCountryOfIncorporationFormProviderSpec extends StringFiel
 
     val fieldName = "value"
 
-    // Generator restricted strictly to characters matching countryRegex
     val validCountryGen: Gen[String] = for {
       length <- Gen.chooseNum(1, maxStringLength)
       chars  <- Gen.listOfN(length, Gen.oneOf(('A' to 'Z') ++ ('a' to 'z') ++ ('0' to '9') ++ Seq(' ', '-', '\'')))

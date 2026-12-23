@@ -77,7 +77,7 @@ class ControllingBodyBusinessTypeController @Inject() (
   }
 
   // Keeps the type of controlling body had before the first change, so that the navigation can follow the
-  // mini-flow for a change of type. A first-time setup has no business partner number and records nothing.
+  // mini-flow for a change of type.
   // Only records the previous type for a controlling body without a Business Partner Number.
   private def recordPreviousBusinessType(answers: UserAnswers, businessType: BusinessType): Try[UserAnswers] =
     answers.get(ControllingBodyBusinessTypePage) match {

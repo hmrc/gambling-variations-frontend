@@ -546,8 +546,6 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    ///////////////////////////////
-
     "NonStandardNotLast Return Periods" - {
 
       val nonStandardNotLastFormProvider = new NonStandardNotLastReturnPeriodsFormProvider()
@@ -787,8 +785,6 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
         }
       }
     }
-
-    ///////////////////////////////
 
     "NonStandard Return Periods" - {
 
@@ -1233,8 +1229,6 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    ///////////////////////////////
-
     "No Return Periods Set" - {
 
       val noPeriodsSetFormProvider = new NoReturnPeriodsSetFormProvider()
@@ -1570,8 +1564,6 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    ///////////////////////////////
-
     "Locked Return Periods" - {
 
       val gamblingReturnPeriods =
@@ -1798,8 +1790,6 @@ class ReturnPeriodsControllerSpec extends SpecBase with MockitoSugar {
         }
       }
     }
-
-    ///////////////////////////////
 
     "NonStandard Not Submitted Return Periods" - {
 

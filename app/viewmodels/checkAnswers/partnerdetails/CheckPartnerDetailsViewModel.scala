@@ -102,7 +102,6 @@ case class CheckPartnerDetailsViewModel(
             dateOfJoining.map(date => messages("partnerDetailsCheckYourAnswers.error.cannotChangeJoining", longDateDisplay(date), link))
           else None
 
-        // If due to both join and leave, show only the leaving notice (per design spec)
         val lockedOrContactUs =
           leaving.orElse(joining).getOrElse(messages("partnerDetailsCheckYourAnswers.error.contactUs", link))
 
@@ -110,8 +109,6 @@ case class CheckPartnerDetailsViewModel(
       }
     messagesToShow.map(Html(_))
   }
-
-  // --- Summary lists ---
 
   def businessDetailsSummaryList(implicit messages: Messages): Seq[SummaryListRow] = Seq(
     typeOfBusinessRow,
@@ -146,8 +143,6 @@ case class CheckPartnerDetailsViewModel(
     emailAddressRow
   ).flatten
 
-  // --- Access rules ---
-
   private def dueToJoinOrLeave: Boolean = isDueToJoin || isDueToLeave
 
   /** Optional fields that can also be removed outside the new-partner flow. */
@@ -165,8 +160,6 @@ case class CheckPartnerDetailsViewModel(
   private def postScreenerDisplayCondition(screener: Option[Boolean]): Boolean = if (isNewPartnerFlow && !isNewPartnerSubmitted) {
     screener.contains(true)
   } else true
-
-  // --- Business details rows ---
 
   private def typeOfBusinessRow(implicit messages: Messages): Option[SummaryListRow] = {
     if isNewPartnerSubmitted || !isNewPartnerFlow then None
@@ -209,8 +202,6 @@ case class CheckPartnerDetailsViewModel(
       )
     )
 
-  // --- Trading name rows ---
-
   private def addTradingNameRow(implicit messages: Messages): Option[SummaryListRow] =
     yesNoRow("tradingName.add", addTradingName, routes.PartnerDetailsAddTradingNameYesNoController.onPageLoad(index).url)
 
@@ -227,8 +218,6 @@ case class CheckPartnerDetailsViewModel(
       Some(optionalRow(label, tradingName.map(Text(_)), changeOrRemove(change, remove), change))
     } else None
 
-  // --- Date of Joining row ---
-
   private def dateOfJoiningRow(implicit messages: Messages): SummaryListRow =
     requiredRow(
       "dateOfJoining",
@@ -236,8 +225,6 @@ case class CheckPartnerDetailsViewModel(
       routes.PartnerDateOfJoiningController.onPageLoad(index, mode(businessNumberOrIndex)).url,
       isNewPartnerFlow
     )
-
-  // --- Nino rows ---
 
   private def addNinoRow(implicit messages: Messages): Option[SummaryListRow] =
     if (is(Soleproprietor))
@@ -272,8 +259,6 @@ case class CheckPartnerDetailsViewModel(
     }
   }
 
-  // --- Incorporated in the UK rows ---
-
   private def isIncorporatedInUkRow(implicit messages: Messages): Option[SummaryListRow] =
     Option.when(is(Corporatebody))(
       requiredRow(
@@ -283,8 +268,6 @@ case class CheckPartnerDetailsViewModel(
         isNewPartnerFlow
       )
     )
-
-  // --- Country of incorporation + FCRN row ---
 
   private def countryOfIncorporationRow(implicit messages: Messages): Option[SummaryListRow] =
     Option.when(isNonUkCorporateBody)(
@@ -306,8 +289,6 @@ case class CheckPartnerDetailsViewModel(
       )
     )
 
-  // --- Date of incorporation + Company reg number rows ---
-
   private def dateOfIncorporationRow(implicit messages: Messages): Option[SummaryListRow] =
     Option.when(isUkCorporateBody || is(LimitedLiabilityPartnership))(
       requiredRow(
@@ -328,14 +309,10 @@ case class CheckPartnerDetailsViewModel(
       )
     )
 
-  // --- UTR row ---
-
   private def utrRow(implicit messages: Messages): Option[SummaryListRow] =
     Option.when(!is(Partnership))(
       requiredRow("utr", utr, routes.PartnerDetailsAddUTRController.onPageLoad(index, mode(businessNumberOrIndex)).url, isNewPartnerFlow)
     )
-
-  // --- VAT rows ---
 
   private def addVatRegistrationNumberRow(implicit messages: Messages): Option[SummaryListRow] =
     yesNoRow("vatRegistrationNumber.add", addVatRegistrationNumber, routes.PartnerDetailsVatRegistrationNumberYesNoController.onPageLoad(index).url)
@@ -356,8 +333,6 @@ case class CheckPartnerDetailsViewModel(
 
       Some(optionalRow(label, vatRegistrationNumber.map(vat => Text(vat)), actions, change))
     } else None
-
-  // --- Address rows ---
 
   private def addressRow(implicit messages: Messages): SummaryListRow = {
     val label = labelFor("address")
@@ -391,8 +366,6 @@ case class CheckPartnerDetailsViewModel(
       Some(optionalRow(label, additionalInformation.map(Text(_)), changeOrRemove(change, remove), change))
 
     } else None
-
-  // --- Contact details rows ---
 
   private def contactNumbersRow(implicit messages: Messages): SummaryListRow = {
     val label = labelFor("contactNumbers")
@@ -428,8 +401,6 @@ case class CheckPartnerDetailsViewModel(
 
     Some(optionalRow(label, emailAddress.map(Text(_)), changeOrRemove(change, remove), change))
   } else None
-
-  // --- Row builders ---
 
   private def hiddenLabelFor(key: String)(implicit messages: Messages): String =
     messages(s"partnerDetailsCheckYourAnswers.$key.hidden")
@@ -469,7 +440,6 @@ case class CheckPartnerDetailsViewModel(
     }
   }
 
-  /** Shows the value, or "no data" (keeping only the change action) when missing. */
   private def optionalRow(label: String, value: Option[Content], actions: Seq[ActionItem], change: ActionItem)(implicit
     messages: Messages
   ): SummaryListRow =
@@ -485,7 +455,6 @@ case class CheckPartnerDetailsViewModel(
         )
     }
 
-  /** Yes/no question rows, only shown in the new-partner flow. */
   private def yesNoRow(key: String, value: Option[Boolean], url: String)(implicit messages: Messages): Option[SummaryListRow] =
     if (isNewPartnerFlow && !isNewPartnerSubmitted)
       value.map { v =>
@@ -521,8 +490,6 @@ case class CheckPartnerDetailsViewModel(
       content            = Text(messages(contentKey)),
       visuallyHiddenText = Some(label)
     )
-
-  // --- Complex values ---
 
   private def escape(s: String): String = HtmlFormat.escape(s).body
 

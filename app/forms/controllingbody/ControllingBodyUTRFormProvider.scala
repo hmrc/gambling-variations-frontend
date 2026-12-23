@@ -47,13 +47,11 @@ class ControllingBodyUTRFormProvider @Inject() extends Mappings with ChecksumCon
 
 object ControllingBodyUTRFormProvider {
 
-  // message keys
   private[forms] val requiredKey = "controllingBodyUTR.error.required"
   private[forms] val invalidCharsKey = "controllingBodyUTR.error.invalidChars"
   private[forms] val invalidLengthKey = "controllingBodyUTR.error.length"
   private[forms] val invalidKey = "controllingBodyUTR.error.invalid"
 
-  // Regex
   private[forms] val lengthRegex = ChecksumValidator.utrFormatRegex
   private[forms] val digitsOnlyRegex = """^\d+$"""
 }

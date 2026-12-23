@@ -175,7 +175,6 @@ class RegistrationCancellationDeclarationControllerSpec extends SpecBase with Mo
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual routes.CheckRegistrationCancellationDetailsController.onPageLoad().url
-        // failed/incomplete shouldn't save anything.
         verify(mockSession, never()).set(any[UserAnswers]())
       }
     }

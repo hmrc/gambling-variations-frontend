@@ -46,9 +46,6 @@ object OtherLicencesAndPermitsNI extends Enumerable.Implicits {
     Seq(amusement, bingo, bookmaking, serveAlcohol, regCert)
 
   def getSelectedLicencesAndPermits(ua: UserAnswers): Set[OtherLicencesAndPermitsNI] = {
-    // iterates the licence/permit pages to check which are selected, and the page for no other licences and permits
-    // then converts to a Set type so the form can populate previous answers
-    // defaults to noOtherLicencesAndPermits if none is selected
     val setOfLicencesAndPremises = mappedValuesWithPages.keys
       .filter(value =>
         ua.get(mappedValuesWithPages(value))
