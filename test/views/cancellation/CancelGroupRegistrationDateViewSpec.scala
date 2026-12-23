@@ -196,8 +196,6 @@ class CancelGroupRegistrationDateViewSpec extends SpecBase {
           .url
     }
 
-    // TODO this test fails because we use the same form provider for
-    // group and nongroup, and this form only handles "one type" of messages currently
     "must render error summary when form has errors" in new Setup {
 
       val boundForm: Form[LocalDate] = form.bind(
