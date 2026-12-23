@@ -2154,3 +2154,6 @@ groupMemberDetailsContactNumber.error.mobileNumber.required = Enter the mobile n
 groupMemberDetailsContactNumber.error.mobileNumber.invalid = The mobile number must only include numbers 0 to 9 and spaces
 groupMemberDetailsContactNumber.error.mobileNumber.length = The mobile number must be 20 characters or less
 
+groupMemberDetailsAssociatedRegNumberScreener.title = Do you want to add associated registration numbers for the group member?
+groupMemberDetailsAssociatedRegNumberScreener.heading = Do you want to add associated registration numbers for the group member?
+groupMemberDetailsAssociatedRegNumberScreener.error.required = Select yes to add associated registration numbers for the group member
