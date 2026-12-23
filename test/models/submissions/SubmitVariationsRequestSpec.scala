@@ -382,6 +382,81 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
 
       Json.toJson(request) mustBe expected
     }
+
+    "write controlling body details under controllingBodyDetails" in {
+      val controllingBody = SubmittedControllingBody(
+        isRepMemSameAsCb      = Some(false),
+        businessPartnerNumber = Some("0100053066"),
+        typeOfControllingBody = Some(BusinessType.LimitedLiabilityPartnership),
+        businessName          = Some("Updated Business Name"),
+        tradingName           = Some("Updated Trading Name"),
+        crn                   = Some("AC123456")
+      )
+
+      val submission = SubmitVariationsRequest(
+        controllingBody = Some(controllingBody)
+      )
+
+      Json.toJson(submission) mustBe Json.obj(
+        "controllingBodyDetails" -> Json.obj(
+          "isRepMemSameAsCb"      -> false,
+          "businessPartnerNumber" -> "0100053066",
+          "typeOfControllingBody" -> 5,
+          "businessName"          -> "Updated Business Name",
+          "tradingName"           -> "Updated Trading Name",
+          "crn"                   -> "AC123456"
+        )
+      )
+    }
+
+    "write representative member as controlling body" in {
+      val submission = SubmitVariationsRequest(
+        controllingBody = Some(
+          SubmittedControllingBody(
+            isRepMemSameAsCb = Some(true)
+          )
+        )
+      )
+
+      Json.toJson(submission) mustBe Json.obj(
+        "controllingBodyDetails" -> Json.obj(
+          "isRepMemSameAsCb" -> true
+        )
+      )
+    }
+
+    "write controlling body and return periods together" in {
+      val submission = SubmitVariationsRequest(
+        controllingBody = Some(
+          SubmittedControllingBody(
+            isRepMemSameAsCb      = Some(false),
+            typeOfControllingBody = Some(BusinessType.Corporatebody),
+            businessName          = Some("New Corporate Body Ltd")
+          )
+        ),
+        returnPeriods = Some(
+          SubmittedReturnPeriods.Standard(2)
+        )
+      )
+
+      Json.toJson(submission) mustBe Json.obj(
+        "controllingBodyDetails" -> Json.obj(
+          "isRepMemSameAsCb"      -> false,
+          "typeOfControllingBody" -> 2,
+          "businessName"          -> "New Corporate Body Ltd"
+        ),
+        "chooseReturnPeriods" -> 2
+      )
+    }
+
+    "leave out controlling body details when not provided" in {
+      val submission = SubmitVariationsRequest(
+        controllingBody = None
+      )
+
+      Json.toJson(submission) mustBe Json.obj()
+    }
+
   }
 
   "SubmitVariationsRequest.isEmpty" - {
@@ -427,5 +502,16 @@ class SubmitVariationsRequestSpec extends AnyFreeSpec with Matchers {
     "be false when return periods are set" in {
       SubmitVariationsRequest(returnPeriods = Some(SubmittedReturnPeriods.CeaseNonStandard)).isEmpty mustBe false
     }
+
+    "be false when controlling body details are set" in {
+      SubmitVariationsRequest(
+        controllingBody = Some(
+          SubmittedControllingBody(
+            isRepMemSameAsCb = Some(true)
+          )
+        )
+      ).isEmpty mustBe false
+    }
+
   }
 }

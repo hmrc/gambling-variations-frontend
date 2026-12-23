@@ -26,6 +26,7 @@ final case class SubmitVariationsRequest(
   contactDetails: Option[SubmittedContactDetails] = None,
   licencesPremises: Option[SubmittedLicencesPremises] = None,
   returnPeriods: Option[SubmittedReturnPeriods] = None,
+  controllingBody: Option[SubmittedControllingBody] = None,
   correspondenceDetails: Option[SubmittedCorrespondenceDetails] = None,
   tradingDetails: Option[SubmittedTradingDetails] = None,
   partners: Option[Seq[SubmittedPartner]] = None,
@@ -43,7 +44,8 @@ final case class SubmitVariationsRequest(
     correspondenceDetails.map(Json.toJsObject(_)),
     tradingDetails.map(Json.toJsObject(_)),
     partners.map(list => Json.obj("partners" -> list)),
-    cancellation.map(Json.toJsObject(_))
+    cancellation.map(Json.toJsObject(_)),
+    controllingBody.map(details => Json.obj("controllingBodyDetails" -> details))
   )
 
   def isEmpty: Boolean = sections.forall(_.isEmpty)

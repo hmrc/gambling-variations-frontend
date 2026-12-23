@@ -25,6 +25,7 @@ import pages.businessaddress.BusinessAddressSection
 import pages.businessname.{BusinessNamePage, SoleProprietorPage, TradingNamePage}
 import pages.cancellation.{CancelRegistrationDatePage, ChangeGroupRegistrationNumberPage, ReasonForCancellationPage}
 import pages.contactdetails.BusinessContactDetailsSection
+import pages.controllingbody.ControllingBodySection
 import pages.correspondencedetails.*
 import pages.licencespremises.{LicencesPremisesSection, PremisesPage}
 import pages.partnerdetails.ExistingPartnerDetailsSection
@@ -55,7 +56,8 @@ class GamblingService @Inject() (
       licencesPremises      = licencesPremises(mgdRegNumber, userAnswers),
       returnPeriods         = returnPeriods(userAnswers),
       tradingDetails        = tradingDetails(userAnswers),
-      partners              = partners(userAnswers)
+      partners              = partners(userAnswers),
+      controllingBody       = controllingBody(userAnswers)
     )
     submit(mgdRegNumber, request)
   }
@@ -91,6 +93,17 @@ class GamblingService @Inject() (
   private def contactDetails(userAnswers: UserAnswers): Option[SubmittedContactDetails] =
     if (VariationChanges.contactDetails(userAnswers))
       userAnswers.data.asOpt(BusinessContactDetailsSection.path.read[SubmittedContactDetails])
+    else None
+
+  // The complete controlling body section, including unchanged original values.
+  private def controllingBody(userAnswers: UserAnswers): Option[SubmittedControllingBody] =
+    if (VariationChanges.controllingBody(userAnswers))
+      userAnswers.data
+        .asOpt(ControllingBodySection.path.read[SubmittedControllingBody])
+        .filter(body =>
+          body.isRepMemSameAsCb.contains(true) ||
+            body.typeOfControllingBody.isDefined
+        )
     else None
 
   // Licences and Premises whole as any change sends both. Each of the premises carries the reg number.
