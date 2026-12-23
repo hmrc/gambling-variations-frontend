@@ -27,7 +27,7 @@
     caption: Caption
 )
 
-@(form: Form[_], journey: Journey, screenerKey: String, mode: Mode, call: Call)(implicit request: Request[_], messages: Messages)
+@(form: Form[_], journey: Journey, screenerKey: String, call: Call)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = title(form, messages(journey.messageKey(s"$screenerKey.title")), Some(messages("changeRegistrationDetails.caption")))) {
 

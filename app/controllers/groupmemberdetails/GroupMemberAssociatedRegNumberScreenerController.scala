@@ -54,7 +54,7 @@ class GroupMemberAssociatedRegNumberScreenerController @Inject() (
 
       val preparedForm = request.userAnswers.get(MemberDetailsAssociatedRegNumberYesNoPage(businessNumberOrIndex)).fold(form)(form.fill)
 
-      Ok(view(preparedForm, GroupMembersJourney, screenerKey, mode, routes.GroupMemberAssociatedRegNumberScreenerController.onSubmit(index, mode)))
+      Ok(view(preparedForm, GroupMembersJourney, screenerKey, routes.GroupMemberAssociatedRegNumberScreenerController.onSubmit(index, mode)))
     }
   }
 
@@ -70,12 +70,7 @@ class GroupMemberAssociatedRegNumberScreenerController @Inject() (
           formWithErrors =>
             Future.successful(
               BadRequest(
-                view(formWithErrors,
-                     GroupMembersJourney,
-                     screenerKey,
-                     mode,
-                     routes.GroupMemberAssociatedRegNumberScreenerController.onSubmit(index, mode)
-                    )
+                view(formWithErrors, GroupMembersJourney, screenerKey, routes.GroupMemberAssociatedRegNumberScreenerController.onSubmit(index, mode))
               )
             ),
           value =>

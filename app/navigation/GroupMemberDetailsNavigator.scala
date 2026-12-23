@@ -16,7 +16,7 @@
 
 package navigation
 
-import controllers.groupmemberdetails.routes.{GroupMemberDetailsLandlordLicenceYesNoController, GroupMemberLicenceNumberController, GroupMemberTradingNameController, TradingNameForGroupMemberController}
+import controllers.groupmemberdetails.routes.*
 import controllers.routes
 import models.{Mode, UserAnswers}
 import pages.Page
@@ -100,6 +100,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsAddPremisesAddressPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO : Yes goes to GR-AS-ADD
+    case MemberDetailsAssociatedRegNumberYesNoPage(_) =>
+      _ => Call("GET", "#")
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }
@@ -120,6 +124,9 @@ class GroupMemberDetailsNavigator @Inject() () {
 
       case (MemberDetailsLicenceNumberPage(index), mode) =>
         GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index.toString, mode)
+
+      case (screener @ MemberDetailsAssociatedRegNumberYesNoPage(businessNumberOrIndex), _) if userAnswers.get(screener).contains(false) =>
+        GroupMemberLicenceNumberScreenerController.onPageLoad(businessNumberOrIndex.toString, mode)
 
       case _ =>
         normalRoutes(page)(userAnswers)

@@ -57,7 +57,6 @@ class GroupMemberAssociatedRegNumberScreenerViewSpec extends SpecBase {
           f,
           GroupMembersJourney,
           screenerKey,
-          mode,
           controllers.groupmemberdetails.routes.GroupMemberAssociatedRegNumberScreenerController
             .onSubmit(index, mode)
         )(request, messages).body

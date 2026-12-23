@@ -25,7 +25,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsAssociatedRegNumberYesNoPage}
+import pages.groupmemberdetails.{GroupMemberDetailsSection, MemberDetailsAssociatedRegNumberYesNoPage, MemberDetailsAssociatedRegistrationNumbersPage}
 import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
@@ -76,7 +76,6 @@ class GroupMemberAssociatedRegNumberScreenerControllerSpec extends SpecBase with
         form,
         GroupMembersJourney,
         screenerKey,
-        mode,
         GroupMemberAssociatedRegNumberScreenerController.onSubmit(index, mode)
       )(request, messages(application))
       .toString
@@ -208,6 +207,27 @@ class GroupMemberAssociatedRegNumberScreenerControllerSpec extends SpecBase with
           verify(sessionRepository, never()).set(any())
         }
       }
+      "must remove associated registration numbers when No is submitted" in {
+
+        val associatedRegNumberPage =
+          MemberDetailsAssociatedRegistrationNumbersPage(newMemberIndex1)
+
+        val userAnswers =
+          UserAnswers(mgdRegNumber)
+            .set(associatedRegNumberPage, Seq("12345678", "87654321"))
+            .success
+            .value
+
+        val saved = submitAndCapture(
+          userAnswers,
+          newMemberIndex,
+          NormalMode,
+          answer = false
+        )
+
+        saved.get(newMemberPage).value mustBe false
+        saved.get(associatedRegNumberPage) mustBe None
+      }
     }
 
     "for an existing member" - {
@@ -318,6 +338,28 @@ class GroupMemberAssociatedRegNumberScreenerControllerSpec extends SpecBase with
           redirectLocation(result).value mustBe
             controllers.routes.SystemErrorController.onPageLoad().url
         }
+      }
+
+      "must remove associated registration numbers when No is submitted for an existing member" in {
+
+        val associatedRegNumberPage =
+          MemberDetailsAssociatedRegistrationNumbersPage(businessPartnerNumber1)
+
+        val userAnswers =
+          loadedMemberAnswers
+            .set(associatedRegNumberPage, Seq("12345678", "87654321"))
+            .success
+            .value
+
+        val saved = submitAndCapture(
+          userAnswers,
+          businessPartnerNumber1,
+          CheckMode,
+          answer = false
+        )
+
+        saved.get(existingMemberPage).value mustBe false
+        saved.get(associatedRegNumberPage) mustBe None
       }
     }
   }

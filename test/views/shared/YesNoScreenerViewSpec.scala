@@ -18,7 +18,7 @@ package views.shared
 
 import base.SpecBase
 import forms.shared.YesNoScreenerFormProvider
-import models.{GroupMembersJourney, NormalMode}
+import models.GroupMembersJourney
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import play.api.data.Form
@@ -55,7 +55,6 @@ class YesNoScreenerViewSpec extends SpecBase {
           f,
           GroupMembersJourney,
           screenerKey,
-          NormalMode,
           play.api.mvc.Call("POST", "/test")
         )(request, messages).body
       )
