@@ -68,5 +68,6 @@ object LoadedControllingBody {
       answers <- answers.set(RemoveControllingBodyEmailPage, false)
       answers <- answers.set(ControllingBodyPreviousBusinessTypePage, BusinessType.LimitedLiabilityPartnership)
       answers <- answers.set(ControllingBodyContinuePage, true)
+      answers <- answers.set(ControllingBodyCheckDetailsShownPage, true)
     } yield answers).get
 }

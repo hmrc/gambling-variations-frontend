@@ -18,12 +18,10 @@ package controllers.controllingbody
 
 import base.SpecBase
 import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership, Soleproprietor}
-import models.{BusinessType, NormalMode, SoleProprietorName, UserAnswers}
+import models.{BusinessType, ContactNumber, Mode, SoleProprietorName, UserAnswers}
 import navigation.Navigator
-import org.mockito.ArgumentMatchers.{any, eq as eqTo}
-import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.QuestionPage
+import pages.{ControllingBodyVATScreenerPage, Page, QuestionPage}
 import pages.controllingbody.*
 import play.api.inject.bind
 import play.api.libs.json.Writes
@@ -34,8 +32,8 @@ import repositories.SessionRepository
 
 import java.time.LocalDate
 
-// The screens of the mini-flows tell the navigator whether the user changed the answer, since an unchanged answer
-// leads back to CB-CYA once no mandatory detail is missing
+// The controlling body screens that the page to check the controlling body details links to give the navigator the answers from
+// before the submit, so that it can tell whether the user changed the answer, since an unchanged answer can lead back to the check page
 class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSugar {
 
   private val onwardRoute = Call("GET", "/foo")
@@ -43,7 +41,7 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
   // A screen with the answer stored before the submit, the form fields that give the same answer and the fields
   // that give another one
   private case class Screen(
-    code: String,
+    name: String,
     page: QuestionPage[?],
     businessType: BusinessType,
     answers: UserAnswers => UserAnswers,
@@ -60,7 +58,7 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
 
   private val screens: Seq[Screen] = Seq(
     Screen(
-      "CB-BN",
+      "business name",
       ControllingBodyBusinessNamePage,
       LimitedLiabilityPartnership,
       stored(ControllingBodyBusinessNamePage, "Name"),
@@ -69,7 +67,7 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
       Seq("value" -> "Other Name")
     ),
     Screen(
-      "CB-SP",
+      "sole proprietor name",
       ControllingBodySoleProprietorPage,
       Soleproprietor,
       stored(ControllingBodySoleProprietorPage, SoleProprietorName("Mr", "Tom", None, "Smith")),
@@ -78,7 +76,7 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
       Seq("title" -> "Mr", "firstName" -> "Tom", "middleName" -> "", "lastName" -> "Jones")
     ),
     Screen(
-      "CB-DOB",
+      "date of birth",
       ControllingBodyDateOfBirthPage,
       Soleproprietor,
       stored(ControllingBodyDateOfBirthPage, LocalDate.of(1980, 4, 1)),
@@ -87,7 +85,7 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
       date(LocalDate.of(1981, 4, 1))
     ),
     Screen(
-      "CB-NI-SC",
+      "add National Insurance number question",
       ControllingBodyAddNINumberYesNoPage,
       Soleproprietor,
       stored(ControllingBodyAddNINumberYesNoPage, true),
@@ -96,7 +94,7 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
       Seq("value" -> "false")
     ),
     Screen(
-      "CB-NI",
+      "National Insurance number",
       ControllingBodyNinoPage,
       Soleproprietor,
       stored(ControllingBodyNinoPage, "QQ123456C"),
@@ -105,7 +103,7 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
       Seq("value" -> "QQ123456D")
     ),
     Screen(
-      "CB-UTR",
+      "Unique Taxpayer Reference",
       ControllingBodyUtrPage,
       Soleproprietor,
       stored(ControllingBodyUtrPage, "1121766916"),
@@ -114,7 +112,7 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
       Seq("value" -> "5202020208")
     ),
     Screen(
-      "CB-IN",
+      "incorporated in the UK question",
       ControllingBodyIsUkIncorporatedPage,
       Corporatebody,
       stored(ControllingBodyIsUkIncorporatedPage, true),
@@ -123,7 +121,7 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
       Seq("value" -> "false")
     ),
     Screen(
-      "CB-DIN",
+      "date of incorporation",
       ControllingBodyDateOfIncorporationPage,
       Corporatebody,
       stored(ControllingBodyDateOfIncorporationPage, LocalDate.of(2000, 1, 1)),
@@ -132,7 +130,7 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
       date(LocalDate.of(2001, 1, 1))
     ),
     Screen(
-      "CB-CR",
+      "company registration number",
       ControllingBodyCrnPage,
       Corporatebody,
       stored(ControllingBodyCrnPage, "12345678"),
@@ -141,7 +139,7 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
       Seq("value" -> "87654321")
     ),
     Screen(
-      "CB-COU",
+      "country of incorporation",
       ControllingBodyCountryOfIncorporationPage,
       Corporatebody,
       stored(ControllingBodyCountryOfIncorporationPage, "France"),
@@ -150,20 +148,111 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
       Seq("controllingBodyCountryOfIncorporation" -> "Spain")
     ),
     Screen(
-      "CB-FOR",
+      "foreign corporate reference",
       ControllingBodyForeignCorpRefPage,
       Corporatebody,
       stored(ControllingBodyForeignCorpRefPage, "12345678"),
       () => routes.ControllingBodyForeignCorpRefController.onSubmit(),
       Seq("value" -> "12345678"),
       Seq("value" -> "87654321")
+    ),
+    Screen(
+      "add trading name question",
+      ControllingBodyAddTradingNameYesNoPage,
+      Corporatebody,
+      stored(ControllingBodyAddTradingNameYesNoPage, true),
+      () => routes.ControllingBodyAddTradingNameYesNoController.onSubmit(),
+      Seq("value" -> "true"),
+      Seq("value" -> "false")
+    ),
+    Screen(
+      "trading name",
+      ControllingBodyTradingNamePage,
+      Corporatebody,
+      stored(ControllingBodyTradingNamePage, "Trading Name"),
+      () => routes.ControllingBodyTradingNameController.onSubmit(),
+      Seq("controllingBodyTradingName" -> "Trading Name"),
+      Seq("controllingBodyTradingName" -> "Other Trading Name")
+    ),
+    Screen(
+      "add VAT registration number question",
+      ControllingBodyVATScreenerPage,
+      Corporatebody,
+      stored(ControllingBodyVATScreenerPage, true),
+      () => routes.ControllingBodyVATScreenerController.onSubmit(),
+      Seq("value" -> "true"),
+      Seq("value" -> "false")
+    ),
+    Screen(
+      "VAT registration number",
+      ControllingBodyVrnPage,
+      Corporatebody,
+      stored(ControllingBodyVrnPage, "353868127"),
+      () => routes.ControllingBodyVatRegistrationNumberController.onSubmit(),
+      Seq("value" -> "353868127"),
+      Seq("value" -> "239088635")
+    ),
+    Screen(
+      "contact numbers",
+      ControllingBodyContactDetailsPage,
+      Corporatebody,
+      stored(ControllingBodyContactDetailsPage, ContactNumber(Some("01234567890"), None)),
+      () => routes.ControllingBodyContactDetailsController.onSubmit(),
+      Seq("phoneNumber" -> "01234567890", "mobileNumber" -> ""),
+      Seq("phoneNumber" -> "01234567891", "mobileNumber" -> "")
+    ),
+    Screen(
+      "add fax number question",
+      ControllingBodyAddFaxNumberYesNoPage,
+      Corporatebody,
+      stored(ControllingBodyAddFaxNumberYesNoPage, true),
+      () => routes.ControllingBodyAddFaxNumberYesNoController.onSubmit(),
+      Seq("value" -> "true"),
+      Seq("value" -> "false")
+    ),
+    Screen(
+      "fax number",
+      ControllingBodyFaxNumberPage,
+      Corporatebody,
+      stored(ControllingBodyFaxNumberPage, "01234567890"),
+      () => routes.ControllingBodyFaxNumberController.onSubmit(),
+      Seq("controllingBodyFaxNumber" -> "01234567890"),
+      Seq("controllingBodyFaxNumber" -> "01234567891")
+    ),
+    Screen(
+      "add email address question",
+      ControllingBodyAddEmailAddressYesNoPage,
+      Corporatebody,
+      stored(ControllingBodyAddEmailAddressYesNoPage, true),
+      () => routes.ControllingBodyAddEmailAddressYesNoController.onSubmit(),
+      Seq("value" -> "true"),
+      Seq("value" -> "false")
+    ),
+    Screen(
+      "email address",
+      ControllingBodyEmailPage,
+      Corporatebody,
+      stored(ControllingBodyEmailPage, "name@example.com"),
+      () => routes.ControllingBodyEmailAddressController.onSubmit(),
+      Seq("value" -> "name@example.com"),
+      Seq("value" -> "other@example.com")
     )
   )
 
-  private def submit(screen: Screen, fields: Seq[(String, String)]): Navigator = {
-    val navigator = mock[Navigator]
+  // A navigator that records whether it was told that the answer changed. The overload that compares the answers before and after the submit
+  // passes its result on to the overload recorded here.
+  private class RecordingNavigator extends Navigator {
+    var isPageChanged: Option[(Page, Boolean)] = None
+
+    override def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers, isPageChanged: Boolean): Call = {
+      this.isPageChanged = Some(page -> isPageChanged)
+      onwardRoute
+    }
+  }
+
+  private def submit(screen: Screen, fields: Seq[(String, String)]): RecordingNavigator = {
+    val navigator = new RecordingNavigator
     val repository = savingSessionRepository
-    when(navigator.nextPage(any(), any(), any(), any())) thenReturn onwardRoute
 
     val answers = screen.answers(LoadedControllingBody(userAnswersId).set(ControllingBodyBusinessTypePage, screen.businessType).success.value)
     val application = applicationBuilder(userAnswers = Some(answers))
@@ -179,21 +268,17 @@ class ControllingBodyMiniFlowChangedAnswerSpec extends SpecBase with MockitoSuga
     navigator
   }
 
-  "The screens of the controlling body mini-flows" - {
+  "The controlling body screens that the check page links to" - {
 
     screens.foreach { screen =>
-      s"${screen.code}" - {
+      s"the ${screen.name} screen" - {
 
         "must tell the navigator that the answer is unchanged when the same answer is submitted" in {
-          val navigator = submit(screen, screen.sameAnswer)
-
-          verify(navigator).nextPage(eqTo(screen.page), eqTo(NormalMode), any(), eqTo(false))
+          submit(screen, screen.sameAnswer).isPageChanged.value mustBe (screen.page -> false)
         }
 
         "must tell the navigator that the answer is changed when another answer is submitted" in {
-          val navigator = submit(screen, screen.otherAnswer)
-
-          verify(navigator).nextPage(eqTo(screen.page), eqTo(NormalMode), any(), eqTo(true))
+          submit(screen, screen.otherAnswer).isPageChanged.value mustBe (screen.page -> true)
         }
       }
     }

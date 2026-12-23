@@ -79,11 +79,7 @@ class ControllingBodySoleProprietorDobController @Inject() (
             finalAnswers                <- Future.fromTry(updatedAnswersWithSubmitted.set(ControllingBodyChangesPage, isChanged))
             _                           <- sessionRepository.set(finalAnswers)
           } yield Redirect(
-            navigator.nextPage(ControllingBodyDateOfBirthPage,
-                               mode,
-                               updatedAnswers,
-                               isPageChanged = !request.userAnswers.get(ControllingBodyDateOfBirthPage).contains(dob)
-                              )
+            navigator.nextPage(ControllingBodyDateOfBirthPage, mode, updatedAnswers, previousAnswers = request.userAnswers)
           )
       )
   }

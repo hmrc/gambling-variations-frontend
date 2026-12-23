@@ -74,11 +74,7 @@ class ControllingBodyBusinessUKIncorporatedController @Inject() (
                 updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyIsUkIncorporatedPage, value))
                 _              <- sessionRepository.set(updatedAnswers)
               } yield Redirect(
-                navigator.nextPage(ControllingBodyIsUkIncorporatedPage,
-                                   mode,
-                                   updatedAnswers,
-                                   isPageChanged = !request.userAnswers.get(ControllingBodyIsUkIncorporatedPage).contains(value)
-                                  )
+                navigator.nextPage(ControllingBodyIsUkIncorporatedPage, mode, updatedAnswers, previousAnswers = request.userAnswers)
               )
           )
           .recover { case ex =>
