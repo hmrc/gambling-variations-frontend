@@ -2013,6 +2013,15 @@ groupMemberDetailsRemovePremisesAddress.title = Are you sure you want to remove 
 groupMemberDetailsRemovePremisesAddress.heading = Are you sure you want to remove this group member’s premises address?
 groupMemberDetailsRemovePremisesAddress.error.required = Select yes if you want to remove this group member’s premises address
 
+groupMemberDetailsPremisesAddressList.title = Group member’s premises addresses
+groupMemberDetailsPremisesAddressList.heading = Group member’s premises addresses
+groupMemberDetailsPremisesAddressList.question.add = Do you want to add another address?
+groupMemberDetailsPremisesAddressList.hint = You can only provide up to 100 premises addresses online
+groupMemberDetailsPremisesAddressList.max = You can only have up to 100 premises addresses for the group member. If you need to add a new address, you must change or remove a current one.
+groupMemberDetailsPremisesAddressList.yesLabel = Yes, add another address
+groupMemberDetailsPremisesAddressList.noLabel = No, return to check your group member details
+groupMemberDetailsPremisesAddressList.error.required = Select yes if you want to add another address
+
 groupMemberDateOfIncorporation.title = When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.heading = When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.hint = For example, 27 3 2007

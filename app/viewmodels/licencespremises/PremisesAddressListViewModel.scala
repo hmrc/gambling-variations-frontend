@@ -24,10 +24,21 @@ import viewmodels.govuk.all.{FluentKey, FluentValue, KeyViewModel, SummaryListRo
 import viewmodels.implicits.*
 
 case object PremisesAddressListViewModel {
-  def from(premisesList: Seq[Address])(implicit messages: Messages): SummaryList = {
+
+  // The Licences and Premises list, in the order the addresses are stored
+  def from(premisesList: Seq[Address])(implicit messages: Messages): SummaryList =
+    from(
+      premisesList.zipWithIndex,
+      changeUrl = index => controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(index)).url,
+      removeUrl = _ => routes.PageNotFoundController.onPageLoad().url
+    )
+
+  // Each address comes with its position in the stored list, and the links are made from that position. The list can then be shown
+  // in another order than it is stored in.
+  def from(premises: Seq[(Address, Int)], changeUrl: Int => String, removeUrl: Int => String)(implicit messages: Messages): SummaryList = {
     // we map each address line to a summary row, which is then fed into the summary list vm
     SummaryListViewModel(
-      premisesList.zipWithIndex.map((addr, index) =>
+      premises.map((addr, index) =>
 
         val address = Seq(Some(addr.address1), addr.address2, addr.address3, addr.address4, addr.postcode).flatten.mkString(", ")
 
@@ -36,12 +47,12 @@ case object PremisesAddressListViewModel {
           value = ValueViewModel(address).withCssClass("govuk-!-width-one-half"),
           actions = Seq(
             ActionItem(
-              href               = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(Some(index)).url,
+              href               = changeUrl(index),
               content            = "site.change",
               visuallyHiddenText = Some(Seq(Some(addr.address1), addr.postcode).flatten.mkString(", "))
             ),
             ActionItem(
-              href               = routes.PageNotFoundController.onPageLoad().url,
+              href               = removeUrl(index),
               content            = "site.remove",
               visuallyHiddenText = Some(Seq(Some(addr.address1), addr.postcode).flatten.mkString(", "))
             )

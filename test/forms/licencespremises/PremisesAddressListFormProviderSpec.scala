@@ -18,6 +18,7 @@ package forms.licencespremises
 
 import base.SpecBase
 import forms.behaviours.BooleanFieldBehaviours
+import models.{GroupMembersJourney, LicensePremisesJourney}
 import play.api.data.FormError
 
 class PremisesAddressListFormProviderSpec extends SpecBase with BooleanFieldBehaviours {
@@ -25,7 +26,7 @@ class PremisesAddressListFormProviderSpec extends SpecBase with BooleanFieldBeha
   val requiredKey = "premisesAddressList.error.required"
   val invalidKey = "error.boolean"
 
-  val form = new PremisesAddressListFormProvider()()
+  val form = new PremisesAddressListFormProvider()(LicensePremisesJourney)
 
   ".addPremisesAddress" - {
 
@@ -41,6 +42,17 @@ class PremisesAddressListFormProviderSpec extends SpecBase with BooleanFieldBeha
       form,
       fieldName,
       requiredError = FormError(fieldName, requiredKey)
+    )
+  }
+
+  "in the group member journey" - {
+
+    val fieldName = "addPremisesAddress"
+
+    behave like mandatoryField(
+      new PremisesAddressListFormProvider()(GroupMembersJourney),
+      fieldName,
+      requiredError = FormError(fieldName, "groupMemberDetailsPremisesAddressList.error.required")
     )
   }
 }
