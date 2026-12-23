@@ -27,9 +27,9 @@
     caption: Caption
 )
 
-@(form: Form[_], mode: Mode, call: Call)(implicit request: Request[_], messages: Messages)
+@(form: Form[_], journey: Journey, call: Call)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = title(form, messages("correspondenceFaxNumber.title"),Some("changeRegistrationDetails.caption"))) {
+@layout(pageTitle = title(form, messages(journey.messageKey("FaxNumber.title")),Some("changeRegistrationDetails.caption"))) {
 
     @formHelper(action = call) {
 
@@ -44,12 +44,12 @@
         @govukInput(
             InputViewModel(
                 field = form("faxNumber"),
-                label = LabelViewModel(messages("correspondenceFaxNumber.heading")).asPageHeading(LabelSize.Large)
+                label = LabelViewModel(messages(journey.messageKey("FaxNumber.heading"))).asPageHeading(LabelSize.Large)
             ).withWidth(Fixed20)
         )
 
 
-@govukButton(
+        @govukButton(
             ButtonViewModel(messages("site.continue"))
         )
     }

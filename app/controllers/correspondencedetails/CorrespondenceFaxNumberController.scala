@@ -18,11 +18,14 @@ package controllers.correspondencedetails
 
 import controllers.actions.*
 import forms.businesscontactdetails.FaxNumberFormProvider
+import models.Journey.CorrespondenceJourney
 import models.Mode
 import navigation.Navigator
 import pages.correspondencedetails.*
+import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Request}
+import play.twirl.api.HtmlFormat
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
@@ -40,12 +43,15 @@ class CorrespondenceFaxNumberController @Inject() (
   requireData: CorrespondenceDetailsDataRequiredAction,
   formProvider: FaxNumberFormProvider,
   val controllerComponents: MessagesControllerComponents,
-  view: CorrespondenceFaxNumberView
+  correspondenceFaxNumberView: CorrespondenceFaxNumberView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
-  val form = formProvider("correspondenceFaxNumber")
+  private val form: Form[String] = formProvider("correspondenceFaxNumber")
+
+  private def view(form: Form[String])(implicit request: Request[?]): HtmlFormat.Appendable =
+    correspondenceFaxNumberView(form, CorrespondenceJourney, routes.CorrespondenceFaxNumberController.onSubmit())
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
 
@@ -54,7 +60,7 @@ class CorrespondenceFaxNumberController @Inject() (
       case Some(value) => form.fill(value)
     }
 
-    Ok(view(preparedForm, mode, routes.CorrespondenceFaxNumberController.onSubmit()))
+    Ok(view(preparedForm))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
@@ -62,7 +68,7 @@ class CorrespondenceFaxNumberController @Inject() (
     form
       .bindFromRequest()
       .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, routes.CorrespondenceFaxNumberController.onSubmit()))),
+        formWithErrors => Future.successful(BadRequest(view(formWithErrors))),
         value =>
           val isChanged: Boolean =
             checkIfChanged(value, request.userAnswers, CorrespondenceFaxNumberPage, CorrespondenceDetailsChangesPage)

@@ -22,8 +22,10 @@ import models.Journey.GroupMembersJourney
 import models.{BusinessTradeClass, Mode}
 import navigation.GroupMemberDetailsNavigator
 import pages.groupmemberdetails.MemberDetailsTradeClassPage
+import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Request}
+import play.twirl.api.HtmlFormat
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.PartnerUtils
@@ -41,19 +43,22 @@ class GroupMemberTradeClassController @Inject() (
   requireData: GroupMemberDetailsDataRequiredAction,
   formProvider: BusinessTradeClassFormProvider,
   val controllerComponents: MessagesControllerComponents,
-  view: BusinessTradeClassView
+  businessTradeClassView: BusinessTradeClassView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
-  val form = formProvider(GroupMembersJourney)
+  private val form: Form[BusinessTradeClass] = formProvider(GroupMembersJourney)
+
+  private def view(form: Form[BusinessTradeClass], index: String, mode: Mode)(implicit request: Request[?]): HtmlFormat.Appendable =
+    businessTradeClassView(form, GroupMembersJourney, routes.GroupMemberTradeClassController.onSubmit(index, mode))
 
   def onPageLoad(index: String, mode: Mode): Action[AnyContent] = {
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
     (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
       val page = MemberDetailsTradeClassPage(businessNumberOrIndex)
       val preparedForm = request.userAnswers.get(page).fold(form)(form.fill)
-      Ok(view(preparedForm, GroupMembersJourney, routes.GroupMemberTradeClassController.onSubmit(index, mode)))
+      Ok(view(preparedForm, index, mode))
     }
   }
 
@@ -64,8 +69,7 @@ class GroupMemberTradeClassController @Inject() (
       form
         .bindFromRequest()
         .fold(
-          formWithErrors =>
-            Future.successful(BadRequest(view(formWithErrors, GroupMembersJourney, routes.GroupMemberTradeClassController.onSubmit(index, mode)))),
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
           value =>
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))

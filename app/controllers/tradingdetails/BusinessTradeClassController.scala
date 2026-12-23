@@ -48,9 +48,9 @@ class BusinessTradeClassController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  val form: Form[BusinessTradeClass] = formProvider(TradeClassJourney)
+  private val form: Form[BusinessTradeClass] = formProvider(TradeClassJourney)
 
-  def view(form: Form[BusinessTradeClass])(implicit request: Request[?]): HtmlFormat.Appendable =
+  private def view(form: Form[BusinessTradeClass])(implicit request: Request[?]): HtmlFormat.Appendable =
     businessTradeClassView(form, TradeClassJourney, routes.BusinessTradeClassController.onSubmit())
 
   def onPageLoad(mode: Mode): Action[AnyContent] =

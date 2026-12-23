@@ -2140,3 +2140,9 @@ groupMemberDetailsContactNumber.error.mobileNumber.length = The mobile number mu
 groupMemberDetailsBusinessTradeClass.title = What is the group member’s trade class?
 groupMemberDetailsBusinessTradeClass.heading = What is the group member’s trade class?
 groupMemberDetailsBusinessTradeClass.error.required = Select the trade class for the group member
+
+groupMemberDetailsFaxNumber.title = What is the group member’s fax number?
+groupMemberDetailsFaxNumber.heading = What is the group member’s fax number?
+groupMemberDetailsFaxNumber.error.invalid.characters = The fax number must only include numbers 0 to 9 and spaces
+groupMemberDetailsFaxNumber.error.required = Enter the group member’s fax number
+groupMemberDetailsFaxNumber.error.length = The fax number must be 20 characters or less

@@ -18,11 +18,14 @@ package controllers.groupmemberdetails
 
 import controllers.actions.*
 import forms.businesscontactdetails.FaxNumberFormProvider
+import models.Journey.GroupMembersJourney
 import models.Mode
 import navigation.GroupMemberDetailsNavigator
 import pages.groupmemberdetails.MemberDetailsFaxNumberPage
+import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Request}
+import play.twirl.api.HtmlFormat
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.PartnerUtils
@@ -40,19 +43,23 @@ class GroupMemberFaxNumberController @Inject() (
   requireData: GroupMemberDetailsDataRequiredAction,
   formProvider: FaxNumberFormProvider,
   val controllerComponents: MessagesControllerComponents,
-  view: CorrespondenceFaxNumberView
+  correspondenceFaxNumberView: CorrespondenceFaxNumberView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
+
+  private val form: Form[String] = formProvider("groupMemberDetailsFaxNumber")
+
+  private def view(form: Form[String], index: String, mode: Mode)(implicit request: Request[?]): HtmlFormat.Appendable =
+    correspondenceFaxNumberView(form, GroupMembersJourney, routes.GroupMemberFaxNumberController.onSubmit(index, mode))
 
   def onPageLoad(index: String, mode: Mode): Action[AnyContent] = {
     val businessNumberOrIndex = PartnerUtils.parseIndex(index, mode)
     (authorise andThen getData andThen requireData(businessNumberOrIndex)) { implicit request =>
 
-      val form = formProvider("groupmemberdetails")
       val preparedForm = request.userAnswers.get(MemberDetailsFaxNumberPage(businessNumberOrIndex)).fold(form)(form.fill)
 
-      Ok(view(preparedForm, mode, routes.GroupMemberFaxNumberController.onSubmit(index, mode)))
+      Ok(view(preparedForm, index, mode))
     }
   }
 
@@ -62,10 +69,10 @@ class GroupMemberFaxNumberController @Inject() (
 
       val page = MemberDetailsFaxNumberPage(businessNumberOrIndex)
 
-      formProvider("groupmemberdetails")
+      form
         .bindFromRequest()
         .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, routes.GroupMemberFaxNumberController.onSubmit(index, mode)))),
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, index, mode))),
           value =>
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
