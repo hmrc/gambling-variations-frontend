@@ -78,6 +78,7 @@ class AddressLookupConnectorSpec extends AsyncWordSpec with Matchers with Before
     options = AddressLookupConfigOptions(
       continueUrl            = "http://localhost:9000/continue",
       homeNavHref            = "http://localhost:9000/home",
+      serviceHref            = "http://localhost:9000/home",
       signOutHref            = "http://localhost:9000/sign-out",
       accessibilityFooterUrl = "http://localhost:9000/accessibility",
       deskProServiceName     = "gambling-variations-frontend",
