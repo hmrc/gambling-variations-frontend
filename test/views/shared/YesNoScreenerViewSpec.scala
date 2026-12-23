@@ -40,6 +40,7 @@ class YesNoScreenerViewSpec extends SpecBase {
     val formProvider = new YesNoScreenerFormProvider()
 
     val screenerKey = "AssociatedRegNumberScreener"
+    val regNumber = "123456"
 
     val form: Form[Boolean] =
       formProvider(GroupMembersJourney, screenerKey)
@@ -49,13 +50,14 @@ class YesNoScreenerViewSpec extends SpecBase {
     val messages: Messages =
       app.injector.instanceOf[MessagesApi].preferred(request)
 
-    def render(f: Form[Boolean] = form): Document =
+    def render(f: Form[Boolean] = form, headingArgs: Seq[String] = Seq.empty): Document =
       Jsoup.parse(
         view(
           f,
           GroupMembersJourney,
           screenerKey,
-          play.api.mvc.Call("POST", "/test")
+          play.api.mvc.Call("POST", "/test"),
+          headingArgs
         )(request, messages).body
       )
   }
@@ -115,6 +117,21 @@ class YesNoScreenerViewSpec extends SpecBase {
       doc.select(".govuk-error-summary__list a").text mustEqual errorMessage
 
       doc.select(".govuk-error-message").text must include(errorMessage)
+    }
+
+    "must render the heading with dynamic content" in new Setup {
+
+      val doc: Document = render(
+        headingArgs = Seq(regNumber)
+      )
+
+      val expectedHeading =
+        messages(
+          GroupMembersJourney.messageKey(s"$screenerKey.heading"),
+          regNumber
+        )
+
+      doc.select("h1.govuk-fieldset__heading").text mustEqual expectedHeading
     }
   }
 }

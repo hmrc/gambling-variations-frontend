@@ -27,7 +27,7 @@
     caption: Caption
 )
 
-@(form: Form[_], journey: Journey, screenerKey: String, call: Call)(implicit request: Request[_], messages: Messages)
+@(form: Form[_], journey: Journey, screenerKey: String, call: Call, headingArgs: Seq[String] = Seq.empty)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = title(form, messages(journey.messageKey(s"$screenerKey.title")), Some(messages("changeRegistrationDetails.caption")))) {
 
@@ -42,7 +42,9 @@
         @govukRadios(
             RadiosViewModel.yesNo(
                 field = form("value"),
-                legend = LegendViewModel(messages(journey.messageKey(s"$screenerKey.heading"))).asPageHeading(Large)
+                legend = LegendViewModel(
+                    messages(journey.messageKey(s"$screenerKey.heading"), headingArgs*)
+                    ).asPageHeading(Large)
             )
         )
 
