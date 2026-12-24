@@ -1062,3 +1062,14 @@ groupMemberDetailsContactNumber.error.phoneNumber.length = cy: The phone number 
 groupMemberDetailsContactNumber.error.mobileNumber.required = cy: Enter the mobile number for the group member
 groupMemberDetailsContactNumber.error.mobileNumber.invalid = cy: The mobile number must only include numbers 0 to 9 and spaces
 groupMemberDetailsContactNumber.error.mobileNumber.length = cy: The mobile number must be 20 characters or less
+
+groupMemberDetailsPreviousRegNumber.title = cy: What is the group member’s previous registration number?
+groupMemberDetailsPreviousRegNumber.heading = cy: What is the group member’s previous registration number?
+groupMemberDetailsPreviousRegNumber.hint = cy: It is 14 characters long and starts with an X, like XAM00001234567
+groupMemberDetailsPreviousRegNumber.checkYourAnswersLabel = cy: Previous registration number
+groupMemberDetailsPreviousRegNumber.error.required = cy: Enter your previous registration number
+groupMemberDetailsPreviousRegNumber.error.invalid.characters = cy: Your previous registration number must only include letters a to z and numbers 0 to 9
+groupMemberDetailsPreviousRegNumber.error.invalid.format = cy: Your previous registration number must be in the correct format
+groupMemberDetailsPreviousRegNumber.error.invalidReference = cy: Enter a real previous registration number
+groupMemberDetailsPreviousRegNumber.error.duplicate = cy: This registration number has already been submitted, you must enter a different registration number
+groupMemberDetailsPreviousRegNumber.change.hidden = cy: previous registration number
