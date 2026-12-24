@@ -74,7 +74,7 @@ class ControllingBodyUTRController @Inject() (
             _                           <- sessionRepository.set(finalAnswers)
           } yield Redirect(
             navigator
-              .nextPage(ControllingBodyUtrPage, mode, finalAnswers, isPageChanged = !request.userAnswers.get(ControllingBodyUtrPage).contains(value))
+              .nextPage(ControllingBodyUtrPage, mode, finalAnswers, previousAnswers = request.userAnswers)
           )
       )
   }

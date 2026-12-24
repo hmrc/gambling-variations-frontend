@@ -21,10 +21,11 @@ import controllers.controllingbody.routes as controllingBodyRoutes
 import controllers.routes
 import models.BusinessType.{Corporatebody, LimitedLiabilityPartnership, Partnership, Soleproprietor, Unincorporatedbody}
 import models.{Address, BusinessType, CheckMode, ContactNumber, NormalMode, SoleProprietorName, UserAnswers}
-import pages.Page
+import pages.{ControllingBodyVATScreenerPage, Page}
+import pages.contactdetails.BusinessFaxNumberPage
 import pages.controllingbody.*
 
-import java.time.LocalDate
+import java.time.{Instant, LocalDate}
 import scala.util.Try
 
 class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
@@ -544,12 +545,43 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
             controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
         }
 
-        "must keep the route of the mini-flow when a mandatory detail is missing" in {
-          val incomplete = completed.remove(ControllingBodyAddressPage).success.value
+        // The name of an unincorporated body belongs to the mini-flow only while the UTR is missing
+        if (!(current == Unincorporatedbody && page == ControllingBodyBusinessNamePage))
+          "must route to CB-CYA for a new controlling body without an address or contact numbers" in {
+            val added = withoutBusinessPartnerNumber(completed)
+              .remove(ControllingBodyAddressPage)
+              .flatMap(_.remove(ControllingBodyContactDetailsPage))
+              .success
+              .value
+
+            navigator.nextPage(page, NormalMode, added, isPageChanged = false) mustBe
+              controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+          }
+
+        "must keep the route of the mini-flow when a mandatory detail of the business is missing" in {
+          val name = if (current == Soleproprietor) ControllingBodySoleProprietorPage else ControllingBodyBusinessNamePage
+          val incomplete = completed.remove(name).success.value
 
           navigator.nextPage(page, NormalMode, incomplete, isPageChanged = false) mustBe
             navigator.nextPage(page, NormalMode, incomplete, isPageChanged = true)
         }
+
+        if (previous != Partnership)
+          "must route to the check page when only the UTR is missing, since the mini-flow does not ask for it" in {
+            val withoutUtr = withoutBusinessPartnerNumber(completed).remove(ControllingBodyUtrPage).success.value
+
+            navigator.nextPage(page, NormalMode, withoutUtr, isPageChanged = false) mustBe
+              controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+          }
+        else if (page != ControllingBodyUtrPage)
+          "must keep the route of the mini-flow when the UTR is missing, since the mini-flow asks for it" in {
+            val withoutUtr = withoutBusinessPartnerNumber(completed).remove(ControllingBodyUtrPage).success.value
+
+            navigator.nextPage(page, NormalMode, withoutUtr, isPageChanged = false) mustBe
+              navigator.nextPage(page, NormalMode, withoutUtr, isPageChanged = true)
+            navigator.nextPage(page, NormalMode, withoutUtr, isPageChanged = false) must not be
+              controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+          }
       }
     }
 
@@ -560,16 +592,36 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
         controllingBodyRoutes.DateOfIncorporationController.onPageLoad()
     }
 
-    "must keep the normal route of a page outside the mini-flow" in {
+    "must route a page outside the mini-flow to the check page when the check page is in its change flow" in {
       val completed = complete(Soleproprietor, Some(Corporatebody))
+
+      navigator.nextPage(ControllingBodyUtrPage, NormalMode, completed, isPageChanged = false) mustBe
+        controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+    }
+
+    "must route a page outside the mini-flow of a new controlling body to the check page once the check page has been shown" in {
+      val shown = withoutBusinessPartnerNumber(complete(LimitedLiabilityPartnership, Some(Soleproprietor)))
+        .set(ControllingBodyVATScreenerPage, false)
+        .flatMap(_.set(ControllingBodyCheckDetailsShownPage, true))
+        .success
+        .value
+
+      Seq(ControllingBodyUtrPage, ControllingBodyVATScreenerPage).foreach { page =>
+        navigator.nextPage(page, NormalMode, shown, isPageChanged = false) mustBe
+          controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+      }
+    }
+
+    "must keep the normal route of a page outside the mini-flow when the check page is not in its change flow and has not been shown" in {
+      val completed = withoutBusinessPartnerNumber(complete(Soleproprietor, Some(Corporatebody)))
 
       navigator.nextPage(ControllingBodyUtrPage, NormalMode, completed, isPageChanged = false) mustBe
         controllingBodyRoutes.ControllingBodyVATScreenerController.onPageLoad()
     }
 
-    "must keep the normal routes when the type of the controlling body is not changed" in {
+    "must keep the normal routes when the type of the controlling body is not changed and the check page is not in its change flow" in {
       Seq(None, Some(Soleproprietor)).foreach { previous =>
-        val completed = complete(Soleproprietor, previous)
+        val completed = withoutBusinessPartnerNumber(complete(Soleproprietor, previous))
 
         navigator.nextPage(ControllingBodySoleProprietorPage, NormalMode, completed, isPageChanged = false) mustBe
           controllingBodyRoutes.ControllingBodySoleProprietorDobController.onPageLoad()
@@ -577,4 +629,121 @@ class ControllingBodyTypeChangeNavigatorSpec extends SpecBase {
     }
   }
 
+  private def withoutBusinessPartnerNumber(answers: UserAnswers): UserAnswers =
+    answers.remove(ControllingBodyBusinessPartnerNumberPage).success.value
+
+  // The pages that the page to check the controlling body details links to, with the type of controlling body that shows them and
+  // whether it is incorporated in the UK
+  private val changeFlowPages: Seq[(BusinessType, Boolean, Page)] =
+    Seq(ControllingBodySoleProprietorPage, ControllingBodyDateOfBirthPage, ControllingBodyAddNINumberYesNoPage, ControllingBodyNinoPage)
+      .map((Soleproprietor, true, _)) ++
+      Seq(ControllingBodyBusinessNamePage, ControllingBodyIsUkIncorporatedPage, ControllingBodyDateOfIncorporationPage, ControllingBodyCrnPage)
+        .map((Corporatebody, true, _)) ++
+      Seq(ControllingBodyCountryOfIncorporationPage, ControllingBodyForeignCorpRefPage).map((Corporatebody, false, _)) ++
+      Seq(
+        ControllingBodyAddTradingNameYesNoPage,
+        ControllingBodyTradingNamePage,
+        ControllingBodyUtrPage,
+        ControllingBodyVATScreenerPage,
+        ControllingBodyVrnPage,
+        ControllingBodyContactDetailsPage,
+        ControllingBodyAddFaxNumberYesNoPage,
+        ControllingBodyFaxNumberPage,
+        ControllingBodyAddEmailAddressYesNoPage,
+        ControllingBodyEmailPage
+      ).map((Unincorporatedbody, true, _))
+
+  "Navigator, when a controlling body page is continued from without a change and the type is not changed" - {
+
+    changeFlowPages.foreach { case (current, isUkIncorporated, page) =>
+      s"$page of a $current" - {
+
+        val loaded = complete(current, None, isUkIncorporated)
+
+        "must route to the check page for an existing controlling body" in {
+          navigator.nextPage(page, NormalMode, loaded, isPageChanged = false) mustBe
+            controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+        }
+
+        "must route to the check page for a new controlling body once the user has continued from the check page" in {
+          val continued = withoutBusinessPartnerNumber(loaded).set(ControllingBodyChangeFlowPage, true).success.value
+
+          navigator.nextPage(page, NormalMode, continued, isPageChanged = false) mustBe
+            controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+        }
+
+        "must route to the check page for a new controlling body once the check page has been shown" in {
+          val shown = withoutBusinessPartnerNumber(loaded).set(ControllingBodyCheckDetailsShownPage, true).success.value
+
+          navigator.nextPage(page, NormalMode, shown, isPageChanged = false) mustBe
+            controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+        }
+
+        "must keep the normal route for a new controlling body before the check page has been shown" in {
+          val added = withoutBusinessPartnerNumber(loaded)
+
+          navigator.nextPage(page, NormalMode, added, isPageChanged = false) mustBe
+            navigator.nextPage(page, NormalMode, added, isPageChanged = true)
+        }
+      }
+    }
+
+    "must route to the check page also when a mandatory detail is missing" in {
+      val incomplete = complete(Corporatebody, None).remove(ControllingBodyAddressPage).success.value
+
+      navigator.nextPage(ControllingBodyUtrPage, NormalMode, incomplete, isPageChanged = false) mustBe
+        controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+    }
+
+    "must keep the normal route when the answer was changed" in {
+      navigator.nextPage(ControllingBodyUtrPage, NormalMode, complete(Corporatebody, None), isPageChanged = true) mustBe
+        controllingBodyRoutes.ControllingBodyVATScreenerController.onPageLoad()
+    }
+
+    "must keep the normal route of a page of another section" in {
+      navigator.nextPage(BusinessFaxNumberPage, NormalMode, complete(Corporatebody, None), isPageChanged = false) mustBe
+        controllers.businesscontactdetails.routes.CheckBusinessContactDetailsController.onPageLoad()
+    }
+  }
+
+  "Navigator, given the answers from before the submit" - {
+
+    val utr = "1234567890"
+    val before = complete(Corporatebody, None)
+
+    "must treat the same answer as unchanged" in {
+      val after = before.set(ControllingBodyUtrPage, utr).success.value
+
+      navigator.nextPage(ControllingBodyUtrPage, NormalMode, after, previousAnswers = before) mustBe
+        controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+    }
+
+    "must treat another answer as changed" in {
+      val after = before.set(ControllingBodyUtrPage, "5202020208").success.value
+
+      navigator.nextPage(ControllingBodyUtrPage, NormalMode, after, previousAnswers = before) mustBe
+        controllingBodyRoutes.ControllingBodyVATScreenerController.onPageLoad()
+    }
+
+    "must treat a first answer as changed" in {
+      val withoutUtr = before.remove(ControllingBodyUtrPage).success.value
+      val after = withoutUtr.set(ControllingBodyUtrPage, utr).success.value
+
+      navigator.nextPage(ControllingBodyUtrPage, NormalMode, after, previousAnswers = withoutUtr) mustBe
+        controllingBodyRoutes.ControllingBodyVATScreenerController.onPageLoad()
+    }
+
+    "must treat a loaded answer submitted again as unchanged" in {
+      val loaded = UserAnswers("id")
+        .withSectionLoaded(ControllingBodySection, Instant.EPOCH)
+        .setOriginal(ControllingBodyBusinessPartnerNumberPage, "1234567890")
+        .flatMap(_.setOriginal(ControllingBodyUtrPage, utr))
+        .success
+        .value
+      val after = loaded.set(ControllingBodyUtrPage, utr).success.value
+
+      navigator.nextPage(ControllingBodyUtrPage, NormalMode, after, previousAnswers = loaded) mustBe
+        controllingBodyRoutes.CheckControllingBodyDetailsController.onPageLoad()
+    }
+  }
 }

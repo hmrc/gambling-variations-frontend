@@ -90,7 +90,7 @@ class ControllingBodyContactDetailsController @Inject() (
             updatedAnswers <- Future.fromTry(updatedAnswers.set(ControllingBodyChangesPage, isChanged))
             _              <- sessionRepository.set(updatedAnswers)
           } yield Redirect(
-            navigator.nextPage(ControllingBodyContactDetailsPage, mode, updatedAnswers)
+            navigator.nextPage(ControllingBodyContactDetailsPage, mode, updatedAnswers, previousAnswers = request.userAnswers)
           )
       )
 

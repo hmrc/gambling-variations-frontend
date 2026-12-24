@@ -64,7 +64,7 @@ class ControllingBodyAddEmailAddressYesNoController @Inject() (
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyAddEmailAddressYesNoPage, value))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(ControllingBodyAddEmailAddressYesNoPage, mode, updatedAnswers))
+          } yield Redirect(navigator.nextPage(ControllingBodyAddEmailAddressYesNoPage, mode, updatedAnswers, previousAnswers = request.userAnswers))
       )
   }
 }

@@ -64,7 +64,7 @@ class ControllingBodyAddTradingNameYesNoController @Inject() (
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyAddTradingNameYesNoPage, value))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, mode, updatedAnswers))
+          } yield Redirect(navigator.nextPage(ControllingBodyAddTradingNameYesNoPage, mode, updatedAnswers, previousAnswers = request.userAnswers))
       )
   }
 }

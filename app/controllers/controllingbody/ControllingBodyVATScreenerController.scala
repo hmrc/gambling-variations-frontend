@@ -69,7 +69,7 @@ class ControllingBodyVATScreenerController @Inject() (
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyVATScreenerPage, value))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(ControllingBodyVATScreenerPage, mode, updatedAnswers))
+          } yield Redirect(navigator.nextPage(ControllingBodyVATScreenerPage, mode, updatedAnswers, previousAnswers = request.userAnswers))
       )
   }
 }

@@ -17,7 +17,7 @@
 package controllers.controllingbody
 
 import controllers.actions.{AuthorisedAction, ControllingBodyDetailsDataRequiredAction, DataRetrievalAction}
-import pages.controllingbody.{ControllingBodyContinuePage, ControllingBodyIsRepMemSameAsCbPage}
+import pages.controllingbody.{ControllingBodyChangeFlowPage, ControllingBodyCheckDetailsShownPage, ControllingBodyIsRepMemSameAsCbPage}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
@@ -41,8 +41,18 @@ class CheckControllingBodyDetailsController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad: Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
-    Ok(view(CheckControllingBodyDetailsViewModel.from(request.userAnswers)))
+  // Records the first time the page is shown, so that the navigation can tell a page opened from here from one reached on the way to here
+  def onPageLoad: Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
+    val page = Ok(view(CheckControllingBodyDetailsViewModel.from(request.userAnswers)))
+
+    if (request.userAnswers.get(ControllingBodyCheckDetailsShownPage).contains(true)) {
+      Future.successful(page)
+    } else {
+      for {
+        updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyCheckDetailsShownPage, true))
+        _              <- sessionRepository.set(updatedAnswers)
+      } yield page
+    }
   }
 
   def onSubmit: Action[AnyContent] = (authorise andThen getData andThen requireData).async { implicit request =>
@@ -52,7 +62,7 @@ class CheckControllingBodyDetailsController @Inject() (
       Future.successful(Redirect(viewModel.continueUrl))
     } else {
       for {
-        updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyContinuePage, true))
+        updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyChangeFlowPage, true))
         // A controlling body of its own is only recorded once its details are complete, so that a journey left halfway
         // does not leave the representative member without a controlling body
         updatedAnswers <- Future.fromTry(updatedAnswers.set(ControllingBodyIsRepMemSameAsCbPage, false))

@@ -78,14 +78,7 @@ class ChangeControllingBodyNameController @Inject() (
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodySoleProprietorPage, value))
                   _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(
-                  navigator.nextPage(
-                    ControllingBodySoleProprietorPage,
-                    mode,
-                    updatedAnswers,
-                    isPageChanged = !request.userAnswers.get(ControllingBodySoleProprietorPage).contains(value)
-                  )
-                )
+                } yield Redirect(navigator.nextPage(ControllingBodySoleProprietorPage, mode, updatedAnswers, previousAnswers = request.userAnswers))
             )
 
         case Some(bodyType) =>
@@ -97,14 +90,7 @@ class ChangeControllingBodyNameController @Inject() (
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(ControllingBodyBusinessNamePage, value))
                   _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(
-                  navigator.nextPage(
-                    ControllingBodyBusinessNamePage,
-                    mode,
-                    updatedAnswers,
-                    isPageChanged = !request.userAnswers.get(ControllingBodyBusinessNamePage).contains(value)
-                  )
-                )
+                } yield Redirect(navigator.nextPage(ControllingBodyBusinessNamePage, mode, updatedAnswers, previousAnswers = request.userAnswers))
             )
 
         case None =>

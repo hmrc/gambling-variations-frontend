@@ -33,7 +33,8 @@ import viewmodels.implicits.*
 import java.time.LocalDate
 
 /** CB-CYA in the add flow: screener questions are shown once answered, optional details read "Not provided" while they have no data, and missing
-  * mandatory details link to the screen that provides them.
+  * mandatory details link to the screen that provides them. In the change flow the screener questions are not shown, and an optional detail can be
+  * removed.
   */
 case class CheckControllingBodyDetailsViewModel(
   businessType: Option[BusinessType] = None,
@@ -71,7 +72,7 @@ case class CheckControllingBodyDetailsViewModel(
   private val isPartnership: Boolean = businessType.contains(Partnership)
 
   // The change flow is for an existing controlling body, or for a new one whose details the user has completed
-  private val isChangeFlow: Boolean = hasBusinessPartnerNumber || hasContinued
+  val isChangeFlow: Boolean = hasBusinessPartnerNumber || hasContinued
 
   // A corporate body is first asked whether it is incorporated in the UK. A limited liability partnership is not asked, since it is always
   // incorporated in the UK, so its incorporation details are shown whatever the loaded flag says
@@ -142,7 +143,8 @@ case class CheckControllingBodyDetailsViewModel(
       contactNumbersUrl
     )
 
-  private val mandatoryDetails: Seq[MandatoryDetail] =
+  // The mandatory details of the business but the UTR, that is all but the UTR, the address and the contact numbers
+  private val mandatoryBusinessDetailsOtherThanUtr: Seq[MandatoryDetail] =
     Seq(
       Some(typeOfBusinessDetail),
       nameDetail,
@@ -151,13 +153,15 @@ case class CheckControllingBodyDetailsViewModel(
       countryOfIncorporationDetail,
       foreignCorporateRefDetail,
       dateOfIncorporationDetail,
-      crnDetail,
-      utrDetail,
-      Some(addressDetail),
-      Some(contactNumbersDetail)
+      crnDetail
     ).flatten
 
+  private val mandatoryDetails: Seq[MandatoryDetail] =
+    mandatoryBusinessDetailsOtherThanUtr ++ utrDetail ++ Seq(addressDetail, contactNumbersDetail)
+
   val isMissingMandatoryDetails: Boolean = mandatoryDetails.exists(_.isMissing)
+
+  val isMissingMandatoryBusinessDetailsOtherThanUtr: Boolean = mandatoryBusinessDetailsOtherThanUtr.exists(_.isMissing)
 
   // Continue leads to the first missing mandatory detail, otherwise back to the change registration details page
   val continueUrl: String =
@@ -174,13 +178,7 @@ case class CheckControllingBodyDetailsViewModel(
         Option.when(isSoleProprietor)(screenerRow("addNino", addNino, addNinoUrl)).flatten,
         Option
           .when(isSoleProprietor)(
-            optionalRow("nino",
-                        addNino,
-                        nino,
-                        ninoUrl,
-                        removeHref = Option.when(isChangeFlow)(removeNinoUrl),
-                        locked     = lockedPages.contains(ControllingBodyNinoPage)
-                       )
+            optionalRow("nino", addNino, nino, ninoUrl, removeHref = Some(removeNinoUrl), locked = lockedPages.contains(ControllingBodyNinoPage))
           )
           .flatten,
         isUkIncorporatedDetail.map(_.row),
@@ -208,11 +206,12 @@ case class CheckControllingBodyDetailsViewModel(
       ).flatten
     )
 
-  // A screener question is only shown once it has been answered
+  // A screener question is only shown in the add flow, once it has been answered
   private def screenerRow(key: String, answer: Option[Boolean], href: String)(implicit messages: Messages): Option[SummaryListRow] =
-    answer.map(value => changeableRow(key, Text(yesNo(value)), href))
+    answer.filterNot(_ => isChangeFlow).map(value => changeableRow(key, Text(yesNo(value)), href))
 
-  // An optional detail is hidden once its screener has been answered no, otherwise it is shown with "Not provided" in place of missing data.
+  // An optional detail is shown with "Not provided" in place of missing data. In the add flow it is hidden once its screener has been answered
+  // no, and it cannot be removed. In the change flow, where the screener is not shown, it is always shown, so that it can still be added.
   private def optionalRow(
     key: String,
     screenerAnswer: Option[Boolean],
@@ -221,12 +220,12 @@ case class CheckControllingBodyDetailsViewModel(
     removeHref: Option[String] = None,
     locked: Boolean = false
   )(implicit messages: Messages): Option[SummaryListRow] =
-    Option.unless(screenerAnswer.contains(false)) {
+    Option.unless(!isChangeFlow && screenerAnswer.contains(false)) {
       value match {
         case Some(answer) if locked =>
           readOnlyRow(key, Text(answer))
         case Some(answer) =>
-          changeableRow(key, Text(answer), href, removeHref)
+          changeableRow(key, Text(answer), href, removeHref.filter(_ => isChangeFlow))
         case None =>
           changeableRow(key, Text(messages("site.notProvided")), href)
       }
@@ -262,19 +261,18 @@ object CheckControllingBodyDetailsViewModel {
   private def addEmailAddressUrl: String = routes.ControllingBodyAddEmailAddressYesNoController.onPageLoad().url
   private def emailAddressUrl: String = routes.ControllingBodyEmailAddressController.onPageLoad().url
 
-  // Screens that are not built yet, named by their codes in the specification
-  private val ninoUrl = routes.ControllingBodyNINumberController.onPageLoad().url
-  private val countryOfIncorporationUrl = routes.ControllingBodyCountryOfIncorporationController.onPageLoad().url
-  private val foreignCorporateRefUrl = routes.ControllingBodyForeignCorpRefController.onPageLoad().url
-  private val utrUrl = routes.ControllingBodyUTRController.onPageLoad().url
-  private val addressUrl = "#" // CB-ADLK-S
-  private val contactNumbersUrl = routes.ControllingBodyContactDetailsController.onPageLoad().url
+  private def ninoUrl = routes.ControllingBodyNINumberController.onPageLoad().url
+  private def countryOfIncorporationUrl = routes.ControllingBodyCountryOfIncorporationController.onPageLoad().url
+  private def foreignCorporateRefUrl = routes.ControllingBodyForeignCorpRefController.onPageLoad().url
+  private def utrUrl = routes.ControllingBodyUTRController.onPageLoad().url
+  private val addressUrl = "#" // TODO: Link to the address lookup screen (CB-ADLK-S) when it is built
+  private def contactNumbersUrl = routes.ControllingBodyContactDetailsController.onPageLoad().url
 
-  private val removeTradingNameUrl = routes.RemoveControllingBodyTradeNameController.onPageLoad().url
-  private val removeVrnUrl = routes.ControllingBodyRemoveVATRegistrationNumberController.onPageLoad().url
-  private val removeFaxNumberUrl = routes.RemoveControllingBodyFaxNumberController.onPageLoad().url
-  private val removeEmailAddressUrl = routes.RemoveControllingBodyEmailController.onPageLoad().url
-  private val removeNinoUrl = routes.RemoveControllingBodyNINumberController.onPageLoad().url
+  private def removeTradingNameUrl = routes.RemoveControllingBodyTradeNameController.onPageLoad().url
+  private def removeVrnUrl = routes.ControllingBodyRemoveVATRegistrationNumberController.onPageLoad().url
+  private def removeFaxNumberUrl = routes.RemoveControllingBodyFaxNumberController.onPageLoad().url
+  private def removeEmailAddressUrl = routes.RemoveControllingBodyEmailController.onPageLoad().url
+  private def removeNinoUrl = routes.RemoveControllingBodyNINumberController.onPageLoad().url
 
   // A detail that must be provided before the controlling body can be submitted, shown as a link to add it while it is missing.
   // A locked detail is shown without any actions once it holds data, so it cannot be changed.
@@ -374,7 +372,7 @@ object CheckControllingBodyDetailsViewModel {
       addEmailAddress          = answers.get(ControllingBodyAddEmailAddressYesNoPage),
       emailAddress             = text(ControllingBodyEmailPage),
       hasBusinessPartnerNumber = text(ControllingBodyBusinessPartnerNumberPage).isDefined,
-      hasContinued             = answers.get(ControllingBodyContinuePage).getOrElse(false),
+      hasContinued             = answers.get(ControllingBodyChangeFlowPage).getOrElse(false),
       lockedPages              = restrictedDetails.filter(_.isLocked(answers))
     )
   }
