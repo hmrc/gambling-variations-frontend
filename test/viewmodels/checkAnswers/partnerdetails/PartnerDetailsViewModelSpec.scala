@@ -139,6 +139,89 @@ class PartnerDetailsViewModelSpec extends SpecBase with PartnerDetailsHelper {
       viewModel.showMaximumPartnersMessage mustBe false
     }
 
+    "exclude partners with future leaving dates from active partner count" in {
+
+      val partnerNumbers =
+        paginationHelper3.partnerDetailsBusinessNumberList
+
+      val answers =
+        answersForPartners(partnerNumbers)
+          .set(
+            PartnerDetailsDateOfLeavingPage(partnerNumbers.head),
+            todayDate.plusDays(10)
+          )
+          .success
+          .value
+
+      val viewModel =
+        buildViewModel(
+          partnerNumbers = partnerNumbers,
+          userAnswers    = answers
+        )
+
+      viewModel.showMinimumPartnersMessage mustBe true
+
+      viewModel.partners.foreach { row =>
+        row.canRemove mustBe false
+        row.removeUrl mustBe None
+      }
+    }
+
+    "exclude partners with past leaving dates from active partner count" in {
+
+      val partnerNumbers =
+        paginationHelper3.partnerDetailsBusinessNumberList
+
+      val answers =
+        answersForPartners(partnerNumbers)
+          .set(
+            PartnerDetailsDateOfLeavingPage(partnerNumbers.head),
+            todayDate.minusDays(10)
+          )
+          .success
+          .value
+
+      val viewModel =
+        buildViewModel(
+          partnerNumbers = partnerNumbers,
+          userAnswers    = answers
+        )
+
+      viewModel.showMinimumPartnersMessage mustBe true
+
+      viewModel.partners.foreach { row =>
+        row.canRemove mustBe false
+        row.removeUrl mustBe None
+      }
+    }
+
+    "use all partners when calculating active count with leaving dates" in {
+
+      val allPartnerNumbers =
+        paginationHelper3.partnerDetailsBusinessNumberList
+
+      val answers =
+        answersForPartners(allPartnerNumbers)
+          .set(
+            PartnerDetailsDateOfLeavingPage(allPartnerNumbers.last),
+            todayDate.plusDays(10)
+          )
+          .success
+          .value
+
+      val viewModel =
+        buildViewModel(
+          paginatedPartnerNumbers = allPartnerNumbers.take(1),
+          allPartnerNumbers       = allPartnerNumbers,
+          userAnswers             = answers
+        )
+
+      viewModel.partners must have size 1
+      viewModel.showMinimumPartnersMessage mustBe true
+      viewModel.partners.head.canRemove mustBe false
+      viewModel.partners.head.removeUrl mustBe None
+    }
+
     "use business name when partner name details are present" in {
 
       val answers =

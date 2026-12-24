@@ -75,21 +75,22 @@ object PartnerDetailsViewModel {
       PartnerUtils.getCompletedNewPartners(userAnswers)
 
     val activePartnerCount =
-      allPartnerNumbers.count { partnerNumber =>
+      allPartnerNumbers
+        .count { partnerNumber =>
 
-        val dateOfLeaving =
-          userAnswers.get(
-            PartnerDetailsDateOfLeavingPage(partnerNumber)
-          )
+          val dateOfLeaving =
+            userAnswers.get(
+              PartnerDetailsDateOfLeavingPage(partnerNumber)
+            )
 
-        dateOfLeaving match {
-          case Some(leavingDate) if !leavingDate.isBefore(todayDate) =>
-            false
+          dateOfLeaving match {
+            case Some(leavingDate) /*if !leavingDate.isBefore(todayDate)*/ =>
+              false
 
-          case _ =>
-            true
+            case _ =>
+              true
+          }
         }
-      }
 
     /*
      * Only create rows for the current page.
@@ -184,9 +185,7 @@ object PartnerDetailsViewModel {
                   }
               }
 
-            val canRemove =
-              dateOfLeaving.isEmpty &&
-                activePartnerCount > 2
+            val canRemove = dateOfLeaving.isEmpty && activePartnerCount > 2
 
             val removeUrl =
               if (canRemove) {
