@@ -102,7 +102,7 @@ class CheckPremisesAddressFormatControllerSpec extends SpecBase with MockitoSuga
         redirectLocation(result).value mustEqual controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
 
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
-        savedAnswersCaptor.getValue.get(PremisesPage).get.premises.head mustBe address.mapToUkAddress
+        savedAnswersCaptor.getValue.get(PremisesPage).get.premises.head mustBe address.mapToAddress
         savedAnswersCaptor.getValue.get(PremisesAddressIsleMOrChannelFlagPage).value mustBe true
         savedAnswersCaptor.getValue.get(LicencesPremisesDetailsChangesPage).value mustBe true
         savedAnswersCaptor.getValue.get(LicencesPremisesDetailsSubmittedPage).value mustBe true

@@ -2160,3 +2160,47 @@ groupMemberDetailsAssociatedRegNumberScreener.error.required = Select yes to add
 groupMemberDetailsPreviousRegNumberScreener.title = Do you want to add previous registration numbers for the group member?
 groupMemberDetailsPreviousRegNumberScreener.heading = Do you want to add previous registration numbers for the group member?
 groupMemberDetailsPreviousRegNumberScreener.error.required = Select yes to add previous registration numbers for the group member
+
+checkAddressFormat.title = Check the formatting of the address
+checkAddressFormat.heading = Check the formatting of the address
+checkAddressFormat.body = We have changed some address lines to fit our format restrictions.
+checkAddressFormat.link.prelude = Confirm that you accept the format changes or
+checkAddressFormat.link.a = start again and enter the address manually.
+checkAddressFormat.submit = Confirm
+
+businessAddressSelectAddress.title = Select your business address
+businessAddressSelectAddress.heading = Select your business address
+businessAddressSelectAddress.proposalListLabel = Select an address
+businessAddressSelectAddress.searchAgain = Search again
+
+businessAddressLookupAddress.title = Find your business address
+businessAddressLookupAddress.heading = Find your business address
+businessAddressLookupAddress.postcode = Postcode
+businessAddressLookupAddress.noResults = We could not find any results to match that postcode
+businessAddressLookupAddress.tooManyResults = There were too many results, add additional details to limit the number of results
+businessAddressLookupAddress.manualAddress = Enter the address manually
+
+businessAddressConfirmAddress.title = Review and confirm your business address
+businessAddressConfirmAddress.heading = Review and confirm your business address
+businessAddressConfirmAddress.submit = Confirm
+businessAddressConfirmAddress.changeLinkText = Edit address
+
+businessAddressEditUkAddress.title = Find your business address
+businessAddressEditUkAddress.heading = Find your business address
+businessAddressEditUkAddress.addressLine1 = Address line 1
+businessAddressEditUkAddress.addressLine2 = Address line 2
+businessAddressEditUkAddress.county = Address line 3
+businessAddressEditUkAddress.townOrCity = Town or city
+businessAddressEditUkAddress.county = Town or city
+businessAddressEditUkAddress.postcode = Postcode
+businessAddressEditUkAddress.country = Country or territory
+
+businessAddressEditNonUkAddress.title = Find your business address
+businessAddressEditNonUkAddress.heading = Find your business address
+businessAddressEditNonUkAddress.addressLine1 = Address line 1
+businessAddressEditNonUkAddress.addressLine2 = Address line 2
+businessAddressEditNonUkAddress.county = Address line 3
+businessAddressEditNonUkAddress.townOrCity = Town or city
+businessAddressEditNonUkAddress.region = Region or postal code
+businessAddressEditNonUkAddress.country = Country or territory
+

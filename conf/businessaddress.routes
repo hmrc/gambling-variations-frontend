@@ -5,6 +5,9 @@ POST       /change                          controllers.businessaddress.Business
 GET        /additional-information                       controllers.businessaddress.BusinessAddressAdditionalInfoController.onPageLoad(mode: Mode = NormalMode)
 POST       /additional-information                       controllers.businessaddress.BusinessAddressAdditionalInfoController.onSubmit(mode: Mode = NormalMode)
 
+GET        /address-lookup                          controllers.businessaddress.BusinessAddressLookupController.initialise(isUkMode: Boolean)
+GET        /address-lookup/callback                 controllers.businessaddress.BusinessAddressLookupController.callback(id: String)
+
 GET        /uk-postcode-yes-no                   controllers.businessaddress.BusinessUKAddrScreenerController.onPageLoad(mode: Mode = NormalMode)
 POST       /uk-postcode-yes-no                      controllers.businessaddress.BusinessUKAddrScreenerController.onSubmit(mode: Mode = NormalMode)
 

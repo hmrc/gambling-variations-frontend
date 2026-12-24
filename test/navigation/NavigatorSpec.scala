@@ -903,7 +903,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(BusinessChangeAddrScreenerPage, NormalMode, answers) mustBe
-          controllers.businessaddress.routes.BusinessUKAddressController.onPageLoad()
+          controllers.businessaddress.routes.BusinessAddressLookupController.initialise(true)
       }
 
       "should route BusinessChangeAddrScreenerPage to BusinessNonUkAddress when changing to a non-UK address" in {
@@ -914,7 +914,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(BusinessChangeAddrScreenerPage, NormalMode, answers) mustBe
-          controllers.businessaddress.routes.BusinessNonUKAddressController.onPageLoad()
+          controllers.businessaddress.routes.BusinessAddressLookupController.initialise(false)
       }
 
       "should route BusinessChangeAddrScreenerPage to BusinessUkAddress when changing to a UK address" in {
@@ -925,7 +925,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(BusinessChangeAddrScreenerPage, NormalMode, answers) mustBe
-          controllers.businessaddress.routes.BusinessUKAddressController.onPageLoad()
+          controllers.businessaddress.routes.BusinessAddressLookupController.initialise(true)
       }
 
       "should route BusinessChangeAddrScreenerPage to BusinessAddressUK when editing the current UK address" in {
@@ -939,7 +939,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(BusinessChangeAddrScreenerPage, NormalMode, answers) mustBe
-          controllers.businessaddress.routes.BusinessUKAddressController.onPageLoad()
+          controllers.businessaddress.routes.BusinessAddressLookupController.initialise(true)
       }
 
       "should route BusinessChangeAddrScreenerPage to BusinessAddressNonUK when editing the current nonUK address" in {
@@ -953,7 +953,7 @@ class NavigatorSpec extends SpecBase {
             .value
 
         navigator.nextPage(BusinessChangeAddrScreenerPage, NormalMode, answers) mustBe
-          controllers.businessaddress.routes.BusinessNonUKAddressController.onPageLoad()
+          controllers.businessaddress.routes.BusinessAddressLookupController.initialise(false)
       }
 
       "should route BusinessChangeAddrScreenerPage to SystemError when unanswered" in {

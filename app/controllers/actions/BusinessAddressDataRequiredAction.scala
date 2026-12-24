@@ -104,7 +104,7 @@ class BusinessAddressDataRequiredActionImpl @Inject() (
         }
       }
       updatedAnswers <- updatedAnswers.setOriginalIfDefined(BusinessAddressAdditionalInformationPage, businessAddress.adi)
-      updatedAnswers <- updatedAnswers.setOriginalIfDefined(BusinessAddressIsleMOrChannelFlagPage, businessAddress.iomOrCiFlag.map(_.toLowerCase))
+      updatedAnswers <- updatedAnswers.setOriginalIfDefined(BusinessAddressIsleMOrChannelFlagPage, businessAddress.iomOrCiFlag)
     } yield updatedAnswers
   }
 }

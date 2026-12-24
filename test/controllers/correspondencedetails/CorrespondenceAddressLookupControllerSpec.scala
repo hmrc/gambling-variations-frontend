@@ -97,7 +97,7 @@ class CorrespondenceAddressLookupControllerSpec extends SpecBase with MockitoSug
         redirectLocation(result).value mustEqual controllers.correspondencedetails.routes.CheckCorrespondenceDetailsController.onPageLoad().url
 
         verify(mockSessionRepository).set(savedAnswersCaptor.capture())
-        savedAnswersCaptor.getValue.get(CorrespondenceAddressUkPage).value mustBe address.mapToUkAddress
+        savedAnswersCaptor.getValue.get(CorrespondenceAddressUkPage).value mustBe address.mapToAddress
         savedAnswersCaptor.getValue.get(CorrespondenceAddressNonUkPage) mustBe None
         savedAnswersCaptor.getValue.get(CorrespondenceAddressIsleMOrChannelFlagPage).value mustBe true
         savedAnswersCaptor.getValue.get(CorrespondenceDetailsSubmittedPage).value mustBe true

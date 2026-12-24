@@ -14,30 +14,32 @@
  * limitations under the License.
  */
 
-package models.addresslookup
+package models
 
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.*
-import models.{Address, ConfirmedAddressFromLookup}
-
-import java.time.LocalDate
 
 class ConfirmedAddressFromLookupSpec extends AnyWordSpec with Matchers {
 
-  private val model =
+  private val ukModel =
     ConfirmedAddressFromLookup(Some("Org"), "18 Arundel Mews", Some("Worthing"), None, None, Some("BN11 5RG"), Some("GB"), Some("United Kingdom"))
+  private val nonUkModel =
+    ConfirmedAddressFromLookup(Some("Org"), "123, rue", Some("Lille"), None, None, Some("FR123"), Some("FR"), Some("FRANCE"))
+
   private val modelWithoutMandatory =
     ConfirmedAddressFromLookup(Some("Org"), "18 Arundel Mews", None, None, None, Some("BN11 5RG"), Some("GB"), Some("United Kingdom"))
-  private val mappedAddress = Address("18 Arundel Mews", Some("Worthing"), None, None, Some("BN11 5RG"), Some("GB"))
+
+  private val mappedUkAddress = Address("18 Arundel Mews", Some("Worthing"), None, None, Some("BN11 5RG"), Some("GB"))
+  private val mappedNonUkAddress = Address("123, rue", Some("Lille"), None, None, Some("FR123"), Some("FR"))
 
   "ConfirmedAddressFromLookup" should {
 
     "read and write JSON correctly" in {
 
-      val json = Json.toJson(model)
+      val json = Json.toJson(ukModel)
 
-      json.as[ConfirmedAddressFromLookup] shouldBe model
+      json.as[ConfirmedAddressFromLookup] shouldBe ukModel
     }
   }
 
@@ -50,14 +52,20 @@ class ConfirmedAddressFromLookupSpec extends AnyWordSpec with Matchers {
 
     "return false if address line 2 is populated" in {
 
-      model.isMandatoryEmpty shouldBe false
+      ukModel.isMandatoryEmpty shouldBe false
     }
   }
 
   "ConfirmedAddressFromLookup.mapToUKAddress" should {
 
-    "convert ConfirmedAddressFromLookup to Address model" in {
-      model.mapToUkAddress shouldBe mappedAddress
+    "convert ConfirmedAddressFromLookup to UK Address model" in {
+      val address = ukModel.mapToAddress
+      address shouldBe mappedUkAddress
+    }
+
+    "convert ConfirmedAddressFromLookup to Non UK Address model" in {
+      val address = nonUkModel.mapToAddress
+      address shouldBe mappedNonUkAddress
     }
 
   }
@@ -66,10 +74,10 @@ class ConfirmedAddressFromLookupSpec extends AnyWordSpec with Matchers {
 
     "round trip successfully" in {
       val json =
-        Json.toJson(model)
+        Json.toJson(ukModel)
 
       json.validate[ConfirmedAddressFromLookup] shouldBe
-        JsSuccess(model)
+        JsSuccess(ukModel)
     }
   }
 }

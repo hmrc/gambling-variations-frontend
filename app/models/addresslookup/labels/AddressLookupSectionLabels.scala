@@ -20,6 +20,33 @@ import models.addresslookup.*
 import play.api.i18n.Messages
 
 object AddressLookupSectionLabels {
+
+  def businessAddress(implicit messages: Messages): AddressLookupLabels = {
+
+    AddressLookupLabels(
+      en = AddressLookupLabelContent(
+        appLevelLabels = AppLevelLabels(
+          navTitle = messages("service.name")
+        ),
+        selectPageLabels  = Some(BusinessAddressMessages.selectPageLabels),
+        lookupPageLabels  = Some(BusinessAddressMessages.lookupPageLabels),
+        confirmPageLabels = Some(BusinessAddressMessages.confirmPageLabels),
+        editPageLabels    = Some(BusinessAddressMessages.editPageLabels),
+        international     = Some(BusinessAddressMessages.international)
+      ),
+      cy = AddressLookupLabelContent(
+        appLevelLabels = AppLevelLabels(
+          navTitle = messages("service.name")
+        ),
+        selectPageLabels  = Some(BusinessAddressMessages.selectPageLabels),
+        lookupPageLabels  = Some(BusinessAddressMessages.lookupPageLabels),
+        confirmPageLabels = Some(BusinessAddressMessages.confirmPageLabels),
+        editPageLabels    = Some(BusinessAddressMessages.editPageLabels),
+        international     = Some(BusinessAddressMessages.international)
+      )
+    )
+  }
+
   def correspondenceAddress(implicit messages: Messages): AddressLookupLabels = {
 
     AddressLookupLabels(
@@ -66,5 +93,4 @@ object AddressLookupSectionLabels {
     )
 
   }
-
 }

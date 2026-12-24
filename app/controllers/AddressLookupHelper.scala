@@ -17,6 +17,7 @@
 package controllers
 
 import models.{Address, UserAnswers}
+import pages.QuestionPage
 import pages.licencespremises.PremisesAddressIndexPage
 
 object AddressLookupHelper {
@@ -35,4 +36,19 @@ object AddressLookupHelper {
       normalised.startsWith("GY")
     }
 
+  object UkOrInternationalHelper {
+    def getUkOrNonUkPage(
+      isUk: Boolean,
+      ukPage: QuestionPage[Address],
+      nonUkPage: QuestionPage[Address]
+    ): QuestionPage[Address] =
+      if (isUk) ukPage else nonUkPage
+
+    def getCountryPageToRemove(
+      isUk: Boolean,
+      ukPage: QuestionPage[Address],
+      nonUkPage: QuestionPage[Address]
+    ): QuestionPage[Address] =
+      if (isUk) nonUkPage else ukPage
+  }
 }

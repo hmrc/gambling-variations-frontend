@@ -18,7 +18,7 @@ package controllers.licencespremises
 
 import controllers.actions.*
 import models.licencespremises.Premises
-import models.{Address, UserAnswers}
+import models.Address
 import pages.licencespremises.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -28,6 +28,7 @@ import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
 import views.html.CheckAddressFormatView
+import controllers.AddressLookupHelper.*
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -50,41 +51,27 @@ class CheckPremisesAddressFormatController @Inject() (
     (authorise andThen getData andThen requireData).async { implicit request =>
       val index = request.userAnswers.get(PremisesAddressIndexPage)
       val addressLookupUrlWithIndex = controllers.licencespremises.routes.PremisesAddressLookupController.initialise(index).url
-      addressLookupService.retrieveAddress(id).map(address => Ok(view(id, address.mapToUkAddress, addressLookupUrlWithIndex)))
+      addressLookupService.retrieveAddress(id).map(address => Ok(view(id, address.mapToAddress, addressLookupUrlWithIndex)))
     }
 
   def callback(id: String): Action[AnyContent] =
     (authorise andThen getData andThen requireData).async { implicit request =>
       val ua = request.userAnswers
       val premisesAddressList: Seq[Address] = ua.get(PremisesPage).map(premisesDetails => premisesDetails.premises).getOrElse(Seq.empty)
-      for {
-        rawAddress <- addressLookupService.retrieveAddress(id)
-        formattedAddress = rawAddress.mapToUkAddress
-        // update the address list with the individual address
-        newAddressList = appendNewAddress(ua, premisesAddressList, formattedAddress)
-        isChanged = checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage)
-        userAnswersWithAddress <- Future.fromTry(
-                                    ua.set(PremisesPage, Premises(newAddressList))
-                                      .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
-                                      .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
-                                      .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
-                                  )
-        finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
-        _            <- sessionRepository.set(finalAnswers)
-      } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
+      addressLookupService.retrieveAddress(id).flatMap { address =>
+        val formattedAddress = address.mapToAddress
+        val newAddressList = appendNewAddress(ua, premisesAddressList, formattedAddress)
+        val isChanged = checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage)
+        for {
+          userAnswersWithAddress <- Future.fromTry(
+                                      ua.set(PremisesPage, Premises(newAddressList))
+                                        .flatMap(_.set(PremisesAddressIsleMOrChannelFlagPage, isIomOrCiAddress(formattedAddress)))
+                                        .flatMap(_.set(LicencesPremisesDetailsSubmittedPage, true))
+                                        .flatMap(_.set(LicencesPremisesDetailsChangesPage, isChanged))
+                                    )
+          finalAnswers <- Future.fromTry(userAnswersWithAddress.remove(PremisesAddressIndexPage))
+          _            <- sessionRepository.set(finalAnswers)
+        } yield Redirect(controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url)
+      }
     }
-
-  private def isIomOrCiAddress(address: Address): Boolean =
-    address.postcode.exists { postcode =>
-      val normalised = postcode.trim.toUpperCase
-
-      normalised.startsWith("IM") ||
-      normalised.startsWith("JE") ||
-      normalised.startsWith("GY")
-    }
-
-  /** If there's no index, it means that the address has been added in the add flow, and therefore can be appended rather than replace its predecessor
-    */
-  def appendNewAddress(ua: UserAnswers, addressList: Seq[Address], address: Address): Seq[Address] =
-    ua.get(PremisesAddressIndexPage).fold(addressList :+ address)(index => addressList.updated(index, address))
 }

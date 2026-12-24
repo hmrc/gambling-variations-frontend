@@ -541,8 +541,8 @@ class Navigator @Inject() () {
   }
 
   private def navigateBusinessChangeAddrScreenerPage()(userAnswers: UserAnswers): Call = {
-    val ukRoute = controllers.businessaddress.routes.BusinessUKAddressController.onPageLoad()
-    val nonUkRoute = controllers.businessaddress.routes.BusinessNonUKAddressController.onPageLoad()
+    val ukRoute = controllers.businessaddress.routes.BusinessAddressLookupController.initialise(isUkMode = true)
+    val nonUkRoute = controllers.businessaddress.routes.BusinessAddressLookupController.initialise(isUkMode = false)
     userAnswers
       .get(BusinessChangeAddrScreenerPage)
       .map {

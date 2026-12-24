@@ -56,7 +56,7 @@ case class ConfirmedAddressFromLookup(
   countryName: Option[String]
 ) extends BaseAddress {
 
-  def mapToUkAddress: Address =
+  def mapToAddress: Address =
     Address(address1, address2, address3, address4, postcode, country)
 }
 

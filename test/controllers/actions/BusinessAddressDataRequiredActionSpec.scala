@@ -81,7 +81,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
                 "country"  -> "England"
               ),
               "businessAddressAdditionalInformation" -> "1st floor",
-              "businessAddressIomOrCiFlag"           -> "false"
+              "businessAddressIomOrCiFlag"           -> false
             )
           )
 
@@ -104,7 +104,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
           val request = FakeRequest()
           val sessionRepository = savingSessionRepository
           val gamblingConnector = mock[GamblingConnector]
-          when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk.copy(iomOrCiFlag = Some("FALSE")))
+          when(gamblingConnector.getBusinessAddress(any())(any())) thenReturn Future(businessAddressUk.copy(iomOrCiFlag = Some(false)))
           val action = new Harness(sessionRepository, gamblingConnector, clock)
 
           val data = Json.obj(
@@ -119,7 +119,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
                 "country"  -> "England"
               ),
               "businessAddressAdditionalInformation" -> "1st floor",
-              "businessAddressIomOrCiFlag"           -> "false"
+              "businessAddressIomOrCiFlag"           -> false
             )
           )
 
@@ -156,7 +156,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
                 "country"  -> "Spain"
               ),
               "businessAddressAdditionalInformation" -> "1st floor",
-              "businessAddressIomOrCiFlag"           -> "false"
+              "businessAddressIomOrCiFlag"           -> false
             )
           )
 
@@ -193,7 +193,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
                 "country"  -> "Isle of Man"
               ),
               "businessAddressAdditionalInformation" -> "1st floor",
-              "businessAddressIomOrCiFlag"           -> "true"
+              "businessAddressIomOrCiFlag"           -> true
             )
           )
 
@@ -287,7 +287,7 @@ class BusinessAddressDataRequiredActionSpec extends SpecBase with MockitoSugar {
                 "country"  -> "England"
               ),
               "businessAddressAdditionalInformation" -> "1st floor",
-              "businessAddressIomOrCiFlag"           -> "false"
+              "businessAddressIomOrCiFlag"           -> false
             )
           )
 
@@ -334,7 +334,7 @@ object BusinessAddressDataRequiredActionSpec {
         Some("England")
       )
     ),
-    iomOrCiFlag = Some("false")
+    iomOrCiFlag = Some(false)
   )
 
   val businessAddressNonUk: BusinessAddress = BusinessAddress(
@@ -350,7 +350,7 @@ object BusinessAddressDataRequiredActionSpec {
         Some("Spain")
       )
     ),
-    iomOrCiFlag = Some("false")
+    iomOrCiFlag = Some(false)
   )
 
   val businessAddressIom: BusinessAddress = BusinessAddress(
@@ -366,7 +366,7 @@ object BusinessAddressDataRequiredActionSpec {
         Some("Isle of Man")
       )
     ),
-    iomOrCiFlag = Some("true")
+    iomOrCiFlag = Some(true)
   )
 
 }

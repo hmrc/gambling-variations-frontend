@@ -75,7 +75,7 @@ class BusinessUKAddressController @Inject() (
           value => {
             val ua = request.userAnswers
             val isChanged: Boolean = checkIfChanged(value, ua, BusinessAddressUkPage, BusinessAddressChangesPage)
-            val iomOrCiFlag = value.postcode.exists(isIomOrCiPostcode).toString
+            val iomOrCiFlag = value.postcode.exists(isIomOrCiPostcode)
 
             for {
               updatedAnswers <- Future.fromTry(ua.set(BusinessAddressUkPage, value))

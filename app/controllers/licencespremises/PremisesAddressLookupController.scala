@@ -17,12 +17,11 @@
 package controllers.licencespremises
 
 import config.FrontendAppConfig
-import controllers.AddressLookupHelper.*
 import controllers.actions.*
-import models.Address
 import models.addresslookup.labels.AddressLookupSectionLabels
 import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.licencespremises.Premises
+import models.Address
 import pages.licencespremises.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -31,6 +30,7 @@ import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
+import controllers.AddressLookupHelper.*
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -86,7 +86,7 @@ class PremisesAddressLookupController @Inject() (
               Redirect(controllers.licencespremises.routes.CheckPremisesAddressFormatController.onPageLoad(id).url.stripSuffix("?id="))
             )
           } else {
-            val formattedAddress = rawAddress.mapToUkAddress
+            val formattedAddress = rawAddress.mapToAddress
             val premisesAddressList: Seq[Address] = ua.get(PremisesPage).toSeq.flatMap(_.premises)
             val newAddressList = appendNewAddress(ua, premisesAddressList, formattedAddress)
             val isChanged = checkIfChanged(Premises(newAddressList), ua, PremisesPage, LicencesPremisesDetailsChangesPage)
