@@ -107,6 +107,15 @@ trait GroupMemberDetailsHelper {
     mobilePhoneNumber = Some("07987654321")
   )
 
+  val previousRegNumbers1: Seq[String] = Seq(
+    "XRM00000000574",
+    "XRM00000000612"
+  )
+
+  val previousRegNumbers2: Seq[String] = Seq(
+    "XRM00000000710"
+  )
+
   val emptyData: JsObject = Json.obj()
 
   lazy val onwardRoute: Call = Call("GET", "/foo")
