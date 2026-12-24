@@ -75,6 +75,9 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   lazy val partnersPerPage: Int =
     configuration.get[Int]("partner-details.partners-per-page")
 
+  lazy val maxGroupMembers: Int =
+    configuration.get[Int]("group-member-details.max-group-members")
+
   def languageMap: Map[String, Lang] = Map(
     "en" -> Lang("en"),
     "cy" -> Lang("cy")

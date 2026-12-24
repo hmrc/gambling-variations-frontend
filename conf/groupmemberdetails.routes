@@ -1,3 +1,6 @@
+GET     /                           controllers.groupmemberdetails.GroupMemberDetailsListController.onPageLoad()
+POST    /                           controllers.groupmemberdetails.GroupMemberDetailsListController.onSubmit()
+
 GET     /business-name/:index       controllers.groupmemberdetails.GroupMemberBusinessNameController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /business-name/:index       controllers.groupmemberdetails.GroupMemberBusinessNameController.onSubmit(index: String, mode: Mode = NormalMode)
 
