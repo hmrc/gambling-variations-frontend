@@ -26,7 +26,7 @@ import java.time.{Clock, LocalDate}
 import javax.inject.Inject
 
 // GR-DJ. The date of joining must be before the first invalid date, which is 15 days after today. The hint and
-// the error message both show the first invalid date. Month names are accepted, as the screen's sanitising rules ask.
+// the error message both show the first invalid date.
 class GroupMemberDateOfJoiningFormProvider @Inject() (clock: Clock) extends Mappings {
 
   def firstInvalidDate: LocalDate = LocalDate.now(clock).plusDays(15)

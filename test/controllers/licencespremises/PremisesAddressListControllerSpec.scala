@@ -19,7 +19,7 @@ package controllers.licencespremises
 import base.SpecBase
 import controllers.routes
 import forms.licencespremises.PremisesAddressListFormProvider
-import models.{NormalMode, UserAnswers}
+import models.{LicensePremisesJourney, UserAnswers}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.licencespremises.{AddPremisesAddressPage, PremisesPage}
 import play.api.inject.bind
@@ -27,6 +27,7 @@ import play.api.libs.json.Json
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
+import viewmodels.licencespremises.PremisesAddressListViewModel
 import views.html.licencespremises.PremisesAddressListView
 
 class PremisesAddressListControllerSpec extends SpecBase with MockitoSugar {
@@ -34,7 +35,9 @@ class PremisesAddressListControllerSpec extends SpecBase with MockitoSugar {
   private lazy val premisesAddressListRoute =
     controllers.licencespremises.routes.PremisesAddressListController.onPageLoad().url
   private val formProvider = new PremisesAddressListFormProvider
-  private val form = formProvider()
+  private val form = formProvider(LicensePremisesJourney)
+  private val submitCall = controllers.licencespremises.routes.PremisesAddressListController.onSubmit()
+  private val continueCall = controllers.licencespremises.routes.CheckLicencesAndPremisesController.onPageLoad()
   private val userAnswers = LoadedLicencesPremises(
     userAnswersId,
     Json.obj(
@@ -95,9 +98,16 @@ class PremisesAddressListControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[PremisesAddressListView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustBe view(preparedFormWithAnswers, NormalMode, addressList, maxPremises, false)(request,
-                                                                                                                  messages(application)
-                                                                                                                 ).toString
+        contentAsString(result) mustBe view(
+          preparedFormWithAnswers,
+          LicensePremisesJourney,
+          PremisesAddressListViewModel.from(addressList)(messages(application)),
+          maxPremises,
+          false,
+          true,
+          submitCall,
+          continueCall
+        )(request, messages(application)).toString
       }
     }
 
@@ -169,7 +179,16 @@ class PremisesAddressListControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual BAD_REQUEST
         contentAsString(result) mustEqual
-          view(boundForm, NormalMode, addressList, maxPremises, false)(
+          view(
+            boundForm,
+            LicensePremisesJourney,
+            PremisesAddressListViewModel.from(addressList)(messages(application)),
+            maxPremises,
+            false,
+            true,
+            submitCall,
+            continueCall
+          )(
             request,
             messages(application)
           ).toString

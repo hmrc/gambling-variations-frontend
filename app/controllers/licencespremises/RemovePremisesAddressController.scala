@@ -17,8 +17,8 @@
 package controllers.licencespremises
 
 import controllers.actions.*
-import controllers.routes
 import forms.licencespremises.RemovePremisesAddressFormProvider
+import models.Journey.LicensePremisesJourney
 import models.{Mode, UserAnswers}
 import navigation.Navigator
 import pages.licencespremises.*
@@ -48,14 +48,14 @@ class RemovePremisesAddressController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  val form: Form[Boolean] = formProvider()
+  val form: Form[Boolean] = formProvider(LicensePremisesJourney)
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen requireData) { implicit request =>
     request.userAnswers.get(ChosenPremisesAddressPage) match {
       case Some(address) =>
-        Ok(view(form, mode, address))
+        Ok(view(form, LicensePremisesJourney, mode, address, routes.RemovePremisesAddressController.onSubmit()))
       case None =>
-        Redirect(routes.SystemErrorController.onPageLoad())
+        Redirect(controllers.routes.SystemErrorController.onPageLoad())
     }
   }
 
@@ -67,7 +67,12 @@ class RemovePremisesAddressController @Inject() (
           form
             .bindFromRequest()
             .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, chosenPremisesAddress))),
+              formWithErrors =>
+                Future.successful(
+                  BadRequest(
+                    view(formWithErrors, LicensePremisesJourney, mode, chosenPremisesAddress, routes.RemovePremisesAddressController.onSubmit())
+                  )
+                ),
               value =>
                 for {
                   updatedAnswers                   <- Future.fromTry(updateUserAnswers(request.userAnswers, value))
@@ -78,10 +83,10 @@ class RemovePremisesAddressController @Inject() (
                 } yield Redirect(navigator.nextPage(RemovePremisesAddressPage, mode, finalAnswer))
             )
             .recover { case ex =>
-              Redirect(routes.SystemErrorController.onPageLoad())
+              Redirect(controllers.routes.SystemErrorController.onPageLoad())
             }
         }
-        .getOrElse(Future.successful(Redirect(routes.SystemErrorController.onPageLoad())))
+        .getOrElse(Future.successful(Redirect(controllers.routes.SystemErrorController.onPageLoad())))
     }
 
   private def updateUserAnswers(userAnswers: UserAnswers, value: Boolean): Try[UserAnswers] = {

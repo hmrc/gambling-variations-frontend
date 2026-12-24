@@ -200,8 +200,6 @@ object PartnerDetailsNavigator {
   val partnerDetailsNormalRoutes: PartialFunction[Page, UserAnswers => Call] = partnerDetailsRoutes
   val partnerDetailsCheckRoutes: PartialFunction[Page, UserAnswers => Call] = partnerDetailsRoutes
 
-  // --- Journey branches ---
-
   private def afterDateOfJoining(index: BusinessNumberOrIndex): UserAnswers => Call =
     answers =>
       answers.get(PartnerDetailsBusinessTypePage(index)) match {
@@ -229,8 +227,6 @@ object PartnerDetailsNavigator {
         case _                                                    => systemError
       }
     }
-
-  // --- Journey mechanics ---
 
   /** Existing partners and saved new partners go back to check your answers. */
   private def returnsToCheckYourAnswers(index: BusinessNumberOrIndex, answers: UserAnswers): Boolean =
@@ -270,8 +266,6 @@ object PartnerDetailsNavigator {
   /** Fallback where the journey order isn't defined yet: first unanswered mandatory page, or check your answers. */
   private def nextMissing(index: BusinessNumberOrIndex): UserAnswers => Call =
     answers => firstMissing(answers, index).map(_.call).getOrElse(checkYourAnswers(index))
-
-  // --- Helpers ---
 
   private def key(index: BusinessNumberOrIndex): String = index.toString
 

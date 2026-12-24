@@ -60,7 +60,6 @@ object SubmittedPartner {
 
   private def all(clears: Clear*): Clear = clears.reduce(_ andThen _)
 
-  // Field groups
   private val individual: Clear =
     _.copy(partnerDetailsSoleProprietor = None, partnerDetailsDateOfBirth = None)
 

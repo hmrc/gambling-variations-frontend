@@ -102,8 +102,8 @@ trait PartnerDetailsHelper {
       case 1   => Seq(businessNumber1)
       case 2   => Seq(businessNumber1, businessNumber2)
       case 3   => Seq(businessNumber1, businessNumber2, businessNumber3)
-      case 10  => (1 to 10).map(_.toString) // Ten numbers in the same pattern
-      case 100 => (1 to 100).map(_.toString) // 100 numbers in the same pattern
+      case 10  => (1 to 10).map(_.toString)
+      case 100 => (1 to 100).map(_.toString)
     }
 
     val paginationService = new PaginationService(10, 100, 5)
@@ -112,8 +112,7 @@ trait PartnerDetailsHelper {
       existingPartnerDetails = partnerDetailsBusinessNumberList,
       userAnswers            = createValidUserAnswers(businessNumbers, newPartnersIndexes),
       currentPage            = currentPage,
-      // Note: I had to prepend "gambling-variations" when testing in IDE, in sbt works fine
-      baseUrl = routes.PartnerDetailsController.onPageLoad(None).url
+      baseUrl                = routes.PartnerDetailsController.onPageLoad(None).url
     )
     val elementsPerPage = 10
     val paginatedViewModel: PaginationViewModel = paginationResult.paginationViewModel

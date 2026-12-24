@@ -18,28 +18,55 @@ package forms.licencespremises
 
 import forms.behaviours.BooleanFieldBehaviours
 import play.api.data.FormError
+import models.{GroupMembersJourney, LicensePremisesJourney}
 
 class RemovePremisesAddressFormProviderSpec extends BooleanFieldBehaviours {
 
-  val requiredKey = "removePremisesAddress.error.required"
-  val invalidKey = "error.boolean"
+  private val invalidKey = "error.boolean"
+  private val fieldName = "value"
 
-  val form = new RemovePremisesAddressFormProvider()()
+  private val licencePremisesJourney = LicensePremisesJourney
+  private val groupMembersJourney = GroupMembersJourney
 
-  ".value" - {
+  private val licencePremisesForm =
+    new RemovePremisesAddressFormProvider()(licencePremisesJourney)
 
-    val fieldName = "value"
+  private val groupMembersForm =
+    new RemovePremisesAddressFormProvider()(groupMembersJourney)
+
+  ".value for the licence premises journey" - {
 
     behave like booleanField(
-      form,
+      licencePremisesForm,
       fieldName,
       invalidError = FormError(fieldName, invalidKey)
     )
 
     behave like mandatoryField(
-      form,
+      licencePremisesForm,
       fieldName,
-      requiredError = FormError(fieldName, requiredKey)
+      requiredError = FormError(
+        fieldName,
+        licencePremisesJourney.messageKey("RemovePremisesAddress.error.required")
+      )
+    )
+  }
+
+  ".value for the group members journey" - {
+
+    behave like booleanField(
+      groupMembersForm,
+      fieldName,
+      invalidError = FormError(fieldName, invalidKey)
+    )
+
+    behave like mandatoryField(
+      groupMembersForm,
+      fieldName,
+      requiredError = FormError(
+        fieldName,
+        groupMembersJourney.messageKey("RemovePremisesAddress.error.required")
+      )
     )
   }
 }

@@ -57,7 +57,6 @@ class PartnerDetailsForeignCorporateReferenceViewSpec extends SpecBase {
 
       val doc: Document = render(form)
 
-      // text
       doc.title must include(messages(s"$prefix.title"))
 
       doc.select(".govuk-caption-l").text mustEqual messages("changeRegistrationDetails.caption")

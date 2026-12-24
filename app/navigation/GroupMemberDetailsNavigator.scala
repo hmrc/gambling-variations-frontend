@@ -16,7 +16,7 @@
 
 package navigation
 
-import controllers.groupmemberdetails.routes.{GroupMemberDetailsLandlordLicenceYesNoController, GroupMemberLicenceNumberController, GroupMemberTradingNameController, TradingNameForGroupMemberController}
+import controllers.groupmemberdetails.routes.*
 import controllers.routes
 import models.{Mode, UserAnswers}
 import pages.Page
@@ -41,6 +41,9 @@ class GroupMemberDetailsNavigator @Inject() () {
       _ => Call("GET", "#")
     // TODO: Go to GR-IN in the add journey and back to GR-CYA in the change journey, when those screens exist.
     case MemberDetailsDateOfJoiningPage(_) =>
+      _ => Call("GET", "#")
+    // TODO: Go to GR-RM-CYA when that screen exists.
+    case MemberDetailsDateOfLeavingPage(_) =>
       _ => Call("GET", "#")
     // TODO: Yes goes to GR-VAT. No goes to the group member address screen in the add journey and to GR-CYA in the change journey.
     case GroupMemberVatScreenerPage(_) =>
@@ -85,6 +88,26 @@ class GroupMemberDetailsNavigator @Inject() () {
     case MemberDetailsRemovePremisesDetailsYesNoPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO : Yes or No goes to GR-LI-AD
+    case MemberDetailsRemovePremisesAddressPage(_) =>
+      _ => routes.ChangeRegistrationDetailsController.onPageLoad()
+
+    // TODO : Yes to GR-AS-ADD and no to GR-LI-GC-SC
+    case MemberDetailsPreviousRegNumberYesNoPage(_) =>
+      _ => Call("GET", "#")
+
+    // TODO: Goes to GR-EA-SC when that screen exists.
+    case MemberDetailsContactNumberPage(_) =>
+      _ => Call("GET", "#")
+
+    // TODO: Yes goes to GR-LI-ADLK-F and No goes to GR-CYA, when those screens exist.
+    case MemberDetailsAddPremisesAddressPage(_) =>
+      _ => Call("GET", "#")
+
+    // TODO : Yes goes to GR-AS-ADD
+    case MemberDetailsAssociatedRegNumberYesNoPage(_) =>
+      _ => Call("GET", "#")
+
     case _ =>
       _ => routes.ChangeRegistrationDetailsController.onPageLoad()
   }
@@ -105,6 +128,9 @@ class GroupMemberDetailsNavigator @Inject() () {
 
       case (MemberDetailsLicenceNumberPage(index), mode) =>
         GroupMemberDetailsLandlordLicenceYesNoController.onPageLoad(index.toString, mode)
+
+      case (screener @ MemberDetailsAssociatedRegNumberYesNoPage(businessNumberOrIndex), _) if userAnswers.get(screener).contains(false) =>
+        GroupMemberLicenceNumberScreenerController.onPageLoad(businessNumberOrIndex.toString, mode)
 
       case _ =>
         normalRoutes(page)(userAnswers)

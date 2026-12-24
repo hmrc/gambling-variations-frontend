@@ -79,7 +79,6 @@ class PagePathsSpec extends AnyFreeSpec with Matchers {
     }
   }
 
-  // Groups of pages of different classes whose paths are the same
   private def sharingAPath: Seq[Seq[Found.Page]] =
     pages.groupBy(page => (page.isFlag, normalised(page.nodes))).values.filter(group => group.map(_.name).distinct.size > 1).toSeq
 }

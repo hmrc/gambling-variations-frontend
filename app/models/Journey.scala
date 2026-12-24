@@ -43,6 +43,8 @@ enum Journey(private val messagePrefix: String):
     case (LicensePremisesJourney, s"LicencesPremises.$rest") => s"licencesPremises.$rest"
     // TODO: Rename the removePremisesDetailsYesNo keys with the licenceDetails prefix and remove this case.
     case (LicensePremisesJourney, s"RemovePremisesDetailsYesNo.$rest") => s"removePremisesDetailsYesNo.$rest"
+    // TODO: Rename the premisesAddressList keys with the licenceDetails prefix and remove this case.
+    case (LicensePremisesJourney, s"PremisesAddressList.$rest") => s"premisesAddressList.$rest"
     // TODO: Rename the faxNumberForCorrespondenceYesNo keys with the correspondence prefix and remove this case.
     case (CorrespondenceJourney, s"FaxNumberYesNo.$rest") => s"faxNumberForCorrespondenceYesNo.$rest"
     case _                                                => s"$messagePrefix$key"

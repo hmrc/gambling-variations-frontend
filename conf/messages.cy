@@ -446,9 +446,9 @@ previousRegistrationNumber.error.invalid.format = Mae’n rhaid i’ch rhif cofr
 previousRegistrationNumber.error.invalidReference = Nodwch rif cofrestru blaenorol go iawn
 previousRegistrationNumber.error.duplicate = Mae’r rhif cofrestru hwn eisoes wedi’i gyflwyno, mae’n rhaid i chi nodi rif cofrestru gwahanol
 
-removePremisesAddress.title = cy: Are you sure you want to remove this premises address?
-removePremisesAddress.heading = cy: Are you sure you want to remove this premises address?
-removePremisesAddress.error.required = cy: Select yes if you want to remove this premises address
+licenceDetailsRemovePremisesAddress.title = cy: Are you sure you want to remove this premises address?
+licenceDetailsRemovePremisesAddress.heading = cy: Are you sure you want to remove this premises address?
+licenceDetailsRemovePremisesAddress.error.required = cy: Select yes if you want to remove this premises address
 
 controllingBodyBusinessType.title = cy: What type of business is the controlling body?
 controllingBodyBusinessType.heading = cy: What type of business is the controlling body?
@@ -682,6 +682,18 @@ groupMemberDateOfJoining.error.required.two = cy: Date of joining must include a
 groupMemberDateOfJoining.error.required = cy: Date of joining must include a {0}
 groupMemberDateOfJoining.error.invalid = cy: Date of joining must be a real date
 groupMemberDateOfJoining.error.afterLatestDate = cy: Date of joining must be before {0}
+
+groupMemberDateOfLeaving.title = cy: Tell us when to remove this group member
+groupMemberDateOfLeaving.heading = cy: Tell us when to remove this group member
+groupMemberDateOfLeaving.paragraph = cy: If this group member is still liable to pay Machine Games Duty, they must register as an individual.
+groupMemberDateOfLeaving.legend = cy: When is {0} no longer a group member?
+groupMemberDateOfLeaving.hint = cy: The date must be before {0}
+groupMemberDateOfLeaving.error.required.all = cy: Enter the date to remove this group member
+groupMemberDateOfLeaving.error.required.two = cy: The date must include a {0} and a {1}
+groupMemberDateOfLeaving.error.required = cy: The date must include a {0}
+groupMemberDateOfLeaving.error.invalid = cy: The date must be a real date
+groupMemberDateOfLeaving.error.afterLatestDate = cy: The date must be before {0}
+
 groupMemberVatScreener.title = cy: Do you want to add a VAT registration number for the group member?
 groupMemberVatScreener.heading = cy: Do you want to add a VAT registration number for the group member?
 groupMemberVatScreener.error.required = cy: Select yes to add a VAT registration number for the group member
@@ -913,6 +925,19 @@ groupMemberTradingName.error.required = Nodwch enw masnachu aelod y grŵp
 groupMemberTradingName.error.invalid = Mae’n rhaid i enw masnachu aelod y grŵp gynnwys y llythrennau a i z, rhifau 0 i 9, collnodau, cysylltnodau, blaenslaesau neu fylchau yn unig
 groupMemberTradingName.error.length = Mae’n rhaid i enw masnachu aelod y grŵp fod yn 100 o gymeriadau neu lai
 
+groupMemberRemovePremisesAddress.title = cy: Are you sure you want to remove this group member’s premises address?
+groupMemberRemovePremisesAddress.heading = cy: Are you sure you want to remove this group member’s premises address?
+groupMemberRemovePremisesAddress.error.required =cy: Select yes if you want to remove this group member’s premises address
+
+groupMemberDetailsPremisesAddressList.title = cy: Group member’s premises addresses
+groupMemberDetailsPremisesAddressList.heading = cy: Group member’s premises addresses
+groupMemberDetailsPremisesAddressList.question.add = cy: Do you want to add another address?
+groupMemberDetailsPremisesAddressList.hint = cy: You can only provide up to 100 premises addresses online
+groupMemberDetailsPremisesAddressList.max = cy: You can only have up to 100 premises addresses for the group member. If you need to add a new address, you must change or remove a current one.
+groupMemberDetailsPremisesAddressList.yesLabel = cy: Yes, add another address
+groupMemberDetailsPremisesAddressList.noLabel = cy: No, return to check your group member details
+groupMemberDetailsPremisesAddressList.error.required = cy: Select yes if you want to add another address
+
 groupMemberDateOfIncorporation.title = cy: When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.heading = cy: When was the group member’s date of incorporation?
 groupMemberDateOfIncorporation.hint = cy: For example, 27 3 2007
@@ -1021,3 +1046,19 @@ groupMemberDetailsLicenceNumber.hint = cy: It is 23 characters long, including t
 groupMemberDetailsLicenceNumber.error.required = cy: Enter the group member’s Gambling Commission operating or personal licence number
 groupMemberDetailsLicenceNumber.error.invalidCharacters = cy: The group member’s Gambling Commission operating or personal licence number must only include numbers 0 to 9, letters a to z and hyphens
 groupMemberDetailsLicenceNumber.error.invalidFormat = cy: The group member’s Gambling Commission operating or personal licence number must be in the correct format
+
+groupMemberDetailsContactNumber.title = cy: What contact numbers should we use for the group member?
+groupMemberDetailsContactNumber.heading = cy: What contact numbers should we use for the group member?
+groupMemberDetailsContactNumber.p1 = cy: You must provide at least one contact number.
+groupMemberDetailsContactNumber.phoneNumber = cy: Phone number
+groupMemberDetailsContactNumber.mobileNumber = cy: Mobile number
+
+# Phone errors
+groupMemberDetailsContactNumber.error.phoneNumber.required = cy: Enter the phone number for the group member
+groupMemberDetailsContactNumber.error.phoneNumber.invalid = cy: The phone number must only include numbers 0 to 9 and spaces
+groupMemberDetailsContactNumber.error.phoneNumber.length = cy: The phone number must be 20 characters or less
+
+# Mobile errors
+groupMemberDetailsContactNumber.error.mobileNumber.required = cy: Enter the mobile number for the group member
+groupMemberDetailsContactNumber.error.mobileNumber.invalid = cy: The mobile number must only include numbers 0 to 9 and spaces
+groupMemberDetailsContactNumber.error.mobileNumber.length = cy: The mobile number must be 20 characters or less

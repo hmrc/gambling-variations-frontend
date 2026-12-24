@@ -91,7 +91,6 @@ class CorrespondenceDetailsDataRequiredActionSpec extends SpecBase with MockitoS
         req.userAnswers.data mustBe expected.userAnswers.data
         req.userAnswers.id mustBe expected.userAnswers.id
 
-        // Loaded as original answers, nothing asserted, section marked loaded.
         req.userAnswers.original.data mustBe data
         req.userAnswers.modified.data mustBe Json.obj()
         req.userAnswers.original.loaded mustBe Map(CorrespondenceDetailsSection.key -> now)
