@@ -17,11 +17,12 @@
 package controllers.licencespremises
 
 import config.FrontendAppConfig
+import controllers.AddressLookupHelper.*
 import controllers.actions.*
+import models.Address
 import models.addresslookup.labels.AddressLookupSectionLabels
 import models.addresslookup.{ConfigBooleanValues, SectionConfig}
 import models.licencespremises.Premises
-import models.{Address, UserAnswers}
 import pages.licencespremises.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -30,7 +31,6 @@ import repositories.SessionRepository
 import services.AddressLookupService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.FlagsUtil.checkIfChanged
-import controllers.AddressLookupHelper.*
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}

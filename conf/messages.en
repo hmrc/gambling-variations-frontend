@@ -2109,3 +2109,7 @@ checkAddressFormat.link.prelude = Confirm that you accept the format changes or
 checkAddressFormat.link.a = start again and enter the address manually.
 checkAddressFormat.submit = Confirm
 
+groupMemberRemoveGroupMember.title = Are you sure you want to remove this Group Member?
+groupMemberRemoveGroupMember.heading = Are you sure you want to remove {0}?
+groupMemberRemoveGroupMember.removeNow = Yes, remove this group member now
+groupMemberRemoveGroupMember.error.required = Select yes if you want to remove this group member now

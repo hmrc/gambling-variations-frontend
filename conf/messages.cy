@@ -1017,3 +1017,8 @@ checkGroupMemberDetails.provideAddresses.byPost = cy: By post
 checkGroupMemberDetails.addressesOnline = cy: Addresses provided online
 checkGroupMemberDetails.addressesOnline.value = cy: {0} premises
 checkGroupMemberDetails.addressesOnline.hidden = cy: premises addresses provided
+
+groupMemberRemoveGroupMember.title = cy: Are you sure you want to remove this Group Member?
+groupMemberRemoveGroupMember.heading = cy: Are you sure you want to remove {0}?
+groupMemberRemoveGroupMember.removeNow = cy: Yes, remove this group member now
+groupMemberRemoveGroupMember.error.required = cy: Select yes if you want to remove this group member now

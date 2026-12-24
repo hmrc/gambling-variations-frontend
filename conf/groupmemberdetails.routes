@@ -110,7 +110,6 @@ POST    /foreign-corporate-reference/:index        controllers.groupmemberdetail
 GET     /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST    /change-foreign-corporate-reference/:index        controllers.groupmemberdetails.GroupMemberAddForeignCorporateReferenceController.onSubmit(index: String, mode: Mode = CheckMode)
 
-
 GET     /remove-address/:index          controllers.groupmemberdetails.GroupMemberRemovePremisesAddressController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST    /remove-address/:index          controllers.groupmemberdetails.GroupMemberRemovePremisesAddressController.onSubmit(index: String, mode: Mode = NormalMode)
 GET     /change-remove-address/:index   controllers.groupmemberdetails.GroupMemberRemovePremisesAddressController.onPageLoad(index: String, mode: Mode = CheckMode)
@@ -123,3 +122,9 @@ GET     /change-date-of-incorporation/:index                controllers.groupmem
 POST    /change-date-of-incorporation/:index                controllers.groupmemberdetails.GroupMemberDateOfIncorporationController.onSubmit(index: String, mode: Mode = CheckMode)
 
 GET     /check/:index        controllers.groupmemberdetails.CheckGroupMemberDetailsController.onPageLoad(index: String)
+
+GET     /remove-group-member/:index                         controllers.groupmemberdetails.GroupMemberRemoveGroupMemberController.onPageLoad(index: String, mode: Mode = NormalMode, remove: Boolean = true)
+POST    /remove-group-member/:index                         controllers.groupmemberdetails.GroupMemberRemoveGroupMemberController.onSubmit(index: String, mode: Mode = NormalMode, remove: Boolean = true)
+
+GET     /change-remove-group-member/index                  controllers.groupmemberdetails.GroupMemberRemoveGroupMemberController.onPageLoad(index: String, mode: Mode = CheckMode, remove: Boolean = true)
+POST    /change-remove-group-member/index                  controllers.groupmemberdetails.GroupMemberRemoveGroupMemberController.onSubmit(index: String, mode: Mode = CheckMode, remove: Boolean = true)

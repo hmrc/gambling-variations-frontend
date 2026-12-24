@@ -32,6 +32,10 @@ class GroupMemberDetailsNavigator @Inject() () {
     case RemoveTradingNameForGroupMemberPage(_) =>
       _ => Call("GET", "#")
 
+    // TODO: Yes goes to GR-CYA and No goes to GR-CYA, when those screens exist
+    case MemberDetailsRemoveGroupMemberPage(_) =>
+      _ => Call("GET", "#")
+
     // TODO: Go to GR-CR in the add journey and to GR-CYA in the change journey.
     case MemberDetailsDateOfIncorporationPage(_) =>
       _ => Call("GET", "#")
