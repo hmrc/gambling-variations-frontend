@@ -154,6 +154,12 @@ POST        /associated-registration-numbers-yes-no/:index           controllers
 GET         /change-associated-registration-numbers-yes-no/:index    controllers.groupmemberdetails.GroupMemberAssociatedRegNumberScreenerController.onPageLoad(index: String, mode: Mode = CheckMode)
 POST        /change-associated-registration-numbers-yes-no/:index    controllers.groupmemberdetails.GroupMemberAssociatedRegNumberScreenerController.onSubmit(index: String, mode: Mode = CheckMode)
 
+GET         /associated-registration-number/:index           controllers.groupmemberdetails.GroupMemberAssociatedRegNumberController.onPageLoad(index: String, mode: Mode = NormalMode)
+POST        /associated-registration-number/:index           controllers.groupmemberdetails.GroupMemberAssociatedRegNumberController.onSubmit(index: String, mode: Mode = NormalMode)
+
+GET         /change-associated-registration-number/:index    controllers.groupmemberdetails.GroupMemberAssociatedRegNumberController.onPageLoad(index: String, mode: Mode = CheckMode)
+POST        /change-associated-registration-number/:index    controllers.groupmemberdetails.GroupMemberAssociatedRegNumberController.onSubmit(index: String, mode: Mode = CheckMode)
+
 GET         /previous-registration-numbers-yes-no/:index           controllers.groupmemberdetails.GroupMemberPreviousRegNumberScreenerController.onPageLoad(index: String, mode: Mode = NormalMode)
 POST        /previous-registration-numbers-yes-no/:index           controllers.groupmemberdetails.GroupMemberPreviousRegNumberScreenerController.onSubmit(index: String, mode: Mode = NormalMode)
 

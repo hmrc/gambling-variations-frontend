@@ -2157,6 +2157,17 @@ groupMemberDetailsContactNumber.error.mobileNumber.length = The mobile number mu
 groupMemberDetailsAssociatedRegNumberScreener.title = Do you want to add associated registration numbers for the group member?
 groupMemberDetailsAssociatedRegNumberScreener.heading = Do you want to add associated registration numbers for the group member?
 groupMemberDetailsAssociatedRegNumberScreener.error.required = Select yes to add associated registration numbers for the group member
+
+groupMemberDetailsAssociatedRegNumber.title = What is the group member’s associated registration number?
+groupMemberDetailsAssociatedRegNumber.heading = What is the group member’s associated registration number?
+groupMemberDetailsAssociatedRegNumber.hint = It is 14 characters long and starts with an X, like XAM00001234567
+groupMemberDetailsAssociatedRegNumber.checkYourAnswersLabel = Associated registration number
+groupMemberDetailsAssociatedRegNumber.error.required = Enter your associated registration number
+groupMemberDetailsAssociatedRegNumber.error.invalid.characters = Your associated registration number must only include letters a to z and numbers 0 to 9
+groupMemberDetailsAssociatedRegNumber.error.invalid.format = Your associated registration number must be in the correct format
+groupMemberDetailsAssociatedRegNumber.error.invalidReference = Enter a real associated registration number
+groupMemberDetailsAssociatedRegNumber.error.duplicate = This registration number has already been submitted, you must enter a different registration number
+groupMemberDetailsAssociatedRegNumber.change.hidden = associated registration number
 groupMemberDetailsPreviousRegNumberScreener.title = Do you want to add previous registration numbers for the group member?
 groupMemberDetailsPreviousRegNumberScreener.heading = Do you want to add previous registration numbers for the group member?
 groupMemberDetailsPreviousRegNumberScreener.error.required = Select yes to add previous registration numbers for the group member

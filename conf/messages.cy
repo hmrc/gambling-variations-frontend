@@ -1062,3 +1062,14 @@ groupMemberDetailsContactNumber.error.phoneNumber.length = cy: The phone number 
 groupMemberDetailsContactNumber.error.mobileNumber.required = cy: Enter the mobile number for the group member
 groupMemberDetailsContactNumber.error.mobileNumber.invalid = cy: The mobile number must only include numbers 0 to 9 and spaces
 groupMemberDetailsContactNumber.error.mobileNumber.length = cy: The mobile number must be 20 characters or less
+
+groupMemberDetailsAssociatedRegNumber.title = cy: What is the group member’s associated registration number?
+groupMemberDetailsAssociatedRegNumber.heading = cy: What is the group member’s associated registration number?
+groupMemberDetailsAssociatedRegNumber.hint = cy: It is 14 characters long and starts with an X, like XAM00001234567
+groupMemberDetailsAssociatedRegNumber.checkYourAnswersLabel = cy: Associated registration number
+groupMemberDetailsAssociatedRegNumber.error.required = cy: Enter your associated registration number
+groupMemberDetailsAssociatedRegNumber.error.invalid.characters = cy: Your associated registration number must only include letters a to z and numbers 0 to 9
+groupMemberDetailsAssociatedRegNumber.error.invalid.format = cy: Your associated registration number must be in the correct format
+groupMemberDetailsAssociatedRegNumber.error.invalidReference = cy: Enter a real associated registration number
+groupMemberDetailsAssociatedRegNumber.error.duplicate = cy: This registration number has already been submitted, you must enter a different registration number
+groupMemberDetailsAssociatedRegNumber.change.hidden = cy: associated registration number
