@@ -59,6 +59,7 @@ class AddressLookupConfigSettingsSpec extends AnyWordSpec with Matchers {
     val options = AddressLookupConfigOptions(
       continueUrl            = "/continue",
       homeNavHref            = "/",
+      serviceHref            = "/service",
       signOutHref            = "/sign-out",
       accessibilityFooterUrl = "/accessibility-statement/gambling-variations",
       deskProServiceName     = "gambling-variations-frontend",
@@ -142,6 +143,8 @@ class AddressLookupConfigSettingsSpec extends AnyWordSpec with Matchers {
 
       (json \ "version").as[Int]                                                  shouldBe 2
       (json \ "options" \ "continueUrl").as[String]                               shouldBe "/continue"
+      (json \ "options" \ "homeNavHref").as[String]                               shouldBe "/"
+      (json \ "options" \ "serviceHref").as[String]                               shouldBe "/service"
       (json \ "options" \ "ukMode").as[Boolean]                                   shouldBe true
       (json \ "options" \ "pageHeadingStyle").as[String]                          shouldBe "govuk-heading-l"
       (json \ "options" \ "selectPageConfig" \ "showSearchAgainLink").as[Boolean] shouldBe true
